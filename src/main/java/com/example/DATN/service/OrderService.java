@@ -6,12 +6,10 @@ import com.example.DATN.entity.OrderStatusHistory;
 import java.util.List;
 
 public interface OrderService {
-    record BehalfOrderItem(Integer productId, Integer variantId, int quantity) {}
-
     Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode);
-    Order createOrderOnBehalf(Integer customerId, List<BehalfOrderItem> items, String shippingAddress,
-                              String paymentMethod, String voucherCode, String orderNote,
-                              String staffUsername, boolean markPaid, String initialStatus);
+    Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode,
+                   boolean orderBehalf, String behalfCustomerIdentifier,
+                   String behalfRecipientName, String behalfRecipientPhone);
     Order cancelByCustomer(Integer orderId, Integer userId, String reason);
     Order assignOrder(Integer orderId, Integer staffId, String assignedBy);
     int distributeUnassignedOrders(String distributedBy);

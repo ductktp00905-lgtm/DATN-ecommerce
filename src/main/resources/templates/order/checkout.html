@@ -530,6 +530,39 @@
                         <input type="hidden" id="shippingAddressInput" name="shippingAddress"
                                th:value="${selectedAddress != null} ? ${selectedAddress.fullDisplay} : (${currentUser != null and currentUser.fullName != null} ? ${currentUser.fullName} + ' (' + ${currentUser.phone} + ')' : '')"
                                required>
+
+                        <!-- TÙY CHỌN ĐẶT HÀNG HỘ KHÁCH HÀNG KHÁC -->
+                        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #E5E7EB;">
+                            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 13.5px; color: #1E293B;">
+                                <input type="checkbox" id="orderBehalfToggle" name="orderBehalf" value="true"
+                                       onchange="toggleBehalfBox(this.checked)">
+                                <span>🤝 Đặt hàng hộ khách hàng khác</span>
+                            </label>
+
+                            <div id="behalfFieldsBox" style="display: none; margin-top: 12px; padding: 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+                                <div style="font-size: 12px; color: #475569; margin-bottom: 10px;">
+                                    Nhập tài khoản (Username / Email / SĐT) của khách hàng khác nếu họ đã có tài khoản trên FlareHub, hoặc nhập trực tiếp họ tên &amp; SĐT người nhận hộ.
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;">
+                                    <input type="text" id="behalfCustomerIdentifier" name="behalfCustomerIdentifier"
+                                           placeholder="Username, Email hoặc SĐT tài khoản khách được đặt hộ (nếu có)..."
+                                           style="flex: 1 1 260px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;">
+                                    <button type="button" onclick="lookupBehalfCustomer()"
+                                            style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                                        🔍 Kiểm tra tài khoản
+                                    </button>
+                                </div>
+                                <div id="behalfLookupMsg" style="font-size: 12px; margin-bottom: 10px; display: none;"></div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <input type="text" id="behalfRecipientName" name="behalfRecipientName"
+                                           placeholder="Họ tên người nhận hộ (nếu không nhập tài khoản)"
+                                           style="padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;">
+                                    <input type="text" id="behalfRecipientPhone" name="behalfRecipientPhone"
+                                           placeholder="SĐT người nhận hộ (nếu không nhập tài khoản)"
+                                           style="padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -900,6 +933,43 @@
                 });
             });
         })();
+
+        function toggleBehalfBox(checked) {
+            const box = document.getElementById('behalfFieldsBox');
+            if (box) box.style.display = checked ? 'block' : 'none';
+        }
+
+        function lookupBehalfCustomer() {
+            const input = document.getElementById('behalfCustomerIdentifier');
+            const msg = document.getElementById('behalfLookupMsg');
+            const q = input ? input.value.trim() : '';
+            if (!q) {
+                msg.style.display = 'block';
+                msg.style.color = '#dc2626';
+                msg.textContent = 'Vui lòng nhập username, email hoặc SĐT để kiểm tra.';
+                return;
+            }
+            fetch('/orders/lookup-customer?q=' + encodeURIComponent(q), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+            .then(r => r.json())
+            .then(data => {
+                msg.style.display = 'block';
+                if (data.found) {
+                    msg.style.color = '#16a34a';
+                    msg.textContent = '✓ Đã tìm thấy khách hàng: ' + data.displayName + (data.phone ? ' (' + data.phone + ')' : '');
+                } else {
+                    msg.style.color = '#dc2626';
+                    msg.textContent = '✕ ' + data.message;
+                }
+            })
+            .catch(() => {
+                msg.style.display = 'block';
+                msg.style.color = '#dc2626';
+                msg.textContent = 'Không thể kiểm tra tài khoản lúc này.';
+            });
+        }
     </script>
 </body>
 </html>

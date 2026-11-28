@@ -54,6 +54,10 @@ public class Order {
     @JoinColumn(name = "AssignedStaffID")
     private User assignedStaff;
 
-    @Column(name = "created_by_staff", length = 100)
-    private String createdByStaff;
+    @ManyToOne
+    @JoinColumn(name = "OrderedByUserID")
+    private User orderedByUser;
+
+    @Column(name = "behalf_recipient_info", columnDefinition = "NVARCHAR(255)")
+    private String behalfRecipientInfo;
 }

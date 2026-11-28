@@ -3,6 +3,7 @@ package com.example.DATN.repository;
 import com.example.DATN.entity.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,6 +12,9 @@ import java.util.List;
 public interface OrderRepository extends JpaRepository<Order, Integer> {
     List<Order> findByUser_UserID(Integer userId);
     List<Order> findByUser_UserIDOrderByOrderDateDesc(Integer userId);
+
+    @Query("SELECT o FROM Order o WHERE o.user.userID = :userId OR o.orderedByUser.userID = :userId ORDER BY o.orderDate DESC")
+    List<Order> findOrdersForCustomerOrBehalf(@Param("userId") Integer userId);
 
     @Query("SELECT o FROM Order o ORDER BY " +
            "CASE WHEN o.status = 'PENDING_CONFIRMATION' THEN 1 " +

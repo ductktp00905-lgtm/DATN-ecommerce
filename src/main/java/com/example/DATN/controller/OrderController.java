@@ -134,6 +134,10 @@ public class OrderController {
                              @RequestParam String paymentMethod,
                              @RequestParam(required = false) String voucherCode,
                              @RequestParam(required = false) String orderNote,
+                             @RequestParam(defaultValue = "false") boolean orderBehalf,
+                             @RequestParam(required = false) String behalfCustomerIdentifier,
+                             @RequestParam(required = false) String behalfRecipientName,
+                             @RequestParam(required = false) String behalfRecipientPhone,
                              HttpServletRequest request,
                              HttpSession session, Authentication authentication, Model model) {
         Cart cart = (Cart) session.getAttribute("cart");
@@ -154,7 +158,9 @@ public class OrderController {
                 fullAddress += " (Ghi chú: " + orderNote.trim() + ")";
             }
 
-            Order order = orderService.checkout(user.getUserID(), cart, fullAddress, paymentMethod, voucherCode);
+            Order order = orderService.checkout(
+                    user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
+                    orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
             if ("VNPAY".equals(paymentMethod)) {
                 return "redirect:" + vnPayService.createPaymentUrl(order, request.getRemoteAddr());
             }
@@ -166,6 +172,36 @@ public class OrderController {
             populateAddresses(user, model);
             return "order/checkout";
         }
+    }
+
+    @GetMapping("/lookup-customer")
+    @ResponseBody
+    public Map<String, Object> lookupCustomer(@RequestParam String q, Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        String kw = q != null ? q.trim() : "";
+        if (kw.isEmpty()) {
+            res.put("found", false);
+            res.put("message", "Vui lòng nhập username, email hoặc SĐT");
+            return res;
+        }
+        var opt = userRepository.findByUsername(kw)
+                .or(() -> userRepository.findByEmail(kw))
+                .or(() -> userRepository.findByPhone(kw));
+        if (opt.isEmpty()) {
+            res.put("found", false);
+            res.put("message", "Không tìm thấy tài khoản khớp thông tin này");
+            return res;
+        }
+        User target = opt.get();
+        if (authentication != null && target.getUsername().equals(authentication.getName())) {
+            res.put("found", false);
+            res.put("message", "Đây là tài khoản của chính bạn, hãy nhập tài khoản khách hàng khác");
+            return res;
+        }
+        res.put("found", true);
+        res.put("displayName", target.getFullName() != null && !target.getFullName().isBlank() ? target.getFullName() : target.getUsername());
+        res.put("phone", target.getPhone() != null ? target.getPhone() : "");
+        return res;
     }
 
     @GetMapping("/voucher/check")
@@ -305,8 +341,10 @@ public class OrderController {
             return "redirect:/orders/history";
         }
 
-        // Kiểm tra quyền hạn: khách hàng chỉ xem đơn của mình; admin/nhân viên xem được tất cả
-        if (!isAdmin && (order.getUser() == null || !order.getUser().getUserID().equals(user.getUserID()))) {
+        // Kiểm tra quyền hạn: khách hàng sở hữu hoặc khách đặt hộ chỉ xem đơn liên quan; admin/nhân viên xem được tất cả
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isAdmin && !isOwner && !isOrderer) {
             ra.addFlashAttribute("errorMessage", "Bạn không có quyền xem hóa đơn của đơn hàng #" + id);
             return "redirect:/orders/history";
         }
@@ -349,7 +387,9 @@ public class OrderController {
             return "redirect:/orders/history";
         }
 
-        if (!isAdmin && (order.getUser() == null || !order.getUser().getUserID().equals(user.getUserID()))) {
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isAdmin && !isOwner && !isOrderer) {
             ra.addFlashAttribute("errorMessage", "Bạn không có quyền thao tác với đơn hàng này");
             return "redirect:/orders/history";
         }

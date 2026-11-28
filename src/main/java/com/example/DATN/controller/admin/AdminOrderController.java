@@ -4,16 +4,11 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderDetail;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
-import com.example.DATN.entity.Product;
 import com.example.DATN.entity.User;
-import com.example.DATN.entity.UserAddress;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.PaymentRepository;
-import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
-import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
-import com.example.DATN.service.ProductService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -25,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,15 +41,6 @@ public class AdminOrderController {
 
     @Autowired
     private OrderRepository orderRepository;
-
-    @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private VoucherRepository voucherRepository;
-
-    @Autowired
-    private UserAddressRepository userAddressRepository;
 
     @GetMapping
     public String list(@RequestParam(required = false, defaultValue = "ALL") String status,
@@ -170,75 +155,6 @@ public class AdminOrderController {
             return "redirect:/admin/orders/" + id;
         }
         return "redirect:/admin/orders";
-    }
-
-    @GetMapping("/create")
-    public String createBehalfForm(Model model) {
-        List<User> customers = userRepository.findByIsActiveTrueOrderByFullNameAsc();
-        List<Product> products = productService.getAll().stream()
-                .filter(p -> p.getTotalVariantStock() > 0)
-                .toList();
-        model.addAttribute("customers", customers);
-        model.addAttribute("products", products);
-        model.addAttribute("vouchers", voucherRepository.findAll());
-        return "admin/order-create";
-    }
-
-    @GetMapping("/customer-addresses/{userId}")
-    @ResponseBody
-    public List<Map<String, Object>> customerAddresses(@PathVariable Integer userId) {
-        List<UserAddress> list = userAddressRepository.findByUser_UserIDOrderByIsDefaultDescCreatedAtDesc(userId);
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (UserAddress a : list) {
-            result.add(Map.of(
-                    "recipientName", a.getRecipientName() != null ? a.getRecipientName() : "",
-                    "phone", a.getPhone() != null ? a.getPhone() : "",
-                    "detailAddress", a.getDetailAddress() != null ? a.getDetailAddress() : "",
-                    "isDefault", Boolean.TRUE.equals(a.getIsDefault())
-            ));
-        }
-        return result;
-    }
-
-    @PostMapping("/create")
-    public String createBehalfOrder(@RequestParam Integer customerId,
-                                    @RequestParam String shippingAddress,
-                                    @RequestParam(defaultValue = "CASH") String paymentMethod,
-                                    @RequestParam(required = false) String voucherCode,
-                                    @RequestParam(required = false) String orderNote,
-                                    @RequestParam(defaultValue = "false") boolean markPaid,
-                                    @RequestParam(defaultValue = "PENDING") String initialStatus,
-                                    @RequestParam(value = "productIds", required = false) List<Integer> productIds,
-                                    @RequestParam(value = "variantIds", required = false) List<String> variantIds,
-                                    @RequestParam(value = "quantities", required = false) List<Integer> quantities,
-                                    Principal principal,
-                                    RedirectAttributes ra) {
-        String staffUser = principal != null ? principal.getName() : "admin";
-        try {
-            List<OrderService.BehalfOrderItem> items = new ArrayList<>();
-            if (productIds != null) {
-                for (int i = 0; i < productIds.size(); i++) {
-                    Integer pid = productIds.get(i);
-                    if (pid == null) continue;
-                    Integer vid = null;
-                    if (variantIds != null && i < variantIds.size() && variantIds.get(i) != null && !variantIds.get(i).isBlank()) {
-                        vid = Integer.valueOf(variantIds.get(i).trim());
-                    }
-                    int qty = (quantities != null && i < quantities.size() && quantities.get(i) != null)
-                            ? quantities.get(i) : 1;
-                    items.add(new OrderService.BehalfOrderItem(pid, vid, qty));
-                }
-            }
-
-            Order created = orderService.createOrderOnBehalf(
-                    customerId, items, shippingAddress, paymentMethod, voucherCode,
-                    orderNote, staffUser, markPaid, initialStatus);
-            ra.addFlashAttribute("successMessage", "Đã tạo đơn hàng hộ #" + created.getOrderID() + " thành công!");
-            return "redirect:/admin/orders/" + created.getOrderID();
-        } catch (RuntimeException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/admin/orders/create";
-        }
     }
 
     @GetMapping("/{id}")

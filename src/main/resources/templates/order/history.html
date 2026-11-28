@@ -444,6 +444,10 @@
                                   th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '—'}">
                                 01/01/2026 12:00
                             </span>
+                            <span th:if="${order.orderedByUser != null}"
+                                  style="color: #6d28d9; font-weight: 700; background: #ede9fe; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
+                                🤝 Đặt hộ (<span th:text="${order.behalfRecipientInfo != null ? order.behalfRecipientInfo : order.orderedByUser.username}"></span>)
+                            </span>
                             <span th:if="${order.user != null and isAdmin and scope == 'SYSTEM'}" 
                                   style="color: #4B5563; font-weight: 600; background: #EEF2F6; padding: 2px 8px; border-radius: 4px; font-size: 11px;"
                                   th:text="'Khách: ' + ${order.user.fullName != null ? order.user.fullName : order.user.username}">

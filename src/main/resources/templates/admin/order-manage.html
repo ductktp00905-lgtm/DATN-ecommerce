@@ -105,7 +105,6 @@
                             ⚖️ Chia đều đơn hàng (<span th:text="${unassignedActiveCount}">0</span> chưa chia)
                         </button>
                     </form>
-                    <a class="btn" th:href="@{/admin/orders/create}">+ Đặt hàng hộ khách</a>
                 </div>
             </div>
 
@@ -220,7 +219,7 @@
                                     <div th:if="${o.status == 'PENDING_CONFIRMATION' or o.status == 'PENDING'}" class="priority-tag">
                                         🔥 Ưu tiên
                                     </div>
-                                    <div th:if="${o.createdByStaff != null}" style="font-size: 10px; color: #7c3aed; font-weight: 700; margin-top: 2px;">
+                                    <div th:if="${o.orderedByUser != null}" style="font-size: 10px; color: #7c3aed; font-weight: 700; margin-top: 2px;">
                                         🤝 Đặt hộ
                                     </div>
                                 </td>

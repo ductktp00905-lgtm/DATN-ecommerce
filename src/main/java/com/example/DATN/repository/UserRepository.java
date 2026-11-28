@@ -15,6 +15,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     Optional<User> findByEmail(String email);
+    Optional<User> findByPhone(String phone);
     void deleteByRoleNot(String role);
     List<User> findByRoleInAndIsActiveTrueOrderByUserIDAsc(List<String> roles);
     List<User> findByIsActiveTrueOrderByFullNameAsc();
