@@ -83,39 +83,44 @@ public class AdminDashboardController {
 
         LocalDate today = LocalDate.now();
 
-        // 1. Chỉ số Tài chính
+        List<Payment> payments = paymentRepository.findAll();
+        Map<Integer, Payment> paymentMap = payments.stream()
+                .filter(p -> p.getOrder() != null)
+                .collect(Collectors.toMap(p -> p.getOrder().getOrderID(), p -> p, (p1, p2) -> p1));
+
+        // 1. Chỉ số Tài chính: Chỉ tính vào doanh thu khi đơn ĐÃ GIAO THÀNH CÔNG (COMPLETED) VÀ ĐÃ THANH TOÁN (SUCCESS/COMPLETED)
         BigDecimal completedRevenue = orders.stream()
-                .filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> isPaidAndCompleted(o, paymentMap))
                 .map(Order::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal pendingRevenue = orders.stream()
-                .filter(o -> "PENDING".equalsIgnoreCase(o.getStatus()) || "SHIPPING".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()) && !isPaidAndCompleted(o, paymentMap))
                 .map(Order::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal todayRevenue = orders.stream()
                 .filter(o -> o.getOrderDate() != null && o.getOrderDate().toLocalDate().isEqual(today))
-                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> isPaidAndCompleted(o, paymentMap))
                 .map(Order::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // 2. Chỉ số Đơn hàng & Vận hành
         long totalOrders = orders.size();
+        long pendingConfirmationOrders = orders.stream().filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())).count();
         long pendingOrders = orders.stream().filter(o -> "PENDING".equalsIgnoreCase(o.getStatus())).count();
         long shippingOrders = orders.stream().filter(o -> "SHIPPING".equalsIgnoreCase(o.getStatus())).count();
         long completedOrders = orders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count();
+        long paidCompletedOrders = orders.stream().filter(o -> isPaidAndCompleted(o, paymentMap)).count();
         long cancelledOrders = orders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count();
 
         double completionRate = totalOrders > 0
                 ? Math.round(((double) completedOrders * 1000.0 / totalOrders)) / 10.0
                 : 0.0;
 
-        BigDecimal aov = completedOrders > 0
-                ? completedRevenue.divide(BigDecimal.valueOf(completedOrders), 0, RoundingMode.HALF_UP)
-                : (totalOrders > 0
-                    ? completedRevenue.add(pendingRevenue).divide(BigDecimal.valueOf(totalOrders), 0, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO);
+        BigDecimal aov = paidCompletedOrders > 0
+                ? completedRevenue.divide(BigDecimal.valueOf(paidCompletedOrders), 0, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
 
         // 3. Chỉ số Kho & Khách hàng
         long totalProducts = productRepository.count();
@@ -144,7 +149,7 @@ public class AdminDashboardController {
         for (LocalDate day : chartDays) {
             BigDecimal dayRev = orders.stream()
                     .filter(o -> o.getOrderDate() != null && o.getOrderDate().toLocalDate().isEqual(day))
-                    .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                    .filter(o -> isPaidAndCompleted(o, paymentMap))
                     .map(Order::getTotalAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             if (dayRev.compareTo(maxDaily) > 0) {
@@ -155,7 +160,7 @@ public class AdminDashboardController {
         for (LocalDate day : chartDays) {
             BigDecimal dayRev = orders.stream()
                     .filter(o -> o.getOrderDate() != null && o.getOrderDate().toLocalDate().isEqual(day))
-                    .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                    .filter(o -> isPaidAndCompleted(o, paymentMap))
                     .map(Order::getTotalAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -203,11 +208,6 @@ public class AdminDashboardController {
         List<DashboardBestSellerDTO> bestSellers = productRepository.findDashboardBestSellers(PageRequest.of(0, 5));
 
         // 7. Thông tin thanh toán & Đơn hàng gần đây
-        List<Payment> payments = paymentRepository.findAll();
-        Map<Integer, Payment> paymentMap = payments.stream()
-                .filter(p -> p.getOrder() != null)
-                .collect(Collectors.toMap(p -> p.getOrder().getOrderID(), p -> p, (p1, p2) -> p1));
-
         long codOrdersCount = orders.stream()
                 .filter(o -> {
                     Payment p = paymentMap.get(o.getOrderID());
@@ -260,9 +260,11 @@ public class AdminDashboardController {
         model.addAttribute("aov", aov);
 
         model.addAttribute("totalOrders", totalOrders);
+        model.addAttribute("pendingConfirmationOrders", pendingConfirmationOrders);
         model.addAttribute("pendingOrders", pendingOrders);
         model.addAttribute("shippingOrders", shippingOrders);
         model.addAttribute("completedOrders", completedOrders);
+        model.addAttribute("paidCompletedOrders", paidCompletedOrders);
         model.addAttribute("cancelledOrders", cancelledOrders);
         model.addAttribute("completionRate", completionRate);
 
@@ -284,5 +286,14 @@ public class AdminDashboardController {
         model.addAttribute("chartTitle", chartTitle);
 
         return "admin/dashboard";
+    }
+
+    private boolean isPaidAndCompleted(Order order, Map<Integer, Payment> paymentMap) {
+        if (order == null || !"COMPLETED".equalsIgnoreCase(order.getStatus())) {
+            return false;
+        }
+        Payment payment = paymentMap.get(order.getOrderID());
+        return payment != null && ("SUCCESS".equalsIgnoreCase(payment.getStatus())
+                || "COMPLETED".equalsIgnoreCase(payment.getStatus()));
     }
 }

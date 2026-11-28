@@ -24,6 +24,22 @@
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
             <div th:if="${successMessage}" class="alert alert-success" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;" th:text="${successMessage}"></div>
 
+            <!-- THANH TÌM KIẾM & LỌC SẢN PHẨM -->
+            <section class="panel" style="padding: 14px 18px; margin-bottom: 16px;">
+                <form method="get" th:action="@{/admin/products}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" name="keyword" th:value="${keyword}"
+                           placeholder="Tìm theo mã SP (#ID), tên sản phẩm, SKU, biến thể..."
+                           style="flex: 1 1 260px; min-width: 200px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <select name="categoryId" style="width: 190px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        <option value="">-- Tất cả danh mục --</option>
+                        <option th:each="c : ${categories}" th:value="${c.categoryID}" th:text="${c.categoryName}" th:selected="${c.categoryID == categoryId}"></option>
+                    </select>
+                    <button type="submit" class="btn">🔍 Tìm kiếm</button>
+                    <a th:if="${(keyword != null and keyword != '') or categoryId != null}"
+                       th:href="@{/admin/products}" class="btn btn-plain">Đặt lại</a>
+                </form>
+            </section>
+
             <section class="panel">
                 <div style="overflow-x: auto;">
                     <table>
@@ -96,6 +112,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </section>
         </main>
     </div>

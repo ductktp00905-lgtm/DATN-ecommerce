@@ -7,6 +7,7 @@ import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
@@ -19,10 +20,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrderServiceImpl implements OrderService {
+
+    private static final List<String> ACTIVE_STATUSES = List.of("PENDING_CONFIRMATION", "PENDING", "SHIPPING");
 
     @Autowired
     private OrderRepository orderRepository;
@@ -32,6 +38,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private ProductService productService;
+
+    @Autowired
+    private ProductVariantRepository productVariantRepository;
 
     @Autowired
     private PaymentRepository paymentRepository;
@@ -60,7 +69,7 @@ public class OrderServiceImpl implements OrderService {
         Order order = new Order();
         order.setUser(user);
         order.setShippingAddress(shippingAddress.trim());
-        order.setStatus("PENDING");
+        order.setStatus("PENDING_CONFIRMATION");
         order.setOrderDate(LocalDateTime.now());
 
         List<OrderDetail> details = new ArrayList<>();
@@ -86,17 +95,11 @@ public class OrderServiceImpl implements OrderService {
             total = total.add(detail.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
         }
 
-        if (voucherCode != null && !voucherCode.trim().isEmpty()) {
-            Voucher voucher = voucherService.validate(voucherCode, total);
-            if (voucherRepository.increaseUsedCount(voucher.getVoucherID()) == 0) {
-                throw new IllegalStateException("Mã khuyến mãi đã hết lượt sử dụng");
-            }
-            BigDecimal discount = voucherService.calculateDiscount(voucher, total);
-            order.setVoucher(voucher);
-            order.setDiscountAmount(discount);
-            total = total.subtract(discount);
+        applyVoucherIfPresent(order, voucherCode, total);
+        if (order.getDiscountAmount() != null) {
+            total = total.subtract(order.getDiscountAmount());
         }
-        order.setTotalAmount(total);
+        order.setTotalAmount(total.max(BigDecimal.ZERO));
         order.setOrderDetails(details);
 
         Order saved = orderRepository.save(order);
@@ -107,20 +110,201 @@ public class OrderServiceImpl implements OrderService {
         payment.setStatus("PENDING");
         paymentRepository.save(payment);
 
-        // Lưu lịch sử khởi tạo đơn hàng
-        OrderStatusHistory initHistory = new OrderStatusHistory();
-        initHistory.setOrder(saved);
-        initHistory.setFromStatus(null);
-        initHistory.setToStatus("PENDING");
-        initHistory.setUpdatedBy(user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
-        initHistory.setActionTitle("Khách đặt hàng thành công");
-        initHistory.setNote("Đơn hàng được khởi tạo qua website. Hình thức thanh toán: "
-                + ("CASH".equalsIgnoreCase(paymentMethod) ? "Tiền mặt khi nhận hàng (COD)" : "Chuyển khoản online"));
-        initHistory.setCreatedAt(LocalDateTime.now());
-        orderStatusHistoryRepository.save(initHistory);
+        String customerLabel = displayName(user);
+        saveHistory(saved, null, "PENDING_CONFIRMATION", customerLabel,
+                "Khách đặt hàng thành công (Chờ xác nhận)",
+                "Đơn hàng được khởi tạo qua website. Hình thức thanh toán: "
+                        + ("CASH".equalsIgnoreCase(paymentMethod) ? "Tiền mặt khi nhận hàng (COD)" : "Chuyển khoản online"));
 
         cart.clear();
         return saved;
+    }
+
+    @Override
+    @Transactional
+    public Order createOrderOnBehalf(Integer customerId, List<BehalfOrderItem> items, String shippingAddress,
+                                     String paymentMethod, String voucherCode, String orderNote,
+                                     String staffUsername, boolean markPaid, String initialStatus) {
+        if (customerId == null) {
+            throw new IllegalStateException("Vui lòng chọn khách hàng để đặt hàng hộ");
+        }
+        if (items == null || items.isEmpty()) {
+            throw new IllegalStateException("Vui lòng chọn ít nhất 1 sản phẩm");
+        }
+        if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
+            throw new IllegalStateException("Vui lòng nhập địa chỉ giao hàng");
+        }
+
+        User customer = userRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng"));
+        User staff = staffUsername != null ? userRepository.findByUsername(staffUsername).orElse(null) : null;
+
+        String status = "PENDING".equalsIgnoreCase(initialStatus) ? "PENDING" : "PENDING_CONFIRMATION";
+        String fullAddress = shippingAddress.trim();
+        if (orderNote != null && !orderNote.trim().isEmpty()) {
+            fullAddress += " (Ghi chú: " + orderNote.trim() + ")";
+        }
+
+        Order order = new Order();
+        order.setUser(customer);
+        order.setShippingAddress(fullAddress);
+        order.setStatus(status);
+        order.setOrderDate(LocalDateTime.now());
+        order.setCreatedByStaff(staffUsername);
+        order.setAssignedStaff(staff);
+
+        List<OrderDetail> details = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (BehalfOrderItem item : items) {
+            if (item.productId() == null || item.quantity() <= 0) {
+                throw new IllegalStateException("Số lượng sản phẩm không hợp lệ");
+            }
+            Product product = productService.getById(item.productId());
+            BigDecimal unitPrice = product.getPrice();
+            String variantInfo = null;
+
+            if (item.variantId() != null) {
+                ProductVariant variant = productVariantRepository.findById(item.variantId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy biến thể sản phẩm"));
+                if (!variant.getProduct().getProductID().equals(product.getProductID())) {
+                    throw new IllegalStateException("Biến thể không thuộc sản phẩm đã chọn");
+                }
+                unitPrice = variant.getPrice() != null ? variant.getPrice() : product.getPrice();
+                variantInfo = variant.getVariantName();
+                productService.reduceStock(product.getProductID(), variant.getVariantID(), item.quantity());
+            } else {
+                productService.reduceStock(product.getProductID(), item.quantity());
+            }
+
+            OrderDetail detail = new OrderDetail();
+            detail.setOrder(order);
+            detail.setProduct(product);
+            detail.setVariantID(item.variantId());
+            detail.setVariantInfo(variantInfo);
+            detail.setQuantity(item.quantity());
+            detail.setPrice(unitPrice);
+            details.add(detail);
+
+            total = total.add(unitPrice.multiply(BigDecimal.valueOf(item.quantity())));
+        }
+
+        applyVoucherIfPresent(order, voucherCode, total);
+        if (order.getDiscountAmount() != null) {
+            total = total.subtract(order.getDiscountAmount());
+        }
+        order.setTotalAmount(total.max(BigDecimal.ZERO));
+        order.setOrderDetails(details);
+
+        Order saved = orderRepository.save(order);
+
+        Payment payment = new Payment();
+        payment.setOrder(saved);
+        payment.setMethod((paymentMethod == null || paymentMethod.isBlank()) ? "CASH" : paymentMethod.trim().toUpperCase());
+        if (markPaid) {
+            payment.setStatus("SUCCESS");
+            payment.setPaymentDate(LocalDateTime.now());
+            payment.setTransactionCode("STAFF_PAID_" + System.currentTimeMillis());
+        } else {
+            payment.setStatus("PENDING");
+        }
+        paymentRepository.save(payment);
+
+        String staffLabel = staff != null ? displayName(staff) : (staffUsername != null ? staffUsername : "Nhân viên");
+        saveHistory(saved, null, status, staffLabel,
+                "Đặt hàng hộ khách hàng",
+                "Đơn hàng được tạo hộ cho khách " + displayName(customer) + " bởi " + staffLabel
+                        + (markPaid ? " (Đã thu tiền trước)." : " (Chờ thanh toán)."));
+
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public Order cancelByCustomer(Integer orderId, Integer userId, String reason) {
+        Order order = getById(orderId);
+        if (order.getUser() == null || !order.getUser().getUserID().equals(userId)) {
+            throw new IllegalStateException("Bạn không có quyền hủy đơn hàng này");
+        }
+        if (!"PENDING_CONFIRMATION".equals(order.getStatus())) {
+            throw new IllegalStateException("Đơn hàng đã được xác nhận hoặc đang xử lý, khách hàng không thể tự hủy. Vui lòng liên hệ quản trị viên!");
+        }
+
+        restoreOrderResources(order);
+        order.setStatus("CANCELLED");
+        Order updated = orderRepository.save(order);
+
+        String customerLabel = displayName(order.getUser());
+        String note = (reason != null && !reason.isBlank())
+                ? "Khách hàng tự hủy đơn. Lý do: " + reason.trim()
+                : "Khách hàng tự hủy đơn khi đơn đang ở trạng thái Chờ xác nhận. Tồn kho đã được hoàn lại.";
+        saveHistory(updated, "PENDING_CONFIRMATION", "CANCELLED", customerLabel,
+                "Khách hàng hủy đơn hàng", note);
+
+        return updated;
+    }
+
+    @Override
+    @Transactional
+    public Order assignOrder(Integer orderId, Integer staffId, String assignedBy) {
+        Order order = getById(orderId);
+        if (staffId == null) {
+            order.setAssignedStaff(null);
+            Order saved = orderRepository.save(order);
+            saveHistory(saved, order.getStatus(), order.getStatus(), assignedBy,
+                    "Gỡ phân công nhân viên", "Đơn hàng đã được đưa về trạng thái chưa phân công.");
+            return saved;
+        }
+        User staff = userRepository.findById(staffId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân viên"));
+        if (!"ADMIN".equals(staff.getRole()) && !"STAFF".equals(staff.getRole())) {
+            throw new IllegalStateException("Người được chọn không phải là nhân viên/quản trị viên");
+        }
+        order.setAssignedStaff(staff);
+        Order saved = orderRepository.save(order);
+        saveHistory(saved, order.getStatus(), order.getStatus(), assignedBy,
+                "Phân công xử lý đơn hàng", "Đơn hàng được giao cho nhân viên: " + displayName(staff));
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public int distributeUnassignedOrders(String distributedBy) {
+        List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));
+        if (staffList.isEmpty()) {
+            throw new IllegalStateException("Không có nhân viên hoặc quản trị viên nào đang hoạt động để chia đơn");
+        }
+
+        List<Order> unassigned = orderRepository.findAllPrioritized().stream()
+                .filter(o -> o.getAssignedStaff() == null && ACTIVE_STATUSES.contains(o.getStatus()))
+                .toList();
+
+        if (unassigned.isEmpty()) {
+            return 0;
+        }
+
+        Map<Integer, Long> workload = new HashMap<>();
+        for (User staff : staffList) {
+            long count = orderRepository.countByAssignedStaff_UserIDAndStatusIn(staff.getUserID(), ACTIVE_STATUSES);
+            workload.put(staff.getUserID(), count);
+        }
+
+        int distributed = 0;
+        for (Order order : unassigned) {
+            User chosen = staffList.stream()
+                    .min(Comparator.comparingLong((User u) -> workload.getOrDefault(u.getUserID(), 0L))
+                            .thenComparingInt(User::getUserID))
+                    .orElse(staffList.get(0));
+
+            order.setAssignedStaff(chosen);
+            orderRepository.save(order);
+            workload.put(chosen.getUserID(), workload.getOrDefault(chosen.getUserID(), 0L) + 1);
+
+            saveHistory(order, order.getStatus(), order.getStatus(), distributedBy,
+                    "Chia đơn tự động", "Hệ thống đã chia đều đơn hàng cho nhân viên: " + displayName(chosen));
+            distributed++;
+        }
+        return distributed;
     }
 
     @Override
@@ -143,7 +327,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order updateStatus(Integer orderId, String status, String updatedBy, String note) {
-        if (!List.of("PENDING", "SHIPPING", "COMPLETED", "CANCELLED").contains(status)) {
+        if (!List.of("PENDING_CONFIRMATION", "PENDING", "SHIPPING", "COMPLETED", "CANCELLED").contains(status)) {
             throw new IllegalStateException("Trạng thái không hợp lệ: " + status);
         }
 
@@ -153,7 +337,6 @@ public class OrderServiceImpl implements OrderService {
             return order;
         }
 
-        // Khóa cứng các trạng thái kết thúc (Terminal State) để chống gian lận & sai lệch kho
         if ("CANCELLED".equals(old)) {
             throw new IllegalStateException("Đơn hàng #" + orderId + " đã bị hủy, không thể thay đổi trạng thái!");
         }
@@ -161,8 +344,12 @@ public class OrderServiceImpl implements OrderService {
             throw new IllegalStateException("Đơn hàng #" + orderId + " đã hoàn thành thành công, không thể thay đổi trạng thái!");
         }
 
-        // Quy tắc State Machine kiểm soát luồng di chuyển trạng thái
-        if ("PENDING".equals(old)) {
+        // State machine
+        if ("PENDING_CONFIRMATION".equals(old)) {
+            if (!"PENDING".equals(status) && !"SHIPPING".equals(status) && !"CANCELLED".equals(status)) {
+                throw new IllegalStateException("Từ trạng thái 'Chờ xác nhận', đơn hàng phải được chuyển sang 'Đã xác nhận (Chờ xử lý)', 'Đang giao' hoặc 'Hủy đơn'!");
+            }
+        } else if ("PENDING".equals(old)) {
             if (!"SHIPPING".equals(status) && !"CANCELLED".equals(status)) {
                 throw new IllegalStateException("Từ trạng thái 'Chờ xử lý', đơn hàng phải được chuyển sang 'Đang giao hàng' hoặc 'Hủy đơn'!");
             }
@@ -173,7 +360,12 @@ public class OrderServiceImpl implements OrderService {
         }
 
         String actionTitle;
-        if ("SHIPPING".equals(status)) {
+        if ("PENDING".equals(status)) {
+            actionTitle = "Xác nhận đơn hàng & Chuẩn bị hàng";
+            if (note == null || note.isBlank()) {
+                note = "Đơn hàng đã được xác nhận bởi quản trị viên/nhân viên. Đang tiến hành kiểm tra và đóng gói thiết bị.";
+            }
+        } else if ("SHIPPING".equals(status)) {
             actionTitle = "Bàn giao vận chuyển & Bắt đầu giao hàng";
             if (note == null || note.isBlank()) {
                 note = "Kỹ thuật viên FlareHub đã xuất kho và đang trên đường giao thiết bị đến khách hàng.";
@@ -183,7 +375,6 @@ public class OrderServiceImpl implements OrderService {
             if (note == null || note.isBlank()) {
                 note = "Khách hàng đã nhận máy, kiểm tra nguyên seal và hoàn tất đơn hàng.";
             }
-            // Tự động đồng bộ thanh toán nếu chưa thanh toán (đơn COD)
             Payment payment = paymentRepository.findByOrder_OrderID(orderId);
             if (payment != null && "PENDING".equals(payment.getStatus())) {
                 payment.setStatus("SUCCESS");
@@ -198,18 +389,7 @@ public class OrderServiceImpl implements OrderService {
             if (note == null || note.isBlank()) {
                 note = "Đơn hàng đã hủy bởi quản trị viên. Toàn bộ thiết bị đã được tự động hoàn lại kho.";
             }
-            // Hoàn lại tồn kho an toàn cho từng biến thể
-            for (OrderDetail d : order.getOrderDetails()) {
-                productService.restoreStock(d.getProduct().getProductID(), d.getVariantID(), d.getQuantity());
-            }
-            if (order.getVoucher() != null) {
-                voucherRepository.decreaseUsedCount(order.getVoucher().getVoucherID());
-            }
-            Payment payment = paymentRepository.findByOrder_OrderID(orderId);
-            if (payment != null) {
-                payment.setStatus("CANCELLED");
-                paymentRepository.save(payment);
-            }
+            restoreOrderResources(order);
         } else {
             actionTitle = "Cập nhật trạng thái sang " + status;
         }
@@ -217,17 +397,7 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(status);
         Order updated = orderRepository.save(order);
 
-        // Ghi lại lịch sử thay đổi trạng thái
-        OrderStatusHistory history = new OrderStatusHistory();
-        history.setOrder(updated);
-        history.setFromStatus(old);
-        history.setToStatus(status);
-        history.setUpdatedBy(updatedBy != null && !updatedBy.isBlank() ? updatedBy : "Quản trị viên");
-        history.setActionTitle(actionTitle);
-        history.setNote(note);
-        history.setCreatedAt(LocalDateTime.now());
-        orderStatusHistoryRepository.save(history);
-
+        saveHistory(updated, old, status, updatedBy, actionTitle, note);
         return updated;
     }
 
@@ -235,15 +405,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void addOrderNote(Integer orderId, String updatedBy, String note) {
         Order order = getById(orderId);
-        OrderStatusHistory history = new OrderStatusHistory();
-        history.setOrder(order);
-        history.setFromStatus(order.getStatus());
-        history.setToStatus(order.getStatus());
-        history.setUpdatedBy(updatedBy != null && !updatedBy.isBlank() ? updatedBy : "Quản trị viên");
-        history.setActionTitle("Ghi chú tiến độ");
-        history.setNote(note);
-        history.setCreatedAt(LocalDateTime.now());
-        orderStatusHistoryRepository.save(history);
+        saveHistory(order, order.getStatus(), order.getStatus(), updatedBy, "Ghi chú tiến độ", note);
     }
 
     @Override
@@ -261,17 +423,10 @@ public class OrderServiceImpl implements OrderService {
             payment.setPaymentDate(LocalDateTime.now());
             paymentRepository.save(payment);
 
-            // Ghi vết vào lịch sử
             Order order = getById(orderId);
-            OrderStatusHistory history = new OrderStatusHistory();
-            history.setOrder(order);
-            history.setFromStatus(order.getStatus());
-            history.setToStatus(order.getStatus());
-            history.setUpdatedBy("Cổng thanh toán");
-            history.setActionTitle("Xác nhận thanh toán thành công");
-            history.setNote("Đã nhận đủ tiền qua cổng thanh toán / tiền mặt. Mã GD: " + transactionCode);
-            history.setCreatedAt(LocalDateTime.now());
-            orderStatusHistoryRepository.save(history);
+            saveHistory(order, order.getStatus(), order.getStatus(), "Cổng thanh toán",
+                    "Xác nhận thanh toán thành công",
+                    "Đã nhận đủ tiền qua cổng thanh toán / tiền mặt. Mã GD: " + transactionCode);
         }
     }
 
@@ -293,5 +448,51 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public long countByStatus(String status) {
         return orderRepository.countByStatus(status);
+    }
+
+    private void applyVoucherIfPresent(Order order, String voucherCode, BigDecimal total) {
+        if (voucherCode != null && !voucherCode.trim().isEmpty()) {
+            Voucher voucher = voucherService.validate(voucherCode, total);
+            if (voucherRepository.increaseUsedCount(voucher.getVoucherID()) == 0) {
+                throw new IllegalStateException("Mã khuyến mãi đã hết lượt sử dụng");
+            }
+            BigDecimal discount = voucherService.calculateDiscount(voucher, total);
+            order.setVoucher(voucher);
+            order.setDiscountAmount(discount);
+        }
+    }
+
+    private void restoreOrderResources(Order order) {
+        if (order.getOrderDetails() != null) {
+            for (OrderDetail d : order.getOrderDetails()) {
+                productService.restoreStock(d.getProduct().getProductID(), d.getVariantID(), d.getQuantity());
+            }
+        }
+        if (order.getVoucher() != null) {
+            voucherRepository.decreaseUsedCount(order.getVoucher().getVoucherID());
+        }
+        Payment payment = paymentRepository.findByOrder_OrderID(order.getOrderID());
+        if (payment != null && !"CANCELLED".equals(payment.getStatus())) {
+            payment.setStatus("CANCELLED");
+            paymentRepository.save(payment);
+        }
+    }
+
+    private void saveHistory(Order order, String fromStatus, String toStatus,
+                             String updatedBy, String actionTitle, String note) {
+        OrderStatusHistory history = new OrderStatusHistory();
+        history.setOrder(order);
+        history.setFromStatus(fromStatus);
+        history.setToStatus(toStatus);
+        history.setUpdatedBy(updatedBy != null && !updatedBy.isBlank() ? updatedBy : "Quản trị viên");
+        history.setActionTitle(actionTitle);
+        history.setNote(note);
+        history.setCreatedAt(LocalDateTime.now());
+        orderStatusHistoryRepository.save(history);
+    }
+
+    private String displayName(User user) {
+        if (user == null) return "Khách hàng";
+        return (user.getFullName() != null && !user.getFullName().isBlank()) ? user.getFullName() : user.getUsername();
     }
 }

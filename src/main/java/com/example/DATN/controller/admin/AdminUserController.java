@@ -9,6 +9,7 @@ import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.WishlistRepository;
+import com.example.DATN.util.PaginationUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,8 @@ public class AdminUserController {
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(required = false) String role,
                        @RequestParam(required = false) String status,
+                       @RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size,
                        Authentication auth, Model model) {
         List<User> all = userRepository.findAll();
 
@@ -96,7 +99,10 @@ public class AdminUserController {
                 .sorted(Comparator.comparing(User::getUserID))
                 .toList();
 
-        model.addAttribute("users", users);
+        PaginationUtil.PageResult<User> pageResult = PaginationUtil.paginate(users, page, size);
+
+        model.addAttribute("users", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
         model.addAttribute("totalUsers", all.size());
         model.addAttribute("pendingDeletes",
                 all.stream().filter(u -> Boolean.TRUE.equals(u.getDeletionRequested())).count());
@@ -174,7 +180,7 @@ public class AdminUserController {
     public String changeRole(@PathVariable Integer id, @RequestParam String role,
                              Authentication auth, RedirectAttributes ra) {
         User u = userRepository.findById(id).orElseThrow();
-        if (!role.equals("ADMIN") && !role.equals("CUSTOMER")) {
+        if (!role.equals("ADMIN") && !role.equals("STAFF") && !role.equals("CUSTOMER")) {
             ra.addFlashAttribute("errorMessage", "Vai trò không hợp lệ");
         } else if (isSelf(auth, u)) {
             ra.addFlashAttribute("errorMessage", "Không thể tự đổi quyền của chính mình");

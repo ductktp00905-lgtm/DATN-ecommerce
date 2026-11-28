@@ -22,6 +22,7 @@ import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.VnPayService;
 import com.example.DATN.service.VoucherService;
+import com.example.DATN.util.PaginationUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -196,10 +197,12 @@ public class OrderController {
     public String history(@RequestParam(required = false, defaultValue = "ALL") String status,
                           @RequestParam(required = false) String keyword,
                           @RequestParam(required = false, defaultValue = "MY") String scope,
+                          @RequestParam(defaultValue = "1") int page,
+                          @RequestParam(defaultValue = "10") int size,
                           Authentication authentication, Model model) {
         User user = getCurrentUser(authentication);
         boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
 
         List<Order> baseOrders;
         if (isAdmin && "SYSTEM".equalsIgnoreCase(scope)) {
@@ -241,24 +244,48 @@ public class OrderController {
 
         // Đếm số lượng theo trạng thái cho các tab
         long allCount = baseOrders.size();
+        long pendingConfirmationCount = baseOrders.stream().filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())).count();
         long pendingCount = baseOrders.stream().filter(o -> "PENDING".equalsIgnoreCase(o.getStatus())).count();
         long shippingCount = baseOrders.stream().filter(o -> "SHIPPING".equalsIgnoreCase(o.getStatus())).count();
         long completedCount = baseOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count();
         long cancelledCount = baseOrders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count();
 
-        model.addAttribute("orders", orders);
+        PaginationUtil.PageResult<Order> pageResult = PaginationUtil.paginate(orders, page, size);
+
+        model.addAttribute("orders", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
         model.addAttribute("currentStatus", status != null ? status.toUpperCase() : "ALL");
         model.addAttribute("keyword", keyword != null ? keyword : "");
         model.addAttribute("scope", scope != null ? scope.toUpperCase() : "MY");
         model.addAttribute("isAdmin", isAdmin);
 
         model.addAttribute("allCount", allCount);
+        model.addAttribute("pendingConfirmationCount", pendingConfirmationCount);
         model.addAttribute("pendingCount", pendingCount);
         model.addAttribute("shippingCount", shippingCount);
         model.addAttribute("completedCount", completedCount);
         model.addAttribute("cancelledCount", cancelledCount);
 
         return "order/history";
+    }
+
+    @PostMapping("/{id}/cancel")
+    public String cancelOrder(@PathVariable Integer id,
+                              @RequestParam(required = false) String reason,
+                              @RequestParam(required = false, defaultValue = "history") String redirectTo,
+                              Authentication authentication,
+                              RedirectAttributes ra) {
+        User user = getCurrentUser(authentication);
+        try {
+            orderService.cancelByCustomer(id, user.getUserID(), reason);
+            ra.addFlashAttribute("successMessage", "Đã hủy đơn hàng #" + id + " thành công!");
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        if ("detail".equalsIgnoreCase(redirectTo)) {
+            return "redirect:/orders/" + id;
+        }
+        return "redirect:/orders/history";
     }
 
     @GetMapping("/{id}")

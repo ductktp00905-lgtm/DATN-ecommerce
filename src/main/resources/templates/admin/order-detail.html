@@ -281,8 +281,9 @@
                     <h1 style="margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">
                         <span th:text="'Đơn hàng #' + ${order.orderID}">Đơn hàng #101</span>
                         <span class="badge"
-                              th:classappend="${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))">
+                              th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))">
                             <th:block th:switch="${order.status}">
+                                <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
                                 <span th:case="'PENDING'">⏳ Chờ xử lý</span>
                                 <span th:case="'SHIPPING'">🚚 Đang giao</span>
                                 <span th:case="'COMPLETED'">✅ Hoàn thành</span>
@@ -466,9 +467,35 @@
                         <div class="detail-card-title">
                             <span>⚡ Thao tác xử lý đơn hàng</span>
                             <span class="badge"
-                                  th:classappend="${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))"
+                                  th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))"
                                   th:text="${order.status}">
                             </span>
+                        </div>
+
+                        <!-- 0. KHI ĐƠN ĐANG CHỜ XÁC NHẬN (PENDING_CONFIRMATION) -->
+                        <div th:if="${order.status == 'PENDING_CONFIRMATION'}">
+                            <p style="font-size: 12.5px; color: #475569; margin-top: 0; line-height: 1.5;">
+                                Đơn hàng mới đặt đang chờ xác nhận. Sau khi xác nhận, khách hàng sẽ không thể tự hủy đơn:
+                            </p>
+                            <div class="action-button-group">
+                                <form th:action="@{/admin/orders/update-status/{id}(id=${order.orderID})}" method="post" style="margin: 0;">
+                                    <input type="hidden" name="currentFilter" value="DETAIL">
+                                    <input type="hidden" name="status" value="PENDING">
+                                    <input type="hidden" name="note" value="Admin đã xác nhận đơn hàng và chuyển sang bộ phận kho chuẩn bị hàng.">
+                                    <button type="submit" class="btn-action-primary">
+                                        <span>✅</span> Xác nhận đơn hàng
+                                    </button>
+                                </form>
+                                <form th:action="@{/admin/orders/update-status/{id}(id=${order.orderID})}" method="post" style="margin: 0;"
+                                      onsubmit="return confirmCancelOrder(this);">
+                                    <input type="hidden" name="currentFilter" value="DETAIL">
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <input type="hidden" name="note" value="Admin hủy đơn hàng ở bước chờ xác nhận">
+                                    <button type="submit" class="btn-action-danger">
+                                        <span>✕</span> Hủy đơn hàng (Tự động hoàn kho)
+                                    </button>
+                                </form>
+                            </div>
                         </div>
 
                         <!-- 1. KHI ĐƠN ĐANG CHỜ XỬ LÝ (PENDING) -->
@@ -549,6 +576,26 @@
                                 </strong>
                                 <span>Toàn bộ sản phẩm đã được tự động hoàn lại tồn kho. Đơn hàng không thể chỉnh sửa thêm.</span>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- THẺ 1B: PHÂN CÔNG NHÂN VIÊN XỬ LÝ -->
+                    <div class="detail-card">
+                        <div class="detail-card-title">
+                            <span>👥 Nhân viên phụ trách</span>
+                        </div>
+                        <form th:action="@{/admin/orders/{id}/assign(id=${order.orderID})}" method="post" style="display: flex; gap: 8px; align-items: center;">
+                            <input type="hidden" name="redirectTo" value="DETAIL">
+                            <select name="staffId" style="flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                                <option value="">-- Chưa phân công --</option>
+                                <option th:each="s : ${staffList}" th:value="${s.userID}"
+                                        th:text="${s.fullName != null and s.fullName != '' ? s.fullName : s.username} + ' (' + ${s.role} + ')'"
+                                        th:selected="${order.assignedStaff != null and order.assignedStaff.userID == s.userID}"></option>
+                            </select>
+                            <button type="submit" class="btn" style="padding: 7px 12px; font-size: 12.5px;">Lưu</button>
+                        </form>
+                        <div th:if="${order.createdByStaff != null}" style="margin-top: 8px; font-size: 12px; color: #7c3aed; font-weight: 600;">
+                            🤝 Đơn hàng được đặt hộ bởi: <span th:text="${order.createdByStaff}">staff</span>
                         </div>
                     </div>
 

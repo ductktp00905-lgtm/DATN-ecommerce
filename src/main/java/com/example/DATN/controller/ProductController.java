@@ -7,6 +7,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication; // SỬA
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -55,11 +56,16 @@ public class ProductController {
                         @RequestParam(required = false) Integer categoryId,
                         @RequestParam(required = false) BigDecimal minPrice,
                         @RequestParam(required = false) BigDecimal maxPrice,
+                        @RequestParam(defaultValue = "1") int page,
+                        @RequestParam(defaultValue = "12") int size,
                         Model model) {
 
-        List<Product> products = productService.filter(keyword, categoryId, minPrice, maxPrice);
+        List<Product> allProducts = productService.filter(keyword, categoryId, minPrice, maxPrice);
+        PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(allProducts, page, size);
+        List<Product> products = pageResult.content();
 
         model.addAttribute("products", products);
+        model.addAttribute("pageResult", pageResult);
         model.addAttribute("categories", categoryService.getAll());
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedCategoryId", categoryId);

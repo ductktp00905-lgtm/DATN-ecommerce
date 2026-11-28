@@ -49,4 +49,11 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt DESC")
     private List<OrderStatusHistory> histories = new java.util.ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "AssignedStaffID")
+    private User assignedStaff;
+
+    @Column(name = "created_by_staff", length = 100)
+    private String createdByStaff;
 }

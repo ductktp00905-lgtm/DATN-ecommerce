@@ -12,6 +12,7 @@ package com.example.DATN.controller.admin;
 import com.example.DATN.entity.Product;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.service.CategoryService;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
@@ -37,6 +38,9 @@ public class AdminInventoryController {
     public String inventory(@RequestParam(required = false) Integer categoryId,
                             @RequestParam(defaultValue = "all") String status,
                             @RequestParam(defaultValue = "5") Integer threshold,
+                            @RequestParam(required = false) String keyword,
+                            @RequestParam(defaultValue = "1") int page,
+                            @RequestParam(defaultValue = "10") int size,
                             Model model) {
 
         // Số liệu tổng quan (trên toàn bộ sản phẩm)
@@ -48,24 +52,32 @@ public class AdminInventoryController {
                 .map(p -> p.getPrice().multiply(BigDecimal.valueOf(p.getStock())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Bảng tồn kho (lọc theo loại + trạng thái)
-        List<Product> products = productRepository.findForInventory(categoryId).stream()
+        // Bảng tồn kho (lọc theo loại + trạng thái + từ khóa)
+        String kw = keyword != null ? keyword.trim().toLowerCase() : "";
+        List<Product> filtered = productRepository.findForInventory(categoryId).stream()
                 .filter(p -> "out".equals(status) ? p.getStock() <= 0
                         : "low".equals(status) ? (p.getStock() > 0 && p.getStock() <= threshold)
                         : true)
+                .filter(p -> kw.isEmpty()
+                        || String.valueOf(p.getProductID()).equals(kw)
+                        || (p.getName() != null && p.getName().toLowerCase().contains(kw)))
                 .toList();
+
+        PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(filtered, page, size);
 
         model.addAttribute("productCount", all.size());
         model.addAttribute("outCount", outCount);
         model.addAttribute("lowCount", lowCount);
         model.addAttribute("totalUnits", totalUnits);
         model.addAttribute("totalValue", totalValue);
-        model.addAttribute("products", products);
+        model.addAttribute("products", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
         model.addAttribute("bestSellers", productRepository.findBestSellerStock(PageRequest.of(0, 10)));
         model.addAttribute("categories", categoryService.getAll());
         model.addAttribute("categoryId", categoryId);
         model.addAttribute("status", status);
         model.addAttribute("threshold", threshold);
+        model.addAttribute("keyword", keyword != null ? keyword : "");
         return "admin/inventory";
     }
 }

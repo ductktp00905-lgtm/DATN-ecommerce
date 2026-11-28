@@ -65,6 +65,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
          + "SUM(od.quantity), SUM(od.price * od.quantity)) "
          + "FROM OrderDetail od JOIN od.product p "
          + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
          + "AND od.order.orderDate >= :from AND od.order.orderDate < :to "
          + "GROUP BY p.category.categoryName "
          + "ORDER BY SUM(od.price * od.quantity) DESC")
@@ -95,7 +96,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     @Query("SELECT new com.example.DATN.dto.CategoryRevenueDTO(p.category.categoryName, "
          + "SUM(od.quantity), SUM(od.price * od.quantity)) "
          + "FROM OrderDetail od JOIN od.product p "
-         + "WHERE od.order.status != 'CANCELLED' "
+         + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
          + "GROUP BY p.category.categoryName "
          + "ORDER BY SUM(od.price * od.quantity) DESC")
     List<CategoryRevenueDTO> findActiveRevenueByCategory();

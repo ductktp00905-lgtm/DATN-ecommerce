@@ -50,6 +50,8 @@
             <!-- BỘ LỌC TỒN KHO -->
             <section class="panel" style="padding: 14px 18px; margin-bottom: 20px;">
                 <form method="get" th:action="@{/admin/inventory}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm tên SP hoặc #ID..."
+                           style="width: 190px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
                     <label style="margin: 0; font-size: 13px; font-weight: 600;">Danh mục:</label>
                     <select name="categoryId" style="width: 160px; padding: 6px 10px;">
                         <option value="">-- Mọi danh mục --</option>
@@ -98,6 +100,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </section>
 
             <!-- BẢNG CHI TIẾT TỒN KHO -->
@@ -138,6 +141,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </section>
         </main>
     </div>

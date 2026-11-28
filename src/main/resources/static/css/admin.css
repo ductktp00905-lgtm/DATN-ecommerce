@@ -142,9 +142,60 @@ tbody tr:hover { background: #FAFAFB; }
 /* ---- Nhãn trạng thái ---- */
 .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--hover); color: var(--text); }
 .badge-pending { background: #FFEDD5; color: #B45309; }
+.badge-confirm { background: #FEF3C7; color: #92400E; }
 .badge-shipping { background: #DBEAFE; color: #1D4ED8; }
 .badge-completed { background: #DCFCE7; color: #15803D; }
 .badge-cancelled { background: #FEE2E2; color: #B91C1C; }
+
+/* Pagination */
+.fh-pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 13px;
+    color: #475569;
+}
+.fh-pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.fh-page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.fh-page-btn:hover:not(:disabled) {
+    border-color: var(--accent, #D70018);
+    color: var(--accent, #D70018);
+}
+.fh-page-btn.active {
+    background: var(--accent, #D70018);
+    border-color: var(--accent, #D70018);
+    color: #ffffff;
+}
+.fh-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.fh-page-ellipsis {
+    padding: 0 4px;
+    color: #94a3b8;
+}
 
 /* ---- Nút / form ---- */
 button, .btn {

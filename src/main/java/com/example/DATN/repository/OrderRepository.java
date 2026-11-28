@@ -13,14 +13,17 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     List<Order> findByUser_UserIDOrderByOrderDateDesc(Integer userId);
 
     @Query("SELECT o FROM Order o ORDER BY " +
-           "CASE WHEN o.status = 'PENDING' THEN 1 " +
-           "     WHEN o.status = 'SHIPPING' THEN 2 " +
-           "     WHEN o.status = 'COMPLETED' THEN 3 " +
-           "     ELSE 4 END ASC, " +
+           "CASE WHEN o.status = 'PENDING_CONFIRMATION' THEN 1 " +
+           "     WHEN o.status = 'PENDING' THEN 2 " +
+           "     WHEN o.status = 'SHIPPING' THEN 3 " +
+           "     WHEN o.status = 'COMPLETED' THEN 4 " +
+           "     ELSE 5 END ASC, " +
            "o.orderDate DESC")
     List<Order> findAllPrioritized();
 
     List<Order> findByStatusOrderByOrderDateDesc(String status);
 
     long countByStatus(String status);
+
+    long countByAssignedStaff_UserIDAndStatusIn(Integer staffId, List<String> statuses);
 }

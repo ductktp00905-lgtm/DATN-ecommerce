@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pagination(pageResult)" th:if="${pageResult != null and pageResult.totalItems > 0}" class="fh-pagination-wrap">
+    <div class="fh-pagination-info">
+        Hiển thị <strong th:text="${pageResult.startItem()}">1</strong>–<strong th:text="${pageResult.endItem()}">10</strong>
+        trong tổng số <strong th:text="${pageResult.totalItems}">0</strong> mục
+        (Trang <strong th:text="${pageResult.currentPage}">1</strong>/<strong th:text="${pageResult.totalPages}">1</strong>)
+    </div>
+
+    <div class="fh-pagination-pages" th:if="${pageResult.totalPages > 1}">
+        <button type="button" class="fh-page-btn"
+                th:disabled="${!pageResult.hasPrevious()}"
+                th:data-page="${pageResult.currentPage - 1}"
+                onclick="fhGoToPage(this.dataset.page)">&laquo; Trước</button>
+
+        <th:block th:each="p : ${#numbers.sequence(1, pageResult.totalPages)}">
+            <button type="button" class="fh-page-btn"
+                    th:if="${p == 1 or p == pageResult.totalPages or (p >= pageResult.currentPage - 2 and p <= pageResult.currentPage + 2)}"
+                    th:classappend="${p == pageResult.currentPage} ? 'active' : ''"
+                    th:text="${p}"
+                    th:data-page="${p}"
+                    onclick="fhGoToPage(this.dataset.page)">1</button>
+            <span class="fh-page-ellipsis"
+                  th:if="${(p == 2 and pageResult.currentPage > 4) or (p == pageResult.totalPages - 1 and pageResult.currentPage < pageResult.totalPages - 3)}">...</span>
+        </th:block>
+
+        <button type="button" class="fh-page-btn"
+                th:disabled="${!pageResult.hasNext()}"
+                th:data-page="${pageResult.currentPage + 1}"
+                onclick="fhGoToPage(this.dataset.page)">Sau &raquo;</button>
+    </div>
+
+    <script>
+        function fhGoToPage(page) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('page', page);
+            window.location.href = url.toString();
+        }
+    </script>
+</div>
+</body>
+</html>

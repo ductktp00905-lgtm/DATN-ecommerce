@@ -507,6 +507,9 @@
                         <small>đơn</small>
                     </div>
                     <div class="kpi-bottom">
+                        <span class="kpi-pill kpi-pill-warn" th:if="${pendingConfirmationOrders > 0}">
+                            <span th:text="${pendingConfirmationOrders}">0</span> chờ xác nhận
+                        </span>
                         <span class="kpi-pill kpi-pill-warn" th:if="${pendingOrders > 0}">
                             <span th:text="${pendingOrders}">0</span> chờ xử lý
                         </span>
@@ -779,8 +782,8 @@
                                 </td>
                                 <td>
                                     <span class="badge"
-                                          th:classappend="${o.status == 'PENDING'} ? 'badge-pending' : (${o.status == 'SHIPPING'} ? 'badge-shipping' : (${o.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))"
-                                          th:text="${o.status == 'PENDING' ? 'Chờ xử lý' : (o.status == 'SHIPPING' ? 'Đang giao' : (o.status == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy'))}">
+                                          th:classappend="${o.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${o.status == 'PENDING'} ? 'badge-pending' : (${o.status == 'SHIPPING'} ? 'badge-shipping' : (${o.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))"
+                                          th:text="${o.status == 'PENDING_CONFIRMATION' ? 'Chờ xác nhận' : (o.status == 'PENDING' ? 'Chờ xử lý' : (o.status == 'SHIPPING' ? 'Đang giao' : (o.status == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy')))}">
                                     </span>
                                 </td>
                                 <td style="text-align: right;">

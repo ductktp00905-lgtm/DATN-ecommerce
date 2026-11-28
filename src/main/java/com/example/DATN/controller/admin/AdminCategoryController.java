@@ -4,6 +4,7 @@ import com.example.DATN.entity.Category;
 import com.example.DATN.repository.CategoryRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.service.CategoryService;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,8 +25,12 @@ public class AdminCategoryController {
     private CategoryRepository categoryRepository;
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("categories", categoryService.getAll());
+    public String list(@RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size,
+                       Model model) {
+        PaginationUtil.PageResult<Category> pageResult = PaginationUtil.paginate(categoryService.getAll(), page, size);
+        model.addAttribute("categories", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
         return "admin/category-manage";
     }
 

@@ -364,6 +364,12 @@
                         <span>Tất cả</span>
                         <span class="tab-badge" th:text="${allCount}">0</span>
                     </a>
+                    <a th:href="@{/orders/history(status='PENDING_CONFIRMATION', keyword=${keyword}, scope=${scope})}"
+                       class="shopee-tab-item"
+                       th:classappend="${currentStatus == 'PENDING_CONFIRMATION'} ? 'active' : ''">
+                        <span>🔔 Chờ xác nhận</span>
+                        <span class="tab-badge" th:text="${pendingConfirmationCount}">0</span>
+                    </a>
                     <a th:href="@{/orders/history(status='PENDING', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'PENDING'} ? 'active' : ''">
@@ -447,8 +453,9 @@
                         <div class="shopee-header-right">
                             <!-- Trạng thái đơn -->
                             <span class="badge"
-                                  th:classappend="${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))">
+                                  th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))">
                                 <th:block th:switch="${order.status}">
+                                    <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
                                     <span th:case="'PENDING'">⏳ Chờ xử lý</span>
                                     <span th:case="'SHIPPING'">🚚 Đang vận chuyển</span>
                                     <span th:case="'COMPLETED'">✅ Hoàn thành</span>
@@ -513,6 +520,16 @@
                         </div>
 
                         <div class="shopee-footer-actions">
+                            <!-- Nút Hủy đơn hàng: CHỈ hiển thị khi đơn đang ở trạng thái Chờ xác nhận -->
+                            <form th:if="${order.status == 'PENDING_CONFIRMATION'}"
+                                  th:action="@{/orders/{id}/cancel(id=${order.orderID})}" method="post" style="margin: 0;"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng #' + [[${order.orderID}]] + '?');">
+                                <button type="submit"
+                                        style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                                    ✕ Hủy đơn hàng
+                                </button>
+                            </form>
+
                             <!-- Nút Xem chi tiết hóa đơn (Chuẩn Shopee) -->
                             <a th:href="@{/orders/{id}(id=${order.orderID})}" class="btn-view-invoice">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -539,6 +556,7 @@
                     </div>
 
                 </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </div>
 
         </div>

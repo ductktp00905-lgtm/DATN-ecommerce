@@ -356,10 +356,11 @@
                         </div>
                         <div>
                             <span class="badge"
-                                  th:classappend="${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))"
+                                  th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))"
                                   style="font-size: 13px; padding: 6px 14px;">
                                 <th:block th:switch="${order.status}">
-                                    <span th:case="'PENDING'">⏳ Chờ xác nhận &amp; xử lý</span>
+                                    <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
+                                    <span th:case="'PENDING'">⏳ Đã xác nhận &amp; Chuẩn bị hàng</span>
                                     <span th:case="'SHIPPING'">🚚 Đang giao hàng</span>
                                     <span th:case="'COMPLETED'">✅ Đã giao thành công</span>
                                     <span th:case="'CANCELLED'">❌ Đơn hàng đã hủy</span>
@@ -371,13 +372,14 @@
 
                     <!-- Stepper Timeline -->
                     <div class="stepper-timeline" th:if="${order.status != 'CANCELLED'}">
-                        <!-- Bước 1: Đặt hàng -->
-                        <div class="stepper-step completed">
+                        <!-- Bước 1: Đặt hàng (Chờ xác nhận) -->
+                        <div class="stepper-step"
+                             th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'active' : 'completed'">
                             <div class="stepper-icon-circle">📝</div>
-                            <div class="stepper-label">Đã đặt hàng</div>
+                            <div class="stepper-label">Chờ xác nhận</div>
                         </div>
 
-                        <!-- Bước 2: Đang xử lý -->
+                        <!-- Bước 2: Đã xác nhận / Đang chuẩn bị -->
                         <div class="stepper-step" 
                              th:classappend="${order.status == 'PENDING'} ? 'active' : (${order.status == 'SHIPPING' or order.status == 'COMPLETED'} ? 'completed' : '')">
                             <div class="stepper-icon-circle">📦</div>
@@ -397,6 +399,24 @@
                             <div class="stepper-icon-circle">⭐</div>
                             <div class="stepper-label">Đã nhận hàng</div>
                         </div>
+                    </div>
+
+                    <!-- Nút hủy đơn cho khách khi đơn đang Chờ xác nhận -->
+                    <div th:if="${order.status == 'PENDING_CONFIRMATION'}" style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e5e7eb; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <span style="font-size: 13px; color: #6b7280;">Đơn hàng đang chờ cửa hàng xác nhận. Bạn có thể hủy đơn ngay lúc này.</span>
+                        <form th:action="@{/orders/{id}/cancel(id=${order.orderID})}" method="post" style="display: flex; gap: 8px; align-items: center; margin: 0;"
+                              onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                            <input type="hidden" name="redirectTo" value="detail">
+                            <input type="text" name="reason" placeholder="Lý do hủy (không bắt buộc)..."
+                                   style="padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; width: 220px;">
+                            <button type="submit"
+                                    style="background: #dc2626; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                                ✕ Hủy đơn hàng
+                            </button>
+                        </form>
+                    </div>
+                    <div th:if="${order.status == 'PENDING' or order.status == 'SHIPPING'}" style="margin-top: 14px; padding: 10px 14px; background: #f8fafc; border-radius: 8px; font-size: 12.5px; color: #475569;">
+                        🔒 Đơn hàng đã được xác nhận nên khách hàng không thể tự hủy. Nếu cần hỗ trợ hủy đơn, vui lòng liên hệ quản trị viên (Hotline: <strong>1800.2097</strong>).
                     </div>
 
                     <div th:if="${order.status == 'CANCELLED'}" class="alert alert-danger" style="margin: 10px 0 0 0;">

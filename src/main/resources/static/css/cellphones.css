@@ -287,14 +287,23 @@ body {
 
 /* Big Search Bar */
 .cps-search-wrap {
-    flex: 1;
+    flex: 1 1 240px;
+    min-width: 0;
     max-width: 640px;
     position: relative;
 }
 
+.cps-search-wrap form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+}
+
 .cps-search-input {
     width: 100%;
-    padding: 10px 42px 10px 16px;
+    padding: 10px 44px 10px 16px;
     background: #FFFFFF;
     border: none;
     border-radius: var(--cps-radius);
@@ -322,12 +331,17 @@ body {
     background: transparent;
     border: none;
     color: #6B7280;
-    width: 36px;
-    height: 36px;
-    display: flex;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    flex: 0 0 auto !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    border-radius: 6px;
 }
 
 .cps-search-btn:hover {
@@ -989,8 +1003,79 @@ body {
 /* Thay cho @media viết sai trong thuộc tính style="" (trình duyệt bỏ qua, khiến nút bị ẩn vĩnh viễn) */
 @media (max-width: 991px)  { .cps-hide-md { display: none !important; } }
 
+@media (max-width: 900px) {
+    .cps-header {
+        height: auto;
+        padding: 10px 0;
+    }
+    .cps-header .container {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+    }
+    .cps-search-wrap {
+        order: 10;
+        flex: 1 0 100%;
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
 .cps-topbar .container { flex-wrap: wrap; gap: 4px 16px; }
 @media (max-width: 767px) { .cps-topbar .container > div:first-child span:nth-child(n+2) { display: none; } }
+
+/* Badge Chờ xác nhận & Pagination cho storefront */
+.badge-confirm { background: #FEF3C7; color: #92400E; }
+
+.fh-pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    font-size: 13px;
+    color: #4b5563;
+}
+.fh-pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.fh-page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.fh-page-btn:hover:not(:disabled) {
+    border-color: var(--cps-red, #D70018);
+    color: var(--cps-red, #D70018);
+}
+.fh-page-btn.active {
+    background: var(--cps-red, #D70018);
+    border-color: var(--cps-red, #D70018);
+    color: #ffffff;
+}
+.fh-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.fh-page-ellipsis {
+    padding: 0 4px;
+    color: #9ca3af;
+}
 
 /* ==========================================================================
    POPUP QUẢNG CÁO HÃNG PHONG CÁCH CELLPHONES

@@ -7,6 +7,7 @@ package com.example.DATN.repository;
 
 import com.example.DATN.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Integer> {
@@ -15,5 +16,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByEmail(String email);
     Optional<User> findByEmail(String email);
     void deleteByRoleNot(String role);
-    
+    List<User> findByRoleInAndIsActiveTrueOrderByUserIDAsc(List<String> roles);
+    List<User> findByIsActiveTrueOrderByFullNameAsc();
 }

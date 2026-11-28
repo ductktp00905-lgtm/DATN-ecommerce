@@ -11,6 +11,7 @@ import com.example.DATN.repository.WishlistRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.FileUploadService;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,8 +52,41 @@ public class AdminProductController {
     private ProductImageRepository productImageRepository;
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("products", productService.getAll());
+    public String list(@RequestParam(required = false) String keyword,
+                       @RequestParam(required = false) Integer categoryId,
+                       @RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size,
+                       Model model) {
+        List<Product> products = productService.getAll();
+
+        if (categoryId != null) {
+            products = products.stream()
+                    .filter(p -> p.getCategory() != null && categoryId.equals(p.getCategory().getCategoryID()))
+                    .toList();
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String kw = keyword.trim().toLowerCase();
+            String cleanId = kw.startsWith("#") ? kw.substring(1).trim() : kw;
+            products = products.stream().filter(p -> {
+                if (String.valueOf(p.getProductID()).equals(cleanId)) return true;
+                if (p.getName() != null && p.getName().toLowerCase().contains(kw)) return true;
+                if (p.getCategory() != null && p.getCategory().getCategoryName() != null
+                        && p.getCategory().getCategoryName().toLowerCase().contains(kw)) return true;
+                if (p.getVariants() != null) {
+                    return p.getVariants().stream().anyMatch(v ->
+                            (v.getVariantName() != null && v.getVariantName().toLowerCase().contains(kw))
+                                    || (v.getSku() != null && v.getSku().toLowerCase().contains(kw)));
+                }
+                return false;
+            }).toList();
+        }
+
+        PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(products, page, size);
+        model.addAttribute("products", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
+        model.addAttribute("categories", categoryService.getAll());
+        model.addAttribute("keyword", keyword != null ? keyword : "");
+        model.addAttribute("categoryId", categoryId);
         return "admin/product-manage";
     }
 

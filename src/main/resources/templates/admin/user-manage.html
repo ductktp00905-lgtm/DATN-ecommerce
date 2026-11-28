@@ -155,6 +155,7 @@
                                                     <label>Vai trò</label>
                                                     <select name="role">
                                                         <option value="CUSTOMER" th:selected="${u.role == 'CUSTOMER'}">CUSTOMER</option>
+                                                        <option value="STAFF" th:selected="${u.role == 'STAFF'}">STAFF (Nhân viên)</option>
                                                         <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">ADMIN</option>
                                                     </select>
                                                     <div class="row"><button type="submit">Đổi quyền</button></div>
@@ -236,6 +237,7 @@
                         <tr th:if="${#lists.isEmpty(users)}"><td colspan="6" class="empty">Không tìm thấy người dùng nào</td></tr>
                     </tbody>
                 </table>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </section>
             <p class="u-sub" style="margin-top:10px" th:text="'Hiển thị ' + ${#lists.size(users)} + ' / ' + ${totalUsers} + ' người dùng'"></p>
         </main>

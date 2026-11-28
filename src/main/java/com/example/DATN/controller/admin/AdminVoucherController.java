@@ -3,6 +3,7 @@ package com.example.DATN.controller.admin;
 import com.example.DATN.entity.Voucher;
 import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.VoucherRepository;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -22,8 +23,13 @@ public class AdminVoucherController {
     private VoucherRepository voucherRepository;
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("vouchers", voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "voucherID")));
+    public String list(@RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size,
+                       Model model) {
+        PaginationUtil.PageResult<Voucher> pageResult = PaginationUtil.paginate(
+                voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "voucherID")), page, size);
+        model.addAttribute("vouchers", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
         return "admin/voucher-manage";
     }
 

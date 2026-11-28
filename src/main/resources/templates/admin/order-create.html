@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đặt hàng hộ khách hàng — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .behalf-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .behalf-grid { grid-template-columns: 1fr; }
+        }
+        .form-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .form-card h2 {
+            margin: 0 0 14px 0;
+            font-size: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 80px 120px 36px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .item-row select, .item-row input {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .remove-row-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            border-radius: 6px;
+            height: 34px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+        .field-group { margin-bottom: 14px; }
+        .field-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        .field-group input[type="text"],
+        .field-group select,
+        .field-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('orders')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>🤝 Đặt hàng hộ khách hàng</h1>
+                    <div class="sub">Tạo đơn hàng thay mặt khách (đặt qua điện thoại, tư vấn trực tiếp hoặc tại quầy)</div>
+                </div>
+                <a class="btn btn-plain" th:href="@{/admin/orders}">&larr; Quay lại danh sách</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/admin/orders/create}" method="post" id="behalfForm">
+                <div class="behalf-grid">
+                    <div>
+                        <div class="form-card">
+                            <h2>1. Thông tin khách hàng &amp; Giao nhận</h2>
+                            <div class="field-group">
+                                <label>Chọn khách hàng *</label>
+                                <select name="customerId" id="customerSelect" required onchange="loadCustomerAddresses(this.value)">
+                                    <option value="">-- Chọn khách hàng --</option>
+                                    <option th:each="c : ${customers}" th:value="${c.userID}"
+                                            th:text="${(c.fullName != null and c.fullName != '' ? c.fullName : c.username) + ' (@' + c.username + (c.phone != null ? ' - ' + c.phone : '') + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="field-group" id="savedAddressBox" style="display: none;">
+                                <label>Địa chỉ đã lưu của khách</label>
+                                <select id="savedAddressSelect" onchange="applySavedAddress(this.value)">
+                                    <option value="">-- Chọn địa chỉ có sẵn --</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label>Địa chỉ giao hàng chi tiết *</label>
+                                <input type="text" name="shippingAddress" id="shippingAddressInput" required
+                                       placeholder="Họ tên người nhận - SĐT - Địa chỉ giao hàng...">
+                            </div>
+                            <div class="field-group">
+                                <label>Ghi chú đơn hàng</label>
+                                <input type="text" name="orderNote" placeholder="Ví dụ: Khách đặt qua hotline, giao giờ hành chính...">
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <h2 style="margin: 0; border: none; padding: 0;">2. Chọn sản phẩm</h2>
+                                <button type="button" class="btn btn-plain" onclick="addItemRow()" style="font-size: 12.5px; padding: 6px 12px;">
+                                    + Thêm sản phẩm
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 2fr 1.4fr 80px 120px 36px; gap: 8px; font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 6px;">
+                                <span>Sản phẩm</span>
+                                <span>Biến thể</span>
+                                <span>SL</span>
+                                <span>Thành tiền</span>
+                                <span></span>
+                            </div>
+                            <div id="itemsContainer"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="form-card">
+                            <h2>3. Thanh toán &amp; Trạng thái</h2>
+                            <div class="field-group">
+                                <label>Phương thức thanh toán</label>
+                                <select name="paymentMethod">
+                                    <option value="CASH">Tiền mặt (COD / Tại quầy)</option>
+                                    <option value="BANK_TRANSFER">Chuyển khoản ngân hàng</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                    <input type="checkbox" name="markPaid" value="true">
+                                    <span>Khách đã thanh toán ngay (ghi nhận Đã thanh toán)</span>
+                                </label>
+                            </div>
+                            <div class="field-group">
+                                <label>Trạng thái khởi tạo</label>
+                                <select name="initialStatus">
+                                    <option value="PENDING">Đã xác nhận &amp; Chờ xử lý (khuyên dùng)</option>
+                                    <option value="PENDING_CONFIRMATION">Chờ xác nhận</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label>Mã giảm giá (Voucher)</label>
+                                <input type="text" name="voucherCode" placeholder="Nhập mã nếu có (VD: GIAM10)">
+                            </div>
+
+                            <div style="border-top: 1px dashed #cbd5e1; padding-top: 12px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 700; color: #334155;">Tạm tính:</span>
+                                <strong id="grandTotal" style="font-size: 20px; color: #dc2626;">0 ₫</strong>
+                            </div>
+
+                            <button type="submit" class="btn" style="width: 100%; margin-top: 16px; padding: 11px; font-size: 14px; font-weight: 700;">
+                                ✅ Tạo đơn hàng hộ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<!-- Dữ liệu sản phẩm & biến thể cho JS -->
+<script th:inline="javascript">
+    const PRODUCTS_DATA = [
+        /*[# th:each="p : ${products}"]*/
+        {
+            id: /*[[${p.productID}]]*/ 0,
+            name: /*[[${p.name}]]*/ '',
+            price: /*[[${p.price}]]*/ 0,
+            stock: /*[[${p.stock}]]*/ 0,
+            variants: [
+                /*[# th:each="v : ${p.variants}"]*/
+                {
+                    id: /*[[${v.variantID}]]*/ 0,
+                    name: /*[[${v.variantName}]]*/ '',
+                    price: /*[[${v.price}]]*/ 0,
+                    stock: /*[[${v.stock}]]*/ 0
+                },
+                /*[/]*/
+            ]
+        },
+        /*[/]*/
+    ];
+
+    function formatVnd(num) {
+        return Math.round(num || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function addItemRow() {
+        const container = document.getElementById('itemsContainer');
+        const row = document.createElement('div');
+        row.className = 'item-row';
+
+        let prodOptions = '<option value="">-- Chọn sản phẩm --</option>';
+        PRODUCTS_DATA.forEach(p => {
+            prodOptions += `<option value="${p.id}">${p.name} (Tồn: ${p.stock})</option>`;
+        });
+
+        row.innerHTML = `
+            <select name="productIds" required onchange="onProductChange(this)">${prodOptions}</select>
+            <select name="variantIds" onchange="recalcTotals()"><option value="">-- Mặc định --</option></select>
+            <input type="number" name="quantities" value="1" min="1" required oninput="recalcTotals()">
+            <div class="row-subtotal" style="font-weight: 700; text-align: right; color: #0f172a;">0 ₫</div>
+            <button type="button" class="remove-row-btn" onclick="removeItemRow(this)">✕</button>
+        `;
+        container.appendChild(row);
+    }
+
+    function removeItemRow(btn) {
+        const rows = document.querySelectorAll('#itemsContainer .item-row');
+        if (rows.length <= 1) return;
+        btn.closest('.item-row').remove();
+        recalcTotals();
+    }
+
+    function onProductChange(selectEl) {
+        const row = selectEl.closest('.item-row');
+        const varSelect = row.querySelector('select[name="variantIds"]');
+        const pid = Number(selectEl.value);
+        const prod = PRODUCTS_DATA.find(p => p.id === pid);
+
+        varSelect.innerHTML = '';
+        if (prod && prod.variants && prod.variants.length > 0) {
+            prod.variants.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.id;
+                opt.textContent = `${v.name} (${formatVnd(v.price)} - Tồn: ${v.stock})`;
+                varSelect.appendChild(opt);
+            });
+        } else {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '-- Mặc định --';
+            varSelect.appendChild(opt);
+        }
+        recalcTotals();
+    }
+
+    function recalcTotals() {
+        let total = 0;
+        document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+            const pid = Number(row.querySelector('select[name="productIds"]').value);
+            const vidVal = row.querySelector('select[name="variantIds"]').value;
+            const qty = Math.max(0, Number(row.querySelector('input[name="quantities"]').value || 0));
+            const prod = PRODUCTS_DATA.find(p => p.id === pid);
+            let unitPrice = 0;
+            if (prod) {
+                unitPrice = Number(prod.price || 0);
+                if (vidVal && prod.variants) {
+                    const v = prod.variants.find(x => x.id === Number(vidVal));
+                    if (v) unitPrice = Number(v.price || unitPrice);
+                }
+            }
+            const sub = unitPrice * qty;
+            row.querySelector('.row-subtotal').textContent = formatVnd(sub);
+            total += sub;
+        });
+        document.getElementById('grandTotal').textContent = formatVnd(total);
+    }
+
+    function loadCustomerAddresses(userId) {
+        const box = document.getElementById('savedAddressBox');
+        const sel = document.getElementById('savedAddressSelect');
+        if (!userId) {
+            box.style.display = 'none';
+            return;
+        }
+        fetch('/admin/orders/customer-addresses/' + userId)
+            .then(r => r.json())
+            .then(list => {
+                sel.innerHTML = '<option value="">-- Chọn địa chỉ có sẵn --</option>';
+                if (list && list.length > 0) {
+                    box.style.display = 'block';
+                    list.forEach(a => {
+                        const full = `${a.recipientName} - ${a.phone} - ${a.detailAddress}`;
+                        const opt = document.createElement('option');
+                        opt.value = full;
+                        opt.textContent = (a.isDefault ? '⭐ ' : '') + full;
+                        sel.appendChild(opt);
+                        if (a.isDefault) {
+                            document.getElementById('shippingAddressInput').value = full;
+                        }
+                    });
+                } else {
+                    box.style.display = 'none';
+                }
+            })
+            .catch(() => { box.style.display = 'none'; });
+    }
+
+    function applySavedAddress(val) {
+        if (val) {
+            document.getElementById('shippingAddressInput').value = val;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => addItemRow());
+</script>
+</body>
+</html>
