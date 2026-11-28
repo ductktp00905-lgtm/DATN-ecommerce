@@ -87,13 +87,27 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="phone">Số điện thoại</label>
+                        <label for="phone">Số điện thoại *</label>
                         <input type="text"
                                id="phone"
                                th:field="*{phone}"
+                               required
                                placeholder="VD: 0912345678">
                         <span th:if="${#fields.hasErrors('phone')}"
                               th:errors="*{phone}"
+                              class="alert alert-error"
+                              style="margin-top: 6px; padding: 6px 12px; font-size: 0.82rem;"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="shippingAddress">Địa chỉ giao hàng mặc định *</label>
+                        <input type="text"
+                               id="shippingAddress"
+                               th:field="*{shippingAddress}"
+                               required
+                               placeholder="VD: Số 125 Cầu Giấy, Phường Quan Hoa, Quận Cầu Giấy, Hà Nội">
+                        <span th:if="${#fields.hasErrors('shippingAddress')}"
+                              th:errors="*{shippingAddress}"
                               class="alert alert-error"
                               style="margin-top: 6px; padding: 6px 12px; font-size: 0.82rem;"></span>
                     </div>

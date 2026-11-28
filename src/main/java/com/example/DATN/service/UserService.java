@@ -9,6 +9,7 @@ import com.example.DATN.entity.User;
 
 public interface UserService {
     User register(String username, String rawPassword, String email, String fullName, String phone);
+    User register(String username, String rawPassword, String email, String fullName, String phone, String shippingAddress);
     boolean isUsernameTaken(String username);
     boolean isEmailTaken(String email);
 }

@@ -27,6 +27,11 @@ public class RegisterRequest {
 
     @Size(max = 100, message = "Họ tên tối đa 100 ký tự")
     private String fullName;
-    @Pattern(regexp = "^$|^(0|\\+84)\\d{9}$", message = "Số điện thoại không hợp lệ (VD: 0912345678)")
+    @NotBlank(message = "Số điện thoại không được để trống")
+    @Pattern(regexp = "^(0|\\+84)\\d{9}$", message = "Số điện thoại không hợp lệ (VD: 0912345678)")
     private String phone;
+
+    @NotBlank(message = "Vui lòng nhập ít nhất 1 địa chỉ giao hàng")
+    @Size(max = 300, message = "Địa chỉ giao hàng tối đa 300 ký tự")
+    private String shippingAddress;
 }

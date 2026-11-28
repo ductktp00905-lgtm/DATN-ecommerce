@@ -145,6 +145,13 @@ public class OrderController {
             return "redirect:/cart";
         }
         User user = getCurrentUser(authentication);
+        if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
+            model.addAttribute("errorMessage", "Vui lòng thêm và chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn");
+            model.addAttribute("cart", cart);
+            model.addAttribute("voucherCode", voucherCode);
+            populateAddresses(user, model);
+            return "order/checkout";
+        }
         if (!"CASH".equals(paymentMethod) && !"VNPAY".equals(paymentMethod)) {
             model.addAttribute("errorMessage", "Phương thức thanh toán không hợp lệ");
             model.addAttribute("cart", cart);

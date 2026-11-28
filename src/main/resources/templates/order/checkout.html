@@ -528,7 +528,7 @@
 
                         <!-- INPUT ẨN LƯU ĐỊA CHỈ ĐẦY ĐỦ GỬI LÊN SERVER -->
                         <input type="hidden" id="shippingAddressInput" name="shippingAddress"
-                               th:value="${selectedAddress != null} ? ${selectedAddress.fullDisplay} : (${currentUser != null and currentUser.fullName != null} ? ${currentUser.fullName} + ' (' + ${currentUser.phone} + ')' : '')"
+                               th:value="${selectedAddress != null} ? ${selectedAddress.fullDisplay} : ''"
                                required>
 
                         <!-- TÙY CHỌN ĐẶT HÀNG HỘ KHÁCH HÀNG KHÁC -->
@@ -938,6 +938,22 @@
             const box = document.getElementById('behalfFieldsBox');
             if (box) box.style.display = checked ? 'block' : 'none';
         }
+
+        // Bắt buộc phải có địa chỉ giao hàng trước khi submit đặt đơn
+        (function () {
+            const form = document.querySelector('form[action*="/orders/checkout"]');
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                const addrInput = document.getElementById('shippingAddressInput');
+                if (!addrInput || !addrInput.value || !addrInput.value.trim()) {
+                    e.preventDefault();
+                    alert('Vui lòng thêm hoặc chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn!');
+                    if (typeof openAddressModal === 'function') {
+                        openAddressModal();
+                    }
+                }
+            });
+        })();
 
         function lookupBehalfCustomer() {
             const input = document.getElementById('behalfCustomerIdentifier');

@@ -42,7 +42,8 @@ public class AuthController {
 
         try {
             userService.register(request.getUsername(), request.getPassword(),
-                    request.getEmail(), request.getFullName(), request.getPhone());
+                    request.getEmail(), request.getFullName(), request.getPhone(),
+                    request.getShippingAddress());
         } catch (IllegalStateException e) {
             model.addAttribute("errorMessage", e.getMessage());
             return "auth/register";
