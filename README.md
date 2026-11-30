@@ -37,3 +37,10 @@ To prevent this, the project POM contains empty overrides for these elements.
 If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
 
 
+
+## ✨ Các tính năng nổi bật (Core Features)
+- **Duyệt & Tìm kiếm sản phẩm**: Bộ lọc đa tiêu chí (danh mục, khoảng giá, từ khóa), tự động cuộn mượt đến danh mục sản phẩm (UX chuẩn CellphoneS).
+- **Giỏ hàng & Đặt hàng**: Quản lý giỏ hàng thông minh, áp dụng mã giảm giá Voucher.
+- **Thanh toán đa phương thức**: Hỗ trợ COD (tiền mặt khi nhận hàng), VNPay QR / ATM / Quốc tế, và Ví MoMo.
+- **Tra cứu đơn hàng chuẩn Shopee**: Theo dõi hành trình đơn theo tab trạng thái, xem chi tiết hóa đơn điện tử và in phiếu mua hàng trực tiếp.
+- **Quản trị hệ thống (Admin Portal)**: Báo cáo doanh thu trực quan, quản lý đơn hàng, danh mục, sản phẩm và phân quyền người dùng.
