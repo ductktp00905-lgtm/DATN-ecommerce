@@ -1,4 +1,4 @@
-package com.example.DATN.service;
+﻿package com.example.DATN.service;
 
 import com.example.DATN.entity.Order;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,7 +32,7 @@ public class VnPayService {
 
     public String createPaymentUrl(Order order, String ipAddress) {
         if (ipAddress == null || ipAddress.contains(":")) {
-            ipAddress = "127.0.0.1"; // localhost IPv6 sẽ bị VNPay từ chối
+            ipAddress = "127.0.0.1"; // localhost IPv6 sáº½ bá»‹ VNPay tá»« chá»‘i
         }
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
@@ -57,7 +57,7 @@ public class VnPayService {
         return payUrl + "?" + data + "&vnp_SecureHash=" + secureHash;
     }
 
-    /** Kiểm tra chữ ký VNPay trả về trên return URL */
+    /** Kiá»ƒm tra chá»¯ kĂ½ VNPay tráº£ vá» trĂªn return URL */
     public boolean verify(Map<String, String> params) {
         String received = params.get("vnp_SecureHash");
         if (received == null) {
@@ -99,7 +99,7 @@ public class VnPayService {
             }
             return sb.toString();
         } catch (Exception e) {
-            throw new IllegalStateException("Lỗi tạo chữ ký VNPay", e);
+            throw new IllegalStateException("Lá»—i táº¡o chá»¯ kĂ½ VNPay", e);
         }
     }
 }
