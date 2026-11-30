@@ -1,4 +1,4 @@
-package com.example.DATN.entity;
+﻿package com.example.DATN.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -8,6 +8,10 @@ import java.time.LocalDateTime;
 @Table(name = "user_addresses")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể lưu trữ danh bạ địa chỉ giao hàng của người dùng.
+ * @author Tuấn Anh
+ */
 public class UserAddress {
 
     @Id
@@ -29,7 +33,7 @@ public class UserAddress {
     private String detailAddress;
 
     @Column(name = "address_label", length = 50, columnDefinition = "NVARCHAR(50)")
-    private String addressLabel = "Nhà riêng";
+    private String addressLabel = "NhĂ  riĂªng";
 
     @Column(name = "is_default", nullable = false)
     private Boolean isDefault = false;
@@ -38,9 +42,10 @@ public class UserAddress {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     /**
-     * Định dạng địa chỉ đầy đủ bao gồm thông tin liên hệ và vị trí.
+     * Äá»‹nh dáº¡ng Ä‘á»‹a chá»‰ Ä‘áº§y Ä‘á»§ bao gá»“m thĂ´ng tin liĂªn há»‡ vĂ  vá»‹ trĂ­.
      */
     public String getFullDisplay() {
         return recipientName + " (" + phone + ") - " + detailAddress;
     }
 }
+
