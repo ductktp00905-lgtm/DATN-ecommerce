@@ -1,4 +1,4 @@
-package com.example.DATN.config;
+﻿package com.example.DATN.config;
 
 import com.example.DATN.security.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +21,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 @Configuration
 @EnableWebSecurity
+/**
+ * Cấu hình bảo mật Spring Security, phân quyền URL và mã hóa mật khẩu BCrypt.
+ * @author Tuấn Anh
+ */
 public class SecurityConfig {
 
     @Autowired
