@@ -1,4 +1,4 @@
-package com.example.DATN.entity;
+﻿package com.example.DATN.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,6 +10,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Table(name = "Vouchers")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể mã giảm giá và voucher khuyến mãi mua sắm.
+ * @author Tuấn Anh
+ */
 public class Voucher {
 
     @Id
@@ -20,7 +24,7 @@ public class Voucher {
     private String code;
 
     @Column(nullable = false, length = 20)
-    private String discountType; // PERCENT hoặc AMOUNT
+    private String discountType; // PERCENT hoáº·c AMOUNT
 
     @Column(nullable = false, precision = 18, scale = 2)
     private BigDecimal discountValue;
@@ -29,7 +33,7 @@ public class Voucher {
     private BigDecimal minOrderAmount = BigDecimal.ZERO;
 
     @Column(precision = 18, scale = 2)
-    private BigDecimal maxDiscount; // trần giảm khi dùng PERCENT, null = không giới hạn
+    private BigDecimal maxDiscount; // tráº§n giáº£m khi dĂ¹ng PERCENT, null = khĂ´ng giá»›i háº¡n
 
     @Column(nullable = false)
     private Integer quantity;
