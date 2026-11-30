@@ -96,3 +96,27 @@ Add-Content "README.md" @"
 ## 💳 Tích hợp cổng thanh toán trực tuyến
 - **VNPay Sandbox**: Tích hợp thanh toán bảo mật với mã hóa SHA-512, tự động xác thực chữ ký số np_SecureHash khi nhận IPN/Return callback.
 - **MoMo Sandbox**: Tích hợp luồng tạo mã QR thanh toán tức thời qua HMAC-SHA256 signature.
+
+## 📁 Cấu trúc thư mục dự án (Package Structure)
+`
+com.example.DATN
+ ├── config/          # Cấu hình Security, MVC, Bean toàn cục
+ ├── controller/      # Controller xử lý routing và view Web
+ │    └── admin/      # Quản trị viên Dashboard & CRUD
+ ├── dto/             # Data Transfer Objects & Request payload
+ ├── entity/          # JPA Entity ánh xạ bảng CSDL SQL Server
+ ├── repository/      # Spring Data JPA Repositories
+ ├── security/        # Custom UserDetails và xác thực người dùng
+ ├── service/         # Business Logic Layer & Service interfaces
+ └── util/            # Tiện ích phân trang, định dạng tiền tệ
+`
+"@ -Encoding UTF8
+Commit-Change "README.md" "docs(readme): document project folder structure and MVC architecture"
+
+# 8. README Admin Guide
+Add-Content "README.md" @"
+
+## 🛡️ Hướng dẫn phân hệ Quản trị viên (Admin Portal)
+- Đường dẫn quản trị: /admin hoặc /admin/dashboard
+- Yêu cầu quyền: Người dùng có vai trò ROLE_ADMIN
+- Chức năng: Thống kê doanh thu theo ngày/tháng, quản lý trạng thái xử lý đơn hàng (Chờ xác nhận -> Đang giao -> Đã giao -> Đã hủy), quản lý tồn kho và khuyến mãi Voucher.
