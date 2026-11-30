@@ -141,3 +141,10 @@ Add-Content "README.md" @"
 - Thành viên thực hiện:
   - **Tuấn Anh** (	uananhops) - Phụ trách phát triển UI/UX, tích hợp hóa đơn Shopee, danh mục cuộn mượt và tối ưu hóa hệ thống.
   - **Đức** (ductktp00905-lgtm) - Phụ trách phát triển tính năng cốt lõi và cơ sở dữ liệu.
+
+## 📋 Kiểm thử & Đóng gói sản phẩm (Production Readiness)
+- [x] Đã kiểm thử chức năng tự động cuộn xuống danh mục sản phẩm (#productCatalog).
+- [x] Đã kiểm thử tra cứu đơn hàng và xem chi tiết hóa đơn điện tử Shopee-style.
+- [x] Đã kiểm thử in hóa đơn thanh toán trực tiếp qua trình duyệt (window.print()).
+- [x] Đã kiểm thử xác thực thanh toán an toàn qua VNPay và MoMo Sandbox.
+- [x] Mã nguồn sạch sẽ, tuân thủ chuẩn Clean Code và kiến trúc MVC Spring Boot.
