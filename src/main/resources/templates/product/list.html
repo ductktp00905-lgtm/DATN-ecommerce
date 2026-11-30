@@ -193,7 +193,7 @@
                             </span>
                         </h2>
                         <span class="catalog-badge-count"
-                              th:text="${pageResult != null ? pageResult.totalElements + ' sản phẩm' : (#lists.size(products) + ' sản phẩm')}">
+                              th:text="${pageResult != null ? pageResult.totalItems + ' sản phẩm' : (#lists.size(products) + ' sản phẩm')}">
                         </span>
                         <a th:if="${selectedCategoryId != null or (keyword != null and keyword != '') or minPrice != null or maxPrice != null}"
                            th:href="@{/products#productCatalog}"
