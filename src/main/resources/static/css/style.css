@@ -9,8 +9,8 @@
 :root {
     color-scheme: light;
 
-    /* Font dùng chung toàn hệ thống (cửa hàng + admin) - Be Vietnam Pro chuẩn 100% tiếng Việt */
-    --font: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    /* Font dùng chung toàn hệ thống (cửa hàng + admin) */
+    --font: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 
     /* Màu thương hiệu FlareHub (đỏ) */
     --primary: #D70018;

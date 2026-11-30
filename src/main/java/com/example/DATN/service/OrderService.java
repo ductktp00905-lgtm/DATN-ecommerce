@@ -5,10 +5,6 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import java.util.List;
 
-/**
- * Interface quản lý vòng đời đơn hàng, cập nhật trạng thái thanh toán và tra cứu hóa đơn.
- * @author Tuấn Anh
- */
 public interface OrderService {
     Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode);
     Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode,
@@ -29,4 +25,3 @@ public interface OrderService {
     long countByStatus(String status);
     void markPaymentSuccess(Integer orderId, String transactionCode);
 }
-

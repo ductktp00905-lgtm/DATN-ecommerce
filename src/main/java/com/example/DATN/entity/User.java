@@ -13,10 +13,6 @@ import java.time.LocalDateTime;
 @Table(name = "Users")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
-/**
- * Thực thể ánh xạ bảng tài khoản người dùng (khách hàng, nhân viên, quản trị viên).
- * @author Tuấn Anh
- */
 public class User {
 
     @Id
@@ -57,7 +53,7 @@ public class User {
     @Column(length = 500)
     private String deletionReason;
     
-        // KhĂ³a cĂ³ thá»i háº¡n: isActive=false + lockedUntil; khĂ³a vÄ©nh viá»…n: isActive=false + lockedUntil=null
+        // Khóa có thời hạn: isActive=false + lockedUntil; khóa vĩnh viễn: isActive=false + lockedUntil=null
     private LocalDateTime lockedUntil;
 
     @Column(length = 300)
@@ -77,4 +73,3 @@ public class User {
         if (deletionRequested == null) deletionRequested = false;
     }
 }
-

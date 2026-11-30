@@ -1,17 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap');
-﻿/* ==========================================================================
-   FLAREHUB - ECOMMERCE SMART HOME THEME (CellphoneS Style)
-   Author: Tuấn Anh (tuananhops)
-   Purpose: UI/UX design, smooth catalog navigation, Shopee-style order tracking
-   ========================================================================== */
 /* ==========================================================================
    FLAREHUB CELLPHONES DESIGN SYSTEM
-   Phong cĂ¡ch bĂ¡n láº» cĂ´ng nghá»‡ chuyĂªn nghiá»‡p CellphoneS
-   MĂ u chá»§ Ä‘áº¡o: #D70018 (Äá» CellphoneS) | #B30013 | Ná»n #F4F6F8
+   Phong cách bán lẻ công nghệ chuyên nghiệp CellphoneS
+   Màu chủ đạo: #D70018 (Đỏ CellphoneS) | #B30013 | Nền #F4F6F8
    ========================================================================== */
 
 :root {
-    /* Alias: cĂ¡c biáº¿n --cps-* trá» vá» bá»™ biáº¿n gá»‘c trong style.css Ä‘á»ƒ chá»‰ cĂ²n Má»˜T nguá»“n mĂ u */
+    /* Alias: các biến --cps-* trỏ về bộ biến gốc trong style.css để chỉ còn MỘT nguồn màu */
     --cps-red: var(--primary);
     --cps-red-hover: var(--primary-hover);
     --cps-red-dark: var(--primary-active);
@@ -25,7 +19,7 @@
     --cps-border-hover: var(--border-hover);
     --cps-divider: var(--divider);
 
-    --cps-font: var(--font, 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    --cps-font: var(--font);
     --cps-text: var(--text);
     --cps-heading: var(--text-heading);
     --cps-muted: var(--text-muted);
@@ -49,13 +43,8 @@
     --cps-shadow-lg: var(--shadow-lg);
 }
 
-html, body, button, input, select, textarea {
-    font-family: var(--cps-font);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
 body {
+    font-family: var(--cps-font);
     background-color: var(--cps-bg);
     color: var(--cps-text);
 }
@@ -206,7 +195,7 @@ body {
     pointer-events: none;
 }
 
-/* Cáº§u ná»‘i hover */
+/* Cầu nối hover */
 .cps-category-menu::before {
     content: "";
     position: absolute;
@@ -216,7 +205,7 @@ body {
     height: 10px;
 }
 
-/* Hiá»ƒn thá»‹ dropdown khi hover hoáº·c khi cĂ³ class .open */
+/* Hiển thị dropdown khi hover hoặc khi có class .open */
 .cps-category-dropdown:hover .cps-category-menu,
 .cps-category-dropdown.open .cps-category-menu {
     opacity: 1;
@@ -585,7 +574,7 @@ body {
 }
 
 /* ==========================================================================
-   HOT FLASH SALE: DEAL Sá»C Má»–I NGĂ€Y
+   HOT FLASH SALE: DEAL SỐC MỖI NGÀY
    ========================================================================== */
 .cps-flashsale {
     background: linear-gradient(135deg, #DC2626 0%, #D70018 50%, #EA580C 100%);
@@ -896,7 +885,7 @@ body {
 }
 
 /* ==========================================================================
-   FOOTER (5 Cá»˜T CELLPHONES)
+   FOOTER (5 CỘT CELLPHONES)
    ========================================================================== */
 .cps-footer {
     background: #FFFFFF;
@@ -1008,10 +997,10 @@ body {
 /* ==========================================================================
    HEADER FIXES
    ========================================================================== */
-/* Wrapper khĂ´ng táº¡o há»™p riĂªng Ä‘á»ƒ .cps-header (sticky) bĂ¡m theo trang, khĂ´ng bá»‹ káº¹t trong wrapper */
+/* Wrapper không tạo hộp riêng để .cps-header (sticky) bám theo trang, không bị kẹt trong wrapper */
 .cps-header-wrapper { display: contents; }
 
-/* Thay cho @media viáº¿t sai trong thuá»™c tĂ­nh style="" (trĂ¬nh duyá»‡t bá» qua, khiáº¿n nĂºt bá»‹ áº©n vÄ©nh viá»…n) */
+/* Thay cho @media viết sai trong thuộc tính style="" (trình duyệt bỏ qua, khiến nút bị ẩn vĩnh viễn) */
 @media (max-width: 991px)  { .cps-hide-md { display: none !important; } }
 
 @media (max-width: 900px) {
@@ -1034,7 +1023,7 @@ body {
 .cps-topbar .container { flex-wrap: wrap; gap: 4px 16px; }
 @media (max-width: 767px) { .cps-topbar .container > div:first-child span:nth-child(n+2) { display: none; } }
 
-/* Badge Chá» xĂ¡c nháº­n & Pagination cho storefront */
+/* Badge Chờ xác nhận & Pagination cho storefront */
 .badge-confirm { background: #FEF3C7; color: #92400E; }
 
 .fh-pagination-wrap {
@@ -1089,7 +1078,7 @@ body {
 }
 
 /* ==========================================================================
-   POPUP QUáº¢NG CĂO HĂƒNG PHONG CĂCH CELLPHONES
+   POPUP QUẢNG CÁO HÃNG PHONG CÁCH CELLPHONES
    ========================================================================== */
 .cps-popup-backdrop {
     position: fixed;
@@ -1285,36 +1274,17 @@ body {
 /* ==========================================================================
    AUTO-SCROLL PRODUCT CATALOG & FLOATING CATEGORY BUTTON
    ========================================================================== */
+
 #productCatalog {
     scroll-margin-top: 85px;
-    transition: opacity 220ms ease, transform 220ms ease;
+    transition: opacity 200ms ease;
 }
 
 #productCatalog.catalog-loading {
-    opacity: 0.45;
+    opacity: 0.4;
     pointer-events: none;
-    transform: translateY(4px);
-    position: relative;
 }
 
-#productCatalog.catalog-loading::after {
-    content: '';
-    position: absolute;
-    top: 80px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 36px;
-    height: 36px;
-    border: 3.5px solid #FEE2E2;
-    border-top-color: var(--cps-red, #D70018);
-    border-radius: 50%;
-    animation: catalogSpin 0.7s linear infinite;
-    z-index: 20;
-}
-
-@keyframes catalogSpin {
-    to { transform: translateX(-50%) rotate(360deg); }
-}
 
 .catalog-section-header {
     display: flex;
@@ -1373,7 +1343,7 @@ body {
     transform: translateY(-1px);
 }
 
-/* Floating Action Button (NĂºt ná»•i khi cuá»™n xuá»‘ng dÆ°á»›i) */
+/* Floating Action Button (Nút nổi khi cuộn xuống dưới) */
 .floating-cat-btn {
     position: fixed;
     bottom: 32px;
@@ -1418,5 +1388,4 @@ body {
 .floating-cat-btn:hover svg {
     transform: translateY(-2px);
 }
-
 

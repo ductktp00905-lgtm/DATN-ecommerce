@@ -32,10 +32,6 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
-/**
- * Controller điều phối Dashboard quản trị, biểu đồ doanh thu và chỉ số vận hành cửa hàng.
- * @author Tuấn Anh
- */
 public class AdminDashboardController {
 
     @Autowired
@@ -50,13 +46,13 @@ public class AdminDashboardController {
     @Autowired
     private PaymentRepository paymentRepository;
 
-    /** /admin/overview cÅ© -> chuyá»ƒn vá» trang tá»•ng quan duy nháº¥t. */
+    /** /admin/overview cũ -> chuyển về trang tổng quan duy nhất. */
     @GetMapping("/overview")
     public String overviewRedirect() {
         return "redirect:/admin/dashboard";
     }
 
-    /** Trang tá»•ng quan: sá»‘ liá»‡u thá»‘ng kĂª & phĂ¢n tĂ­ch doanh sá»‘ toĂ n diá»‡n (há»— trá»£ lá»c theo ngĂ y). */
+    /** Trang tổng quan: số liệu thống kê & phân tích doanh số toàn diện (hỗ trợ lọc theo ngày). */
     @GetMapping("/dashboard")
     public String overview(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
@@ -92,7 +88,7 @@ public class AdminDashboardController {
                 .filter(p -> p.getOrder() != null)
                 .collect(Collectors.toMap(p -> p.getOrder().getOrderID(), p -> p, (p1, p2) -> p1));
 
-        // 1. Chá»‰ sá»‘ TĂ i chĂ­nh: Chá»‰ tĂ­nh vĂ o doanh thu khi Ä‘Æ¡n ÄĂƒ GIAO THĂ€NH CĂ”NG (COMPLETED) VĂ€ ÄĂƒ THANH TOĂN (SUCCESS/COMPLETED)
+        // 1. Chỉ số Tài chính: Chỉ tính vào doanh thu khi đơn ĐÃ GIAO THÀNH CÔNG (COMPLETED) VÀ ĐÃ THANH TOÁN (SUCCESS/COMPLETED)
         BigDecimal completedRevenue = orders.stream()
                 .filter(o -> isPaidAndCompleted(o, paymentMap))
                 .map(Order::getTotalAmount)
@@ -109,7 +105,7 @@ public class AdminDashboardController {
                 .map(Order::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 2. Chá»‰ sá»‘ ÄÆ¡n hĂ ng & Váº­n hĂ nh
+        // 2. Chỉ số Đơn hàng & Vận hành
         long totalOrders = orders.size();
         long pendingConfirmationOrders = orders.stream().filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())).count();
         long pendingOrders = orders.stream().filter(o -> "PENDING".equalsIgnoreCase(o.getStatus())).count();
@@ -126,14 +122,14 @@ public class AdminDashboardController {
                 ? completedRevenue.divide(BigDecimal.valueOf(paidCompletedOrders), 0, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-        // 3. Chá»‰ sá»‘ Kho & KhĂ¡ch hĂ ng
+        // 3. Chỉ số Kho & Khách hàng
         long totalProducts = productRepository.count();
         long totalUsers = userRepository.count();
         long lowStockCount = productRepository.findAll().stream()
                 .filter(p -> p.getStock() != null && p.getStock() <= 20)
                 .count();
 
-        // 4. Biáº¿n Ä‘á»™ng doanh thu theo ngĂ y (máº·c Ä‘á»‹nh 7 ngĂ y gáº§n nháº¥t, hoáº·c theo khoáº£ng lá»c)
+        // 4. Biến động doanh thu theo ngày (mặc định 7 ngày gần nhất, hoặc theo khoảng lọc)
         LocalDate chartEnd = (filterTo != null) ? filterTo : today;
         LocalDate chartStart = (filterFrom != null) ? filterFrom : chartEnd.minusDays(6);
         if (java.time.temporal.ChronoUnit.DAYS.between(chartStart, chartEnd) > 30) {
@@ -173,7 +169,7 @@ public class AdminDashboardController {
                     .count();
 
             String label = day.isEqual(today)
-                    ? "HĂ´m nay"
+                    ? "Hôm nay"
                     : (chartDays.size() <= 7 ? dayNames[day.getDayOfWeek().getValue() % 7] : day.format(dFmt));
             int heightPct = maxDaily.compareTo(BigDecimal.ZERO) > 0
                     ? Math.max(12, dayRev.multiply(BigDecimal.valueOf(100)).divide(maxDaily, 0, RoundingMode.HALF_UP).intValue())
@@ -183,10 +179,10 @@ public class AdminDashboardController {
         }
 
         String chartTitle = isFiltered
-                ? "Biáº¿n Ä‘á»™ng Doanh thu (" + chartStart.format(dFmt) + " - " + chartEnd.format(dFmt) + ")"
-                : "Biáº¿n Ä‘á»™ng Doanh thu 7 ngĂ y gáº§n nháº¥t";
+                ? "Biến động Doanh thu (" + chartStart.format(dFmt) + " - " + chartEnd.format(dFmt) + ")"
+                : "Biến động Doanh thu 7 ngày gần nhất";
 
-        // 5. PhĂ¢n bá»• doanh thu theo Danh má»¥c sáº£n pháº©m
+        // 5. Phân bổ doanh thu theo Danh mục sản phẩm
         List<CategoryRevenueDTO> catRevenues = productRepository.findActiveRevenueByCategory();
         BigDecimal totalCatRevenue = catRevenues.stream()
                 .map(CategoryRevenueDTO::totalRevenue)
@@ -208,10 +204,10 @@ public class AdminDashboardController {
             ));
         }
 
-        // 6. Top 5 Sáº£n pháº©m BĂ¡n cháº¡y nháº¥t
+        // 6. Top 5 Sản phẩm Bán chạy nhất
         List<DashboardBestSellerDTO> bestSellers = productRepository.findDashboardBestSellers(PageRequest.of(0, 5));
 
-        // 7. ThĂ´ng tin thanh toĂ¡n & ÄÆ¡n hĂ ng gáº§n Ä‘Ă¢y
+        // 7. Thông tin thanh toán & Đơn hàng gần đây
         long codOrdersCount = orders.stream()
                 .filter(o -> {
                     Payment p = paymentMap.get(o.getOrderID());
@@ -231,7 +227,7 @@ public class AdminDashboardController {
                 .toList();
 
         List<RecentOrderDTO> recentOrders = sortedOrders.stream().map(o -> {
-            String customerName = "KhĂ¡ch hĂ ng #" + (o.getUser() != null ? o.getUser().getUserID() : "?");
+            String customerName = "Khách hàng #" + (o.getUser() != null ? o.getUser().getUserID() : "?");
             String customerPhone = "";
             if (o.getUser() != null) {
                 if (o.getUser().getFullName() != null && !o.getUser().getFullName().isBlank()) {
@@ -243,7 +239,7 @@ public class AdminDashboardController {
             }
             Payment p = paymentMap.get(o.getOrderID());
             String payMethod = (p != null && p.getMethod() != null) ? p.getMethod() : "CASH";
-            String payStatus = (p != null && "SUCCESS".equalsIgnoreCase(p.getStatus())) ? "ÄĂƒ THANH TOĂN" : "CHá»œ THU TIá»€N";
+            String payStatus = (p != null && "SUCCESS".equalsIgnoreCase(p.getStatus())) ? "ĐÃ THANH TOÁN" : "CHỜ THU TIỀN";
 
             return new RecentOrderDTO(
                     o.getOrderID(),
@@ -257,7 +253,7 @@ public class AdminDashboardController {
             );
         }).toList();
 
-        // Äáº©y toĂ n bá»™ dá»¯ liá»‡u vĂ o Model
+        // Đẩy toàn bộ dữ liệu vào Model
         model.addAttribute("totalRevenue", completedRevenue);
         model.addAttribute("pendingRevenue", pendingRevenue);
         model.addAttribute("todayRevenue", todayRevenue);
@@ -301,4 +297,3 @@ public class AdminDashboardController {
                 || "COMPLETED".equalsIgnoreCase(payment.getStatus()));
     }
 }
-

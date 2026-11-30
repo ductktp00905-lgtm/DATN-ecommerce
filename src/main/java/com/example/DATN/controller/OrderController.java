@@ -41,10 +41,6 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/orders")
-/**
- * Controller quản lý tra cứu đơn hàng chuẩn Shopee, xem chi tiết hóa đơn và in phiếu mua hàng.
- * @author Tuấn Anh
- */
 public class OrderController {
 
     @Autowired
@@ -68,7 +64,7 @@ public class OrderController {
     private User getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalStateException("KhĂ´ng tĂ¬m tháº¥y user Ä‘ang Ä‘Äƒng nháº­p"));
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy user đang đăng nhập"));
     }
 
     private void populateAddresses(User user, Model model) {
@@ -100,7 +96,7 @@ public class OrderController {
     public String quickAddAddress(@RequestParam String recipientName,
                                   @RequestParam String phone,
                                   @RequestParam String detailAddress,
-                                  @RequestParam(defaultValue = "NhĂ  riĂªng") String addressLabel,
+                                  @RequestParam(defaultValue = "Nhà riêng") String addressLabel,
                                   @RequestParam(defaultValue = "false") boolean isDefault,
                                   Authentication authentication,
                                   RedirectAttributes ra) {
@@ -110,7 +106,7 @@ public class OrderController {
         detailAddress = detailAddress.trim();
 
         if (recipientName.isEmpty() || phone.isEmpty() || detailAddress.isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "Vui lĂ²ng nháº­p Ä‘áº§y Ä‘á»§ há» tĂªn, SÄT vĂ  Ä‘á»‹a chá»‰ chi tiáº¿t");
+            ra.addFlashAttribute("errorMessage", "Vui lòng nhập đầy đủ họ tên, SĐT và địa chỉ chi tiết");
             return "redirect:/orders/checkout";
         }
 
@@ -124,12 +120,12 @@ public class OrderController {
         addr.setRecipientName(recipientName);
         addr.setPhone(phone);
         addr.setDetailAddress(detailAddress);
-        addr.setAddressLabel(addressLabel != null && !addressLabel.isBlank() ? addressLabel.trim() : "NhĂ  riĂªng");
+        addr.setAddressLabel(addressLabel != null && !addressLabel.isBlank() ? addressLabel.trim() : "Nhà riêng");
         addr.setIsDefault(isDefault);
         addr.setCreatedAt(LocalDateTime.now());
         userAddressRepository.save(addr);
 
-        ra.addFlashAttribute("successMessage", "ÄĂ£ thĂªm Ä‘á»‹a chá»‰ giao hĂ ng má»›i");
+        ra.addFlashAttribute("successMessage", "Đã thêm địa chỉ giao hàng mới");
         return "redirect:/orders/checkout";
     }
 
@@ -150,14 +146,14 @@ public class OrderController {
         }
         User user = getCurrentUser(authentication);
         if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
-            model.addAttribute("errorMessage", "Vui lĂ²ng thĂªm vĂ  chá»n Ă­t nháº¥t 1 Ä‘á»‹a chá»‰ giao hĂ ng trÆ°á»›c khi Ä‘áº·t Ä‘Æ¡n");
+            model.addAttribute("errorMessage", "Vui lòng thêm và chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn");
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
             populateAddresses(user, model);
             return "order/checkout";
         }
         if (!"CASH".equals(paymentMethod) && !"VNPAY".equals(paymentMethod)) {
-            model.addAttribute("errorMessage", "PhÆ°Æ¡ng thá»©c thanh toĂ¡n khĂ´ng há»£p lá»‡");
+            model.addAttribute("errorMessage", "Phương thức thanh toán không hợp lệ");
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
             populateAddresses(user, model);
@@ -166,7 +162,7 @@ public class OrderController {
         try {
             String fullAddress = shippingAddress != null ? shippingAddress.trim() : "";
             if (orderNote != null && !orderNote.trim().isEmpty()) {
-                fullAddress += " (Ghi chĂº: " + orderNote.trim() + ")";
+                fullAddress += " (Ghi chú: " + orderNote.trim() + ")";
             }
 
             Order order = orderService.checkout(
@@ -192,7 +188,7 @@ public class OrderController {
         String kw = q != null ? q.trim() : "";
         if (kw.isEmpty()) {
             res.put("found", false);
-            res.put("message", "Vui lĂ²ng nháº­p username, email hoáº·c SÄT");
+            res.put("message", "Vui lòng nhập username, email hoặc SĐT");
             return res;
         }
         var opt = userRepository.findByUsername(kw)
@@ -200,13 +196,13 @@ public class OrderController {
                 .or(() -> userRepository.findByPhone(kw));
         if (opt.isEmpty()) {
             res.put("found", false);
-            res.put("message", "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n khá»›p thĂ´ng tin nĂ y");
+            res.put("message", "Không tìm thấy tài khoản khớp thông tin này");
             return res;
         }
         User target = opt.get();
         if (authentication != null && target.getUsername().equals(authentication.getName())) {
             res.put("found", false);
-            res.put("message", "ÄĂ¢y lĂ  tĂ i khoáº£n cá»§a chĂ­nh báº¡n, hĂ£y nháº­p tĂ i khoáº£n khĂ¡ch hĂ ng khĂ¡c");
+            res.put("message", "Đây là tài khoản của chính bạn, hãy nhập tài khoản khách hàng khác");
             return res;
         }
         res.put("found", true);
@@ -222,7 +218,7 @@ public class OrderController {
         Cart cart = (Cart) session.getAttribute("cart");
         if (cart == null || cart.getItems().isEmpty()) {
             result.put("valid", false);
-            result.put("message", "Giá» hĂ ng Ä‘ang trá»‘ng");
+            result.put("message", "Giỏ hàng đang trống");
             return result;
         }
         try {
@@ -230,7 +226,7 @@ public class OrderController {
             Voucher v = voucherService.validate(code, total);
             BigDecimal discount = voucherService.calculateDiscount(v, total);
             result.put("valid", true);
-            result.put("message", "Ăp dá»¥ng mĂ£ " + v.getCode() + " thĂ nh cĂ´ng");
+            result.put("message", "Áp dụng mã " + v.getCode() + " thành công");
             result.put("discount", discount);
             result.put("finalTotal", total.subtract(discount));
         } catch (IllegalStateException e) {
@@ -260,13 +256,13 @@ public class OrderController {
 
         List<Order> orders = baseOrders;
 
-        // Lá»c theo tráº¡ng thĂ¡i
+        // Lọc theo trạng thái
         if (status != null && !status.trim().isEmpty() && !"ALL".equalsIgnoreCase(status.trim())) {
             String s = status.trim().toUpperCase();
             orders = orders.stream().filter(o -> s.equalsIgnoreCase(o.getStatus())).toList();
         }
 
-        // Lá»c theo tá»« khĂ³a (MĂ£ Ä‘Æ¡n hoáº·c TĂªn sáº£n pháº©m)
+        // Lọc theo từ khóa (Mã đơn hoặc Tên sản phẩm)
         if (keyword != null && !keyword.trim().isEmpty()) {
             String kw = keyword.trim().toLowerCase();
             if (kw.startsWith("#")) {
@@ -289,7 +285,7 @@ public class OrderController {
             }).toList();
         }
 
-        // Äáº¿m sá»‘ lÆ°á»£ng theo tráº¡ng thĂ¡i cho cĂ¡c tab
+        // Đếm số lượng theo trạng thái cho các tab
         long allCount = baseOrders.size();
         long pendingConfirmationCount = baseOrders.stream().filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())).count();
         long pendingCount = baseOrders.stream().filter(o -> "PENDING".equalsIgnoreCase(o.getStatus())).count();
@@ -325,7 +321,7 @@ public class OrderController {
         User user = getCurrentUser(authentication);
         try {
             orderService.cancelByCustomer(id, user.getUserID(), reason);
-            ra.addFlashAttribute("successMessage", "ÄĂ£ há»§y Ä‘Æ¡n hĂ ng #" + id + " thĂ nh cĂ´ng!");
+            ra.addFlashAttribute("successMessage", "Đã hủy đơn hàng #" + id + " thành công!");
         } catch (IllegalStateException | ResourceNotFoundException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -348,15 +344,15 @@ public class OrderController {
         try {
             order = orderService.getById(id);
         } catch (ResourceNotFoundException e) {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng tĂ¬m tháº¥y Ä‘Æ¡n hĂ ng #" + id);
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy đơn hàng #" + id);
             return "redirect:/orders/history";
         }
 
-        // Kiá»ƒm tra quyá»n háº¡n: khĂ¡ch hĂ ng sá»Ÿ há»¯u hoáº·c khĂ¡ch Ä‘áº·t há»™ chá»‰ xem Ä‘Æ¡n liĂªn quan; admin/nhĂ¢n viĂªn xem Ä‘Æ°á»£c táº¥t cáº£
+        // Kiểm tra quyền hạn: khách hàng sở hữu hoặc khách đặt hộ chỉ xem đơn liên quan; admin/nhân viên xem được tất cả
         boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
         boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
         if (!isAdmin && !isOwner && !isOrderer) {
-            ra.addFlashAttribute("errorMessage", "Báº¡n khĂ´ng cĂ³ quyá»n xem hĂ³a Ä‘Æ¡n cá»§a Ä‘Æ¡n hĂ ng #" + id);
+            ra.addFlashAttribute("errorMessage", "Bạn không có quyền xem hóa đơn của đơn hàng #" + id);
             return "redirect:/orders/history";
         }
 
@@ -394,14 +390,14 @@ public class OrderController {
         try {
             order = orderService.getById(id);
         } catch (ResourceNotFoundException e) {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng tĂ¬m tháº¥y Ä‘Æ¡n hĂ ng #" + id);
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy đơn hàng #" + id);
             return "redirect:/orders/history";
         }
 
         boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
         boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
         if (!isAdmin && !isOwner && !isOrderer) {
-            ra.addFlashAttribute("errorMessage", "Báº¡n khĂ´ng cĂ³ quyá»n thao tĂ¡c vá»›i Ä‘Æ¡n hĂ ng nĂ y");
+            ra.addFlashAttribute("errorMessage", "Bạn không có quyền thao tác với đơn hàng này");
             return "redirect:/orders/history";
         }
 
@@ -437,12 +433,11 @@ public class OrderController {
         }
 
         if (addedCount > 0) {
-            ra.addFlashAttribute("successMessage", "ÄĂ£ thĂªm " + addedCount + " sáº£n pháº©m vĂ o giá» hĂ ng");
+            ra.addFlashAttribute("successMessage", "Đã thêm " + addedCount + " sản phẩm vào giỏ hàng");
             return "redirect:/cart";
         } else {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng thá»ƒ thĂªm sáº£n pháº©m vĂ o giá» hĂ ng do sáº£n pháº©m Ä‘Ă£ háº¿t hĂ ng hoáº·c khĂ´ng tá»“n táº¡i");
+            ra.addFlashAttribute("errorMessage", "Không thể thêm sản phẩm vào giỏ hàng do sản phẩm đã hết hàng hoặc không tồn tại");
             return "redirect:/orders/history";
         }
     }
 }
-

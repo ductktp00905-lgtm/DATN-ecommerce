@@ -25,10 +25,6 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/admin/products")
-/**
- * Controller quản trị danh mục sản phẩm: thêm mới, cập nhật thông tin và quản lý biến thể.
- * @author Tuấn Anh
- */
 public class AdminProductController {
 
     @Autowired
@@ -117,17 +113,17 @@ public class AdminProductController {
                          RedirectAttributes ra) {
 
         if (product.getName() == null || product.getName().trim().isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "TĂªn sáº£n pháº©m khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng");
+            ra.addFlashAttribute("errorMessage", "Tên sản phẩm không được để trống");
             return "redirect:/admin/products/new";
         }
 
-        // Táº£i áº£nh chĂ­nh tá»« mĂ¡y náº¿u cĂ³
+        // Tải ảnh chính từ máy nếu có
         if (mainImageFile != null && !mainImageFile.isEmpty()) {
             String uploadedUrl = fileUploadService.saveFile(mainImageFile);
             product.setImageURL(uploadedUrl);
         }
 
-        // Tá»± Ä‘á»™ng tĂ­nh toĂ¡n giĂ¡ & tá»“n kho náº¿u sáº£n pháº©m cĂ³ cĂ¡c biáº¿n thá»ƒ
+        // Tự động tính toán giá & tồn kho nếu sản phẩm có các biến thể
         if (variantPrices != null && !variantPrices.isEmpty() && variantPrices.get(0) != null) {
             BigDecimal minP = variantPrices.stream().filter(p -> p != null).min(BigDecimal::compareTo).orElse(product.getPrice());
             if (minP != null) {
@@ -142,11 +138,11 @@ public class AdminProductController {
         }
 
         if (product.getPrice() == null || product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            ra.addFlashAttribute("errorMessage", "GiĂ¡ sáº£n pháº©m khĂ´ng há»£p lá»‡ (khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng hoáº·c Ă¢m)");
+            ra.addFlashAttribute("errorMessage", "Giá sản phẩm không hợp lệ (không được để trống hoặc âm)");
             return "redirect:/admin/products/new";
         }
         if (product.getStock() == null || product.getStock() < 0) {
-            ra.addFlashAttribute("errorMessage", "Sá»‘ lÆ°á»£ng tá»“n kho khĂ´ng há»£p lá»‡ (khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng hoáº·c Ă¢m)");
+            ra.addFlashAttribute("errorMessage", "Số lượng tồn kho không hợp lệ (không được để trống hoặc âm)");
             return "redirect:/admin/products/new";
         }
 
@@ -154,7 +150,7 @@ public class AdminProductController {
         product.setCategory(categoryService.getById(categoryId));
         Product savedProduct = productService.create(product);
 
-        // LÆ°u áº£nh Ä‘áº¡i diá»‡n vĂ o gallery
+        // Lưu ảnh đại diện vào gallery
         if (savedProduct.getImageURL() != null && !savedProduct.getImageURL().isBlank()) {
             ProductImage primaryImg = new ProductImage();
             primaryImg.setProduct(savedProduct);
@@ -164,7 +160,7 @@ public class AdminProductController {
             productImageRepository.save(primaryImg);
         }
 
-        // LÆ°u danh sĂ¡ch file áº£nh chi tiáº¿t táº£i lĂªn
+        // Lưu danh sách file ảnh chi tiết tải lên
         if (imageFiles != null) {
             int order = 2;
             for (MultipartFile file : imageFiles) {
@@ -180,7 +176,7 @@ public class AdminProductController {
             }
         }
 
-        // LÆ°u cĂ¡c biáº¿n thá»ƒ náº¿u cĂ³
+        // Lưu các biến thể nếu có
         if (variantNames != null && !variantNames.isEmpty()) {
             for (int i = 0; i < variantNames.size(); i++) {
                 String vName = variantNames.get(i);
@@ -205,7 +201,7 @@ public class AdminProductController {
             }
         }
 
-        ra.addFlashAttribute("successMessage", "ThĂªm sáº£n pháº©m má»›i thĂ nh cĂ´ng!");
+        ra.addFlashAttribute("successMessage", "Thêm sản phẩm mới thành công!");
         return "redirect:/admin/products";
     }
 
@@ -236,17 +232,17 @@ public class AdminProductController {
         Product existing = productService.getById(id);
 
         if (product.getName() == null || product.getName().trim().isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "TĂªn sáº£n pháº©m khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng");
+            ra.addFlashAttribute("errorMessage", "Tên sản phẩm không được để trống");
             return "redirect:/admin/products/edit/" + id;
         }
 
-        // Táº£i áº£nh chĂ­nh má»›i tá»« mĂ¡y náº¿u cĂ³
+        // Tải ảnh chính mới từ máy nếu có
         if (mainImageFile != null && !mainImageFile.isEmpty()) {
             String uploadedUrl = fileUploadService.saveFile(mainImageFile);
             existing.setImageURL(uploadedUrl);
         }
 
-        // Tá»± Ä‘á»™ng tĂ­nh toĂ¡n giĂ¡ & tá»“n kho náº¿u sáº£n pháº©m cĂ³ cĂ¡c biáº¿n thá»ƒ
+        // Tự động tính toán giá & tồn kho nếu sản phẩm có các biến thể
         if (variantPrices != null && !variantPrices.isEmpty() && variantPrices.get(0) != null) {
             BigDecimal minP = variantPrices.stream().filter(p -> p != null).min(BigDecimal::compareTo).orElse(product.getPrice());
             if (minP != null) {
@@ -261,11 +257,11 @@ public class AdminProductController {
         }
 
         if (product.getPrice() == null || product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            ra.addFlashAttribute("errorMessage", "GiĂ¡ sáº£n pháº©m khĂ´ng há»£p lá»‡ (khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng hoáº·c Ă¢m)");
+            ra.addFlashAttribute("errorMessage", "Giá sản phẩm không hợp lệ (không được để trống hoặc âm)");
             return "redirect:/admin/products/edit/" + id;
         }
         if (product.getStock() == null || product.getStock() < 0) {
-            ra.addFlashAttribute("errorMessage", "Sá»‘ lÆ°á»£ng tá»“n kho khĂ´ng há»£p lá»‡ (khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng hoáº·c Ă¢m)");
+            ra.addFlashAttribute("errorMessage", "Số lượng tồn kho không hợp lệ (không được để trống hoặc âm)");
             return "redirect:/admin/products/edit/" + id;
         }
 
@@ -276,7 +272,7 @@ public class AdminProductController {
         existing.setCategory(categoryService.getById(categoryId));
         productService.update(id, existing);
 
-        // Upload thĂªm áº£nh gallery chi tiáº¿t
+        // Upload thêm ảnh gallery chi tiết
         if (imageFiles != null) {
             int currentMaxOrder = existing.getImages() != null ? existing.getImages().size() + 1 : 1;
             for (MultipartFile file : imageFiles) {
@@ -292,7 +288,7 @@ public class AdminProductController {
             }
         }
 
-        // Cáº­p nháº­t danh sĂ¡ch biáº¿n thá»ƒ náº¿u cĂ³ nháº­p liá»‡u
+        // Cập nhật danh sách biến thể nếu có nhập liệu
         if (variantNames != null && !variantNames.isEmpty()) {
             productVariantRepository.deleteByProduct_ProductID(id);
             for (int i = 0; i < variantNames.size(); i++) {
@@ -318,7 +314,7 @@ public class AdminProductController {
             }
         }
 
-        ra.addFlashAttribute("successMessage", "Cáº­p nháº­t sáº£n pháº©m thĂ nh cĂ´ng!");
+        ra.addFlashAttribute("successMessage", "Cập nhật sản phẩm thành công!");
         return "redirect:/admin/products";
     }
 
@@ -327,7 +323,7 @@ public class AdminProductController {
     public String delete(@PathVariable Integer id, RedirectAttributes ra) {
         if (orderDetailRepository.existsByProduct_ProductID(id)) {
             ra.addFlashAttribute("errorMessage",
-                    "KhĂ´ng thá»ƒ xĂ³a: sáº£n pháº©m Ä‘Ă£ cĂ³ trong Ä‘Æ¡n hĂ ng. HĂ£y Ä‘áº·t tá»“n kho vá» 0 thay vĂ¬ xĂ³a.");
+                    "Không thể xóa: sản phẩm đã có trong đơn hàng. Hãy đặt tồn kho về 0 thay vì xóa.");
             return "redirect:/admin/products";
         }
         wishlistRepository.deleteByProduct_ProductID(id);
@@ -335,8 +331,7 @@ public class AdminProductController {
         productVariantRepository.deleteByProduct_ProductID(id);
         productImageRepository.deleteByProduct_ProductID(id);
         productService.delete(id);
-        ra.addFlashAttribute("successMessage", "ÄĂ£ xĂ³a sáº£n pháº©m thĂ nh cĂ´ng!");
+        ra.addFlashAttribute("successMessage", "Đã xóa sản phẩm thành công!");
         return "redirect:/admin/products";
     }
 }
-

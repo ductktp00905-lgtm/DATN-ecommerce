@@ -20,10 +20,6 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/payment")
-/**
- * Controller xử lý callback và IPN từ các cổng thanh toán trực tuyến VNPay và MoMo.
- * @author Tuấn Anh
- */
 public class PaymentController {
 
     @Autowired
@@ -41,7 +37,7 @@ public class PaymentController {
         request.getParameterMap().forEach((k, v) -> params.put(k, v[0]));
 
         if (!vnPayService.verify(params)) {
-            return result(model, false, "Chá»¯ kĂ½ khĂ´ng há»£p lá»‡, giao dá»‹ch bá»‹ tá»« chá»‘i", null);
+            return result(model, false, "Chữ ký không hợp lệ, giao dịch bị từ chối", null);
         }
 
         Order order;
@@ -49,24 +45,24 @@ public class PaymentController {
             Integer orderId = Integer.valueOf(params.get("vnp_TxnRef").split("T")[0]);
             order = orderService.getById(orderId);
         } catch (ResourceNotFoundException | NumberFormatException | NullPointerException e) {
-            return result(model, false, "KhĂ´ng tĂ¬m tháº¥y Ä‘Æ¡n hĂ ng", null);
+            return result(model, false, "Không tìm thấy đơn hàng", null);
         }
 
-        // ÄÆ¡n pháº£i thuá»™c vá» ngÆ°á»i Ä‘ang Ä‘Äƒng nháº­p
+        // Đơn phải thuộc về người đang đăng nhập
         if (order.getUser() == null || !order.getUser().getUsername().equals(authentication.getName())) {
-            return result(model, false, "ÄÆ¡n hĂ ng khĂ´ng thuá»™c tĂ i khoáº£n cá»§a báº¡n", null);
+            return result(model, false, "Đơn hàng không thuộc tài khoản của bạn", null);
         }
 
-        // Sá»‘ tiá»n VNPay tráº£ vá» pháº£i khá»›p tá»•ng tiá»n Ä‘Æ¡n
+        // Số tiền VNPay trả về phải khớp tổng tiền đơn
         long expected = order.getTotalAmount().multiply(BigDecimal.valueOf(100)).longValue();
         long paidAmount;
         try {
             paidAmount = Long.parseLong(params.get("vnp_Amount"));
         } catch (NumberFormatException e) {
-            return result(model, false, "Sá»‘ tiá»n giao dá»‹ch khĂ´ng há»£p lá»‡", order.getOrderID());
+            return result(model, false, "Số tiền giao dịch không hợp lệ", order.getOrderID());
         }
         if (paidAmount != expected) {
-            return result(model, false, "Sá»‘ tiá»n thanh toĂ¡n khĂ´ng khá»›p vá»›i Ä‘Æ¡n hĂ ng", order.getOrderID());
+            return result(model, false, "Số tiền thanh toán không khớp với đơn hàng", order.getOrderID());
         }
 
         boolean paid = "00".equals(params.get("vnp_ResponseCode"))
@@ -77,15 +73,15 @@ public class PaymentController {
             if (paid) {
                 orderService.markPaymentSuccess(order.getOrderID(), params.get("vnp_TransactionNo"));
             } else {
-                orderService.updateStatus(order.getOrderID(), "CANCELLED"); // hoĂ n kho + hoĂ n voucher
+                orderService.updateStatus(order.getOrderID(), "CANCELLED"); // hoàn kho + hoàn voucher
             }
         } else if (payment != null && "SUCCESS".equals(payment.getStatus())) {
-            paid = true; // ngÆ°á»i dĂ¹ng táº£i láº¡i trang káº¿t quáº£
+            paid = true; // người dùng tải lại trang kết quả
         }
 
         return result(model, paid,
-                paid ? "Thanh toĂ¡n thĂ nh cĂ´ng. Cáº£m Æ¡n báº¡n Ä‘Ă£ mua hĂ ng!"
-                     : "Thanh toĂ¡n khĂ´ng thĂ nh cĂ´ng, Ä‘Æ¡n hĂ ng Ä‘Ă£ Ä‘Æ°á»£c há»§y.",
+                paid ? "Thanh toán thành công. Cảm ơn bạn đã mua hàng!"
+                     : "Thanh toán không thành công, đơn hàng đã được hủy.",
                 order.getOrderID());
     }
 

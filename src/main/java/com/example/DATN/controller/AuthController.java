@@ -16,10 +16,6 @@ import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/auth")
-/**
- * Controller quản lý luồng xác thực người dùng bao gồm đăng nhập, đăng ký và lấy lại mật khẩu.
- * @author Tuấn Anh
- */
 public class AuthController {
 
     @Autowired
@@ -56,4 +52,3 @@ public class AuthController {
         return "redirect:/auth/login?registered=true";
     }
 }
-

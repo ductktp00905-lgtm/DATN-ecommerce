@@ -50,8 +50,7 @@ public class FileUploadService {
 
             return "/uploads/products/" + cleanName;
         } catch (IOException e) {
-            throw new RuntimeException("Lá»—i lÆ°u file táº£i lĂªn: " + e.getMessage(), e);
+            throw new RuntimeException("Lỗi lưu file tải lên: " + e.getMessage(), e);
         }
     }
 }
-

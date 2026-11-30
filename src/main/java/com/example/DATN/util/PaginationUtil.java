@@ -4,17 +4,13 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Tiá»‡n Ă­ch phĂ¢n trang dĂ¹ng chung cho danh sĂ¡ch in-memory Ä‘Ă£ lá»c/sáº¯p xáº¿p.
+ * Tiện ích phân trang dùng chung cho danh sách in-memory đã lọc/sắp xếp.
  */
 public final class PaginationUtil {
 
     private PaginationUtil() {
     }
 
-    /**
-     * Record chứa kết quả phân trang dùng chung cho toàn bộ controller.
-     * @author Tuấn Anh
-     */
     public record PageResult<T>(
             List<T> content,
             int currentPage,
@@ -54,4 +50,3 @@ public final class PaginationUtil {
         return new PageResult<>(content, currentPage, totalPages, totalItems, size);
     }
 }
-

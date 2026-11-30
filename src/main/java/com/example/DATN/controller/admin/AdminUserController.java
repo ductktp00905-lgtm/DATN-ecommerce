@@ -30,10 +30,6 @@ import java.util.regex.Pattern;
 
 @Controller
 @RequestMapping("/admin/users")
-/**
- * Controller quản lý tài khoản khách hàng, nhân viên và phân quyền vai trò người dùng.
- * @author Tuấn Anh
- */
 public class AdminUserController {
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -46,7 +42,7 @@ public class AdminUserController {
     @Autowired private ProductReviewRepository reviewRepository;
     @Autowired private AdminActionLogRepository logRepository;
 
-    // ================= Tiá»‡n Ă­ch =================
+    // ================= Tiện ích =================
 
     private void log(Authentication auth, User target, String action, String detail) {
         logRepository.save(new AdminActionLog(auth.getName(), target.getUserID(),
@@ -61,7 +57,7 @@ public class AdminUserController {
         return field != null && field.toLowerCase().contains(kw);
     }
 
-    // ================= Danh sĂ¡ch + tĂ¬m kiáº¿m =================
+    // ================= Danh sách + tìm kiếm =================
 
     @GetMapping
     public String list(@RequestParam(required = false) String q,
@@ -72,7 +68,7 @@ public class AdminUserController {
                        Authentication auth, Model model) {
         List<User> all = userRepository.findAll();
 
-        // Tá»± má»Ÿ khĂ³a cĂ¡c tĂ i khoáº£n Ä‘Ă£ háº¿t thá»i háº¡n khĂ³a
+        // Tự mở khóa các tài khoản đã hết thời hạn khóa
         LocalDateTime now = LocalDateTime.now();
         for (User u : all) {
             if (Boolean.FALSE.equals(u.getIsActive()) && u.getLockedUntil() != null
@@ -117,7 +113,7 @@ public class AdminUserController {
         return "admin/user-manage";
     }
 
-    // ================= Xem & chá»‰nh sá»­a thĂ´ng tin =================
+    // ================= Xem & chỉnh sửa thông tin =================
 
     @PostMapping("/update/{id}")
     public String update(@PathVariable Integer id,
@@ -131,37 +127,37 @@ public class AdminUserController {
         String newPhone = (phone == null || phone.isBlank()) ? null : phone.trim();
 
         if (fullName.isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "Há» tĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng");
+            ra.addFlashAttribute("errorMessage", "Họ tên không được để trống");
             return "redirect:/admin/users";
         }
         if (!EMAIL.matcher(email).matches()) {
-            ra.addFlashAttribute("errorMessage", "Email khĂ´ng há»£p lá»‡");
+            ra.addFlashAttribute("errorMessage", "Email không hợp lệ");
             return "redirect:/admin/users";
         }
         final String em = email;
         if (userRepository.findByEmail(em).filter(o -> !o.getUserID().equals(id)).isPresent()) {
-            ra.addFlashAttribute("errorMessage", "Email Ä‘Ă£ Ä‘Æ°á»£c dĂ¹ng bá»Ÿi tĂ i khoáº£n khĂ¡c");
+            ra.addFlashAttribute("errorMessage", "Email đã được dùng bởi tài khoản khác");
             return "redirect:/admin/users";
         }
         if (newPhone != null && !PHONE.matcher(newPhone).matches()) {
-            ra.addFlashAttribute("errorMessage", "Sá»‘ Ä‘iá»‡n thoáº¡i khĂ´ng há»£p lá»‡");
+            ra.addFlashAttribute("errorMessage", "Số điện thoại không hợp lệ");
             return "redirect:/admin/users";
         }
 
         List<String> changes = new ArrayList<>();
         if (!fullName.equals(u.getFullName())) {
-            changes.add("Há» tĂªn: " + u.getFullName() + " â†’ " + fullName);
+            changes.add("Họ tên: " + u.getFullName() + " → " + fullName);
             u.setFullName(fullName);
         }
         if (!email.equals(u.getEmail())) {
-            changes.add("Email: " + u.getEmail() + " â†’ " + email);
+            changes.add("Email: " + u.getEmail() + " → " + email);
             u.setEmail(email);
             u.setEmailVerified(false);
             u.setEmailVerifyCode(null);
             u.setEmailVerifyExpiry(null);
         }
         if (!java.util.Objects.equals(newPhone, u.getPhone())) {
-            changes.add("SÄT: " + (u.getPhone() == null ? "â€”" : u.getPhone()) + " â†’ " + (newPhone == null ? "â€”" : newPhone));
+            changes.add("SĐT: " + (u.getPhone() == null ? "—" : u.getPhone()) + " → " + (newPhone == null ? "—" : newPhone));
             u.setPhone(newPhone);
             u.setPhoneVerified(false);
             u.setPhoneVerifyCode(null);
@@ -169,45 +165,45 @@ public class AdminUserController {
         }
 
         if (changes.isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng cĂ³ thay Ä‘á»•i nĂ o");
+            ra.addFlashAttribute("errorMessage", "Không có thay đổi nào");
             return "redirect:/admin/users";
         }
         userRepository.save(u);
-        log(auth, u, "Sá»­a thĂ´ng tin", String.join("; ", changes));
-        ra.addFlashAttribute("successMessage", "ÄĂ£ cáº­p nháº­t thĂ´ng tin " + u.getUsername());
+        log(auth, u, "Sửa thông tin", String.join("; ", changes));
+        ra.addFlashAttribute("successMessage", "Đã cập nhật thông tin " + u.getUsername());
         return "redirect:/admin/users";
     }
 
-    // ================= PhĂ¢n quyá»n =================
+    // ================= Phân quyền =================
 
     @PostMapping("/change-role/{id}")
     public String changeRole(@PathVariable Integer id, @RequestParam String role,
                              Authentication auth, RedirectAttributes ra) {
         User u = userRepository.findById(id).orElseThrow();
         if (!role.equals("ADMIN") && !role.equals("STAFF") && !role.equals("CUSTOMER")) {
-            ra.addFlashAttribute("errorMessage", "Vai trĂ² khĂ´ng há»£p lá»‡");
+            ra.addFlashAttribute("errorMessage", "Vai trò không hợp lệ");
         } else if (isSelf(auth, u)) {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng thá»ƒ tá»± Ä‘á»•i quyá»n cá»§a chĂ­nh mĂ¬nh");
+            ra.addFlashAttribute("errorMessage", "Không thể tự đổi quyền của chính mình");
         } else if (!role.equals(u.getRole())) {
             String old = u.getRole();
             u.setRole(role);
             userRepository.save(u);
-            log(auth, u, "PhĂ¢n quyá»n", old + " â†’ " + role);
-            ra.addFlashAttribute("successMessage", u.getUsername() + " Ä‘Ă£ chuyá»ƒn sang " + role);
+            log(auth, u, "Phân quyền", old + " → " + role);
+            ra.addFlashAttribute("successMessage", u.getUsername() + " đã chuyển sang " + role);
         }
         return "redirect:/admin/users";
     }
 
-    // ================= KhĂ³a / má»Ÿ khĂ³a =================
+    // ================= Khóa / mở khóa =================
 
     @PostMapping("/lock/{id}")
     public String lock(@PathVariable Integer id,
-                       @RequestParam int days,                 // 0 = vÄ©nh viá»…n
+                       @RequestParam int days,                 // 0 = vĩnh viễn
                        @RequestParam(required = false) String reason,
                        Authentication auth, RedirectAttributes ra) {
         User u = userRepository.findById(id).orElseThrow();
         if (isSelf(auth, u)) {
-            ra.addFlashAttribute("errorMessage", "KhĂ´ng thá»ƒ tá»± khĂ³a tĂ i khoáº£n cá»§a mĂ¬nh");
+            ra.addFlashAttribute("errorMessage", "Không thể tự khóa tài khoản của mình");
             return "redirect:/admin/users";
         }
         if (days < 0 || days > 3650) days = 0;
@@ -219,9 +215,9 @@ public class AdminUserController {
         u.setLockReason(r);
         userRepository.save(u);
 
-        String time = days > 0 ? "Ä‘áº¿n " + u.getLockedUntil().format(FMT) + " (" + days + " ngĂ y)" : "vÄ©nh viá»…n";
-        log(auth, u, "KhĂ³a tĂ i khoáº£n", time + (r != null ? ". LĂ½ do: " + r : ""));
-        ra.addFlashAttribute("successMessage", "ÄĂ£ khĂ³a " + u.getUsername() + " " + time);
+        String time = days > 0 ? "đến " + u.getLockedUntil().format(FMT) + " (" + days + " ngày)" : "vĩnh viễn";
+        log(auth, u, "Khóa tài khoản", time + (r != null ? ". Lý do: " + r : ""));
+        ra.addFlashAttribute("successMessage", "Đã khóa " + u.getUsername() + " " + time);
         return "redirect:/admin/users";
     }
 
@@ -232,12 +228,12 @@ public class AdminUserController {
         u.setLockedUntil(null);
         u.setLockReason(null);
         userRepository.save(u);
-        log(auth, u, "Má»Ÿ khĂ³a", "Má»Ÿ khĂ³a thá»§ cĂ´ng");
-        ra.addFlashAttribute("successMessage", "ÄĂ£ má»Ÿ khĂ³a " + u.getUsername());
+        log(auth, u, "Mở khóa", "Mở khóa thủ công");
+        ra.addFlashAttribute("successMessage", "Đã mở khóa " + u.getUsername());
         return "redirect:/admin/users";
     }
 
-    // ================= Lá»‹ch sá»­ mua hĂ ng =================
+    // ================= Lịch sử mua hàng =================
 
     @GetMapping("/{id}/orders")
     public String orders(@PathVariable Integer id, Model model) {
@@ -253,12 +249,12 @@ public class AdminUserController {
         return "admin/user-orders";
     }
 
-    // ================= Lá»‹ch sá»­ hoáº¡t Ä‘á»™ng & quáº£n trá»‹ =================
+    // ================= Lịch sử hoạt động & quản trị =================
 
     @Getter @AllArgsConstructor
     public static class UserEvent {
         private LocalDateTime time;
-        private String group;   // "Hoáº¡t Ä‘á»™ng" | "Quáº£n trá»‹"
+        private String group;   // "Hoạt động" | "Quản trị"
         private String text;
     }
 
@@ -268,19 +264,19 @@ public class AdminUserController {
         List<UserEvent> events = new ArrayList<>();
 
         if (u.getCreatedDate() != null) {
-            events.add(new UserEvent(u.getCreatedDate(), "Hoáº¡t Ä‘á»™ng", "Táº¡o tĂ i khoáº£n"));
+            events.add(new UserEvent(u.getCreatedDate(), "Hoạt động", "Tạo tài khoản"));
         }
         for (Order o : orderRepository.findByUser_UserIDOrderByOrderDateDesc(id)) {
-            events.add(new UserEvent(o.getOrderDate(), "Hoáº¡t Ä‘á»™ng",
-                    "Äáº·t Ä‘Æ¡n #" + o.getOrderID() + " (" + o.getTotalAmount().toBigInteger() + " Ä‘) - " + o.getStatus()));
+            events.add(new UserEvent(o.getOrderDate(), "Hoạt động",
+                    "Đặt đơn #" + o.getOrderID() + " (" + o.getTotalAmount().toBigInteger() + " đ) - " + o.getStatus()));
         }
         for (ProductReview r : reviewRepository.findByUser_UserID(id)) {
-            events.add(new UserEvent(r.getCreatedDate(), "Hoáº¡t Ä‘á»™ng",
-                    "ÄĂ¡nh giĂ¡ " + r.getRating() + " sao: " + r.getProduct().getName()));
+            events.add(new UserEvent(r.getCreatedDate(), "Hoạt động",
+                    "Đánh giá " + r.getRating() + " sao: " + r.getProduct().getName()));
         }
         for (AdminActionLog l : logRepository.findByTargetUserIDOrderByCreatedDateDesc(id)) {
-            events.add(new UserEvent(l.getCreatedDate(), "Quáº£n trá»‹",
-                    l.getAction() + ": " + l.getDetail() + " (bá»Ÿi " + l.getAdminUsername() + ")"));
+            events.add(new UserEvent(l.getCreatedDate(), "Quản trị",
+                    l.getAction() + ": " + l.getDetail() + " (bởi " + l.getAdminUsername() + ")"));
         }
         events.removeIf(e -> e.getTime() == null);
         events.sort(Comparator.comparing(UserEvent::getTime).reversed());
@@ -296,7 +292,7 @@ public class AdminUserController {
         return "admin/user-logs";
     }
 
-    // ================= YĂªu cáº§u xĂ³a tĂ i khoáº£n =================
+    // ================= Yêu cầu xóa tài khoản =================
 
     @PostMapping("/approve-delete/{id}")
     @Transactional
@@ -306,7 +302,7 @@ public class AdminUserController {
             return "redirect:/admin/users";
         }
 
-        // Giá»¯ Ä‘Æ¡n hĂ ng (doanh thu, tá»“n kho) nhÆ°ng gá»¡ má»i thĂ´ng tin liĂªn quan tá»›i ngÆ°á»i dĂ¹ng
+        // Giữ đơn hàng (doanh thu, tồn kho) nhưng gỡ mọi thông tin liên quan tới người dùng
         List<Order> orders = orderRepository.findByUser_UserID(id);
         for (Order o : orders) {
             o.setUser(null);
@@ -318,7 +314,7 @@ public class AdminUserController {
         wishlistRepository.deleteByUser_UserID(id);
         reviewRepository.deleteByUser_UserID(id);
 
-        log(auth, user, "XĂ³a tĂ i khoáº£n", "Cháº¥p thuáº­n yĂªu cáº§u xĂ³a; giá»¯ " + orders.size() + " Ä‘Æ¡n hĂ ng (áº©n danh)");
+        log(auth, user, "Xóa tài khoản", "Chấp thuận yêu cầu xóa; giữ " + orders.size() + " đơn hàng (ẩn danh)");
         userRepository.delete(user);
         return "redirect:/admin/users";
     }
@@ -330,7 +326,7 @@ public class AdminUserController {
         user.setDeletionRequestedDate(null);
         user.setDeletionReason(null);
         userRepository.save(user);
-        log(auth, user, "Tá»« chá»‘i xĂ³a", "Tá»« chá»‘i yĂªu cáº§u xĂ³a tĂ i khoáº£n");
+        log(auth, user, "Từ chối xóa", "Từ chối yêu cầu xóa tài khoản");
         return "redirect:/admin/users";
     }
 }

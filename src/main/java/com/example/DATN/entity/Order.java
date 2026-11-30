@@ -15,10 +15,6 @@ import java.util.List;
 @Table(name = "Orders")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
-/**
- * Thực thể lưu trữ thông tin đơn đặt hàng, địa chỉ giao hàng và mã hóa đơn.
- * @author Tuấn Anh
- */
 public class Order {
 
     @Id
@@ -65,4 +61,3 @@ public class Order {
     @Column(name = "behalf_recipient_info", columnDefinition = "NVARCHAR(255)")
     private String behalfRecipientInfo;
 }
-

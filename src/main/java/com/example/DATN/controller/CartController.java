@@ -17,10 +17,6 @@ import java.math.BigDecimal;
 
 @Controller
 @RequestMapping("/cart")
-/**
- * Controller xử lý các tác vụ giỏ hàng: thêm sản phẩm, cập nhật số lượng và xóa mặt hàng.
- * @author Tuấn Anh
- */
 public class CartController {
 
     @Autowired
@@ -53,7 +49,7 @@ public class CartController {
         Cart cart = getCart(session);
 
         if (quantity == null || quantity < 1) {
-            ra.addFlashAttribute("cartError", "Sá»‘ lÆ°á»£ng pháº£i lá»›n hÆ¡n 0");
+            ra.addFlashAttribute("cartError", "Số lượng phải lớn hơn 0");
             return "redirect:/cart";
         }
 
@@ -61,7 +57,7 @@ public class CartController {
         if (variantId != null) {
             variant = variantRepository.findById(variantId).orElse(null);
         } else if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            // Náº¿u sáº£n pháº©m cĂ³ biáº¿n thá»ƒ mĂ  form khĂ´ng gá»­i lĂªn (fallback chá»n biáº¿n thá»ƒ Ä‘áº§u tiĂªn/máº·c Ä‘á»‹nh)
+            // Nếu sản phẩm có biến thể mà form không gửi lên (fallback chọn biến thể đầu tiên/mặc định)
             variant = product.getVariants().stream()
                     .filter(v -> Boolean.TRUE.equals(v.getIsDefault()))
                     .findFirst()
@@ -90,8 +86,8 @@ public class CartController {
 
         if (total > maxStock) {
             String label = variant != null ? ("'" + product.getName() + " (" + variantName + ")'") : ("'" + product.getName() + "'");
-            ra.addFlashAttribute("cartError", label + " chá»‰ cĂ²n " + maxStock
-                    + " sáº£n pháº©m trong kho (trong giá» Ä‘Ă£ cĂ³ " + currentInCart + ")");
+            ra.addFlashAttribute("cartError", label + " chỉ còn " + maxStock
+                    + " sản phẩm trong kho (trong giỏ đã có " + currentInCart + ")");
             return "redirect:/cart";
         }
 
@@ -118,7 +114,7 @@ public class CartController {
             }
 
             if (quantity > maxStock) {
-                ra.addFlashAttribute("cartError", "Sá»‘ lÆ°á»£ng vÆ°á»£t quĂ¡ tá»“n kho hiá»‡n cĂ³ (" + maxStock + ")");
+                ra.addFlashAttribute("cartError", "Số lượng vượt quá tồn kho hiện có (" + maxStock + ")");
                 return "redirect:/cart";
             }
         }
@@ -136,4 +132,3 @@ public class CartController {
         return "redirect:/cart";
     }
 }
-

@@ -21,10 +21,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 @Configuration
 @EnableWebSecurity
-/**
- * Cấu hình bảo mật Spring Security, phân quyền URL và mã hóa mật khẩu BCrypt.
- * @author Tuấn Anh
- */
 public class SecurityConfig {
 
     @Autowired

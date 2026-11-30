@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "store_settings")
-/**
- * Thực thể cấu hình thông tin cửa hàng, hotline, địa chỉ và Google Maps.
- * @author Tuấn Anh
- */
 public class StoreSetting {
 
     @Id
@@ -16,10 +12,10 @@ public class StoreSetting {
     private Long id;
 
     @Column(name = "store_name", nullable = false, columnDefinition = "NVARCHAR(255)")
-    private String storeName = "FlareHub Flagship Store â€” TP. Há»“ ChĂ­ Minh";
+    private String storeName = "FlareHub Flagship Store — TP. Hồ Chí Minh";
 
     @Column(name = "address", nullable = false, columnDefinition = "NVARCHAR(500)")
-    private String address = "Sá»‘ 134 Nguyá»…n ThĂ¡i Há»c, PhÆ°á»ng Pháº¡m NgÅ© LĂ£o, Quáº­n 1, TP. Há»“ ChĂ­ Minh";
+    private String address = "Số 134 Nguyễn Thái Học, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh";
 
     @Column(name = "phone", columnDefinition = "NVARCHAR(100)")
     private String phone = "1800.2097 - 098.123.4567";
@@ -28,7 +24,7 @@ public class StoreSetting {
     private String email = "cskh@flarehub.vn";
 
     @Column(name = "opening_hours", columnDefinition = "NVARCHAR(200)")
-    private String openingHours = "08:00 - 21:30 (Cáº£ Thá»© 7, CN & NgĂ y lá»…)";
+    private String openingHours = "08:00 - 21:30 (Cả Thứ 7, CN & Ngày lễ)";
 
     @Column(name = "map_embed_url", columnDefinition = "NVARCHAR(MAX)")
     private String mapEmbedUrl = "";
@@ -102,4 +98,3 @@ public class StoreSetting {
         this.updatedAt = updatedAt;
     }
 }
-

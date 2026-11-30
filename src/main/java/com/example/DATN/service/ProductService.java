@@ -9,10 +9,6 @@ import com.example.DATN.entity.Product;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Interface quản lý nghiệp vụ sản phẩm, lọc theo danh mục, khoảng giá và tồn kho.
- * @author Tuấn Anh
- */
 public interface ProductService {
     List<Product> getAll();
     Product getById(Integer id);
@@ -31,4 +27,3 @@ public interface ProductService {
     List<Product> getBestSellingProducts();
 
 }
-
