@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -12,6 +12,10 @@ import lombok.*;
 @Table(name = "Categories")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể danh mục phân loại ngành hàng điện máy gia dụng.
+ * @author Tuấn Anh
+ */
 public class Category {
 
     @Id
@@ -21,3 +25,4 @@ public class Category {
     @Column(nullable = false, length = 100, columnDefinition = "NVARCHAR(100)")
     private String categoryName;
 }
+
