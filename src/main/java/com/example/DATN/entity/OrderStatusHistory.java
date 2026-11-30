@@ -1,4 +1,4 @@
-package com.example.DATN.entity;
+﻿package com.example.DATN.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -9,6 +9,10 @@ import java.time.LocalDateTime;
 @Table(name = "order_status_history")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể ghi nhật ký lịch sử chuyển đổi trạng thái đơn hàng.
+ * @author Tuấn Anh
+ */
 public class OrderStatusHistory {
 
     @Id
@@ -39,3 +43,4 @@ public class OrderStatusHistory {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 }
+
