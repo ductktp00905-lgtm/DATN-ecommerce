@@ -1,4 +1,4 @@
-package com.example.DATN.service;
+﻿package com.example.DATN.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -50,7 +50,8 @@ public class FileUploadService {
 
             return "/uploads/products/" + cleanName;
         } catch (IOException e) {
-            throw new RuntimeException("Lỗi lưu file tải lên: " + e.getMessage(), e);
+            throw new RuntimeException("Lá»—i lÆ°u file táº£i lĂªn: " + e.getMessage(), e);
         }
     }
 }
+
