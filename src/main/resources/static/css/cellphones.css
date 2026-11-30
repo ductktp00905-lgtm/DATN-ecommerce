@@ -1,11 +1,16 @@
+﻿/* ==========================================================================
+   FLAREHUB - ECOMMERCE SMART HOME THEME (CellphoneS Style)
+   Author: Tuấn Anh (tuananhops)
+   Purpose: UI/UX design, smooth catalog navigation, Shopee-style order tracking
+   ========================================================================== */
 /* ==========================================================================
    FLAREHUB CELLPHONES DESIGN SYSTEM
-   Phong cách bán lẻ công nghệ chuyên nghiệp CellphoneS
-   Màu chủ đạo: #D70018 (Đỏ CellphoneS) | #B30013 | Nền #F4F6F8
+   Phong cĂ¡ch bĂ¡n láº» cĂ´ng nghá»‡ chuyĂªn nghiá»‡p CellphoneS
+   MĂ u chá»§ Ä‘áº¡o: #D70018 (Äá» CellphoneS) | #B30013 | Ná»n #F4F6F8
    ========================================================================== */
 
 :root {
-    /* Alias: các biến --cps-* trỏ về bộ biến gốc trong style.css để chỉ còn MỘT nguồn màu */
+    /* Alias: cĂ¡c biáº¿n --cps-* trá» vá» bá»™ biáº¿n gá»‘c trong style.css Ä‘á»ƒ chá»‰ cĂ²n Má»˜T nguá»“n mĂ u */
     --cps-red: var(--primary);
     --cps-red-hover: var(--primary-hover);
     --cps-red-dark: var(--primary-active);
@@ -195,7 +200,7 @@ body {
     pointer-events: none;
 }
 
-/* Cầu nối hover */
+/* Cáº§u ná»‘i hover */
 .cps-category-menu::before {
     content: "";
     position: absolute;
@@ -205,7 +210,7 @@ body {
     height: 10px;
 }
 
-/* Hiển thị dropdown khi hover hoặc khi có class .open */
+/* Hiá»ƒn thá»‹ dropdown khi hover hoáº·c khi cĂ³ class .open */
 .cps-category-dropdown:hover .cps-category-menu,
 .cps-category-dropdown.open .cps-category-menu {
     opacity: 1;
@@ -574,7 +579,7 @@ body {
 }
 
 /* ==========================================================================
-   HOT FLASH SALE: DEAL SỐC MỖI NGÀY
+   HOT FLASH SALE: DEAL Sá»C Má»–I NGĂ€Y
    ========================================================================== */
 .cps-flashsale {
     background: linear-gradient(135deg, #DC2626 0%, #D70018 50%, #EA580C 100%);
@@ -885,7 +890,7 @@ body {
 }
 
 /* ==========================================================================
-   FOOTER (5 CỘT CELLPHONES)
+   FOOTER (5 Cá»˜T CELLPHONES)
    ========================================================================== */
 .cps-footer {
     background: #FFFFFF;
@@ -997,10 +1002,10 @@ body {
 /* ==========================================================================
    HEADER FIXES
    ========================================================================== */
-/* Wrapper không tạo hộp riêng để .cps-header (sticky) bám theo trang, không bị kẹt trong wrapper */
+/* Wrapper khĂ´ng táº¡o há»™p riĂªng Ä‘á»ƒ .cps-header (sticky) bĂ¡m theo trang, khĂ´ng bá»‹ káº¹t trong wrapper */
 .cps-header-wrapper { display: contents; }
 
-/* Thay cho @media viết sai trong thuộc tính style="" (trình duyệt bỏ qua, khiến nút bị ẩn vĩnh viễn) */
+/* Thay cho @media viáº¿t sai trong thuá»™c tĂ­nh style="" (trĂ¬nh duyá»‡t bá» qua, khiáº¿n nĂºt bá»‹ áº©n vÄ©nh viá»…n) */
 @media (max-width: 991px)  { .cps-hide-md { display: none !important; } }
 
 @media (max-width: 900px) {
@@ -1023,7 +1028,7 @@ body {
 .cps-topbar .container { flex-wrap: wrap; gap: 4px 16px; }
 @media (max-width: 767px) { .cps-topbar .container > div:first-child span:nth-child(n+2) { display: none; } }
 
-/* Badge Chờ xác nhận & Pagination cho storefront */
+/* Badge Chá» xĂ¡c nháº­n & Pagination cho storefront */
 .badge-confirm { background: #FEF3C7; color: #92400E; }
 
 .fh-pagination-wrap {
@@ -1078,7 +1083,7 @@ body {
 }
 
 /* ==========================================================================
-   POPUP QUẢNG CÁO HÃNG PHONG CÁCH CELLPHONES
+   POPUP QUáº¢NG CĂO HĂƒNG PHONG CĂCH CELLPHONES
    ========================================================================== */
 .cps-popup-backdrop {
     position: fixed;
@@ -1335,7 +1340,7 @@ body {
     transform: translateY(-1px);
 }
 
-/* Floating Action Button (Nút nổi khi cuộn xuống dưới) */
+/* Floating Action Button (NĂºt ná»•i khi cuá»™n xuá»‘ng dÆ°á»›i) */
 .floating-cat-btn {
     position: fixed;
     bottom: 32px;
@@ -1380,4 +1385,5 @@ body {
 .floating-cat-btn:hover svg {
     transform: translateY(-2px);
 }
+
 
