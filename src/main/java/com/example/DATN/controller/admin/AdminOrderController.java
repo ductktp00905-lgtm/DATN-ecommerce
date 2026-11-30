@@ -1,4 +1,4 @@
-package com.example.DATN.controller.admin;
+﻿package com.example.DATN.controller.admin;
 
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderDetail;
@@ -26,6 +26,10 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/orders")
+/**
+ * Controller quản lý quy trình đơn hàng và chuyển đổi trạng thái giao hàng phía Admin.
+ * @author Tuấn Anh
+ */
 public class AdminOrderController {
 
     private static final List<String> ACTIVE_STATUSES = List.of("PENDING_CONFIRMATION", "PENDING", "SHIPPING");
@@ -128,9 +132,9 @@ public class AdminOrderController {
         try {
             int count = orderService.distributeUnassignedOrders(adminUser);
             if (count == 0) {
-                ra.addFlashAttribute("successMessage", "Tất cả đơn hàng đang xử lý đều đã được phân công cho nhân viên.");
+                ra.addFlashAttribute("successMessage", "Táº¥t cáº£ Ä‘Æ¡n hĂ ng Ä‘ang xá»­ lĂ½ Ä‘á»u Ä‘Ă£ Ä‘Æ°á»£c phĂ¢n cĂ´ng cho nhĂ¢n viĂªn.");
             } else {
-                ra.addFlashAttribute("successMessage", "Đã chia đều " + count + " đơn hàng cho các nhân viên đang hoạt động!");
+                ra.addFlashAttribute("successMessage", "ÄĂ£ chia Ä‘á»u " + count + " Ä‘Æ¡n hĂ ng cho cĂ¡c nhĂ¢n viĂªn Ä‘ang hoáº¡t Ä‘á»™ng!");
             }
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
@@ -147,7 +151,7 @@ public class AdminOrderController {
         String adminUser = principal != null ? principal.getName() : "admin";
         try {
             orderService.assignOrder(id, staffId, adminUser);
-            ra.addFlashAttribute("successMessage", "Đã cập nhật nhân viên phụ trách cho đơn hàng #" + id);
+            ra.addFlashAttribute("successMessage", "ÄĂ£ cáº­p nháº­t nhĂ¢n viĂªn phá»¥ trĂ¡ch cho Ä‘Æ¡n hĂ ng #" + id);
         } catch (RuntimeException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -192,7 +196,7 @@ public class AdminOrderController {
         String adminUser = principal != null ? principal.getName() : "admin";
         try {
             orderService.updateStatus(id, status, adminUser, note);
-            ra.addFlashAttribute("successMessage", "Đã cập nhật trạng thái đơn hàng #" + id + " thành công!");
+            ra.addFlashAttribute("successMessage", "ÄĂ£ cáº­p nháº­t tráº¡ng thĂ¡i Ä‘Æ¡n hĂ ng #" + id + " thĂ nh cĂ´ng!");
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -208,12 +212,12 @@ public class AdminOrderController {
                           Principal principal,
                           RedirectAttributes ra) {
         if (note == null || note.trim().isEmpty()) {
-            ra.addFlashAttribute("errorMessage", "Nội dung ghi chú không được để trống");
+            ra.addFlashAttribute("errorMessage", "Ná»™i dung ghi chĂº khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng");
             return "redirect:/admin/orders/" + id;
         }
         String adminUser = principal != null ? principal.getName() : "admin";
         orderService.addOrderNote(id, adminUser, note.trim());
-        ra.addFlashAttribute("successMessage", "Đã lưu ghi chú tiến độ thành công!");
+        ra.addFlashAttribute("successMessage", "ÄĂ£ lÆ°u ghi chĂº tiáº¿n Ä‘á»™ thĂ nh cĂ´ng!");
         return "redirect:/admin/orders/" + id;
     }
 
@@ -233,9 +237,10 @@ public class AdminOrderController {
         payment.setTransactionCode(code);
         paymentRepository.save(payment);
 
-        orderService.addOrderNote(id, adminUser, "Xác nhận đã thu đủ tiền mặt (COD). Mã biên nhận: " + code);
+        orderService.addOrderNote(id, adminUser, "XĂ¡c nháº­n Ä‘Ă£ thu Ä‘á»§ tiá»n máº·t (COD). MĂ£ biĂªn nháº­n: " + code);
 
-        ra.addFlashAttribute("successMessage", "Đã xác nhận thu tiền thành công cho đơn hàng #" + id + "!");
+        ra.addFlashAttribute("successMessage", "ÄĂ£ xĂ¡c nháº­n thu tiá»n thĂ nh cĂ´ng cho Ä‘Æ¡n hĂ ng #" + id + "!");
         return "redirect:/admin/orders/" + id;
     }
 }
+
