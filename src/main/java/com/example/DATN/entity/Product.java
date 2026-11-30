@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -18,6 +18,10 @@ import java.util.stream.Collectors;
 @Table(name = "Products")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể đại diện cho sản phẩm điện máy gia dụng trong hệ thống.
+ * @author Tuấn Anh
+ */
 public class Product {
 
     @Id
@@ -102,3 +106,4 @@ public class Product {
                 .collect(Collectors.toList());
     }
 }
+
