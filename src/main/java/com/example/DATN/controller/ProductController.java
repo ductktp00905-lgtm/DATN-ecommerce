@@ -1,10 +1,10 @@
-package com.example.DATN.controller;
+﻿package com.example.DATN.controller;
 
 import com.example.DATN.entity.Product;
-import com.example.DATN.repository.UserRepository;       // SỬA: thêm import
-import com.example.DATN.repository.WishlistRepository;   // SỬA: thêm import
-import org.springframework.security.authentication.AnonymousAuthenticationToken; // SỬA
-import org.springframework.security.core.Authentication; // SỬA
+import com.example.DATN.repository.UserRepository;       // Sá»¬A: thĂªm import
+import com.example.DATN.repository.WishlistRepository;   // Sá»¬A: thĂªm import
+import org.springframework.security.authentication.AnonymousAuthenticationToken; // Sá»¬A
+import org.springframework.security.core.Authentication; // Sá»¬A
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.util.PaginationUtil;
@@ -27,6 +27,10 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/products")
+/**
+ * Controller duyệt danh mục sản phẩm, bộ lọc tìm kiếm và xem trang chi tiết mặt hàng.
+ * @author Tuấn Anh
+ */
 public class ProductController {
 
     @Autowired
@@ -35,7 +39,7 @@ public class ProductController {
     @Autowired
     private CategoryService categoryService;
 
-    // SỬA: thêm 2 field
+    // Sá»¬A: thĂªm 2 field
     @Autowired
     private UserRepository userRepository;
 
@@ -70,7 +74,7 @@ public class ProductController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("minPrice", minPrice);
-        model.addAttribute("maxPrice", maxPrice);        // Top bán chạy + sản phẩm có điểm đánh giá cao (chưa nằm trong top)
+        model.addAttribute("maxPrice", maxPrice);        // Top bĂ¡n cháº¡y + sáº£n pháº©m cĂ³ Ä‘iá»ƒm Ä‘Ă¡nh giĂ¡ cao (chÆ°a náº±m trong top)
         List<Product> featured = new ArrayList<>(productService.getBestSellingProducts());
         Set<Integer> seen = new HashSet<>();
         featured.forEach(p -> seen.add(p.getProductID()));
@@ -83,7 +87,7 @@ public class ProductController {
         model.addAttribute("bestSellingProducts", featured);
 
         Map<Integer, RatingStatDTO> ratings = new HashMap<>();
-        // Lấy điểm đánh giá cho cả sản phẩm nổi bật lẫn toàn bộ sản phẩm trong lưới
+        // Láº¥y Ä‘iá»ƒm Ä‘Ă¡nh giĂ¡ cho cáº£ sáº£n pháº©m ná»•i báº­t láº«n toĂ n bá»™ sáº£n pháº©m trong lÆ°á»›i
         Set<Integer> ratingIds = new HashSet<>();
         featured.forEach(p -> ratingIds.add(p.getProductID()));
         products.forEach(p -> ratingIds.add(p.getProductID()));
@@ -96,7 +100,7 @@ public class ProductController {
         return "product/list";
     }
 
-    // SỬA: thêm tham số Authentication và tính inWishlist
+    // Sá»¬A: thĂªm tham sá»‘ Authentication vĂ  tĂ­nh inWishlist
     @GetMapping("/{id}")
     public String detail(@PathVariable Integer id, Authentication auth, Model model) {
         Product product = productService.getById(id);
