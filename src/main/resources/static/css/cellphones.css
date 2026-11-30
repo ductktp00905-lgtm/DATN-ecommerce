@@ -1271,3 +1271,113 @@ body {
     transform: scale(0.98);
 }
 
+/* ==========================================================================
+   AUTO-SCROLL PRODUCT CATALOG & FLOATING CATEGORY BUTTON
+   ========================================================================== */
+#productCatalog {
+    scroll-margin-top: 85px;
+}
+
+.catalog-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    margin-bottom: 16px;
+    padding: 14px 20px;
+    background: #FFFFFF;
+    border-radius: var(--cps-radius, 10px);
+    border-left: 5px solid var(--cps-red, #D70018);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.catalog-section-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin: 0;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.catalog-badge-count {
+    background: #FEE2E2;
+    color: var(--cps-red, #D70018);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.btn-scroll-top-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #4B5563;
+    text-decoration: none !important;
+    padding: 7px 14px;
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    transition: all 180ms ease;
+    cursor: pointer;
+}
+
+.btn-scroll-top-cat:hover {
+    background: var(--cps-red, #D70018);
+    color: #FFFFFF !important;
+    border-color: var(--cps-red, #D70018);
+    transform: translateY(-1px);
+}
+
+/* Floating Action Button (Nút nổi khi cuộn xuống dưới) */
+.floating-cat-btn {
+    position: fixed;
+    bottom: 32px;
+    right: 28px;
+    z-index: 999;
+    background: var(--cps-red, #D70018);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 18px rgba(215, 0, 24, 0.4), 0 2px 6px rgba(0,0,0,0.12);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(0.95);
+    user-select: none;
+}
+
+.floating-cat-btn.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.floating-cat-btn:hover {
+    background: #B30013;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 24px rgba(215, 0, 24, 0.5);
+    color: #FFFFFF;
+}
+
+.floating-cat-btn svg {
+    transition: transform 180ms ease;
+}
+
+.floating-cat-btn:hover svg {
+    transform: translateY(-2px);
+}
+

@@ -15,15 +15,15 @@
         <div class="container" style="padding-top: 16px; padding-bottom: 48px;">
             
             <!-- KHU VỰC HERO TRANG CHỦ CELLPHONES: MENU + BANNER + KHUYẾN MÃI -->
-            <section class="cps-hero-grid">
+            <section class="cps-hero-grid" id="cpsHeroGrid">
                 <!-- Cột 1: Danh mục điều hướng dọc (Lấy danh mục thực tế từ DB) -->
                 <nav class="cps-sidebar-menu" aria-label="Danh mục điện máy">
-                    <a th:href="@{/products}" class="cps-menu-item" style="color: var(--cps-red); font-weight: 800;">
+                    <a th:href="@{/products#productCatalog}" class="cps-menu-item" style="color: var(--cps-red); font-weight: 800;">
                         <span class="cps-menu-icon">⚡ Tất cả sản phẩm</span>
                         <span>&rsaquo;</span>
                     </a>
                     <a th:each="cat : ${categories}"
-                       th:href="@{/products(categoryId=${cat.categoryID})}"
+                       th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'"
                        class="cps-menu-item"
                        th:classappend="${selectedCategoryId == cat.categoryID} ? ' active' : ''">
                         <span class="cps-menu-icon">
@@ -171,9 +171,49 @@
                 </div>
             </section>
 
-            <!-- BỘ LỌC TÌM KIẾM SẢN PHẨM -->
-            <div class="card" style="padding: 16px 20px; background: white; border-radius: var(--cps-radius); margin-top: 24px; margin-bottom: 24px; border: 1px solid var(--cps-border);">
-                <form th:action="@{/products}" method="get" style="display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1.2fr auto auto; gap: 12px; align-items: flex-end;">
+            <!-- KHU VỰC SẢN PHẨM & BỘ LỌC (TỰ ĐỘNG CUỘN ĐẾN ĐÂY KHI CHỌN DANH MỤC) -->
+            <div id="productCatalog">
+                <!-- Header thông báo danh mục đang xem & Nút cuộn lên -->
+                <div class="catalog-section-header">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <h2 class="catalog-section-title">
+                            <span th:if="${selectedCategoryId != null and categories != null}">
+                                <th:block th:each="c : ${categories}" th:if="${c.categoryID == selectedCategoryId}">
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn')}">📺</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông')}">🧊</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy')}">🧺</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát')}">❄️</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🤖</span>
+                                    <span th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🔌</span>
+                                    <span th:text="${c.categoryName}">Danh mục</span>
+                                </th:block>
+                            </span>
+                            <span th:unless="${selectedCategoryId != null and categories != null}">
+                                ⚡ Tất cả sản phẩm điện máy
+                            </span>
+                        </h2>
+                        <span class="catalog-badge-count"
+                              th:text="${pageResult != null ? pageResult.totalElements + ' sản phẩm' : (#lists.size(products) + ' sản phẩm')}">
+                        </span>
+                        <a th:if="${selectedCategoryId != null or (keyword != null and keyword != '') or minPrice != null or maxPrice != null}"
+                           th:href="@{/products#productCatalog}"
+                           style="font-size: 11.5px; color: #6B7280; text-decoration: underline;">
+                            (Xóa bộ lọc)
+                        </a>
+                    </div>
+
+                    <!-- Nút cuộn lên xem danh mục khác -->
+                    <a href="#cpsHeroGrid" id="btnScrollToCategories" class="btn-scroll-top-cat">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="18 15 12 9 6 15"></polyline>
+                        </svg>
+                        <span>Lướt chọn danh mục khác</span>
+                    </a>
+                </div>
+
+                <!-- BỘ LỌC TÌM KIẾM SẢN PHẨM -->
+                <div class="card" style="padding: 16px 20px; background: white; border-radius: var(--cps-radius); margin-bottom: 24px; border: 1px solid var(--cps-border);">
+                    <form th:action="@{/products#productCatalog}" method="get" style="display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1.2fr auto auto; gap: 12px; align-items: flex-end;">
                     
                     <div>
                         <label for="filter-kw" style="font-size: 12px; font-weight: 700; color: #374151;">Tìm kiếm thiết bị</label>
@@ -306,6 +346,7 @@
                 </a>
             </div>
             <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+            </div> <!-- /#productCatalog -->
 
         </div>
     </main>
@@ -520,7 +561,75 @@
                     if (e.target === popup) closePopup();
                 });
             }
+
+            // ==============================================================
+            // TỰ ĐỘNG CUỘN XUỐNG KHU VỰC SẢN PHẨM KHI BẤM VÀO DANH MỤC
+            // ==============================================================
+            var params = new URLSearchParams(window.location.search);
+            var isFiltered = params.has('categoryId') || params.has('keyword') || params.has('minPrice') || params.has('maxPrice') || window.location.hash === '#productCatalog';
+
+            if (isFiltered) {
+                var catalogEl = document.getElementById('productCatalog');
+                if (catalogEl) {
+                    setTimeout(function () {
+                        var headerOffset = 80;
+                        var elementPosition = catalogEl.getBoundingClientRect().top;
+                        var offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: Math.max(0, offsetPosition),
+                            behavior: 'smooth'
+                        });
+                    }, 120);
+                }
+            }
+
+            // ==============================================================
+            // NÚT CUỘN LÊN LƯỚT CHỌN DANH MỤC KHÁC
+            // ==============================================================
+            var floatingBtn = document.getElementById('floatingCategoryBtn');
+            var btnScrollUp = document.getElementById('btnScrollToCategories');
+
+            function scrollToCategories() {
+                var heroGrid = document.getElementById('cpsHeroGrid') || document.querySelector('.cps-hero-grid');
+                if (heroGrid) {
+                    var headerOffset = 80;
+                    var pos = heroGrid.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                    window.scrollTo({ top: Math.max(0, pos), behavior: 'smooth' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+
+            if (btnScrollUp) {
+                btnScrollUp.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    scrollToCategories();
+                });
+            }
+
+            if (floatingBtn) {
+                floatingBtn.addEventListener('click', function () {
+                    scrollToCategories();
+                });
+
+                window.addEventListener('scroll', function () {
+                    if (window.scrollY > 450) {
+                        floatingBtn.classList.add('show');
+                    } else {
+                        floatingBtn.classList.remove('show');
+                    }
+                }, { passive: true });
+            }
         });
     </script>
+
+    <!-- Nút Floating cuộn lên chọn danh mục khác -->
+    <button type="button" id="floatingCategoryBtn" class="floating-cat-btn" title="Cuộn lên chọn danh mục khác" aria-label="Cuộn lên chọn danh mục khác">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+        <span>Chọn danh mục khác</span>
+    </button>
 </body>
 </html>

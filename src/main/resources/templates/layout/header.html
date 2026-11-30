@@ -58,7 +58,7 @@
                 </button>
                 <div class="cps-category-menu" id="cpsCategoryMenu">
                     <!-- Tất cả sản phẩm -->
-                    <a th:href="@{/products}" class="cps-cat-item" style="color: var(--cps-red) !important; font-weight: 800;">
+                    <a th:href="@{/products#productCatalog}" class="cps-cat-item" style="color: var(--cps-red) !important; font-weight: 800;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-all">
                                 <!-- Lightning / All icon -->
@@ -74,7 +74,7 @@
 
                     <!-- Dynamic categories with 3D SVG icons -->
                     <th:block th:each="cat : ${globalCategories}">
-                        <a th:href="@{/products(categoryId=${cat.categoryID})}" class="cps-cat-item">
+                        <a th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'" class="cps-cat-item">
                             <div class="cps-cat-item-left">
 
                                 <!-- TIVI / NGHE NHÌN -->
