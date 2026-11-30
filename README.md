@@ -53,3 +53,46 @@ If you manually switch to a different parent and actually want the inheritance, 
 | **Database** | Microsoft SQL Server | 2019 / 2022 |
 | **Payment Gateway** | VNPay SandBox API, MoMo QR Payment Gateway | Latest API |
 | **Build Tool** | Apache Maven Wrapper | 3.9+ |
+
+## 🗄️ Cấu hình cơ sở dữ liệu (Database Setup)
+1. Cài đặt **Microsoft SQL Server** và **SQL Server Management Studio (SSMS)**.
+2. Tạo database mới:
+   `sql
+   CREATE DATABASE ECommerceDB;
+   `
+3. Cấu hình thông tin kết nối trong src/main/resources/application.properties:
+   `properties
+   spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=ECommerceDB;encrypt=true;trustServerCertificate=true
+   spring.datasource.username=sa
+   spring.datasource.password=123123
+   `
+"@ -Encoding UTF8
+Commit-Change "README.md" "docs(readme): add database installation and SQL Server connection guidelines"
+
+# 5. README Run Guide
+Add-Content "README.md" @"
+
+## 🚀 Hướng dẫn cài đặt & khởi chạy dự án
+1. **Clone repository**:
+   `ash
+   git clone https://github.com/ductktp00905-lgtm/DATN-ecommerce.git
+   cd DATN-ecommerce
+   `
+2. **Biên dịch dự án**:
+   `ash
+   ./mvnw clean compile
+   `
+3. **Khởi chạy ứng dụng**:
+   `ash
+   ./mvnw spring-boot:run
+   `
+4. Truy cập giao diện người dùng tại: http://localhost:8080
+"@ -Encoding UTF8
+Commit-Change "README.md" "docs(readme): add application launch and Maven build instructions"
+
+# 6. README Payment Integration
+Add-Content "README.md" @"
+
+## 💳 Tích hợp cổng thanh toán trực tuyến
+- **VNPay Sandbox**: Tích hợp thanh toán bảo mật với mã hóa SHA-512, tự động xác thực chữ ký số np_SecureHash khi nhận IPN/Return callback.
+- **MoMo Sandbox**: Tích hợp luồng tạo mã QR thanh toán tức thời qua HMAC-SHA256 signature.
