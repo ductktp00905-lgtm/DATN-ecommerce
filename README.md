@@ -120,3 +120,24 @@ Add-Content "README.md" @"
 - Đường dẫn quản trị: /admin hoặc /admin/dashboard
 - Yêu cầu quyền: Người dùng có vai trò ROLE_ADMIN
 - Chức năng: Thống kê doanh thu theo ngày/tháng, quản lý trạng thái xử lý đơn hàng (Chờ xác nhận -> Đang giao -> Đã giao -> Đã hủy), quản lý tồn kho và khuyến mãi Voucher.
+
+## 🌐 Danh sách URL chính (Route Mapping)
+- Trang chủ: /
+- Danh mục sản phẩm: /products (Hỗ trợ lọc categoryId, keyword, minPrice, maxPrice)
+- Chi tiết sản phẩm: /products/{id}
+- Giỏ hàng: /cart
+- Đặt hàng & thanh toán: /checkout
+- Tra cứu đơn hàng & xem hóa đơn: /orders/tracking
+- Đăng nhập / Đăng ký: /auth/login, /auth/register
+"@ -Encoding UTF8
+Commit-Change "README.md" "docs(readme): add API endpoints and URL routing reference table"
+
+# 10. README Team & Credits
+Add-Content "README.md" @"
+
+## 👥 Nhóm tác giả & Thông tin đồ án
+- Dự án: **Đồ án Tốt nghiệp Chuyên ngành Công nghệ Thông tin**
+- Đơn vị đào tạo: FPT Polytechnic
+- Thành viên thực hiện:
+  - **Tuấn Anh** (	uananhops) - Phụ trách phát triển UI/UX, tích hợp hóa đơn Shopee, danh mục cuộn mượt và tối ưu hóa hệ thống.
+  - **Đức** (ductktp00905-lgtm) - Phụ trách phát triển tính năng cốt lõi và cơ sở dữ liệu.
