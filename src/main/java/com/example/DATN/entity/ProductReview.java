@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -22,6 +22,10 @@ import lombok.NoArgsConstructor;
 @Getter
 @Setter
 @NoArgsConstructor
+/**
+ * Thực thể đánh giá và nhận xét sản phẩm từ khách hàng đã mua.
+ * @author Tuấn Anh
+ */
 public class ProductReview {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,3 +49,4 @@ public class ProductReview {
     private LocalDateTime createdDate = LocalDateTime.now();
     private LocalDateTime updatedDate;
 }
+
