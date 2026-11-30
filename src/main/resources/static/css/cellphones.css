@@ -1287,6 +1287,33 @@ body {
    ========================================================================== */
 #productCatalog {
     scroll-margin-top: 85px;
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+#productCatalog.catalog-loading {
+    opacity: 0.45;
+    pointer-events: none;
+    transform: translateY(4px);
+    position: relative;
+}
+
+#productCatalog.catalog-loading::after {
+    content: '';
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    border: 3.5px solid #FEE2E2;
+    border-top-color: var(--cps-red, #D70018);
+    border-radius: 50%;
+    animation: catalogSpin 0.7s linear infinite;
+    z-index: 20;
+}
+
+@keyframes catalogSpin {
+    to { transform: translateX(-50%) rotate(360deg); }
 }
 
 .catalog-section-header {

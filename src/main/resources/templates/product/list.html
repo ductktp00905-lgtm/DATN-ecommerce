@@ -562,33 +562,172 @@
                 });
             }
 
+                        // ==============================================================
+            // ĐIỀU HƯỚNG DANH MỤC & LỌC SẢN PHẨM KHÔNG RELOAD TRANG (SPA AJAX)
             // ==============================================================
-            // Tá»° Äá»˜NG CUá»˜N XUá»NG KHU Vá»°C Sáº¢N PHáº¨M KHI Báº¤M VĂ€O DANH Má»¤C
-            // ==============================================================
+            var catalogEl = document.getElementById('productCatalog');
+
+            function smoothScrollToCatalog() {
+                if (!catalogEl) return;
+                var headerOffset = 80;
+                var pos = catalogEl.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                window.scrollTo({
+                    top: Math.max(0, pos),
+                    behavior: 'smooth'
+                });
+            }
+
+            function updateSidebarActive(urlStr) {
+                var urlObj;
+                try {
+                    urlObj = new URL(urlStr, window.location.origin);
+                } catch (e) {
+                    return;
+                }
+                var catId = urlObj.searchParams.get('categoryId');
+                var sidebarLinks = document.querySelectorAll('.cps-sidebar-menu .cps-menu-item');
+                sidebarLinks.forEach(function (link, idx) {
+                    var href = link.getAttribute('href') || '';
+                    if (!catId) {
+                        if (idx === 0) {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    } else {
+                        if (href.includes('categoryId=' + catId)) {
+                            link.classList.add('active');
+                        } else {
+                            link.classList.remove('active');
+                        }
+                    }
+                });
+            }
+
+            function loadCatalogAjax(targetUrl, shouldPushState, shouldScroll) {
+                if (!catalogEl) return;
+
+                if (shouldScroll) {
+                    smoothScrollToCatalog();
+                }
+
+                catalogEl.classList.add('catalog-loading');
+
+                fetch(targetUrl, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                })
+                .then(function (htmlText) {
+                    var parser = new DOMParser();
+                    var doc = parser.parseFromString(htmlText, 'text/html');
+                    var newCatalog = doc.getElementById('productCatalog');
+                    if (newCatalog) {
+                        catalogEl.innerHTML = newCatalog.innerHTML;
+                    }
+                    catalogEl.classList.remove('catalog-loading');
+                    updateSidebarActive(targetUrl);
+                    bindCatalogInternalEvents();
+
+                    if (shouldPushState) {
+                        window.history.pushState({ url: targetUrl }, '', targetUrl);
+                    }
+                })
+                .catch(function (err) {
+                    console.warn('Lỗi AJAX, chuyển hướng truyền thống:', err);
+                    window.location.href = targetUrl;
+                });
+            }
+
+            function bindCatalogInternalEvents() {
+                // 1. Phân trang AJAX
+                var pageLinks = document.querySelectorAll('#productCatalog .pagination a');
+                pageLinks.forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        var href = link.getAttribute('href');
+                        if (href && href !== '#' && !href.startsWith('javascript:')) {
+                            e.preventDefault();
+                            loadCatalogAjax(href, true, true);
+                        }
+                    });
+                });
+
+                // 2. Bộ lọc tìm kiếm AJAX
+                var filterForm = document.querySelector('#productCatalog form');
+                if (filterForm) {
+                    filterForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var formData = new FormData(filterForm);
+                        var cleanParams = new URLSearchParams();
+                        for (var pair of formData.entries()) {
+                            if (pair[1] !== null && pair[1].toString().trim() !== '') {
+                                cleanParams.append(pair[0], pair[1]);
+                            }
+                        }
+                        var targetUrl = '/products?' + cleanParams.toString() + '#productCatalog';
+                        loadCatalogAjax(targetUrl, true, true);
+                    });
+                }
+
+                // 3. Nút cuộn lên xem danh mục khác trong danh mục
+                var btnScrollUp = document.getElementById('btnScrollToCategories');
+                if (btnScrollUp) {
+                    btnScrollUp.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        scrollToCategories();
+                    });
+                }
+
+                // 4. Nút Xóa bộ lọc
+                var clearLinks = document.querySelectorAll('#productCatalog a[href*="/products#productCatalog"], #productCatalog a[href="/products"]');
+                clearLinks.forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        loadCatalogAjax(link.getAttribute('href'), true, true);
+                    });
+                });
+            }
+
+            // Gắn sự kiện cho menu danh mục (Sidebar & Header dropdown)
+            function bindCategoryMenuLinks() {
+                var menuLinks = document.querySelectorAll('.cps-sidebar-menu a, #cpsCategoryMenu a');
+                menuLinks.forEach(function (link) {
+                    var href = link.getAttribute('href');
+                    if (href && (href.startsWith('/products') || href.includes('/products'))) {
+                        link.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            loadCatalogAjax(href, true, true);
+                        });
+                    }
+                });
+            }
+
+            bindCategoryMenuLinks();
+            bindCatalogInternalEvents();
+
+            // Hỗ trợ nút Back / Forward trên trình duyệt
+            window.addEventListener('popstate', function (e) {
+                if (window.location.pathname === '/products') {
+                    loadCatalogAjax(window.location.href, false, false);
+                }
+            });
+
+            // Tự động cuộn xuống khi mới vào trang từ link ngoài có filter
             var params = new URLSearchParams(window.location.search);
             var isFiltered = params.has('categoryId') || params.has('keyword') || params.has('minPrice') || params.has('maxPrice') || window.location.hash === '#productCatalog';
 
             if (isFiltered) {
-                var catalogEl = document.getElementById('productCatalog');
-                if (catalogEl) {
-                    setTimeout(function () {
-                        var headerOffset = 80;
-                        var elementPosition = catalogEl.getBoundingClientRect().top;
-                        var offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-                        window.scrollTo({
-                            top: Math.max(0, offsetPosition),
-                            behavior: 'smooth'
-                        });
-                    }, 120);
-                }
+                setTimeout(function () {
+                    smoothScrollToCatalog();
+                }, 150);
             }
 
             // ==============================================================
-            // NĂT CUá»˜N LĂN LÆ¯á»T CHá»ŒN DANH Má»¤C KHĂC
+            // NÚT CUỘN LÊN LƯỚT CHỌN DANH MỤC KHÁC
             // ==============================================================
             var floatingBtn = document.getElementById('floatingCategoryBtn');
-            var btnScrollUp = document.getElementById('btnScrollToCategories');
 
             function scrollToCategories() {
                 var heroGrid = document.getElementById('cpsHeroGrid') || document.querySelector('.cps-hero-grid');
@@ -599,13 +738,6 @@
                 } else {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
-            }
-
-            if (btnScrollUp) {
-                btnScrollUp.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    scrollToCategories();
-                });
             }
 
             if (floatingBtn) {
