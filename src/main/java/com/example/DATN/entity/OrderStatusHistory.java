@@ -1,4 +1,4 @@
-﻿package com.example.DATN.entity;
+package com.example.DATN.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;

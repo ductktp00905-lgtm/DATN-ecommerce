@@ -1,4 +1,4 @@
-﻿package com.example.DATN.entity;
+package com.example.DATN.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
