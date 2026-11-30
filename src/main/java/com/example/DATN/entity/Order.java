@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -15,6 +15,10 @@ import java.util.List;
 @Table(name = "Orders")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
+/**
+ * Thực thể lưu trữ thông tin đơn đặt hàng, địa chỉ giao hàng và mã hóa đơn.
+ * @author Tuấn Anh
+ */
 public class Order {
 
     @Id
@@ -61,3 +65,4 @@ public class Order {
     @Column(name = "behalf_recipient_info", columnDefinition = "NVARCHAR(255)")
     private String behalfRecipientInfo;
 }
+
