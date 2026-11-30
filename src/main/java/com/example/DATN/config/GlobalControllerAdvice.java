@@ -1,4 +1,4 @@
-package com.example.DATN.config;
+﻿package com.example.DATN.config;
 
 import com.example.DATN.entity.Category;
 import com.example.DATN.entity.StoreSetting;
@@ -16,6 +16,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @ControllerAdvice
+/**
+ * Cung cấp dữ liệu dùng chung (danh mục toàn cục, giỏ hàng) cho tất cả các view Thymeleaf.
+ * @author Tuấn Anh
+ */
 public class GlobalControllerAdvice {
 
     @Autowired
@@ -28,11 +32,11 @@ public class GlobalControllerAdvice {
     public StoreSetting populateStoreSetting() {
         return storeSettingRepository.findTopByOrderByIdAsc().orElseGet(() -> {
             StoreSetting def = new StoreSetting();
-            def.setStoreName("FlareHub Flagship Store — TP. Hồ Chí Minh");
-            def.setAddress("Số 134 Nguyễn Thái Học, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh");
+            def.setStoreName("FlareHub Flagship Store â€” TP. Há»“ ChĂ­ Minh");
+            def.setAddress("Sá»‘ 134 Nguyá»…n ThĂ¡i Há»c, PhÆ°á»ng Pháº¡m NgÅ© LĂ£o, Quáº­n 1, TP. Há»“ ChĂ­ Minh");
             def.setPhone("1800.2097 - 098.123.4567");
             def.setEmail("cskh@flarehub.vn");
-            def.setOpeningHours("08:00 - 21:30 (Cả Thứ 7, CN & Ngày lễ)");
+            def.setOpeningHours("08:00 - 21:30 (Cáº£ Thá»© 7, CN & NgĂ y lá»…)");
             return def;
         });
     }
@@ -54,10 +58,10 @@ public class GlobalControllerAdvice {
             }
         }
 
-        // Tự động sinh link Google Maps embed từ địa chỉ cửa hàng
+        // Tá»± Ä‘á»™ng sinh link Google Maps embed tá»« Ä‘á»‹a chá»‰ cá»­a hĂ ng
         String addr = setting.getAddress() != null && !setting.getAddress().trim().isEmpty()
                 ? setting.getAddress().trim()
-                : "134 Nguyễn Thái Học, Quận 1, Hồ Chí Minh";
+                : "134 Nguyá»…n ThĂ¡i Há»c, Quáº­n 1, Há»“ ChĂ­ Minh";
         return "https://maps.google.com/maps?q=" + URLEncoder.encode(addr, StandardCharsets.UTF_8) + "&t=&z=15&ie=UTF8&iwloc=&output=embed";
     }
 
@@ -70,3 +74,4 @@ public class GlobalControllerAdvice {
         }
     }
 }
+
