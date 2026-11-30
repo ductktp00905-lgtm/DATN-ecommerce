@@ -44,3 +44,12 @@ If you manually switch to a different parent and actually want the inheritance, 
 - **Thanh toán đa phương thức**: Hỗ trợ COD (tiền mặt khi nhận hàng), VNPay QR / ATM / Quốc tế, và Ví MoMo.
 - **Tra cứu đơn hàng chuẩn Shopee**: Theo dõi hành trình đơn theo tab trạng thái, xem chi tiết hóa đơn điện tử và in phiếu mua hàng trực tiếp.
 - **Quản trị hệ thống (Admin Portal)**: Báo cáo doanh thu trực quan, quản lý đơn hàng, danh mục, sản phẩm và phân quyền người dùng.
+
+## 🛠️ Công nghệ sử dụng (Technology Stack)
+| Phân hệ | Công nghệ | Phiên bản |
+| :--- | :--- | :--- |
+| **Backend** | Spring Boot, Spring MVC, Spring Data JPA, Spring Security | 3.x / 4.x |
+| **Frontend** | Thymeleaf Template Engine, HTML5, CSS3, JavaScript ES6 | Modern Responsive |
+| **Database** | Microsoft SQL Server | 2019 / 2022 |
+| **Payment Gateway** | VNPay SandBox API, MoMo QR Payment Gateway | Latest API |
+| **Build Tool** | Apache Maven Wrapper | 3.9+ |
