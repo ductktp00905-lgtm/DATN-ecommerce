@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FlareHub — Hệ Thống Điện Máy & Gia Dụng Thông Minh</title>
+    <title>FlareHub â€” Há»‡ Thá»‘ng Äiá»‡n MĂ¡y & Gia Dá»¥ng ThĂ´ng Minh</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/cellphones.css}">
 </head>
@@ -14,12 +14,12 @@
     <main class="main-content">
         <div class="container" style="padding-top: 16px; padding-bottom: 48px;">
             
-            <!-- KHU VỰC HERO TRANG CHỦ CELLPHONES: MENU + BANNER + KHUYẾN MÃI -->
+            <!-- KHU Vá»°C HERO TRANG CHá»¦ CELLPHONES: MENU + BANNER + KHUYáº¾N MĂƒI -->
             <section class="cps-hero-grid" id="cpsHeroGrid">
-                <!-- Cột 1: Danh mục điều hướng dọc (Lấy danh mục thực tế từ DB) -->
-                <nav class="cps-sidebar-menu" aria-label="Danh mục điện máy">
+                <!-- Cá»™t 1: Danh má»¥c Ä‘iá»u hÆ°á»›ng dá»c (Láº¥y danh má»¥c thá»±c táº¿ tá»« DB) -->
+                <nav class="cps-sidebar-menu" aria-label="Danh má»¥c Ä‘iá»‡n mĂ¡y">
                     <a th:href="@{/products#productCatalog}" class="cps-menu-item" style="color: var(--cps-red); font-weight: 800;">
-                        <span class="cps-menu-icon">⚡ Tất cả sản phẩm</span>
+                        <span class="cps-menu-icon">â¡ Táº¥t cáº£ sáº£n pháº©m</span>
                         <span>&rsaquo;</span>
                     </a>
                     <a th:each="cat : ${categories}"
@@ -27,106 +27,106 @@
                        class="cps-menu-item"
                        th:classappend="${selectedCategoryId == cat.categoryID} ? ' active' : ''">
                         <span class="cps-menu-icon">
-                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn')}">📺</span>
-                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông')}">🧊</span>
-                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy')}">🧺</span>
-                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát')}">❄️</span>
-                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">🤖</span>
-                            <span th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">🔌</span>
-                            <span th:text="${cat.categoryName}">Danh mục</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhĂ¬n')}">đŸ“º</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tá»§ láº¡nh') or #strings.containsIgnoreCase(cat.categoryName, 'tá»§ Ä‘Ă´ng')}">đŸ§</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'mĂ¡y giáº·t') or #strings.containsIgnoreCase(cat.categoryName, 'mĂ¡y sáº¥y')}">đŸ§º</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'Ä‘iá»u hĂ²a') or #strings.containsIgnoreCase(cat.categoryName, 'lĂ m mĂ¡t')}">â„ï¸</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thĂ´ng minh')}">đŸ¤–</span>
+                            <span th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhĂ¬n') or #strings.containsIgnoreCase(cat.categoryName, 'tá»§ láº¡nh') or #strings.containsIgnoreCase(cat.categoryName, 'tá»§ Ä‘Ă´ng') or #strings.containsIgnoreCase(cat.categoryName, 'mĂ¡y giáº·t') or #strings.containsIgnoreCase(cat.categoryName, 'mĂ¡y sáº¥y') or #strings.containsIgnoreCase(cat.categoryName, 'Ä‘iá»u hĂ²a') or #strings.containsIgnoreCase(cat.categoryName, 'lĂ m mĂ¡t') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thĂ´ng minh')}">đŸ”Œ</span>
+                            <span th:text="${cat.categoryName}">Danh má»¥c</span>
                         </span>
                         <span style="color: #9CA3AF; font-size: 14px;">&rsaquo;</span>
                     </a>
                     <a th:href="@{/info/thu-cu-doi-moi}" class="cps-menu-item" style="color: #059669;">
-                        <span class="cps-menu-icon">🔄 Thu cũ đổi mới</span>
-                        <span style="background: #DCFCE7; color: #16A34A; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Trợ giá</span>
+                        <span class="cps-menu-icon">đŸ”„ Thu cÅ© Ä‘á»•i má»›i</span>
+                        <span style="background: #DCFCE7; color: #16A34A; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Trá»£ giĂ¡</span>
                     </a>
                     <a th:href="@{/info/tra-gop}" class="cps-menu-item" style="color: #DC2626;">
-                        <span class="cps-menu-icon">💳 Trả góp 0%</span>
-                        <span style="background: #FEE2E2; color: #DC2626; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Duyệt 5p</span>
+                        <span class="cps-menu-icon">đŸ’³ Tráº£ gĂ³p 0%</span>
+                        <span style="background: #FEE2E2; color: #DC2626; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Duyá»‡t 5p</span>
                     </a>
                 </nav>
 
-                <!-- Cột 2: Banner Slider công nghệ & Điện máy lớn (Tương tác click chuyển tab thời gian thực) -->
+                <!-- Cá»™t 2: Banner Slider cĂ´ng nghá»‡ & Äiá»‡n mĂ¡y lá»›n (TÆ°Æ¡ng tĂ¡c click chuyá»ƒn tab thá»i gian thá»±c) -->
                 <div class="cps-slider-box" id="cpsHeroSlider">
                     <a th:href="@{/products/1}" id="cpsSliderLink" class="cps-slider-screen" style="text-decoration: none; display: block; cursor: pointer;">
                         <img id="cpsSliderImg"
                              th:src="@{/uploads/products/tv-samsung-crystal.svg}"
-                             alt="Thiết bị điện máy thông minh"
+                             alt="Thiáº¿t bá»‹ Ä‘iá»‡n mĂ¡y thĂ´ng minh"
                              style="width: 100%; height: 100%; object-fit: cover;">
                         <div class="cps-slider-overlay">
                             <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                                 <span id="cpsSliderBadge" style="background: #D70018; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 900; text-transform: uppercase;">
-                                    ĐẠI TIỆC ĐIỆN MÁY 2026
+                                    Äáº I TIá»†C ÄIá»†N MĂY 2026
                                 </span>
-                                <span style="color: #FDE047; font-size: 12px; font-weight: 700;">★ Chính hãng FlareHub</span>
+                                <span style="color: #FDE047; font-size: 12px; font-weight: 700;">â˜… ChĂ­nh hĂ£ng FlareHub</span>
                             </div>
                             <h2 id="cpsSliderTitle" style="color: #FFFFFF; font-size: 1.55rem; margin-bottom: 4px; font-weight: 900;">
                                 Smart Tivi Samsung Crystal UHD 4K 2024
                             </h2>
                             <p id="cpsSliderSub" style="color: #E2E8F0; font-size: 13px; margin: 0 0 10px 0; font-weight: 600;">
-                                🔥 Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm &amp; Miễn phí treo tường
+                                đŸ”¥ Giáº£m sá»‘c chá»‰ tá»« 8.490.000â‚« Â· Táº·ng gĂ³i báº£o hĂ nh chĂ­nh hĂ£ng 2 nÄƒm &amp; Miá»…n phĂ­ treo tÆ°á»ng
                             </p>
                             <div>
                                 <span style="display: inline-block; background: #D70018; color: white; padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 800;">
-                                    Xem Sản Phẩm &rarr;
+                                    Xem Sáº£n Pháº©m &rarr;
                                 </span>
                             </div>
                         </div>
                     </a>
 
-                    <!-- 4 Tabs điều hướng bên dưới banner (Đặc trưng CellphoneS: Click chuyển nội dung ngay lập tức) -->
+                    <!-- 4 Tabs Ä‘iá»u hÆ°á»›ng bĂªn dÆ°á»›i banner (Äáº·c trÆ°ng CellphoneS: Click chuyá»ƒn ná»™i dung ngay láº­p tá»©c) -->
                     <div class="cps-slider-tabs">
-                        <div class="cps-slider-tab active" data-index="0" title="Bấm xem Smart Tivi 4K">
+                        <div class="cps-slider-tab active" data-index="0" title="Báº¥m xem Smart Tivi 4K">
                             <span>Smart Tivi 4K</span>
-                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Sắc nét sống động</small>
+                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Sáº¯c nĂ©t sá»‘ng Ä‘á»™ng</small>
                         </div>
-                        <div class="cps-slider-tab" data-index="1" title="Bấm xem Tủ Lạnh Inverter">
-                            <span>Tủ Lạnh Inverter</span>
-                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Tiết kiệm điện 40%</small>
+                        <div class="cps-slider-tab" data-index="1" title="Báº¥m xem Tá»§ Láº¡nh Inverter">
+                            <span>Tá»§ Láº¡nh Inverter</span>
+                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Tiáº¿t kiá»‡m Ä‘iá»‡n 40%</small>
                         </div>
-                        <div class="cps-slider-tab" data-index="2" title="Bấm xem Máy Giặt AI DD">
-                            <span>Máy Giặt AI DD</span>
-                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Bảo vệ sợi vải</small>
+                        <div class="cps-slider-tab" data-index="2" title="Báº¥m xem MĂ¡y Giáº·t AI DD">
+                            <span>MĂ¡y Giáº·t AI DD</span>
+                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Báº£o vá»‡ sá»£i váº£i</small>
                         </div>
-                        <div class="cps-slider-tab" data-index="3" title="Bấm xem Robot Dreame">
+                        <div class="cps-slider-tab" data-index="3" title="Báº¥m xem Robot Dreame">
                             <span>Robot Dreame</span>
-                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Tự giặt &amp; sấy khô</small>
+                            <small style="display: block; font-size: 9.5px; opacity: 0.8; font-weight: normal;">Tá»± giáº·t &amp; sáº¥y khĂ´</small>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cột 3: Bộ 3 banner khuyến mãi độc quyền có link ra bài viết chi tiết -->
+                <!-- Cá»™t 3: Bá»™ 3 banner khuyáº¿n mĂ£i Ä‘á»™c quyá»n cĂ³ link ra bĂ i viáº¿t chi tiáº¿t -->
                 <div class="cps-side-promos">
                     <a th:href="@{/info/thu-cu-doi-moi}" class="cps-side-promo" style="background: linear-gradient(135deg, #DC2626 0%, #D70018 100%); color: #FFFFFF; text-decoration: none;">
-                        <span style="font-size: 10px; font-weight: 800; color: #FDE047; text-transform: uppercase; margin-bottom: 2px;">Chương trình độc quyền</span>
-                        <strong style="font-size: 14px; margin-bottom: 2px;">Thu Cũ Đổi Mới</strong>
-                        <span style="font-size: 11.5px; opacity: 0.95;">Trợ giá lên đời tivi, máy lạnh đến 2.500.000₫ &rarr;</span>
+                        <span style="font-size: 10px; font-weight: 800; color: #FDE047; text-transform: uppercase; margin-bottom: 2px;">ChÆ°Æ¡ng trĂ¬nh Ä‘á»™c quyá»n</span>
+                        <strong style="font-size: 14px; margin-bottom: 2px;">Thu CÅ© Äá»•i Má»›i</strong>
+                        <span style="font-size: 11.5px; opacity: 0.95;">Trá»£ giĂ¡ lĂªn Ä‘á»i tivi, mĂ¡y láº¡nh Ä‘áº¿n 2.500.000â‚« &rarr;</span>
                     </a>
 
                     <a th:href="@{/info/tra-gop}" class="cps-side-promo" style="background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFFFFF; text-decoration: none;">
-                        <span style="font-size: 10px; font-weight: 800; color: #93C5FD; text-transform: uppercase; margin-bottom: 2px;">Ưu đãi tài chính</span>
-                        <strong style="font-size: 14px; margin-bottom: 2px;">Trả Góp 0% Lãi Suất</strong>
-                        <span style="font-size: 11.5px; opacity: 0.95;">Duyệt hồ sơ nhanh chỉ 5 phút &rarr;</span>
+                        <span style="font-size: 10px; font-weight: 800; color: #93C5FD; text-transform: uppercase; margin-bottom: 2px;">Æ¯u Ä‘Ă£i tĂ i chĂ­nh</span>
+                        <strong style="font-size: 14px; margin-bottom: 2px;">Tráº£ GĂ³p 0% LĂ£i Suáº¥t</strong>
+                        <span style="font-size: 11.5px; opacity: 0.95;">Duyá»‡t há»“ sÆ¡ nhanh chá»‰ 5 phĂºt &rarr;</span>
                     </a>
 
                     <a th:href="@{/info/giao-hang-lap-dat}" class="cps-side-promo" style="background: linear-gradient(135deg, #065F46 0%, #059669 100%); color: #FFFFFF; text-decoration: none;">
-                        <span style="font-size: 10px; font-weight: 800; color: #A7F3D0; text-transform: uppercase; margin-bottom: 2px;">Dịch vụ tận tâm</span>
-                        <strong style="font-size: 14px; margin-bottom: 2px;">Miễn Phí Giao &amp; Lắp</strong>
-                        <span style="font-size: 11.5px; opacity: 0.95;">Kỹ thuật viên chuyên nghiệp hỗ trợ tận nhà &rarr;</span>
+                        <span style="font-size: 10px; font-weight: 800; color: #A7F3D0; text-transform: uppercase; margin-bottom: 2px;">Dá»‹ch vá»¥ táº­n tĂ¢m</span>
+                        <strong style="font-size: 14px; margin-bottom: 2px;">Miá»…n PhĂ­ Giao &amp; Láº¯p</strong>
+                        <span style="font-size: 11.5px; opacity: 0.95;">Ká»¹ thuáº­t viĂªn chuyĂªn nghiá»‡p há»— trá»£ táº­n nhĂ  &rarr;</span>
                     </a>
                 </div>
             </section>
 
-            <!-- FLASH SALE VÀ NỔI BẬT NẾU CÓ -->
+            <!-- FLASH SALE VĂ€ Ná»”I Báº¬T Náº¾U CĂ“ -->
             <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale" style="margin-top: 24px;">
                 <div class="cps-fs-header">
                     <div class="cps-fs-title">
-                        <span style="font-size: 1.4rem;">🔥</span>
-                        <span>ĐIỆN MÁY BÁN CHẠY NHẤT</span>
+                        <span style="font-size: 1.4rem;">đŸ”¥</span>
+                        <span>ÄIá»†N MĂY BĂN CHáº Y NHáº¤T</span>
                     </div>
                     <div style="font-size: 12px; color: #6B7280; font-weight: 600;">
-                        Cập nhật mỗi ngày · Cam kết chính hãng 100%
+                        Cáº­p nháº­t má»—i ngĂ y Â· Cam káº¿t chĂ­nh hĂ£ng 100%
                     </div>
                 </div>
 
@@ -136,7 +136,7 @@
                        class="cps-product-card">
                         
                         <div class="cps-card-badges">
-                            <span class="cps-badge-discount">Bán chạy ★</span>
+                            <span class="cps-badge-discount">BĂ¡n cháº¡y â˜…</span>
                         </div>
 
                         <div class="cps-card-img-wrap">
@@ -145,90 +145,90 @@
                                  th:alt="${product.name}"
                                  loading="lazy">
                             <div th:unless="${product.imageURL != null and product.imageURL != ''}" style="color: #9CA3AF;">
-                                <span style="font-size: 2.5rem;">📺</span>
+                                <span style="font-size: 2.5rem;">đŸ“º</span>
                             </div>
                         </div>
 
-                        <h3 class="cps-card-title" th:text="${product.name}">Tên sản phẩm</h3>
+                        <h3 class="cps-card-title" th:text="${product.name}">TĂªn sáº£n pháº©m</h3>
 
                         <div class="cps-card-price-wrap">
                             <span class="cps-card-price">
-                                <span th:text="${product.variants != null and !product.variants.isEmpty()} ? 'Từ ' : ''"></span>
-                                <span th:text="${#numbers.formatDecimal(product.minPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫
+                                <span th:text="${product.variants != null and !product.variants.isEmpty()} ? 'Tá»« ' : ''"></span>
+                                <span th:text="${#numbers.formatDecimal(product.minPrice, 0, 'POINT', 0, 'COMMA')}"></span> â‚«
                             </span>
                         </div>
 
                         <div class="cps-card-footer">
                             <div class="cps-card-rating">
-                                <span th:if="${ratings != null and ratings[product.productID] != null}">★</span>
+                                <span th:if="${ratings != null and ratings[product.productID] != null}">â˜…</span>
                                 <span th:if="${ratings != null and ratings[product.productID] != null}"
                                       th:text="${#numbers.formatDecimal(ratings[product.productID].avg, 1, 1)}">5.0</span>
-                                <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">Chưa có đánh giá</span>
+                                <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">ChÆ°a cĂ³ Ä‘Ă¡nh giĂ¡</span>
                             </div>
-                            <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiết &rarr;</span>
+                            <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiáº¿t &rarr;</span>
                         </div>
                     </a>
                 </div>
             </section>
 
-            <!-- KHU VỰC SẢN PHẨM & BỘ LỌC (TỰ ĐỘNG CUỘN ĐẾN ĐÂY KHI CHỌN DANH MỤC) -->
+            <!-- KHU Vá»°C Sáº¢N PHáº¨M & Bá»˜ Lá»ŒC (Tá»° Äá»˜NG CUá»˜N Äáº¾N ÄĂ‚Y KHI CHá»ŒN DANH Má»¤C) -->
             <div id="productCatalog">
-                <!-- Header thông báo danh mục đang xem & Nút cuộn lên -->
+                <!-- Header thĂ´ng bĂ¡o danh má»¥c Ä‘ang xem & NĂºt cuá»™n lĂªn -->
                 <div class="catalog-section-header">
                     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <h2 class="catalog-section-title">
                             <span th:if="${selectedCategoryId != null and categories != null}">
                                 <th:block th:each="c : ${categories}" th:if="${c.categoryID == selectedCategoryId}">
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn')}">📺</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông')}">🧊</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy')}">🧺</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát')}">❄️</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🤖</span>
-                                    <span th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🔌</span>
-                                    <span th:text="${c.categoryName}">Danh mục</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhĂ¬n')}">đŸ“º</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tá»§ láº¡nh') or #strings.containsIgnoreCase(c.categoryName, 'tá»§ Ä‘Ă´ng')}">đŸ§</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'mĂ¡y giáº·t') or #strings.containsIgnoreCase(c.categoryName, 'mĂ¡y sáº¥y')}">đŸ§º</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'Ä‘iá»u hĂ²a') or #strings.containsIgnoreCase(c.categoryName, 'lĂ m mĂ¡t')}">â„ï¸</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thĂ´ng minh')}">đŸ¤–</span>
+                                    <span th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhĂ¬n') or #strings.containsIgnoreCase(c.categoryName, 'tá»§ láº¡nh') or #strings.containsIgnoreCase(c.categoryName, 'tá»§ Ä‘Ă´ng') or #strings.containsIgnoreCase(c.categoryName, 'mĂ¡y giáº·t') or #strings.containsIgnoreCase(c.categoryName, 'mĂ¡y sáº¥y') or #strings.containsIgnoreCase(c.categoryName, 'Ä‘iá»u hĂ²a') or #strings.containsIgnoreCase(c.categoryName, 'lĂ m mĂ¡t') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thĂ´ng minh')}">đŸ”Œ</span>
+                                    <span th:text="${c.categoryName}">Danh má»¥c</span>
                                 </th:block>
                             </span>
                             <span th:unless="${selectedCategoryId != null and categories != null}">
-                                ⚡ Tất cả sản phẩm điện máy
+                                â¡ Táº¥t cáº£ sáº£n pháº©m Ä‘iá»‡n mĂ¡y
                             </span>
                         </h2>
                         <span class="catalog-badge-count"
-                              th:text="${pageResult != null ? pageResult.totalItems + ' sản phẩm' : (#lists.size(products) + ' sản phẩm')}">
+                              th:text="${pageResult != null ? pageResult.totalItems + ' sáº£n pháº©m' : (#lists.size(products) + ' sáº£n pháº©m')}">
                         </span>
                         <a th:if="${selectedCategoryId != null or (keyword != null and keyword != '') or minPrice != null or maxPrice != null}"
                            th:href="@{/products#productCatalog}"
                            style="font-size: 11.5px; color: #6B7280; text-decoration: underline;">
-                            (Xóa bộ lọc)
+                            (XĂ³a bá»™ lá»c)
                         </a>
                     </div>
 
-                    <!-- Nút cuộn lên xem danh mục khác -->
+                    <!-- NĂºt cuá»™n lĂªn xem danh má»¥c khĂ¡c -->
                     <a href="#cpsHeroGrid" id="btnScrollToCategories" class="btn-scroll-top-cat">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="18 15 12 9 6 15"></polyline>
                         </svg>
-                        <span>Lướt chọn danh mục khác</span>
+                        <span>LÆ°á»›t chá»n danh má»¥c khĂ¡c</span>
                     </a>
                 </div>
 
-                <!-- BỘ LỌC TÌM KIẾM SẢN PHẨM -->
+                <!-- Bá»˜ Lá»ŒC TĂŒM KIáº¾M Sáº¢N PHáº¨M -->
                 <div class="card" style="padding: 16px 20px; background: white; border-radius: var(--cps-radius); margin-bottom: 24px; border: 1px solid var(--cps-border);">
                     <form th:action="@{/products#productCatalog}" method="get" style="display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1.2fr auto auto; gap: 12px; align-items: flex-end;">
                     
                     <div>
-                        <label for="filter-kw" style="font-size: 12px; font-weight: 700; color: #374151;">Tìm kiếm thiết bị</label>
+                        <label for="filter-kw" style="font-size: 12px; font-weight: 700; color: #374151;">TĂ¬m kiáº¿m thiáº¿t bá»‹</label>
                         <input type="text"
                                id="filter-kw"
                                name="keyword"
                                th:value="${keyword}"
-                               placeholder="VD: Smart Tivi Samsung, Tủ lạnh LG, Daikin..."
+                               placeholder="VD: Smart Tivi Samsung, Tá»§ láº¡nh LG, Daikin..."
                                style="height: 38px; font-size: 13px;">
                     </div>
 
                     <div>
-                        <label for="filter-cat" style="font-size: 12px; font-weight: 700; color: #374151;">Danh mục sản phẩm</label>
+                        <label for="filter-cat" style="font-size: 12px; font-weight: 700; color: #374151;">Danh má»¥c sáº£n pháº©m</label>
                         <select id="filter-cat" name="categoryId" style="height: 38px; font-size: 13px;">
-                            <option value="">Tất cả danh mục</option>
+                            <option value="">Táº¥t cáº£ danh má»¥c</option>
                             <option th:each="c : ${categories}"
                                     th:value="${c.categoryID}"
                                     th:text="${c.categoryName}"
@@ -238,7 +238,7 @@
                     </div>
 
                     <div>
-                        <label for="filter-minPrice" style="font-size: 12px; font-weight: 700; color: #374151;">Giá tối thiểu (₫)</label>
+                        <label for="filter-minPrice" style="font-size: 12px; font-weight: 700; color: #374151;">GiĂ¡ tá»‘i thiá»ƒu (â‚«)</label>
                         <input type="number"
                                id="filter-minPrice"
                                name="minPrice"
@@ -250,98 +250,98 @@
                     </div>
 
                     <div>
-                        <label for="filter-maxPrice" style="font-size: 12px; font-weight: 700; color: #374151;">Giá tối đa (₫)</label>
+                        <label for="filter-maxPrice" style="font-size: 12px; font-weight: 700; color: #374151;">GiĂ¡ tá»‘i Ä‘a (â‚«)</label>
                         <input type="number"
                                id="filter-maxPrice"
                                name="maxPrice"
                                min="0"
                                step="500000"
                                th:value="${maxPrice}"
-                               placeholder="Không giới hạn"
+                               placeholder="KhĂ´ng giá»›i háº¡n"
                                style="height: 38px; font-size: 13px;">
                     </div>
 
                     <div>
                         <button type="submit" class="btn btn-primary btn-block" style="height: 38px; font-size: 12.5px; font-weight: 800; background: var(--cps-red);">
-                            <span>🔍 Lọc giá</span>
+                            <span>đŸ” Lá»c giĂ¡</span>
                         </button>
                     </div>
 
                     <div>
                         <a th:href="@{/products}" class="btn btn-plain btn-block" style="height: 38px; font-size: 12px;">
-                            <span>Xóa lọc</span>
+                            <span>XĂ³a lá»c</span>
                         </a>
                     </div>
                 </form>
             </div>
 
-            <!-- THÔNG BÁO KHÔNG CÓ SẢN PHẨM -->
+            <!-- THĂ”NG BĂO KHĂ”NG CĂ“ Sáº¢N PHáº¨M -->
             <div th:if="${#lists.isEmpty(products)}" class="card" style="text-align: center; padding: 48px 20px; background: white; border-radius: var(--cps-radius);">
-                <div style="font-size: 3.5rem; margin-bottom: 12px;">🔍</div>
-                <h3 style="color: #111827; font-size: 1.25rem;">Không tìm thấy sản phẩm nào phù hợp</h3>
+                <div style="font-size: 3.5rem; margin-bottom: 12px;">đŸ”</div>
+                <h3 style="color: #111827; font-size: 1.25rem;">KhĂ´ng tĂ¬m tháº¥y sáº£n pháº©m nĂ o phĂ¹ há»£p</h3>
                 <p style="color: #6B7280; font-size: 13px; margin-bottom: 16px;">
-                    Vui lòng thử tìm kiếm bằng từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh mục sản phẩm.
+                    Vui lĂ²ng thá»­ tĂ¬m kiáº¿m báº±ng tá»« khĂ³a khĂ¡c hoáº·c xĂ³a bá»™ lá»c Ä‘á»ƒ xem toĂ n bá»™ danh má»¥c sáº£n pháº©m.
                 </p>
                 <a th:href="@{/products}" class="btn btn-primary" style="background: var(--cps-red);">
-                    Xem tất cả sản phẩm
+                    Xem táº¥t cáº£ sáº£n pháº©m
                 </a>
             </div>
 
-            <!-- GRID TẤT CẢ SẢN PHẨM -->
+            <!-- GRID Táº¤T Cáº¢ Sáº¢N PHáº¨M -->
             <div class="cps-product-grid" th:unless="${#lists.isEmpty(products)}">
                 <a th:each="product : ${products}"
                    th:href="@{/products/{id}(id=${product.productID})}"
                    class="cps-product-card">
                     
-                    <!-- Nhãn giảm giá & tồn kho -->
+                    <!-- NhĂ£n giáº£m giĂ¡ & tá»“n kho -->
                     <div class="cps-card-badges">
-                        <span class="cps-badge-discount" th:if="${product.stock > 0}">Trả góp 0%</span>
-                        <span class="badge badge-cancelled" th:if="${product.stock <= 0}" style="font-size: 10px;">Hết hàng</span>
-                        <span class="badge badge-pending" th:if="${product.stock > 0 and product.stock <= 5}" style="font-size: 10px;">Chỉ còn <span th:text="${product.stock}"></span> máy</span>
+                        <span class="cps-badge-discount" th:if="${product.stock > 0}">Tráº£ gĂ³p 0%</span>
+                        <span class="badge badge-cancelled" th:if="${product.stock <= 0}" style="font-size: 10px;">Háº¿t hĂ ng</span>
+                        <span class="badge badge-pending" th:if="${product.stock > 0 and product.stock <= 5}" style="font-size: 10px;">Chá»‰ cĂ²n <span th:text="${product.stock}"></span> mĂ¡y</span>
                     </div>
 
-                    <!-- Ảnh sản phẩm -->
+                    <!-- áº¢nh sáº£n pháº©m -->
                     <div class="cps-card-img-wrap">
                         <img th:if="${product.imageURL != null and product.imageURL != ''}"
                              th:src="${product.imageURL}"
                              th:alt="${product.name}"
                              loading="lazy">
                         <div th:unless="${product.imageURL != null and product.imageURL != ''}" style="color: #9CA3AF; text-align: center;">
-                            <span style="font-size: 2.5rem; display: block;">📺</span>
-                            <span style="font-size: 11px;">Chưa có ảnh</span>
+                            <span style="font-size: 2.5rem; display: block;">đŸ“º</span>
+                            <span style="font-size: 11px;">ChÆ°a cĂ³ áº£nh</span>
                         </div>
                     </div>
 
-                    <!-- Tên sản phẩm -->
-                    <h3 class="cps-card-title" th:text="${product.name}">Tên sản phẩm</h3>
+                    <!-- TĂªn sáº£n pháº©m -->
+                    <h3 class="cps-card-title" th:text="${product.name}">TĂªn sáº£n pháº©m</h3>
 
-                    <!-- Huy hiệu số lượng biến thể nếu có -->
+                    <!-- Huy hiá»‡u sá»‘ lÆ°á»£ng biáº¿n thá»ƒ náº¿u cĂ³ -->
                     <div th:if="${product.variants != null and !product.variants.isEmpty()}" style="margin-bottom: 6px;">
                         <span style="background: #e0f2fe; color: #0284c7; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px;"
-                              th:text="${#lists.size(product.variants)} + ' phiên bản'">
+                              th:text="${#lists.size(product.variants)} + ' phiĂªn báº£n'">
                         </span>
                     </div>
 
-                    <!-- Giá bán đỏ đậm -->
+                    <!-- GiĂ¡ bĂ¡n Ä‘á» Ä‘áº­m -->
                     <div class="cps-card-price-wrap">
                         <span class="cps-card-price">
-                            <span th:text="${product.variants != null and !product.variants.isEmpty()} ? 'Từ ' : ''"></span>
-                            <span th:text="${#numbers.formatDecimal(product.minPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫
+                            <span th:text="${product.variants != null and !product.variants.isEmpty()} ? 'Tá»« ' : ''"></span>
+                            <span th:text="${#numbers.formatDecimal(product.minPrice, 0, 'POINT', 0, 'COMMA')}"></span> â‚«
                         </span>
                     </div>
 
-                    <!-- Đánh giá và số lượng kho -->
+                    <!-- ÄĂ¡nh giĂ¡ vĂ  sá»‘ lÆ°á»£ng kho -->
                     <div class="cps-card-footer">
                         <div class="cps-card-rating">
-                            <span th:if="${ratings != null and ratings[product.productID] != null}">★</span>
+                            <span th:if="${ratings != null and ratings[product.productID] != null}">â˜…</span>
                             <span th:if="${ratings != null and ratings[product.productID] != null}"
                                   th:text="${#numbers.formatDecimal(ratings[product.productID].avg, 1, 1)}">5.0</span>
-                            <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">Chưa có đánh giá</span>
+                            <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">ChÆ°a cĂ³ Ä‘Ă¡nh giĂ¡</span>
                             <span style="color: #9CA3AF; font-size: 11px; font-weight: normal;">
-                                (<span th:text="${product.stock}"></span> tồn)
+                                (<span th:text="${product.stock}"></span> tá»“n)
                             </span>
                         </div>
-                        <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiết &rarr;</span>
+                        <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiáº¿t &rarr;</span>
                     </div>
                 </a>
             </div>
@@ -351,70 +351,70 @@
         </div>
     </main>
 
-    <!-- POPUP QUẢNG CÁO CHƯƠNG TRÌNH HÃNG PHONG CÁCH CELLPHONES -->
+    <!-- POPUP QUáº¢NG CĂO CHÆ¯Æ NG TRĂŒNH HĂƒNG PHONG CĂCH CELLPHONES -->
     <div id="cpsPromoPopup" class="cps-popup-backdrop" role="dialog" aria-modal="true">
         <div class="cps-popup-modal">
-            <button type="button" class="cps-popup-close-btn" id="cpsPopupCloseBtn" aria-label="Đóng popup">&times;</button>
+            <button type="button" class="cps-popup-close-btn" id="cpsPopupCloseBtn" aria-label="ÄĂ³ng popup">&times;</button>
             
             <div class="cps-popup-hero">
                 <div class="cps-popup-brands">
-                    <span>SAMSUNG</span> • <span>LG</span> • <span>SONY</span> • <span>PANASONIC</span> • <span>DAIKIN</span>
+                    <span>SAMSUNG</span> â€¢ <span>LG</span> â€¢ <span>SONY</span> â€¢ <span>PANASONIC</span> â€¢ <span>DAIKIN</span>
                 </div>
                 <h3 class="cps-popup-title">
-                    ĐẠI TIỆC ĐIỆN MÁY CHÍNH HÃNG 2026
+                    Äáº I TIá»†C ÄIá»†N MĂY CHĂNH HĂƒNG 2026
                 </h3>
                 <p class="cps-popup-subtitle">
-                    Khuyến mãi bùng nổ — Giảm đến 40% &amp; Trợ giá thu cũ đổi mới đến 2.5 Triệu
+                    Khuyáº¿n mĂ£i bĂ¹ng ná»• â€” Giáº£m Ä‘áº¿n 40% &amp; Trá»£ giĂ¡ thu cÅ© Ä‘á»•i má»›i Ä‘áº¿n 2.5 Triá»‡u
                 </p>
             </div>
 
             <div class="cps-popup-body">
                 <div class="cps-popup-features">
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">📺</span>
+                        <span style="font-size: 1.4rem;">đŸ“º</span>
                         <div>
                             <strong>Tivi 4K &amp; Loa Thanh</strong>
-                            <span>Giảm sốc từ 4.890.000₫</span>
+                            <span>Giáº£m sá»‘c tá»« 4.890.000â‚«</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">🧊</span>
+                        <span style="font-size: 1.4rem;">đŸ§</span>
                         <div>
-                            <strong>Tủ Lạnh Inverter</strong>
-                            <span>Tiết kiệm 40% điện năng</span>
+                            <strong>Tá»§ Láº¡nh Inverter</strong>
+                            <span>Tiáº¿t kiá»‡m 40% Ä‘iá»‡n nÄƒng</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">🧺</span>
+                        <span style="font-size: 1.4rem;">đŸ§º</span>
                         <div>
-                            <strong>Máy Giặt AI DD</strong>
-                            <span>Miễn phí giao hàng &amp; lắp 2H</span>
+                            <strong>MĂ¡y Giáº·t AI DD</strong>
+                            <span>Miá»…n phĂ­ giao hĂ ng &amp; láº¯p 2H</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">💳</span>
+                        <span style="font-size: 1.4rem;">đŸ’³</span>
                         <div>
-                            <strong>Trả Góp 0% Lãi Suất</strong>
-                            <span>Xét duyệt hồ sơ chỉ 5 phút</span>
+                            <strong>Tráº£ GĂ³p 0% LĂ£i Suáº¥t</strong>
+                            <span>XĂ©t duyá»‡t há»“ sÆ¡ chá»‰ 5 phĂºt</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="cps-popup-actions">
                     <a th:href="@{/info/thu-cu-doi-moi}" class="cps-popup-cta-btn">
-                        KHÁM PHÁ CHƯƠNG TRÌNH NGAY 🚀
+                        KHĂM PHĂ CHÆ¯Æ NG TRĂŒNH NGAY đŸ€
                     </a>
                     <a th:href="@{/info/tra-gop}" style="text-align: center; font-size: 13px; font-weight: 700; color: #2563EB; text-decoration: none; padding: 4px;">
-                        Xem điều kiện duyệt trả góp 0% lãi suất &rarr;
+                        Xem Ä‘iá»u kiá»‡n duyá»‡t tráº£ gĂ³p 0% lĂ£i suáº¥t &rarr;
                     </a>
                 </div>
 
                 <div class="cps-popup-footer">
                     <label class="cps-popup-checkbox-label">
                         <input type="checkbox" id="cpsDontShowToday">
-                        <span>Không hiện lại hôm nay</span>
+                        <span>KhĂ´ng hiá»‡n láº¡i hĂ´m nay</span>
                     </label>
-                    <span style="color: #9CA3AF; font-size: 11px;">Cam kết 100% chính hãng</span>
+                    <span style="color: #9CA3AF; font-size: 11px;">Cam káº¿t 100% chĂ­nh hĂ£ng</span>
                 </div>
             </div>
         </div>
@@ -423,40 +423,40 @@
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
 
-    <!-- JAVASCRIPT ĐIỀU KHIỂN SLIDER TAB & POPUP QUẢNG CÁO -->
+    <!-- JAVASCRIPT ÄIá»€U KHIá»‚N SLIDER TAB & POPUP QUáº¢NG CĂO -->
     <script th:inline="javascript">
-        // 4 SLIDE BANNER HERO CHÍNH HÃNG TƯƠNG ỨNG VỚI 4 TAB
+        // 4 SLIDE BANNER HERO CHĂNH HĂƒNG TÆ¯Æ NG á»¨NG Vá»I 4 TAB
         const heroSlides = [
             {
                 index: 0,
                 img: /*[[@{/uploads/products/tv-samsung-crystal.svg}]]*/ '/uploads/products/tv-samsung-crystal.svg',
-                badge: 'ĐẠI TIỆC ĐIỆN MÁY 2026',
+                badge: 'Äáº I TIá»†C ÄIá»†N MĂY 2026',
                 title: 'Smart Tivi Samsung Crystal UHD 4K 2024',
-                sub: '🔥 Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm & Miễn phí treo tường',
+                sub: 'đŸ”¥ Giáº£m sá»‘c chá»‰ tá»« 8.490.000â‚« Â· Táº·ng gĂ³i báº£o hĂ nh chĂ­nh hĂ£ng 2 nÄƒm & Miá»…n phĂ­ treo tÆ°á»ng',
                 link: /*[[@{/products/1}]]*/ '/products/1'
             },
             {
                 index: 1,
                 img: /*[[@{/uploads/products/fridge-lg-sidebyside.svg}]]*/ '/uploads/products/fridge-lg-sidebyside.svg',
-                badge: 'TIẾT KIỆM ĐIỆN 40%',
-                title: 'Tủ Lạnh Side By Side Inverter LG 519 Lít',
-                sub: '🔥 Giữ trọn độ tươi ngon LinearCooling · Khử mùi than hoạt tính Nano Carbon chỉ từ 13.990.000₫',
+                badge: 'TIáº¾T KIá»†M ÄIá»†N 40%',
+                title: 'Tá»§ Láº¡nh Side By Side Inverter LG 519 LĂ­t',
+                sub: 'đŸ”¥ Giá»¯ trá»n Ä‘á»™ tÆ°Æ¡i ngon LinearCooling Â· Khá»­ mĂ¹i than hoáº¡t tĂ­nh Nano Carbon chá»‰ tá»« 13.990.000â‚«',
                 link: /*[[@{/products/4}]]*/ '/products/4'
             },
             {
                 index: 2,
                 img: /*[[@{/uploads/products/washing-machine-lg.svg}]]*/ '/uploads/products/washing-machine-lg.svg',
-                badge: 'CÔNG NGHỆ AI DD THÔNG MINH',
-                title: 'Máy Giặt Cửa Ngang LG AI DD Inverter 9Kg',
-                sub: '🔥 Động cơ truyền động trực tiếp · Giặt hơi nước diệt khuẩn 99.9% chỉ từ 8.690.000₫',
+                badge: 'CĂ”NG NGHá»† AI DD THĂ”NG MINH',
+                title: 'MĂ¡y Giáº·t Cá»­a Ngang LG AI DD Inverter 9Kg',
+                sub: 'đŸ”¥ Äá»™ng cÆ¡ truyá»n Ä‘á»™ng trá»±c tiáº¿p Â· Giáº·t hÆ¡i nÆ°á»›c diá»‡t khuáº©n 99.9% chá»‰ tá»« 8.690.000â‚«',
                 link: /*[[@{/products/6}]]*/ '/products/6'
             },
             {
                 index: 3,
                 img: /*[[@{/uploads/products/robot-dreame-l10s.svg}]]*/ '/uploads/products/robot-dreame-l10s.svg',
-                badge: 'TỰ GIẶT GIẺ & SẤY KHÔ',
-                title: 'Robot Dreame L10s Ultra Tự Động Toàn Diện',
-                sub: '🔥 Trạm sạc tự giặt sấy giẻ & hút rác tự động · Lực hút khủng 5300Pa giảm ngay 3 triệu',
+                badge: 'Tá»° GIáº¶T GIáºº & Sáº¤Y KHĂ”',
+                title: 'Robot Dreame L10s Ultra Tá»± Äá»™ng ToĂ n Diá»‡n',
+                sub: 'đŸ”¥ Tráº¡m sáº¡c tá»± giáº·t sáº¥y giáº» & hĂºt rĂ¡c tá»± Ä‘á»™ng Â· Lá»±c hĂºt khá»§ng 5300Pa giáº£m ngay 3 triá»‡u',
                 link: /*[[@{/products/10}]]*/ '/products/10'
             }
         ];
@@ -476,7 +476,7 @@
             const sliderSub = document.getElementById('cpsSliderSub');
             const tabs = document.querySelectorAll('.cps-slider-tab');
 
-            // Cập nhật tab active
+            // Cáº­p nháº­t tab active
             tabs.forEach((tab, i) => {
                 if (i === index) {
                     tab.classList.add('active');
@@ -485,7 +485,7 @@
                 }
             });
 
-            // Hiệu ứng chuyển động mượt mà
+            // Hiá»‡u á»©ng chuyá»ƒn Ä‘á»™ng mÆ°á»£t mĂ 
             if (sliderLink && sliderImg) {
                 sliderLink.classList.add('fade-out');
                 setTimeout(() => {
@@ -515,17 +515,17 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Lắng nghe click trên từng tab banner
+            // Láº¯ng nghe click trĂªn tá»«ng tab banner
             const tabs = document.querySelectorAll('.cps-slider-tab');
             tabs.forEach((tab, idx) => {
                 tab.addEventListener('click', (e) => {
                     e.preventDefault();
                     showSlide(idx);
-                    startSlideTimer(); // Reset bộ đếm khi người dùng tương tác
+                    startSlideTimer(); // Reset bá»™ Ä‘áº¿m khi ngÆ°á»i dĂ¹ng tÆ°Æ¡ng tĂ¡c
                 });
             });
 
-            // Tạm dừng chạy tự động khi di chuột vào khối slider
+            // Táº¡m dá»«ng cháº¡y tá»± Ä‘á»™ng khi di chuá»™t vĂ o khá»‘i slider
             const sliderBox = document.getElementById('cpsHeroSlider');
             if (sliderBox) {
                 sliderBox.addEventListener('mouseenter', stopSlideTimer);
@@ -533,7 +533,7 @@
             }
             startSlideTimer();
 
-            // POPUP QUẢNG CÁO HÃNG PHONG CÁCH CELLPHONES
+            // POPUP QUáº¢NG CĂO HĂƒNG PHONG CĂCH CELLPHONES
             const popup = document.getElementById('cpsPromoPopup');
             const closeBtn = document.getElementById('cpsPopupCloseBtn');
             const dontShowCheckbox = document.getElementById('cpsDontShowToday');
@@ -563,7 +563,7 @@
             }
 
             // ==============================================================
-            // TỰ ĐỘNG CUỘN XUỐNG KHU VỰC SẢN PHẨM KHI BẤM VÀO DANH MỤC
+            // Tá»° Äá»˜NG CUá»˜N XUá»NG KHU Vá»°C Sáº¢N PHáº¨M KHI Báº¤M VĂ€O DANH Má»¤C
             // ==============================================================
             var params = new URLSearchParams(window.location.search);
             var isFiltered = params.has('categoryId') || params.has('keyword') || params.has('minPrice') || params.has('maxPrice') || window.location.hash === '#productCatalog';
@@ -585,7 +585,7 @@
             }
 
             // ==============================================================
-            // NÚT CUỘN LÊN LƯỚT CHỌN DANH MỤC KHÁC
+            // NĂT CUá»˜N LĂN LÆ¯á»T CHá»ŒN DANH Má»¤C KHĂC
             // ==============================================================
             var floatingBtn = document.getElementById('floatingCategoryBtn');
             var btnScrollUp = document.getElementById('btnScrollToCategories');
@@ -624,12 +624,13 @@
         });
     </script>
 
-    <!-- Nút Floating cuộn lên chọn danh mục khác -->
-    <button type="button" id="floatingCategoryBtn" class="floating-cat-btn" title="Cuộn lên chọn danh mục khác" aria-label="Cuộn lên chọn danh mục khác">
+    <!-- NĂºt Floating cuá»™n lĂªn chá»n danh má»¥c khĂ¡c -->
+    <button type="button" id="floatingCategoryBtn" class="floating-cat-btn" title="Cuá»™n lĂªn chá»n danh má»¥c khĂ¡c" aria-label="Cuá»™n lĂªn chá»n danh má»¥c khĂ¡c">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="18 15 12 9 6 15"></polyline>
         </svg>
-        <span>Chọn danh mục khác</span>
+        <span>Chá»n danh má»¥c khĂ¡c</span>
     </button>
 </body>
 </html>
+
