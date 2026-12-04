@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="pagination(pageResult)" th:if="${pageResult != null and pageResult.totalItems > 0}" class="fh-pagination-wrap">
+<div th:fragment="pagination(pageResult)"
+     th:replace="~{layout/pagination :: paginationParam(${pageResult}, 'page')}"></div>
+
+<div th:fragment="paginationParam(pageResult, paramName)" th:if="${pageResult != null and pageResult.totalItems > 0}" class="fh-pagination-wrap">
     <div class="fh-pagination-info">
         Hiển thị <strong th:text="${pageResult.startItem()}">1</strong>–<strong th:text="${pageResult.endItem()}">10</strong>
         trong tổng số <strong th:text="${pageResult.totalItems}">0</strong> mục
@@ -12,7 +15,8 @@
         <button type="button" class="fh-page-btn"
                 th:disabled="${!pageResult.hasPrevious()}"
                 th:data-page="${pageResult.currentPage - 1}"
-                onclick="fhGoToPage(this.dataset.page)">&laquo; Trước</button>
+                th:data-param="${paramName}"
+                onclick="fhGoToPage(this.dataset.page, this.dataset.param)">&laquo; Trước</button>
 
         <th:block th:each="p : ${#numbers.sequence(1, pageResult.totalPages)}">
             <button type="button" class="fh-page-btn"
@@ -20,7 +24,8 @@
                     th:classappend="${p == pageResult.currentPage} ? 'active' : ''"
                     th:text="${p}"
                     th:data-page="${p}"
-                    onclick="fhGoToPage(this.dataset.page)">1</button>
+                    th:data-param="${paramName}"
+                    onclick="fhGoToPage(this.dataset.page, this.dataset.param)">1</button>
             <span class="fh-page-ellipsis"
                   th:if="${(p == 2 and pageResult.currentPage > 4) or (p == pageResult.totalPages - 1 and pageResult.currentPage < pageResult.totalPages - 3)}">...</span>
         </th:block>
@@ -28,14 +33,53 @@
         <button type="button" class="fh-page-btn"
                 th:disabled="${!pageResult.hasNext()}"
                 th:data-page="${pageResult.currentPage + 1}"
-                onclick="fhGoToPage(this.dataset.page)">Sau &raquo;</button>
+                th:data-param="${paramName}"
+                onclick="fhGoToPage(this.dataset.page, this.dataset.param)">Sau &raquo;</button>
     </div>
 
     <script>
-        function fhGoToPage(page) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('page', page);
-            window.location.href = url.toString();
+        if (!window.__fhPaginationInitialized) {
+            window.__fhPaginationInitialized = true;
+
+            window.fhGoToPage = function (page, paramName) {
+                var key = 'fh_scroll_' + window.location.pathname;
+                try {
+                    sessionStorage.setItem(key, JSON.stringify({
+                        x: window.scrollX || window.pageXOffset || 0,
+                        y: window.scrollY || window.pageYOffset || 0
+                    }));
+                } catch (e) {}
+                var url = new URL(window.location.href);
+                url.searchParams.set(paramName || 'page', page);
+                window.location.href = url.toString();
+            };
+
+            var restoreScroll = function () {
+                var key = 'fh_scroll_' + window.location.pathname;
+                try {
+                    var raw = sessionStorage.getItem(key);
+                    if (!raw) return;
+                    sessionStorage.removeItem(key);
+                    var pos = JSON.parse(raw);
+                    if (pos && typeof pos.y === 'number') {
+                        var scrollFn = function () {
+                            try {
+                                window.scrollTo({ left: pos.x || 0, top: pos.y, behavior: 'instant' });
+                            } catch (err) {
+                                window.scrollTo(pos.x || 0, pos.y);
+                            }
+                        };
+                        scrollFn();
+                        requestAnimationFrame(scrollFn);
+                    }
+                } catch (e) {}
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', restoreScroll);
+            } else {
+                restoreScroll();
+            }
         }
     </script>
 </div>

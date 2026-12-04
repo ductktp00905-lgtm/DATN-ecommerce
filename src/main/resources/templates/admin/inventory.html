@@ -73,9 +73,9 @@
                 </form>
             </section>
 
-            <!-- THEO DÕI TỒN KHO SẢN PHẨM BÁN CHẠY (đã khôi phục) -->
+            <!-- THEO DÕI TỒN KHO SẢN PHẨM BÁN CHẠY -->
             <section class="panel" style="margin-bottom: 20px;">
-                <h2>Theo dõi tồn kho sản phẩm bán chạy (top 10)</h2>
+                <h2>Theo dõi tồn kho sản phẩm bán chạy</h2>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -83,7 +83,7 @@
                         </thead>
                         <tbody>
                             <tr th:each="b, st : ${bestSellers}">
-                                <td th:text="${st.count}">1</td>
+                                <td th:text="${bestSellerPageResult.startItem() + st.index}">1</td>
                                 <td><strong th:text="${b.name}">Sản phẩm</strong></td>
                                 <td th:text="${b.categoryName}">Danh mục</td>
                                 <td th:text="${b.totalQuantity}">0</td>
@@ -100,7 +100,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+                <div th:replace="~{layout/pagination :: paginationParam(${bestSellerPageResult}, 'bestPage')}"></div>
             </section>
 
             <!-- BẢNG CHI TIẾT TỒN KHO -->

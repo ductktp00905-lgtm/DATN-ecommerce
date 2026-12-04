@@ -9,12 +9,12 @@ package com.example.DATN.controller.admin;
  * @author LENOVO
  */
 
+import com.example.DATN.dto.BestSellerStockDTO;
 import com.example.DATN.entity.Product;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +41,8 @@ public class AdminInventoryController {
                             @RequestParam(required = false) String keyword,
                             @RequestParam(defaultValue = "1") int page,
                             @RequestParam(defaultValue = "10") int size,
+                            @RequestParam(defaultValue = "1") int bestPage,
+                            @RequestParam(defaultValue = "5") int bestSize,
                             Model model) {
 
         // Số liệu tổng quan (trên toàn bộ sản phẩm)
@@ -64,6 +66,8 @@ public class AdminInventoryController {
                 .toList();
 
         PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(filtered, page, size);
+        PaginationUtil.PageResult<BestSellerStockDTO> bestSellerPageResult = PaginationUtil.paginate(
+                productRepository.findAllBestSellerStock(), bestPage, bestSize);
 
         model.addAttribute("productCount", all.size());
         model.addAttribute("outCount", outCount);
@@ -72,7 +76,8 @@ public class AdminInventoryController {
         model.addAttribute("totalValue", totalValue);
         model.addAttribute("products", pageResult.content());
         model.addAttribute("pageResult", pageResult);
-        model.addAttribute("bestSellers", productRepository.findBestSellerStock(PageRequest.of(0, 10)));
+        model.addAttribute("bestSellers", bestSellerPageResult.content());
+        model.addAttribute("bestSellerPageResult", bestSellerPageResult);
         model.addAttribute("categories", categoryService.getAll());
         model.addAttribute("categoryId", categoryId);
         model.addAttribute("status", status);
