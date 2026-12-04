@@ -85,6 +85,14 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
          + "ORDER BY SUM(od.quantity) DESC")
     List<BestSellerStockDTO> findBestSellerStock(Pageable pageable);
 
+    @Query("SELECT new com.example.DATN.dto.BestSellerStockDTO(p.productID, p.name, p.category.categoryName, "
+         + "SUM(od.quantity), p.stock) "
+         + "FROM OrderDetail od JOIN od.product p "
+         + "WHERE od.order.status = 'COMPLETED' "
+         + "GROUP BY p.productID, p.name, p.category.categoryName, p.stock "
+         + "ORDER BY SUM(od.quantity) DESC")
+    List<BestSellerStockDTO> findAllBestSellerStock();
+
     @Query("SELECT new com.example.DATN.dto.DashboardBestSellerDTO(p.productID, p.name, p.category.categoryName, p.imageURL, "
          + "SUM(od.quantity), SUM(od.price * od.quantity), p.stock) "
          + "FROM OrderDetail od JOIN od.product p "
