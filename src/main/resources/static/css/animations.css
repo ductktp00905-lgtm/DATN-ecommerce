@@ -1,0 +1,418 @@
+/* ==========================================================================
+   FLAREHUB ANIMATIONS & MICRO-INTERACTIONS
+   Chuẩn thông số thời gian tối ưu UX:
+   1. Page Transition: 250-300ms (280ms)
+   2. Scroll Reveal: 400-600ms (500ms)
+   3. Product Card Hover: 200-250ms (220ms)
+   4. Hero Slider: 500-700ms (600ms)
+   5. Add to Cart: 300-500ms (380ms)
+   6. Toast Notification: 250-350ms (300ms)
+   7. Modal Animation: 200-300ms (250ms)
+   8. Skeleton Loading: 1.2-1.8s loop (1.5s)
+   9. Number Count: 800-1200ms (1000ms)
+   10. Button & Input Micro-interaction: 150-250ms (180ms)
+   ========================================================================== */
+
+/* 1. PAGE TRANSITION (280ms Fade In + Slide Up) */
+@keyframes fhPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+main.main-content,
+.window > .body > main.content,
+.auth-wrapper,
+.auth-card {
+    animation: fhPageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 2. SCROLL REVEAL (500ms) */
+.fh-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.fh-reveal.fh-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 3. PRODUCT CARD HOVER (220ms) */
+.cps-product-card {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 220ms ease !important;
+}
+
+.cps-product-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.13), 0 4px 10px -2px rgba(215, 0, 24, 0.08) !important;
+}
+
+.cps-product-card .cps-card-img-wrap img {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.cps-product-card:hover .cps-card-img-wrap img {
+    transform: scale(1.06) !important;
+}
+
+/* 4. HERO SLIDER TRANSITION (600ms Fade + Zoom) */
+.cps-slider-link {
+    transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 600ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.cps-slider-link.fade-out {
+    opacity: 0 !important;
+    transform: scale(1.035) !important;
+}
+
+.cps-slider-link.fade-in-zoom {
+    animation: fhHeroZoomIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fhHeroZoomIn {
+    from {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 5. ADD TO CART ANIMATION (300-500ms) */
+.cps-btn-buynow {
+    transition: background-color 350ms ease,
+                transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 350ms ease !important;
+}
+
+.cps-btn-buynow.is-added {
+    background: linear-gradient(135deg, #16A34A 0%, #15803D 100%) !important;
+    border-color: #15803D !important;
+    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35) !important;
+    animation: fhCartBtnPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fhCartBtnPop {
+    0% { transform: scale(0.96); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+.cps-cart-badge.fh-cart-bump,
+.cps-cart-btn.fh-cart-bump {
+    animation: fhCartBump 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fhCartBump {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.28); }
+    65% { transform: scale(0.94); }
+    100% { transform: scale(1); }
+}
+
+/* 6. TOAST NOTIFICATION (300ms slide from corner) */
+.fh-toast-container {
+    position: fixed;
+    top: 76px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+}
+
+.fh-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #111827;
+    border: 1px solid #E5E7EB;
+    border-left: 4px solid #16A34A;
+    box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    position: relative;
+    overflow: hidden;
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fh-toast.fh-toast-show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.fh-toast.fh-toast-hide {
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+}
+
+.fh-toast--success { border-left-color: #16A34A; }
+.fh-toast--error { border-left-color: #DC2626; }
+.fh-toast--info { border-left-color: #2563EB; }
+
+.fh-toast-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-top: 1px;
+}
+
+.fh-toast--success .fh-toast-icon { background: #16A34A; }
+.fh-toast--error .fh-toast-icon { background: #DC2626; }
+.fh-toast--info .fh-toast-icon { background: #2563EB; }
+
+.fh-toast-body { flex: 1; }
+
+.fh-toast-close {
+    background: transparent;
+    border: 0;
+    color: #9CA3AF;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+.fh-toast-close:hover { color: #111827; }
+
+/* 7. MODAL ANIMATION (250ms scale up + backdrop fade) */
+@keyframes fhBackdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fhModalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.93) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.fh-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 240ms ease;
+}
+
+.fh-modal-backdrop.is-open {
+    opacity: 1;
+}
+
+.fh-modal-dialog {
+    width: min(420px, 100%);
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+    border: 1px solid #E5E7EB;
+    padding: 22px 22px 18px;
+    transform: scale(0.93) translateY(8px);
+    opacity: 0;
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fh-modal-backdrop.is-open .fh-modal-dialog {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.fh-modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fh-modal-msg {
+    font-size: 13.5px;
+    color: #4B5563;
+    line-height: 1.55;
+    white-space: pre-line;
+    margin-bottom: 18px;
+}
+
+.fh-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.fh-modal-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #D1D5DB;
+    background: #FFFFFF;
+    color: #374151;
+}
+
+.fh-modal-btn:hover { background: #F3F4F6; }
+
+.fh-modal-btn-danger {
+    background: #D70018;
+    border-color: #D70018;
+    color: #FFFFFF;
+}
+
+.fh-modal-btn-danger:hover { background: #B30013; }
+
+/* Áp dụng animation cho các dialog/modal sẵn có */
+dialog.ud[open] {
+    animation: fhModalPop 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.ud[open]::backdrop {
+    animation: fhBackdropFade 240ms ease both;
+}
+
+.cps-popup-overlay.show {
+    animation: fhBackdropFade 240ms ease both;
+}
+
+.cps-popup-overlay.show .cps-popup-box,
+#addressModal[style*="flex"] > div,
+#addrModal[style*="flex"] > div {
+    animation: fhModalPop 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 8. SKELETON LOADING (1.5s shimmer loop) */
+@keyframes fhSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.fh-skeleton {
+    background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+    background-size: 200% 100%;
+    animation: fhSkeletonShimmer 1.5s ease-in-out infinite;
+    border-radius: 8px;
+}
+
+.fh-skeleton-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fh-skeleton-img { height: 170px; width: 100%; }
+.fh-skeleton-line { height: 14px; width: 100%; }
+.fh-skeleton-line.short { width: 62%; }
+.fh-skeleton-price { height: 20px; width: 48%; }
+
+.fh-skeleton-row {
+    height: 46px;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* 10. BUTTON & INPUT MICRO-INTERACTIONS (150-250ms) */
+button,
+.btn,
+.cps-btn-buynow,
+.cps-page-btn,
+.fh-page-btn,
+.cps-category-btn,
+.preset-btn,
+a.btn {
+    transition: background-color 180ms ease,
+                border-color 180ms ease,
+                color 180ms ease,
+                transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 180ms ease,
+                filter 180ms ease;
+}
+
+button:not(:disabled):active,
+.btn:not(:disabled):active,
+.cps-btn-buynow:not(:disabled):active,
+.fh-page-btn:not(:disabled):active,
+.preset-btn:not(:disabled):active {
+    transform: scale(0.97) translateY(1px);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: #D70018 !important;
+    box-shadow: 0 0 0 3px rgba(215, 0, 24, 0.14) !important;
+    outline: none;
+}
+
+@keyframes fhInputShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+.fh-input-shake {
+    animation: fhInputShake 240ms ease-in-out;
+    border-color: #DC2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -269,7 +269,7 @@
                         </div>
 
                         <!-- Form thêm vào giỏ hàng và mua ngay -->
-                        <form th:action="@{/cart/add}" method="post" style="margin-bottom: 16px;">
+                        <form id="addToCartForm" data-ajax-form="true" th:action="@{/cart/add}" method="post" style="margin-bottom: 16px;">
                             <input type="hidden" name="productId" th:value="${product.productID}">
                             <input type="hidden" name="variantId" id="selectedVariantId"
                                    th:value="${product.variants != null and !product.variants.isEmpty()} ? ${product.variants[0].variantID} : ''">
@@ -507,6 +507,87 @@
         const firstVariantBtn = document.querySelector('.variant-pill-btn');
         if (firstVariantBtn) {
             selectVariant(firstVariantBtn);
+        }
+
+        // Hiệu ứng Add to Cart (300-500ms)
+        const cartForm = document.getElementById('addToCartForm');
+        const addBtn = document.getElementById('addToCartBtn');
+        if (cartForm && addBtn) {
+            const defaultBtnHtml = addBtn.innerHTML;
+            let revertTimer = null;
+
+            cartForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (addBtn.disabled) return;
+
+                addBtn.disabled = true;
+                const formData = new FormData(cartForm);
+                const ajaxUrl = cartForm.getAttribute('action').replace(/\/cart\/add$/, '/cart/add-ajax');
+
+                fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: new URLSearchParams(formData),
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(async function(res) {
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data || !data.success) {
+                        const errMsg = (data && data.message) ? data.message : 'Không thể thêm vào giỏ hàng';
+                        throw new Error(errMsg);
+                    }
+                    return data;
+                })
+                .then(function(data) {
+                    if (revertTimer) clearTimeout(revertTimer);
+
+                    // 1. Nút chuyển sang trạng thái thành công
+                    addBtn.classList.remove('is-added');
+                    void addBtn.offsetWidth;
+                    addBtn.classList.add('is-added');
+                    addBtn.innerHTML = '<span>✓ ĐÃ THÊM VÀO GIỎ HÀNG</span>';
+                    addBtn.disabled = false;
+
+                    // 2. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header
+                    const badge = document.querySelector('.cps-cart-badge');
+                    const cartLink = document.querySelector('.cps-cart-btn');
+                    if (badge) {
+                        badge.textContent = data.cartCount;
+                        badge.classList.remove('fh-cart-bump');
+                        void badge.offsetWidth;
+                        badge.classList.add('fh-cart-bump');
+                    }
+                    if (cartLink) {
+                        cartLink.classList.remove('fh-cart-bump');
+                        void cartLink.offsetWidth;
+                        cartLink.classList.add('fh-cart-bump');
+                    }
+
+                    // 3. Hiển thị Toast thông báo
+                    if (window.fhToast) {
+                        window.fhToast(data.message || 'Đã thêm sản phẩm vào giỏ hàng!', 'success');
+                    }
+
+                    revertTimer = setTimeout(function() {
+                        addBtn.classList.remove('is-added');
+                        addBtn.innerHTML = defaultBtnHtml;
+                    }, 1600);
+                })
+                .catch(function(err) {
+                    addBtn.disabled = false;
+                    const qty = document.getElementById('quantity');
+                    if (qty) {
+                        qty.classList.remove('fh-input-shake');
+                        void qty.offsetWidth;
+                        qty.classList.add('fh-input-shake');
+                    }
+                    if (window.fhToast) {
+                        window.fhToast(err.message || 'Không thể thêm vào giỏ hàng', 'error');
+                    }
+                });
+            });
         }
     });
     </script>
