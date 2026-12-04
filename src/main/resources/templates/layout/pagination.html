@@ -2,9 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="pagination(pageResult)"
-     th:replace="~{layout/pagination :: paginationParam(${pageResult}, 'page')}"></div>
+     th:replace="~{layout/pagination :: paginationFull(${pageResult}, 'page', false)}"></div>
 
-<div th:fragment="paginationParam(pageResult, paramName)" th:if="${pageResult != null and pageResult.totalItems > 0}" class="fh-pagination-wrap">
+<div th:fragment="paginationParam(pageResult, paramName)"
+     th:replace="~{layout/pagination :: paginationFull(${pageResult}, ${paramName}, false)}"></div>
+
+<div th:fragment="paginationFull(pageResult, paramName, preserveScroll)"
+     th:if="${pageResult != null and pageResult.totalItems > 0}"
+     th:data-preserve-scroll="${preserveScroll}"
+     class="fh-pagination-wrap">
     <div class="fh-pagination-info">
         Hiển thị <strong th:text="${pageResult.startItem()}">1</strong>–<strong th:text="${pageResult.endItem()}">10</strong>
         trong tổng số <strong th:text="${pageResult.totalItems}">0</strong> mục
@@ -16,7 +22,7 @@
                 th:disabled="${!pageResult.hasPrevious()}"
                 th:data-page="${pageResult.currentPage - 1}"
                 th:data-param="${paramName}"
-                onclick="fhGoToPage(this.dataset.page, this.dataset.param)">&laquo; Trước</button>
+                onclick="fhGoToPage(this.dataset.page, this.dataset.param, this)">&laquo; Trước</button>
 
         <th:block th:each="p : ${#numbers.sequence(1, pageResult.totalPages)}">
             <button type="button" class="fh-page-btn"
@@ -25,7 +31,7 @@
                     th:text="${p}"
                     th:data-page="${p}"
                     th:data-param="${paramName}"
-                    onclick="fhGoToPage(this.dataset.page, this.dataset.param)">1</button>
+                    onclick="fhGoToPage(this.dataset.page, this.dataset.param, this)">1</button>
             <span class="fh-page-ellipsis"
                   th:if="${(p == 2 and pageResult.currentPage > 4) or (p == pageResult.totalPages - 1 and pageResult.currentPage < pageResult.totalPages - 3)}">...</span>
         </th:block>
@@ -34,20 +40,26 @@
                 th:disabled="${!pageResult.hasNext()}"
                 th:data-page="${pageResult.currentPage + 1}"
                 th:data-param="${paramName}"
-                onclick="fhGoToPage(this.dataset.page, this.dataset.param)">Sau &raquo;</button>
+                onclick="fhGoToPage(this.dataset.page, this.dataset.param, this)">Sau &raquo;</button>
     </div>
 
     <script>
         if (!window.__fhPaginationInitialized) {
             window.__fhPaginationInitialized = true;
 
-            window.fhGoToPage = function (page, paramName) {
+            window.fhGoToPage = function (page, paramName, btnEl) {
+                var wrap = btnEl && btnEl.closest ? btnEl.closest('.fh-pagination-wrap') : null;
+                var preserve = wrap && wrap.dataset && wrap.dataset.preserveScroll === 'true';
                 var key = 'fh_scroll_' + window.location.pathname;
                 try {
-                    sessionStorage.setItem(key, JSON.stringify({
-                        x: window.scrollX || window.pageXOffset || 0,
-                        y: window.scrollY || window.pageYOffset || 0
-                    }));
+                    if (preserve) {
+                        sessionStorage.setItem(key, JSON.stringify({
+                            x: window.scrollX || window.pageXOffset || 0,
+                            y: window.scrollY || window.pageYOffset || 0
+                        }));
+                    } else {
+                        sessionStorage.removeItem(key);
+                    }
                 } catch (e) {}
                 var url = new URL(window.location.href);
                 url.searchParams.set(paramName || 'page', page);
@@ -62,15 +74,13 @@
                     sessionStorage.removeItem(key);
                     var pos = JSON.parse(raw);
                     if (pos && typeof pos.y === 'number') {
-                        var scrollFn = function () {
-                            try {
-                                window.scrollTo({ left: pos.x || 0, top: pos.y, behavior: 'instant' });
-                            } catch (err) {
-                                window.scrollTo(pos.x || 0, pos.y);
-                            }
-                        };
-                        scrollFn();
-                        requestAnimationFrame(scrollFn);
+                        setTimeout(function () {
+                            window.scrollTo({
+                                left: pos.x || 0,
+                                top: pos.y,
+                                behavior: 'smooth'
+                            });
+                        }, 100);
                     }
                 } catch (e) {}
             };

@@ -100,7 +100,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div th:replace="~{layout/pagination :: paginationParam(${bestSellerPageResult}, 'bestPage')}"></div>
+                <div th:replace="~{layout/pagination :: paginationFull(${bestSellerPageResult}, 'bestPage', true)}"></div>
             </section>
 
             <!-- BẢNG CHI TIẾT TỒN KHO -->
@@ -141,7 +141,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+                <div th:replace="~{layout/pagination :: paginationFull(${pageResult}, 'page', true)}"></div>
             </section>
         </main>
     </div>
