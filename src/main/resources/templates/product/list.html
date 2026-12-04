@@ -714,9 +714,9 @@
                 }
             });
 
-            // Tự động cuộn xuống khi mới vào trang từ link ngoài có filter
+            // Tự động cuộn xuống khi mới vào trang từ link ngoài có filter hoặc chuyển trang
             var params = new URLSearchParams(window.location.search);
-            var isFiltered = params.has('categoryId') || params.has('keyword') || params.has('minPrice') || params.has('maxPrice') || window.location.hash === '#productCatalog';
+            var isFiltered = params.has('categoryId') || params.has('keyword') || params.has('minPrice') || params.has('maxPrice') || params.has('page') || window.location.hash === '#productCatalog';
 
             if (isFiltered) {
                 setTimeout(function () {
