@@ -8,12 +8,14 @@ import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/cart")
@@ -40,24 +42,17 @@ public class CartController {
         return "cart/cart";
     }
 
-    @PostMapping("/add")
-    public String addToCart(@RequestParam Integer productId,
-                            @RequestParam(required = false) Integer variantId,
-                            @RequestParam Integer quantity,
-                            HttpSession session, RedirectAttributes ra) {
+    private String tryAddToCart(Integer productId, Integer variantId, Integer quantity, HttpSession session) {
+        if (quantity == null || quantity < 1) {
+            return "Số lượng phải lớn hơn 0";
+        }
         Product product = productService.getById(productId);
         Cart cart = getCart(session);
-
-        if (quantity == null || quantity < 1) {
-            ra.addFlashAttribute("cartError", "Số lượng phải lớn hơn 0");
-            return "redirect:/cart";
-        }
 
         ProductVariant variant = null;
         if (variantId != null) {
             variant = variantRepository.findById(variantId).orElse(null);
         } else if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            // Nếu sản phẩm có biến thể mà form không gửi lên (fallback chọn biến thể đầu tiên/mặc định)
             variant = product.getVariants().stream()
                     .filter(v -> Boolean.TRUE.equals(v.getIsDefault()))
                     .findFirst()
@@ -86,14 +81,45 @@ public class CartController {
 
         if (total > maxStock) {
             String label = variant != null ? ("'" + product.getName() + " (" + variantName + ")'") : ("'" + product.getName() + "'");
-            ra.addFlashAttribute("cartError", label + " chỉ còn " + maxStock
-                    + " sản phẩm trong kho (trong giỏ đã có " + currentInCart + ")");
-            return "redirect:/cart";
+            return label + " chỉ còn " + maxStock + " sản phẩm trong kho (trong giỏ đã có " + currentInCart + ")";
         }
 
         cart.addItem(new CartItem(product.getProductID(), variantId, product.getName(),
                 variantName, price, quantity, imageUrl));
+        return null;
+    }
+
+    @PostMapping("/add")
+    public String addToCart(@RequestParam Integer productId,
+                            @RequestParam(required = false) Integer variantId,
+                            @RequestParam Integer quantity,
+                            HttpSession session, RedirectAttributes ra) {
+        String error = tryAddToCart(productId, variantId, quantity, session);
+        if (error != null) {
+            ra.addFlashAttribute("cartError", error);
+        }
         return "redirect:/cart";
+    }
+
+    @PostMapping("/add-ajax")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> addToCartAjax(@RequestParam Integer productId,
+                                                             @RequestParam(required = false) Integer variantId,
+                                                             @RequestParam Integer quantity,
+                                                             HttpSession session) {
+        String error = tryAddToCart(productId, variantId, quantity, session);
+        if (error != null) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", error
+            ));
+        }
+        int cartCount = getCart(session).getItems().size();
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "cartCount", cartCount,
+                "message", "Đã thêm sản phẩm vào giỏ hàng!"
+        ));
     }
 
     @PostMapping("/update")

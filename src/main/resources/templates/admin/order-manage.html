@@ -324,5 +324,21 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var showAdminOrderSkeleton = function () {
+            var tbody = document.querySelector('section.panel table tbody');
+            if (!tbody) return;
+            var rows = '';
+            for (var i = 0; i < 6; i++) {
+                rows += '<tr><td colspan="9"><div class="fh-skeleton fh-skeleton-row" style="margin:4px 0;height:34px;"></div></td></tr>';
+            }
+            tbody.innerHTML = rows;
+        };
+        document.querySelectorAll('form[action*="/admin/orders"][method="get"], .tabs a, .fh-page-btn').forEach(function (el) {
+            el.addEventListener(el.tagName === 'FORM' ? 'submit' : 'click', showAdminOrderSkeleton);
+        });
+    });
+</script>
 </body>
 </html>

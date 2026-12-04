@@ -119,7 +119,7 @@
             </section>
 
             <!-- FLASH SALE VÀ NỔI BẬT NẾU CÓ -->
-            <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale" style="margin-top: 24px;">
+            <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale fh-reveal" style="margin-top: 24px;">
                 <div class="cps-fs-header">
                     <div class="cps-fs-title">
                         <span style="font-size: 1.4rem;">🔥</span>
@@ -133,7 +133,7 @@
                 <div class="cps-product-grid">
                     <a th:each="product : ${bestSellingProducts}"
                        th:href="@{/products/{id}(id=${product.productID})}"
-                       class="cps-product-card">
+                       class="cps-product-card fh-reveal">
                         
                         <div class="cps-card-badges">
                             <span class="cps-badge-discount">Bán chạy ★</span>
@@ -485,8 +485,9 @@
                 }
             });
 
-            // Hiệu ứng chuyển động mượt mà
+            // Hiệu ứng chuyển động Fade + Zoom mượt mà (500-700ms)
             if (sliderLink && sliderImg) {
+                sliderLink.classList.remove('fade-in-zoom');
                 sliderLink.classList.add('fade-out');
                 setTimeout(() => {
                     sliderImg.src = slide.img;
@@ -495,7 +496,9 @@
                     if (sliderTitle) sliderTitle.textContent = slide.title;
                     if (sliderSub) sliderSub.textContent = slide.sub;
                     sliderLink.classList.remove('fade-out');
-                }, 160);
+                    void sliderLink.offsetWidth;
+                    sliderLink.classList.add('fade-in-zoom');
+                }, 260);
             }
         }
 
@@ -613,6 +616,20 @@
 
                 catalogEl.classList.add('catalog-loading');
 
+                var grid = catalogEl.querySelector('.cps-product-grid');
+                if (grid) {
+                    var skelHtml = '';
+                    for (var i = 0; i < 8; i++) {
+                        skelHtml += '<div class="fh-skeleton-card">' +
+                            '<div class="fh-skeleton fh-skeleton-img"></div>' +
+                            '<div class="fh-skeleton fh-skeleton-line"></div>' +
+                            '<div class="fh-skeleton fh-skeleton-line short"></div>' +
+                            '<div class="fh-skeleton fh-skeleton-price"></div>' +
+                            '</div>';
+                    }
+                    grid.innerHTML = skelHtml;
+                }
+
                 fetch(targetUrl, {
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
@@ -630,6 +647,9 @@
                     catalogEl.classList.remove('catalog-loading');
                     updateSidebarActive(targetUrl);
                     bindCatalogInternalEvents();
+                    if (window.fhRefreshReveal) {
+                        window.fhRefreshReveal();
+                    }
 
                     if (shouldPushState) {
                         window.history.pushState({ url: targetUrl }, '', targetUrl);
