@@ -6,28 +6,145 @@
     <title th:text="${product.productID != null} ? 'Sửa thông tin sản phẩm — FlareHub Admin' : 'Thêm sản phẩm mới — FlareHub Admin'"></title>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
     <style>
+        .pf-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(290px, 0.95fr);
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 1024px) {
+            .pf-layout { grid-template-columns: 1fr; }
+        }
+        .pf-card {
+            background: #ffffff;
+            border: 1px solid var(--line, #e5e7eb);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-card, 0 1px 3px rgba(0,0,0,0.05));
+            margin-bottom: 18px;
+        }
+        .pf-card-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-heading, #111827);
+            margin: 0 0 14px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--line, #e5e7eb);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .pf-field { margin-bottom: 14px; }
+        .pf-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .pf-field input[type="text"],
+        .pf-field input[type="number"],
+        .pf-field select,
+        .pf-field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: inherit;
+            background: #fff;
+        }
+        .pf-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 640px) {
+            .pf-grid-2 { grid-template-columns: 1fr; }
+        }
+        .pf-preview-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
+        }
+        .pf-preview-img {
+            height: 190px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .pf-preview-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .pf-preview-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #FEECEE;
+            color: #D70018;
+            margin-bottom: 6px;
+        }
+        .pf-preview-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+        .pf-preview-price {
+            font-size: 17px;
+            font-weight: 900;
+            color: #D70018;
+            margin-bottom: 10px;
+        }
+        .pf-stat-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .pf-stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .pf-stat-box small { display: block; font-size: 11px; color: #64748b; font-weight: 600; }
+        .pf-stat-box strong { font-size: 15px; color: #0f172a; font-weight: 800; }
+
         .variant-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 13px;
         }
         .variant-table th, .variant-table td {
             padding: 8px 10px;
-            border: 1px solid var(--border, #e2e8f0);
+            border: 1px solid #e2e8f0;
             vertical-align: middle;
         }
         .variant-table th {
-            background: var(--hover, #f8fafc);
+            background: #f8fafc;
             font-weight: 700;
-            color: var(--text-heading, #1e293b);
+            color: #1e293b;
             text-align: left;
         }
         .variant-table input {
             width: 100%;
             padding: 6px 8px;
             border: 1px solid #cbd5e1;
-            border-radius: 4px;
+            border-radius: 6px;
             font-size: 13px;
             box-sizing: border-box;
         }
@@ -40,16 +157,16 @@
         .image-preview-box {
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin-top: 8px;
+            gap: 14px;
+            margin-top: 10px;
             padding: 10px;
             background: #f8fafc;
             border: 1px dashed #cbd5e1;
             border-radius: 8px;
         }
         .image-preview-box img {
-            width: 80px;
-            height: 80px;
+            width: 72px;
+            height: 72px;
             object-fit: contain;
             border-radius: 6px;
             background: white;
@@ -58,14 +175,14 @@
         .gallery-preview {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             margin-top: 8px;
         }
         .gallery-preview img {
-            width: 60px;
-            height: 60px;
+            width: 58px;
+            height: 58px;
             object-fit: contain;
-            border-radius: 4px;
+            border-radius: 6px;
             border: 1px solid #cbd5e1;
             background: white;
             padding: 2px;
@@ -77,138 +194,197 @@
     <div th:replace="~{layout/admin-shell :: titlebar}"></div>
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('products')}"></aside>
-        
-        <main class="content">
-            <h1 th:text="${product.productID != null} ? 'Sửa thông tin sản phẩm' : 'Thêm sản phẩm mới'"></h1>
-            <div class="sub">Quản lý thông tin điện máy, thiết bị gia đình thông minh & biến thể thuộc tính</div>
 
-            <!-- Khối hiển thị thông báo lỗi -->
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1 th:text="${product.productID != null} ? 'Sửa thông tin sản phẩm #' + ${product.productID} : 'Thêm sản phẩm mới'"></h1>
+                    <div class="sub">Quản lý thông tin điện máy, hình ảnh hiển thị &amp; biến thể phiên bản</div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a th:if="${product.productID != null}"
+                       th:href="@{/products/{id}(id=${product.productID})}"
+                       target="_blank"
+                       class="btn btn-plain">🔗 Xem trên cửa hàng</a>
+                    <a th:href="@{/admin/products}" class="btn btn-plain">&larr; Quay lại danh sách</a>
+                </div>
+            </div>
+
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-            <form class="form"
-                  th:action="${product.productID != null}
+            <form th:action="${product.productID != null}
                       ? @{/admin/products/edit/{id}(id=${product.productID})}
                       : @{/admin/products/new}"
                   method="post"
                   enctype="multipart/form-data">
-                
-                <label for="p-name">Tên sản phẩm *</label>
-                <input type="text" id="p-name" name="name" th:value="${product.name}" required placeholder="VD: Smart Tivi Samsung Crystal UHD 4K 2024">
 
-                <label for="p-desc">Mô tả sản phẩm</label>
-                <textarea id="p-desc" name="description" rows="4" th:text="${product.description}" placeholder="Mô tả công nghệ hiển thị, công suất, tính năng thông minh, xuất xứ..."></textarea>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="pf-layout">
+                    <!-- CỘT TRÁI: THÔNG TIN CHÍNH & BIẾN THỂ -->
                     <div>
-                        <label for="p-price">Giá cơ bản (₫) *</label>
-                        <input type="number" id="p-price" step="1000" name="price" th:value="${product.price}" required placeholder="VD: 8490000">
-                        <small style="color: #64748b; font-size: 11px;">(Nếu có biến thể bên dưới, hệ thống sẽ tự động hiển thị theo giá biến thể)</small>
-                    </div>
-                    <div>
-                        <label for="p-stock">Tổng số lượng tồn kho *</label>
-                        <input type="number" id="p-stock" name="stock" th:value="${product.stock}" required placeholder="VD: 45">
-                        <small style="color: #64748b; font-size: 11px;">(Tự động đồng bộ với tổng tồn kho các biến thể)</small>
-                    </div>
-                </div>
+                        <div class="pf-card">
+                            <h2 class="pf-card-title">📝 Thông tin cơ bản</h2>
 
-                <label for="p-category">Danh mục sản phẩm *</label>
-                <select id="p-category" name="categoryId" required>
-                    <option th:each="c : ${categories}"
-                            th:value="${c.categoryID}"
-                            th:text="${c.categoryName}"
-                            th:selected="${product.category != null and product.category.categoryID == c.categoryID}">
-                    </option>
-                </select>
+                            <div class="pf-field">
+                                <label for="p-name">Tên sản phẩm *</label>
+                                <input type="text" id="p-name" name="name" th:value="${product.name}" required
+                                       placeholder="VD: Smart Tivi Samsung Crystal UHD 4K 2024"
+                                       oninput="syncPreview()">
+                            </div>
 
-                <!-- KHỐI TẢI ẢNH ĐẠI DIỆN TỪ FILE MÁY TÍNH -->
-                <div style="margin-top: 16px; padding: 16px; background: white; border: 1px solid var(--border, #e2e8f0); border-radius: 8px;">
-                    <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 6px;">
-                        📷 Ảnh đại diện sản phẩm (Tải file từ máy tính)
-                    </label>
-                    <input type="file" id="mainImageFile" name="mainImageFile" accept="image/*" onchange="previewMainImage(this)">
-                    
-                    <div class="image-preview-box" id="mainImagePreviewContainer" th:style="${product.imageURL != null and product.imageURL != ''} ? 'display: flex;' : 'display: none;'">
-                        <img id="mainImagePreview" th:src="${product.imageURL != null ? product.imageURL : ''}" alt="Preview">
-                        <div>
-                            <div style="font-weight: 600; font-size: 13px; color: #334155;">Ảnh đại diện hiện tại</div>
-                            <div style="font-size: 11px; color: #64748b;" th:text="${product.imageURL}">Đường dẫn file</div>
-                            <div style="font-size: 11px; color: #2563eb; margin-top: 4px;">Chọn file mới ở trên nếu muốn thay thế ảnh này</div>
+                            <div class="pf-grid-2">
+                                <div class="pf-field">
+                                    <label for="p-category">Danh mục sản phẩm *</label>
+                                    <select id="p-category" name="categoryId" required onchange="syncPreview()">
+                                        <option th:each="c : ${categories}"
+                                                th:value="${c.categoryID}"
+                                                th:text="${c.categoryName}"
+                                                th:selected="${product.category != null and product.category.categoryID == c.categoryID}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="pf-field">
+                                    <label for="p-price">Giá cơ bản (₫) *</label>
+                                    <input type="number" id="p-price" step="1000" name="price" th:value="${product.price}" required
+                                           placeholder="VD: 8490000" oninput="syncPreview()">
+                                    <small style="color: #64748b; font-size: 11px;">Nếu có biến thể, cửa hàng sẽ hiển thị giá theo biến thể</small>
+                                </div>
+                            </div>
+
+                            <div class="pf-grid-2">
+                                <div class="pf-field">
+                                    <label for="p-stock">Tổng số lượng tồn kho *</label>
+                                    <input type="number" id="p-stock" name="stock" th:value="${product.stock}" required
+                                           placeholder="VD: 45" oninput="syncPreview()">
+                                    <small style="color: #64748b; font-size: 11px;">Tự động đồng bộ với tổng tồn kho các biến thể</small>
+                                </div>
+                                <div class="pf-field">
+                                    <label>Trạng thái hiện tại</label>
+                                    <div style="padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 13px;">
+                                        <span id="pfStockBadge" class="badge badge-completed">Sẵn sàng bán</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pf-field" style="margin-bottom: 0;">
+                                <label for="p-desc">Mô tả chi tiết sản phẩm</label>
+                                <textarea id="p-desc" name="description" rows="5" th:text="${product.description}"
+                                          placeholder="Mô tả công nghệ hiển thị, công suất, tính năng thông minh, xuất xứ, bảo hành..."></textarea>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- KHỐI TẢI NHIỀU ẢNH CHI TIẾT (GALLERY) -->
-                <div style="margin-top: 16px; padding: 16px; background: white; border: 1px solid var(--border, #e2e8f0); border-radius: 8px;">
-                    <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 6px;">
-                        🖼️ Thư viện ảnh chi tiết / Nhiều góc chụp (Tải nhiều file cùng lúc)
-                    </label>
-                    <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewGalleryImages(this)">
-                    <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Giữ phím Ctrl hoặc Shift để chọn cùng lúc nhiều ảnh từ máy tính.</small>
-
-                    <!-- Hiển thị các ảnh gallery đã có -->
-                    <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 10px;">
-                        <span style="font-size: 12px; font-weight: 600; color: #475569;">Các ảnh gallery hiện có:</span>
-                        <div class="gallery-preview">
-                            <img th:each="img : ${product.images}" th:src="${img.imageURL}" alt="Gallery image">
-                        </div>
-                    </div>
-                    <div class="gallery-preview" id="newGalleryPreview"></div>
-                </div>
-
-                <!-- KHỐI QUẢN LÝ BIẾN THỂ SẢN PHẨM (VARIANTS & ATTRIBUTES) -->
-                <div style="margin-top: 24px; padding: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <div>
-                            <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">
-                                ⚙️ Quản lý Biến thể sản phẩm (Kích thước / Dung tích & Màu sắc)
-                            </h3>
-                            <p style="font-size: 12px; color: #64748b; margin: 4px 0 0 0;">
-                                Thiết lập các phiên bản kích thước (43", 55", 65" hoặc 1.0 HP, 1.5 HP, 519 Lít), màu sắc và giá bán riêng cho từng lựa chọn.
+                        <!-- BIẾN THỂ SẢN PHẨM -->
+                        <div class="pf-card">
+                            <div class="pf-card-title">
+                                <span>⚙️ Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
+                                <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
+                                    + Thêm biến thể
+                                </button>
+                            </div>
+                            <p style="font-size: 12px; color: #64748b; margin: -6px 0 10px 0;">
+                                Thiết lập các phiên bản kích thước (43", 55", 65" hoặc 1.0 HP, 1.5 HP, 519 Lít), màu sắc và giá bán riêng.
                             </p>
+
+                            <div style="overflow-x: auto;">
+                                <table class="variant-table" id="variantTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width: 140px;">Tên biến thể *</th>
+                                            <th style="min-width: 105px;">Kích cỡ / CS</th>
+                                            <th style="min-width: 105px;">Màu sắc</th>
+                                            <th style="width: 56px; text-align: center;">Mã màu</th>
+                                            <th style="min-width: 110px;">Giá bán (₫) *</th>
+                                            <th style="width: 80px;">Tồn kho *</th>
+                                            <th style="min-width: 95px;">SKU</th>
+                                            <th style="width: 46px; text-align: center;">Xóa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="variantTableBody">
+                                        <tr th:each="v : ${product.variants}">
+                                            <td><input type="text" name="variantNames" th:value="${v.variantName}" required placeholder="VD: 55 inch - Đen Titan"></td>
+                                            <td><input type="text" name="attributeSizes" th:value="${v.attributeSize}" placeholder="VD: 55 inch"></td>
+                                            <td><input type="text" name="attributeColors" th:value="${v.attributeColor}" placeholder="VD: Đen Titan"></td>
+                                            <td style="text-align: center;">
+                                                <input type="color" name="colorHexes" th:value="${v.colorHex != null ? v.colorHex : '#1e293b'}">
+                                            </td>
+                                            <td><input type="number" name="variantPrices" th:value="${v.price}" step="1000" required placeholder="11990000"></td>
+                                            <td><input type="number" name="variantStocks" th:value="${v.stock}" min="0" required placeholder="15" oninput="syncPreview()"></td>
+                                            <td><input type="text" name="variantSkus" th:value="${v.sku}" placeholder="SAM-TV-55"></td>
+                                            <td style="text-align: center;">
+                                                <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                        <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
-                            + Thêm biến thể
-                        </button>
                     </div>
 
-                    <div style="overflow-x: auto;">
-                        <table class="variant-table" id="variantTable">
-                            <thead>
-                                <tr>
-                                    <th style="min-width: 140px;">Tên biến thể *</th>
-                                    <th style="min-width: 110px;">Kích cỡ / Công suất</th>
-                                    <th style="min-width: 110px;">Tên Màu sắc</th>
-                                    <th style="width: 60px; text-align: center;">Mã màu</th>
-                                    <th style="min-width: 110px;">Giá bán (₫) *</th>
-                                    <th style="width: 80px;">Tồn kho *</th>
-                                    <th style="min-width: 100px;">Mã SKU</th>
-                                    <th style="width: 50px; text-align: center;">Xóa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="variantTableBody">
-                                <!-- Lặp các biến thể hiện tại nếu có -->
-                                <tr th:each="v : ${product.variants}">
-                                    <td><input type="text" name="variantNames" th:value="${v.variantName}" required placeholder="VD: 55 inch - Đen Titan"></td>
-                                    <td><input type="text" name="attributeSizes" th:value="${v.attributeSize}" placeholder="VD: 55 inch"></td>
-                                    <td><input type="text" name="attributeColors" th:value="${v.attributeColor}" placeholder="VD: Đen Titan"></td>
-                                    <td style="text-align: center;">
-                                        <input type="color" name="colorHexes" th:value="${v.colorHex != null ? v.colorHex : '#1e293b'}">
-                                    </td>
-                                    <td><input type="number" name="variantPrices" th:value="${v.price}" step="1000" required placeholder="11990000"></td>
-                                    <td><input type="number" name="variantStocks" th:value="${v.stock}" min="0" required placeholder="15"></td>
-                                    <td><input type="text" name="variantSkus" th:value="${v.sku}" placeholder="SAM-TV-55"></td>
-                                    <td style="text-align: center;">
-                                        <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                    <!-- CỘT PHẢI: XEM TRƯỚC TRỰC TIẾP, ẢNH & LƯU -->
+                    <div>
+                        <div class="pf-card">
+                            <h2 class="pf-card-title">👁️ Xem trước hiển thị</h2>
+                            <div class="pf-preview-card">
+                                <div class="pf-preview-img">
+                                    <img id="livePreviewImg"
+                                         th:src="${product.imageURL != null and product.imageURL != ''} ? ${product.imageURL} : ''"
+                                         th:style="${product.imageURL != null and product.imageURL != ''} ? 'display:block' : 'display:none'"
+                                         alt="Xem trước">
+                                    <span id="livePreviewEmpty"
+                                          th:style="${product.imageURL != null and product.imageURL != ''} ? 'display:none' : 'font-size: 3rem; color: #9ca3af;'">📺</span>
+                                </div>
+                                <span class="pf-preview-badge" id="livePreviewCat">Danh mục</span>
+                                <div class="pf-preview-name" id="livePreviewName"
+                                     th:text="${product.name != null and !product.name.isEmpty()} ? ${product.name} : 'Tên sản phẩm mới'">Tên sản phẩm</div>
+                                <div class="pf-preview-price" id="livePreviewPrice">0 ₫</div>
+                            </div>
 
-                <div class="buttons" style="margin-top: 24px;">
-                    <button type="submit" class="btn" style="padding: 10px 24px; font-weight: 700;">💾 Lưu thông tin sản phẩm</button>
-                    <a class="btn btn-plain" th:href="@{/admin/products}">Hủy bỏ</a>
+                            <div class="pf-stat-row">
+                                <div class="pf-stat-box">
+                                    <small>Số biến thể</small>
+                                    <strong id="liveVariantCount">0</strong>
+                                </div>
+                                <div class="pf-stat-box">
+                                    <small>Tổng tồn kho</small>
+                                    <strong id="liveTotalStock" th:text="${product.stock != null ? product.stock : 0}">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pf-card">
+                            <h2 class="pf-card-title">📷 Ảnh đại diện</h2>
+                            <input type="file" id="mainImageFile" name="mainImageFile" accept="image/*" onchange="previewMainImage(this)">
+                            <div class="image-preview-box" id="mainImagePreviewContainer"
+                                 th:style="${product.imageURL != null and product.imageURL != ''} ? 'display: flex;' : 'display: none;'">
+                                <img id="mainImagePreview" th:src="${product.imageURL != null ? product.imageURL : ''}" alt="Preview">
+                                <div style="min-width: 0; flex: 1;">
+                                    <div style="font-weight: 700; font-size: 12.5px; color: #334155;">Ảnh hiện tại</div>
+                                    <div style="font-size: 11px; color: #64748b; word-break: break-all;" th:text="${product.imageURL}">Đường dẫn file</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pf-card">
+                            <h2 class="pf-card-title">🖼️ Thư viện ảnh chi tiết</h2>
+                            <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewGalleryImages(this)">
+                            <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 6px;">Giữ Ctrl hoặc Shift để chọn nhiều ảnh góc chụp khác nhau.</small>
+                            <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 10px;">
+                                <span style="font-size: 12px; font-weight: 700; color: #475569;">Ảnh gallery hiện có:</span>
+                                <div class="gallery-preview">
+                                    <img th:each="img : ${product.images}" th:src="${img.imageURL}" alt="Gallery image">
+                                </div>
+                            </div>
+                            <div class="gallery-preview" id="newGalleryPreview"></div>
+                        </div>
+
+                        <div class="pf-card" style="background: #f8fafc;">
+                            <button type="submit" class="btn" style="width: 100%; padding: 11px 18px; font-weight: 800; font-size: 14px; margin-bottom: 10px;">
+                                💾 Lưu thông tin sản phẩm
+                            </button>
+                            <a class="btn btn-plain" th:href="@{/admin/products}" style="width: 100%; text-align: center; display: block;">
+                                Hủy bỏ &amp; Quay lại
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </form>
         </main>
@@ -219,12 +395,19 @@
 function previewMainImage(input) {
     const container = document.getElementById('mainImagePreviewContainer');
     const preview = document.getElementById('mainImagePreview');
+    const liveImg = document.getElementById('livePreviewImg');
+    const liveEmpty = document.getElementById('livePreviewEmpty');
     if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = function(e) {
             preview.src = e.target.result;
             container.style.display = 'flex';
-        }
+            if (liveImg) {
+                liveImg.src = e.target.result;
+                liveImg.style.display = 'block';
+            }
+            if (liveEmpty) liveEmpty.style.display = 'none';
+        };
         reader.readAsDataURL(input.files[0]);
     }
 }
@@ -239,9 +422,59 @@ function previewGalleryImages(input) {
                 const img = document.createElement('img');
                 img.src = e.target.result;
                 previewDiv.appendChild(img);
-            }
+            };
             reader.readAsDataURL(file);
         });
+    }
+}
+
+function syncPreview() {
+    const nameEl = document.getElementById('p-name');
+    const catEl = document.getElementById('p-category');
+    const priceEl = document.getElementById('p-price');
+    const stockEl = document.getElementById('p-stock');
+
+    const liveName = document.getElementById('livePreviewName');
+    const liveCat = document.getElementById('livePreviewCat');
+    const livePrice = document.getElementById('livePreviewPrice');
+    const liveVarCount = document.getElementById('liveVariantCount');
+    const liveStock = document.getElementById('liveTotalStock');
+    const badge = document.getElementById('pfStockBadge');
+
+    if (liveName && nameEl) liveName.textContent = nameEl.value.trim() || 'Tên sản phẩm mới';
+    if (liveCat && catEl && catEl.selectedIndex >= 0) {
+        liveCat.textContent = catEl.options[catEl.selectedIndex].text;
+    }
+    if (livePrice && priceEl) {
+        const val = Number(priceEl.value || 0);
+        livePrice.textContent = (isNaN(val) ? 0 : val).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    const rows = document.querySelectorAll('#variantTableBody tr');
+    if (liveVarCount) liveVarCount.textContent = rows.length;
+
+    let totalStock = Number(stockEl ? stockEl.value : 0) || 0;
+    if (rows.length > 0) {
+        let sum = 0;
+        rows.forEach(r => {
+            const stInput = r.querySelector('input[name="variantStocks"]');
+            sum += Number(stInput ? stInput.value : 0) || 0;
+        });
+        totalStock = sum;
+    }
+    if (liveStock) liveStock.textContent = totalStock;
+
+    if (badge) {
+        if (totalStock <= 0) {
+            badge.className = 'badge badge-cancelled';
+            badge.textContent = 'Hết hàng';
+        } else if (totalStock <= 5) {
+            badge.className = 'badge badge-pending';
+            badge.textContent = 'Sắp hết hàng (' + totalStock + ')';
+        } else {
+            badge.className = 'badge badge-completed';
+            badge.textContent = 'Còn hàng (' + totalStock + ')';
+        }
     }
 }
 
@@ -254,21 +487,25 @@ function addVariantRow() {
         <td><input type="text" name="attributeColors" placeholder="VD: Đen Titan / Trắng Sứ"></td>
         <td style="text-align: center;"><input type="color" name="colorHexes" value="#1e293b"></td>
         <td><input type="number" name="variantPrices" step="1000" required placeholder="Giá bán"></td>
-        <td><input type="number" name="variantStocks" min="0" required placeholder="10"></td>
+        <td><input type="number" name="variantStocks" min="0" required placeholder="10" oninput="syncPreview()"></td>
         <td><input type="text" name="variantSkus" placeholder="Mã SKU"></td>
         <td style="text-align: center;">
             <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
         </td>
     `;
     tbody.appendChild(tr);
+    syncPreview();
 }
 
 function removeVariantRow(btn) {
     const row = btn.closest('tr');
     if (row) {
         row.remove();
+        syncPreview();
     }
 }
+
+document.addEventListener('DOMContentLoaded', syncPreview);
 </script>
 </body>
 </html>

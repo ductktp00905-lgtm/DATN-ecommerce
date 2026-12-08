@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hỗ trợ khách hàng — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .sup-grid {
+            display: grid;
+            grid-template-columns: 330px minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .sup-grid { grid-template-columns: 1fr; }
+        }
+        .sup-ticket-item {
+            display: block;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e5e7eb;
+            text-decoration: none;
+            color: inherit;
+            transition: background 160ms ease;
+        }
+        .sup-ticket-item:hover { background: #f8fafc; }
+        .sup-ticket-item.active {
+            background: #FEECEE;
+            border-left: 3px solid #D70018;
+        }
+        .sup-thread {
+            height: 400px;
+            overflow-y: auto;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sup-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+        .sup-bubble-customer {
+            align-self: flex-start;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #111827;
+        }
+        .sup-bubble-staff {
+            align-self: flex-end;
+            background: #D70018;
+            color: #ffffff;
+        }
+        .sup-bubble-system {
+            align-self: center;
+            background: #EFF6FF;
+            color: #1E40AF;
+            border: 1px solid #BFDBFE;
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('support')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>Chăm sóc &amp; Hỗ trợ khách hàng</h1>
+                    <div class="sub">Hội thoại được tự động phân công cho nhân viên; quản trị viên có thể theo dõi và can thiệp điều phối</div>
+                </div>
+                <div th:if="${isAdmin}" style="display: flex; gap: 8px;">
+                    <a th:href="@{/admin/support(filter='ALL')}" class="btn" th:classappend="${filter == 'ALL'} ? '' : 'btn-plain'">Tất cả hội thoại</a>
+                    <a th:href="@{/admin/support(filter='MINE')}" class="btn" th:classappend="${filter == 'MINE'} ? '' : 'btn-plain'">Việc của tôi</a>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="sup-grid">
+                <!-- DANH SÁCH HỘI THOẠI -->
+                <section class="panel" style="padding: 0; overflow: hidden;">
+                    <div style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 800;">
+                        Danh sách hội thoại (<span th:text="${#lists.size(tickets)}">0</span>)
+                    </div>
+                    <div style="max-height: 540px; overflow-y: auto;">
+                        <a th:each="t : ${tickets}"
+                           th:href="@{/admin/support(ticketId=${t.ticketID}, filter=${filter})}"
+                           class="sup-ticket-item"
+                           th:classappend="${selectedTicket != null and selectedTicket.ticketID == t.ticketID} ? 'active' : ''">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <strong th:text="'#' + ${t.ticketID} + ' · ' + ${t.customerName}">Khách hàng</strong>
+                                <span class="badge"
+                                      th:classappend="${t.status == 'OPEN'} ? 'badge-completed' : 'badge-cancelled'"
+                                      th:text="${t.status == 'OPEN'} ? 'Đang mở' : 'Đã đóng'">Đang mở</span>
+                            </div>
+                            <div style="font-size: 12px; color: #6b7280;">
+                                Phụ trách:
+                                <strong style="color: #111827;"
+                                        th:text="${t.assignedStaff != null ? (t.assignedStaff.fullName != null ? t.assignedStaff.fullName : t.assignedStaff.username) : 'Chưa gán'}">NV</strong>
+                            </div>
+                        </a>
+                        <div th:if="${#lists.isEmpty(tickets)}" class="empty" style="padding: 28px; text-align: center;">
+                            Chưa có hội thoại hỗ trợ nào
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KHUNG CHI TIẾT HỘI THOẠI -->
+                <section class="panel" th:if="${selectedTicket != null}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb;">
+                        <div>
+                            <h2 style="margin: 0; padding: 0; border: 0;"
+                                th:text="'Hội thoại #' + ${selectedTicket.ticketID} + ' — ' + ${selectedTicket.customerName}">Hội thoại</h2>
+                            <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">
+                                Nhân viên phụ trách:
+                                <strong th:text="${selectedTicket.assignedStaff != null ? (selectedTicket.assignedStaff.fullName != null ? selectedTicket.assignedStaff.fullName : selectedTicket.assignedStaff.username) : 'Chưa phân công'}">NV</strong>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <!-- Admin có quyền điều phối lại nhân viên -->
+                            <form th:if="${isAdmin}"
+                                  th:action="@{/admin/support/{id}/assign(id=${selectedTicket.ticketID})}"
+                                  method="post" style="display: flex; gap: 6px; align-items: center; margin: 0;">
+                                <select name="staffId" style="padding: 6px 10px; font-size: 12.5px;">
+                                    <option th:each="s : ${staffList}"
+                                            th:value="${s.userID}"
+                                            th:text="${(s.fullName != null ? s.fullName : s.username) + ' (' + s.role + ')'}"
+                                            th:selected="${selectedTicket.assignedStaff != null and selectedTicket.assignedStaff.userID == s.userID}">
+                                    </option>
+                                </select>
+                                <button type="submit" class="btn btn-plain" style="padding: 6px 10px; font-size: 12px;">Điều phối</button>
+                            </form>
+
+                            <form th:if="${selectedTicket.status == 'OPEN'}"
+                                  th:action="@{/admin/support/{id}/close(id=${selectedTicket.ticketID})}"
+                                  method="post" style="margin: 0;">
+                                <button type="submit" class="btn btn-plain" style="padding: 6px 10px; font-size: 12px;">Đóng phiên</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="sup-thread" id="adminSupThread">
+                        <div th:each="m : ${messages}"
+                             class="sup-bubble"
+                             th:classappend="${m.senderType == 'CUSTOMER'} ? 'sup-bubble-customer' : (${m.senderType == 'SYSTEM'} ? 'sup-bubble-system' : 'sup-bubble-staff')">
+                            <div style="font-size: 11px; font-weight: 700; opacity: 0.75; margin-bottom: 3px;"
+                                 th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</div>
+                            <div th:text="${m.content}">Nội dung</div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/admin/support/{id}/reply(id=${selectedTicket.ticketID})}"
+                          method="post" style="display: flex; gap: 10px; margin: 0;">
+                        <input type="text" name="content" required placeholder="Nhập nội dung trả lời khách hàng..."
+                               style="flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <button type="submit" class="btn">Gửi phản hồi</button>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${selectedTicket == null}" style="text-align: center; padding: 48px;">
+                    <div style="color: #6b7280;">Chọn một hội thoại bên trái để xem chi tiết và phản hồi khách hàng.</div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var thread = document.getElementById('adminSupThread');
+        if (thread) thread.scrollTop = thread.scrollHeight;
+    });
+</script>
+</body>
+</html>

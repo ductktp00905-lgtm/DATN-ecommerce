@@ -543,27 +543,80 @@
                 .then(function(data) {
                     if (revertTimer) clearTimeout(revertTimer);
 
-                    // 1. Nút chuyển sang trạng thái thành công
+                    // 1. Hiệu ứng bay từ nút Thêm vào giỏ hàng vào nút Giỏ hàng trên header
+                    const cartLink = document.querySelector('.cps-cart-btn');
+                    const badge = document.querySelector('.cps-cart-badge');
+                    const mainImg = document.getElementById('mainProductImg');
+
+                    if (cartLink) {
+                        const fromRect = addBtn.getBoundingClientRect();
+                        const toRect = cartLink.getBoundingClientRect();
+                        const flyer = document.createElement('div');
+                        flyer.style.position = 'fixed';
+                        flyer.style.left = (fromRect.left + fromRect.width / 2 - 22) + 'px';
+                        flyer.style.top = (fromRect.top + fromRect.height / 2 - 22) + 'px';
+                        flyer.style.width = '44px';
+                        flyer.style.height = '44px';
+                        flyer.style.borderRadius = '50%';
+                        flyer.style.background = '#FFFFFF';
+                        flyer.style.border = '2px solid #D70018';
+                        flyer.style.boxShadow = '0 8px 20px rgba(215, 0, 24, 0.35)';
+                        flyer.style.zIndex = '10001';
+                        flyer.style.pointerEvents = 'none';
+                        flyer.style.overflow = 'hidden';
+                        flyer.style.display = 'flex';
+                        flyer.style.alignItems = 'center';
+                        flyer.style.justifyContent = 'center';
+                        flyer.style.transition = 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease';
+
+                        if (mainImg && mainImg.src) {
+                            const thumb = document.createElement('img');
+                            thumb.src = mainImg.src;
+                            thumb.style.width = '100%';
+                            thumb.style.height = '100%';
+                            thumb.style.objectFit = 'contain';
+                            flyer.appendChild(thumb);
+                        } else {
+                            flyer.textContent = '🛒';
+                        }
+
+                        document.body.appendChild(flyer);
+                        const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+                        const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+
+                        requestAnimationFrame(function () {
+                            requestAnimationFrame(function () {
+                                flyer.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(0.35)';
+                                flyer.style.opacity = '0.2';
+                            });
+                        });
+
+                        setTimeout(function () {
+                            if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
+                        }, 560);
+                    }
+
+                    // 2. Nút chuyển sang trạng thái thành công
                     addBtn.classList.remove('is-added');
                     void addBtn.offsetWidth;
                     addBtn.classList.add('is-added');
                     addBtn.innerHTML = '<span>✓ ĐÃ THÊM VÀO GIỎ HÀNG</span>';
                     addBtn.disabled = false;
 
-                    // 2. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header
-                    const badge = document.querySelector('.cps-cart-badge');
-                    const cartLink = document.querySelector('.cps-cart-btn');
-                    if (badge) {
-                        badge.textContent = data.cartCount;
-                        badge.classList.remove('fh-cart-bump');
-                        void badge.offsetWidth;
-                        badge.classList.add('fh-cart-bump');
-                    }
-                    if (cartLink) {
-                        cartLink.classList.remove('fh-cart-bump');
-                        void cartLink.offsetWidth;
-                        cartLink.classList.add('fh-cart-bump');
-                    }
+                    // 3. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header
+                    setTimeout(function () {
+                        if (badge) {
+                            badge.textContent = data.cartCount;
+                            badge.classList.remove('fh-cart-bump');
+                            void badge.offsetWidth;
+                            badge.classList.add('fh-cart-bump');
+                        }
+                        if (cartLink) {
+                            cartLink.classList.remove('fh-cart-bump');
+                            void cartLink.offsetWidth;
+                            cartLink.classList.add('fh-cart-bump');
+                        }
+                    }, 380);
 
                     // 3. Hiển thị Toast thông báo
                     if (window.fhToast) {
