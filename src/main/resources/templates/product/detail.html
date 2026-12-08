@@ -543,7 +543,7 @@
                 .then(function(data) {
                     if (revertTimer) clearTimeout(revertTimer);
 
-                    // 1. Hiệu ứng bay từ nút Thêm vào giỏ hàng vào nút Giỏ hàng trên header
+                    // 1. Hiệu ứng bay vòng cung từ nút Thêm vào giỏ hàng vào nút Giỏ hàng (chậm rãi, mượt mà ~950ms)
                     const cartLink = document.querySelector('.cps-cart-btn');
                     const badge = document.querySelector('.cps-cart-badge');
                     const mainImg = document.getElementById('mainProductImg');
@@ -551,23 +551,27 @@
                     if (cartLink) {
                         const fromRect = addBtn.getBoundingClientRect();
                         const toRect = cartLink.getBoundingClientRect();
+                        const startX = fromRect.left + fromRect.width / 2 - 26;
+                        const startY = fromRect.top + fromRect.height / 2 - 26;
+                        const endX = toRect.left + toRect.width / 2 - 26;
+                        const endY = toRect.top + toRect.height / 2 - 26;
+
                         const flyer = document.createElement('div');
                         flyer.style.position = 'fixed';
-                        flyer.style.left = (fromRect.left + fromRect.width / 2 - 22) + 'px';
-                        flyer.style.top = (fromRect.top + fromRect.height / 2 - 22) + 'px';
-                        flyer.style.width = '44px';
-                        flyer.style.height = '44px';
+                        flyer.style.left = startX + 'px';
+                        flyer.style.top = startY + 'px';
+                        flyer.style.width = '52px';
+                        flyer.style.height = '52px';
                         flyer.style.borderRadius = '50%';
                         flyer.style.background = '#FFFFFF';
-                        flyer.style.border = '2px solid #D70018';
-                        flyer.style.boxShadow = '0 8px 20px rgba(215, 0, 24, 0.35)';
+                        flyer.style.border = '2.5px solid #D70018';
+                        flyer.style.boxShadow = '0 10px 26px rgba(215, 0, 24, 0.42), 0 0 0 6px rgba(215, 0, 24, 0.14)';
                         flyer.style.zIndex = '10001';
                         flyer.style.pointerEvents = 'none';
                         flyer.style.overflow = 'hidden';
                         flyer.style.display = 'flex';
                         flyer.style.alignItems = 'center';
                         flyer.style.justifyContent = 'center';
-                        flyer.style.transition = 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease';
 
                         if (mainImg && mainImg.src) {
                             const thumb = document.createElement('img');
@@ -581,19 +585,55 @@
                         }
 
                         document.body.appendChild(flyer);
-                        const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
-                        const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
 
-                        requestAnimationFrame(function () {
-                            requestAnimationFrame(function () {
-                                flyer.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(0.35)';
-                                flyer.style.opacity = '0.2';
-                            });
-                        });
+                        const duration = 960;
+                        const startTime = performance.now();
+                        const arcHeight = Math.min(130, Math.max(60, Math.abs(startY - endY) * 0.35));
 
-                        setTimeout(function () {
-                            if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
-                        }, 560);
+                        const animateFly = function (now) {
+                            const elapsed = now - startTime;
+                            const t = Math.min(elapsed / duration, 1);
+                            // easeInOutCubic
+                            const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+                            const curX = startX + (endX - startX) * ease;
+                            const curY = startY + (endY - startY) * ease - Math.sin(t * Math.PI) * arcHeight;
+                            const scale = t < 0.25 ? (1 + t * 0.8) : (1.2 - (t - 0.25) * 1.15);
+                            const rotate = ease * 360;
+                            const opacity = t > 0.8 ? Math.max(0.15, 1 - (t - 0.8) * 4.2) : 1;
+
+                            flyer.style.left = curX + 'px';
+                            flyer.style.top = curY + 'px';
+                            flyer.style.transform = 'scale(' + Math.max(0.32, scale) + ') rotate(' + rotate + 'deg)';
+                            flyer.style.opacity = opacity;
+
+                            if (t < 1) {
+                                requestAnimationFrame(animateFly);
+                            } else {
+                                if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
+                                // Hiệu ứng gợn sóng khi rơi vào giỏ hàng
+                                const ripple = document.createElement('span');
+                                ripple.style.position = 'fixed';
+                                ripple.style.left = (toRect.left + toRect.width / 2 - 22) + 'px';
+                                ripple.style.top = (toRect.top + toRect.height / 2 - 22) + 'px';
+                                ripple.style.width = '44px';
+                                ripple.style.height = '44px';
+                                ripple.style.borderRadius = '50%';
+                                ripple.style.border = '3px solid #FDE047';
+                                ripple.style.zIndex = '10000';
+                                ripple.style.pointerEvents = 'none';
+                                ripple.style.transition = 'transform 450ms ease-out, opacity 450ms ease-out';
+                                document.body.appendChild(ripple);
+                                requestAnimationFrame(function () {
+                                    ripple.style.transform = 'scale(1.85)';
+                                    ripple.style.opacity = '0';
+                                });
+                                setTimeout(function () {
+                                    if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+                                }, 460);
+                            }
+                        };
+                        requestAnimationFrame(animateFly);
                     }
 
                     // 2. Nút chuyển sang trạng thái thành công
@@ -603,7 +643,7 @@
                     addBtn.innerHTML = '<span>✓ ĐÃ THÊM VÀO GIỎ HÀNG</span>';
                     addBtn.disabled = false;
 
-                    // 3. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header
+                    // 3. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header khi vật phẩm bay tới
                     setTimeout(function () {
                         if (badge) {
                             badge.textContent = data.cartCount;
@@ -616,7 +656,7 @@
                             void cartLink.offsetWidth;
                             cartLink.classList.add('fh-cart-bump');
                         }
-                    }, 380);
+                    }, 920);
 
                     // 3. Hiển thị Toast thông báo
                     if (window.fhToast) {

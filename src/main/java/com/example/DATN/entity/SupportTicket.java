@@ -17,7 +17,7 @@ public class SupportTicket {
     @Column(name = "SessionKey", nullable = false, length = 120)
     private String sessionKey;
 
-    @Column(name = "CustomerName", nullable = false, length = 120)
+    @Column(name = "CustomerName", nullable = false, columnDefinition = "NVARCHAR(120)")
     private String customerName;
 
     @ManyToOne(fetch = FetchType.LAZY)
