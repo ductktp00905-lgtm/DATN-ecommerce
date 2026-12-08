@@ -140,6 +140,11 @@ public class OrderServiceImpl implements OrderService {
         order.setTotalAmount(total.max(BigDecimal.ZERO));
         order.setOrderDetails(details);
 
+        User autoStaff = pickLeastBusyStaff();
+        if (autoStaff != null) {
+            order.setAssignedStaff(autoStaff);
+        }
+
         Order saved = orderRepository.save(order);
 
         Payment payment = new Payment();
@@ -157,11 +162,33 @@ public class OrderServiceImpl implements OrderService {
                 : "Đơn hàng được khởi tạo qua website. ")
                 + "Hình thức thanh toán: "
                 + ("CASH".equalsIgnoreCase(paymentMethod) ? "Tiền mặt khi nhận hàng (COD)" : "Chuyển khoản online");
+        if (autoStaff != null) {
+            note += " · Hệ thống tự động phân công cho: " + displayName(autoStaff) + ".";
+        }
 
         saveHistory(saved, null, "PENDING_CONFIRMATION", customerLabel, actionTitle, note);
 
-        cart.clear();
+        // Chỉ xóa giỏ hàng ngay với thanh toán tiền mặt (COD);
+        // thanh toán online giữ nguyên giỏ hàng cho tới khi thanh toán thành công.
+        if ("CASH".equalsIgnoreCase(paymentMethod)) {
+            cart.clear();
+        }
         return saved;
+    }
+
+    private User pickLeastBusyStaff() {
+        List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("STAFF"));
+        if (staffList.isEmpty()) {
+            staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));
+        }
+        if (staffList.isEmpty()) {
+            return null;
+        }
+        return staffList.stream()
+                .min(Comparator.comparingLong((User u) ->
+                        orderRepository.countByAssignedStaff_UserIDAndStatusIn(u.getUserID(), ACTIVE_STATUSES))
+                        .thenComparingInt(User::getUserID))
+                .orElse(staffList.get(0));
     }
 
     @Override

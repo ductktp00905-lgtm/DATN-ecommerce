@@ -152,4 +152,255 @@
             </div>
         </div>
     </div>
+
+    <!-- WIDGET CHAT HỖ TRỢ KHÁCH HÀNG (TỰ ĐỘNG PHÂN CÔNG NHÂN VIÊN) -->
+    <style>
+        .fh-chat-fab {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9990;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #D70018 0%, #B30013 100%);
+            color: #FFFFFF;
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(215, 0, 24, 0.36);
+        }
+        .fh-chat-fab:hover { filter: brightness(1.06); transform: translateY(-2px); }
+        .fh-chat-box {
+            position: fixed;
+            right: 22px;
+            bottom: 78px;
+            z-index: 9991;
+            width: min(360px, calc(100vw - 28px));
+            height: 460px;
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom right;
+        }
+        .fh-chat-box.open {
+            display: flex;
+            animation: fhModalPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .fh-chat-head {
+            background: linear-gradient(135deg, #D70018 0%, #B30013 100%);
+            color: #FFFFFF;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .fh-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            background: #F8FAFC;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .fh-msg {
+            max-width: 82%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+        .fh-msg-customer {
+            align-self: flex-end;
+            background: #D70018;
+            color: #FFFFFF;
+            border-bottom-right-radius: 4px;
+        }
+        .fh-msg-staff {
+            align-self: flex-start;
+            background: #FFFFFF;
+            color: #111827;
+            border: 1px solid #E5E7EB;
+            border-bottom-left-radius: 4px;
+        }
+        .fh-msg-system {
+            align-self: center;
+            max-width: 94%;
+            background: #EFF6FF;
+            color: #1E40AF;
+            border: 1px solid #BFDBFE;
+            font-size: 12px;
+            text-align: center;
+        }
+        .fh-msg-meta {
+            font-size: 10.5px;
+            opacity: 0.75;
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+        .fh-chat-input-bar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #FFFFFF;
+            border-top: 1px solid #E5E7EB;
+        }
+        .fh-chat-input-bar input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+        .fh-chat-input-bar button {
+            background: #D70018;
+            color: #FFFFFF;
+            border: 0;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+    </style>
+
+    <form id="fhChatCsrfForm" th:action="@{/support/chat/send}" method="post" style="display:none;"></form>
+
+    <button type="button" class="fh-chat-fab" id="fhChatToggleBtn" aria-label="Chat hỗ trợ khách hàng">
+        <span>💬</span>
+        <span>Hỗ trợ trực tuyến</span>
+    </button>
+
+    <div class="fh-chat-box" id="fhChatBox" role="dialog" aria-label="Hỗ trợ khách hàng FlareHub">
+        <div class="fh-chat-head">
+            <div>
+                <div style="font-weight: 800; font-size: 14px;">Hỗ trợ khách hàng FlareHub</div>
+                <div id="fhChatStaffLabel" style="font-size: 11px; opacity: 0.92;">Đang kết nối nhân viên...</div>
+            </div>
+            <button type="button" id="fhChatCloseBtn" style="background: rgba(255,255,255,0.2); color: #fff; border: 0; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: 700;">&times;</button>
+        </div>
+        <div class="fh-chat-messages" id="fhChatMessages"></div>
+        <form class="fh-chat-input-bar" id="fhChatForm" data-ajax-form="true">
+            <input type="text" id="fhChatInput" placeholder="Nhập câu hỏi cần tư vấn..." autocomplete="off" required>
+            <button type="submit">Gửi</button>
+        </form>
+    </div>
+
+    <script>
+        (function () {
+            var toggleBtn = document.getElementById('fhChatToggleBtn');
+            var closeBtn = document.getElementById('fhChatCloseBtn');
+            var chatBox = document.getElementById('fhChatBox');
+            var msgBox = document.getElementById('fhChatMessages');
+            var staffLabel = document.getElementById('fhChatStaffLabel');
+            var chatForm = document.getElementById('fhChatForm');
+            var chatInput = document.getElementById('fhChatInput');
+            var csrfForm = document.getElementById('fhChatCsrfForm');
+            if (!toggleBtn || !chatBox) return;
+
+            var pollTimer = null;
+
+            function renderChat(data) {
+                if (!data) return;
+                if (staffLabel) {
+                    staffLabel.textContent = 'Nhân viên phụ trách: ' + (data.staffName || 'Đang trực tuyến');
+                }
+                if (!msgBox) return;
+                var wasAtBottom = (msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight) < 40;
+                msgBox.innerHTML = '';
+                (data.messages || []).forEach(function (m) {
+                    var div = document.createElement('div');
+                    if (m.senderType === 'CUSTOMER') {
+                        div.className = 'fh-msg fh-msg-customer';
+                    } else if (m.senderType === 'SYSTEM') {
+                        div.className = 'fh-msg fh-msg-system';
+                    } else {
+                        div.className = 'fh-msg fh-msg-staff';
+                    }
+                    if (m.senderType !== 'SYSTEM') {
+                        var meta = document.createElement('div');
+                        meta.className = 'fh-msg-meta';
+                        meta.textContent = (m.senderName || '') + (m.time ? ' · ' + m.time : '');
+                        div.appendChild(meta);
+                    }
+                    var body = document.createElement('div');
+                    body.textContent = m.content || '';
+                    div.appendChild(body);
+                    msgBox.appendChild(div);
+                });
+                if (wasAtBottom || msgBox.children.length <= 2) {
+                    msgBox.scrollTop = msgBox.scrollHeight;
+                }
+            }
+
+            function fetchCurrentChat() {
+                fetch('/support/chat/current', { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(renderChat)
+                    .catch(function () {});
+            }
+
+            function openChat() {
+                chatBox.classList.add('open');
+                fetchCurrentChat();
+                if (!pollTimer) {
+                    pollTimer = setInterval(fetchCurrentChat, 4000);
+                }
+                setTimeout(function () { if (chatInput) chatInput.focus(); }, 180);
+            }
+
+            function closeChat() {
+                chatBox.classList.remove('open');
+                if (pollTimer) {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                }
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                if (chatBox.classList.contains('open')) closeChat();
+                else openChat();
+            });
+            if (closeBtn) closeBtn.addEventListener('click', closeChat);
+
+            if (chatForm) {
+                chatForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var text = (chatInput.value || '').trim();
+                    if (!text) return;
+                    chatInput.value = '';
+
+                    var params = new URLSearchParams();
+                    params.append('content', text);
+                    var csrfInput = csrfForm ? csrfForm.querySelector('input[name="_csrf"]') : null;
+                    if (csrfInput) {
+                        params.append('_csrf', csrfInput.value);
+                    }
+
+                    fetch('/support/chat/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                        body: params
+                    })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (data) {
+                            renderChat(data);
+                            msgBox.scrollTop = msgBox.scrollHeight;
+                        }
+                    });
+                });
+            }
+        })();
+    </script>
 </footer>

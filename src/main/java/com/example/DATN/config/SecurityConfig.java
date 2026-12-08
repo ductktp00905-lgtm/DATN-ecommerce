@@ -55,7 +55,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/error", "/error/**").permitAll()
-                .requestMatchers("/", "/home", "/products/**", "/info/**", "/auth/**", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
+                .requestMatchers("/", "/home", "/products/**", "/info/**", "/auth/**", "/support/**", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/reviews").permitAll()
                 .requestMatchers("/admin/users/**", "/admin/system/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")

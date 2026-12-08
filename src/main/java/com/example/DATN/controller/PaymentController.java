@@ -1,5 +1,6 @@
 package com.example.DATN.controller;
 
+import com.example.DATN.dto.Cart;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.exception.ResourceNotFoundException;
@@ -7,6 +8,7 @@ import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.VnPayService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -32,7 +34,7 @@ public class PaymentController {
     private PaymentRepository paymentRepository;
 
     @GetMapping("/vnpay-return")
-    public String vnpayReturn(HttpServletRequest request, Authentication authentication, Model model) {
+    public String vnpayReturn(HttpServletRequest request, HttpSession session, Authentication authentication, Model model) {
         Map<String, String> params = new HashMap<>();
         request.getParameterMap().forEach((k, v) -> params.put(k, v[0]));
 
@@ -77,6 +79,13 @@ public class PaymentController {
             }
         } else if (payment != null && "SUCCESS".equals(payment.getStatus())) {
             paid = true; // người dùng tải lại trang kết quả
+        }
+
+        if (paid) {
+            Cart cart = (Cart) session.getAttribute("cart");
+            if (cart != null) {
+                cart.clear();
+            }
         }
 
         return result(model, paid,
