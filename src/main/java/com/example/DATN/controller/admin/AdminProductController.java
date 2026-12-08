@@ -56,6 +56,8 @@ public class AdminProductController {
                        @RequestParam(required = false) Integer categoryId,
                        @RequestParam(defaultValue = "1") int page,
                        @RequestParam(defaultValue = "10") int size,
+                       @RequestParam(defaultValue = "1") int catPage,
+                       @RequestParam(defaultValue = "5") int catSize,
                        Model model) {
         List<Product> products = productService.getAll();
 
@@ -81,10 +83,14 @@ public class AdminProductController {
             }).toList();
         }
 
+        var allCategories = categoryService.getAll();
+        PaginationUtil.PageResult<com.example.DATN.entity.Category> catPageResult = PaginationUtil.paginate(allCategories, catPage, catSize);
         PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(products, page, size);
         model.addAttribute("products", pageResult.content());
         model.addAttribute("pageResult", pageResult);
-        model.addAttribute("categories", categoryService.getAll());
+        model.addAttribute("pagedCategories", catPageResult.content());
+        model.addAttribute("catPageResult", catPageResult);
+        model.addAttribute("categories", allCategories);
         model.addAttribute("keyword", keyword != null ? keyword : "");
         model.addAttribute("categoryId", categoryId);
         return "admin/product-manage";

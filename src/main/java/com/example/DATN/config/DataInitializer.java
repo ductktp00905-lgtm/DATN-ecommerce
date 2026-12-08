@@ -11,6 +11,7 @@ import com.example.DATN.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
@@ -75,6 +76,28 @@ public class DataInitializer {
                 setting.setUpdatedAt(LocalDateTime.now());
                 storeSettingRepository.save(setting);
                 System.out.println(">>> Da khoi tao thong tin cua hang & ban do FlareHub");
+            }
+        };
+    }
+
+    @Bean
+    CommandLineRunner ensureSupportChatUnicodeColumns(JdbcTemplate jdbcTemplate) {
+        return args -> {
+            try {
+                String sqlCheck = "SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ? AND COLUMN_NAME = ?";
+                String custType = jdbcTemplate.query(sqlCheck, rs -> rs.next() ? rs.getString(1) : null, "SupportTickets", "CustomerName");
+                if ("varchar".equalsIgnoreCase(custType)) {
+                    jdbcTemplate.execute("ALTER TABLE SupportTickets ALTER COLUMN CustomerName NVARCHAR(120) NOT NULL");
+                }
+                String senderType = jdbcTemplate.query(sqlCheck, rs -> rs.next() ? rs.getString(1) : null, "SupportMessages", "SenderName");
+                if ("varchar".equalsIgnoreCase(senderType)) {
+                    jdbcTemplate.execute("ALTER TABLE SupportMessages ALTER COLUMN SenderName NVARCHAR(120) NOT NULL");
+                }
+                String contentType = jdbcTemplate.query(sqlCheck, rs -> rs.next() ? rs.getString(1) : null, "SupportMessages", "Content");
+                if ("varchar".equalsIgnoreCase(contentType)) {
+                    jdbcTemplate.execute("ALTER TABLE SupportMessages ALTER COLUMN Content NVARCHAR(2000) NOT NULL");
+                }
+            } catch (Exception ignored) {
             }
         };
     }

@@ -19,10 +19,10 @@ public class SupportMessage {
     @Column(name = "SenderType", nullable = false, length = 20)
     private String senderType; // CUSTOMER, STAFF, ADMIN, SYSTEM
 
-    @Column(name = "SenderName", nullable = false, length = 120)
+    @Column(name = "SenderName", nullable = false, columnDefinition = "NVARCHAR(120)")
     private String senderName;
 
-    @Column(name = "Content", nullable = false, length = 2000)
+    @Column(name = "Content", nullable = false, columnDefinition = "NVARCHAR(2000)")
     private String content;
 
     @Column(name = "CreatedAt", nullable = false)

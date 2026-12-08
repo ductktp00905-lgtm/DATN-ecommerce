@@ -54,8 +54,8 @@ public class AdminCategoryController {
         Category c = new Category();
         c.setCategoryName(name);
         categoryService.create(c);
-        ra.addFlashAttribute("success", "Đã thêm danh mục: " + name);
-        return "redirect:/admin/categories";
+        ra.addFlashAttribute("successMessage", "Đã thêm danh mục: " + name);
+        return "redirect:/admin/products";
     }
 
     @GetMapping("/edit/{id}")
@@ -80,20 +80,20 @@ public class AdminCategoryController {
         Category c = new Category();
         c.setCategoryName(name);
         categoryService.update(id, c);
-        ra.addFlashAttribute("success", "Đã cập nhật danh mục");
-        return "redirect:/admin/categories";
+        ra.addFlashAttribute("successMessage", "Đã cập nhật danh mục");
+        return "redirect:/admin/products";
     }
 
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable Integer id, RedirectAttributes ra) {
         long used = productRepository.countByCategory_CategoryID(id);
         if (used > 0) {
-            ra.addFlashAttribute("error",
+            ra.addFlashAttribute("errorMessage",
                     "Không thể xóa: danh mục đang có " + used + " sản phẩm. Hãy chuyển hoặc xóa sản phẩm trước.");
-            return "redirect:/admin/categories";
+            return "redirect:/admin/products";
         }
         categoryService.delete(id);
-        ra.addFlashAttribute("success", "Đã xóa danh mục");
-        return "redirect:/admin/categories";
+        ra.addFlashAttribute("successMessage", "Đã xóa danh mục");
+        return "redirect:/admin/products";
     }
 }
