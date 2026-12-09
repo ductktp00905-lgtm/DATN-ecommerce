@@ -205,7 +205,7 @@
                     <a th:if="${product.productID != null}"
                        th:href="@{/products/{id}(id=${product.productID})}"
                        target="_blank"
-                       class="btn btn-plain">Xem trên cửa hàng</a>
+                       class="btn btn-plain">🔗 Xem trên cửa hàng</a>
                     <a th:href="@{/admin/products}" class="btn btn-plain">&larr; Quay lại danh sách</a>
                 </div>
             </div>
@@ -222,7 +222,7 @@
                     <!-- CỘT TRÁI: THÔNG TIN CHÍNH & BIẾN THỂ -->
                     <div>
                         <div class="pf-card">
-                            <h2 class="pf-card-title">Thông tin cơ bản</h2>
+                            <h2 class="pf-card-title">📝 Thông tin cơ bản</h2>
 
                             <div class="pf-field">
                                 <label for="p-name">Tên sản phẩm *</label>
@@ -275,7 +275,7 @@
                         <!-- BIẾN THỂ SẢN PHẨM -->
                         <div class="pf-card">
                             <div class="pf-card-title">
-                                <span>Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
+                                <span>⚙️ Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
                                 <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
                                     + Thêm biến thể
                                 </button>
@@ -322,7 +322,7 @@
                     <!-- CỘT PHẢI: XEM TRƯỚC TRỰC TIẾP, ẢNH & LƯU -->
                     <div>
                         <div class="pf-card">
-                            <h2 class="pf-card-title">Xem trước hiển thị</h2>
+                            <h2 class="pf-card-title">👁️ Xem trước hiển thị</h2>
                             <div class="pf-preview-card">
                                 <div class="pf-preview-img">
                                     <img id="livePreviewImg"
@@ -351,7 +351,7 @@
                         </div>
 
                         <div class="pf-card">
-                            <h2 class="pf-card-title">Ảnh đại diện</h2>
+                            <h2 class="pf-card-title">📷 Ảnh đại diện</h2>
                             <input type="file" id="mainImageFile" name="mainImageFile" accept="image/*" onchange="previewMainImage(this)">
                             <div class="image-preview-box" id="mainImagePreviewContainer"
                                  th:style="${product.imageURL != null and product.imageURL != ''} ? 'display: flex;' : 'display: none;'">
@@ -364,7 +364,7 @@
                         </div>
 
                         <div class="pf-card">
-                            <h2 class="pf-card-title">Thư viện ảnh chi tiết</h2>
+                            <h2 class="pf-card-title">🖼️ Thư viện ảnh chi tiết</h2>
                             <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewGalleryImages(this)">
                             <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 6px;">Giữ Ctrl hoặc Shift để chọn nhiều ảnh góc chụp khác nhau.</small>
                             <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 10px;">
@@ -378,7 +378,7 @@
 
                         <div class="pf-card" style="background: #f8fafc;">
                             <button type="submit" class="btn" style="width: 100%; padding: 11px 18px; font-weight: 800; font-size: 14px; margin-bottom: 10px;">
-                                Lưu thông tin sản phẩm
+                                💾 Lưu thông tin sản phẩm
                             </button>
                             <a class="btn btn-plain" th:href="@{/admin/products}" style="width: 100%; text-align: center; display: block;">
                                 Hủy bỏ &amp; Quay lại

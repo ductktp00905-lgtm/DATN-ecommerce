@@ -21,9 +21,8 @@
             </div>
             <div style="display: flex; align-items: center; gap: 14px;">
                 <a sec:authorize="hasAnyRole('ADMIN', 'STAFF')" th:href="@{/admin/dashboard}"
-                   style="background: #FDE047; color: #111827; padding: 2px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                    <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    <span>VÀO TRANG QUẢN TRỊ ADMIN</span>
+                   style="background: #FDE047; color: #111827; padding: 2px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; text-decoration: none; box-shadow: 0 2px 0 #A16207, 0 3px 8px rgba(253,224,71,0.4);">
+                    ⚡ VÀO TRANG QUẢN TRỊ ADMIN
                 </a>
                 <span sec:authorize="hasAnyRole('ADMIN', 'STAFF')" style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong>1800.2097</strong> (Miễn phí)</span>
@@ -62,8 +61,9 @@
                     <a th:href="@{/products#productCatalog}" class="cps-cat-item" style="color: var(--cps-red) !important; font-weight: 800;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-all">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                                <!-- Lightning / All icon -->
+                                <svg viewBox="0 0 24 24" fill="white" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                                 </svg>
                             </span>
                             <span>Tất cả sản phẩm</span>
@@ -80,7 +80,7 @@
                                 <!-- TIVI / NGHE NHÌN -->
                                 <span class="cat-icon cat-tivi"
                                       th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
                                         <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>
                                     </svg>
                                 </span>
@@ -88,7 +88,7 @@
                                 <!-- TỦ LẠNH / TỦ ĐÔNG -->
                                 <span class="cat-icon cat-lanh"
                                       th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
                                         <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="9" y1="6" x2="9" y2="8"/><line x1="9" y1="14" x2="9" y2="18"/>
                                     </svg>
                                 </span>
@@ -96,31 +96,31 @@
                                 <!-- MÁY GIẶT / MÁY SẤY -->
                                 <span class="cat-icon cat-giat"
                                       th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="13" r="4"/><circle cx="8" cy="6" r="1" fill="currentColor"/><circle cx="12" cy="6" r="1" fill="currentColor"/>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
+                                        <rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="13" r="4"/><circle cx="8" cy="6" r="1" fill="white"/><circle cx="12" cy="6" r="1" fill="white"/>
                                     </svg>
                                 </span>
 
                                 <!-- ĐIỀU HÒA / LÀM MÁT -->
                                 <span class="cat-icon cat-dieuhoa"
                                       th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/><circle cx="12" cy="12" r="3"/>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
+                                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/><circle cx="12" cy="12" r="3" fill="rgba(255,255,255,0.3)" stroke="white"/>
                                     </svg>
                                 </span>
 
                                 <!-- ROBOT / THÔNG MINH -->
                                 <span class="cat-icon cat-robot"
                                       th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 2v4"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="15" r="1.5" fill="currentColor"/><circle cx="16" cy="15" r="1.5" fill="currentColor"/><path d="M8 21h8"/>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
+                                        <rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 2v4"/><circle cx="12" cy="6" r="2" fill="rgba(255,255,255,0.3)"/><circle cx="8" cy="15" r="1.5" fill="white"/><circle cx="16" cy="15" r="1.5" fill="white"/><path d="M8 21h8"/>
                                     </svg>
                                 </span>
 
                                 <!-- DEFAULT (không khớp bất kỳ) -->
                                 <span class="cat-icon cat-default"
                                       th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
                                         <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
                                     </svg>
                                 </span>
@@ -134,29 +134,29 @@
                     <div class="cps-cat-divider"></div>
 
                     <!-- Thu cũ đổi mới -->
-                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-cat-item">
+                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-cat-item" style="color: #059669 !important;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-swap">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
                                     <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
                                 </svg>
                             </span>
                             <span>Thu cũ đổi mới</span>
                         </div>
-                        <span class="cps-cat-badge" style="background: #F3F4F6; color: #374151;">Trợ giá</span>
+                        <span class="cps-cat-badge" style="background: #DCFCE7; color: #16A34A;">Trợ giá</span>
                     </a>
 
                     <!-- Trả góp -->
-                    <a th:href="@{/info/tra-gop}" class="cps-cat-item">
+                    <a th:href="@{/info/tra-gop}" class="cps-cat-item" style="color: #DC2626 !important;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-pay">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
                                     <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
                                 </svg>
                             </span>
                             <span>Trả góp 0%</span>
                         </div>
-                        <span class="cps-cat-badge" style="background: #F3F4F6; color: #374151;">Duyệt 5p</span>
+                        <span class="cps-cat-badge" style="background: #FEE2E2; color: #DC2626;">Duyệt 5p</span>
                     </a>
                 </div>
             </div>
