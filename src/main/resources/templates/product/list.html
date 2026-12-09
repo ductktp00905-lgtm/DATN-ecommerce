@@ -19,40 +19,31 @@
                 <!-- Cột 1: Danh mục điều hướng dọc (Lấy danh mục thực tế từ DB) -->
                 <nav class="cps-sidebar-menu" aria-label="Danh mục điện máy">
                     <a th:href="@{/products#productCatalog}" class="cps-menu-item" style="color: var(--cps-red); font-weight: 800;">
-                        <span class="cps-menu-icon" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                            <span>Tất cả sản phẩm</span>
-                        </span>
+                        <span class="cps-menu-icon">⚡ Tất cả sản phẩm</span>
                         <span>&rsaquo;</span>
                     </a>
                     <a th:each="cat : ${categories}"
                        th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'"
                        class="cps-menu-item"
                        th:classappend="${selectedCategoryId == cat.categoryID} ? ' active' : ''">
-                        <span class="cps-menu-icon" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn')}"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông')}"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/></svg>
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy')}"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="13" r="4"/></svg>
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát')}"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 2v4"/><circle cx="12" cy="6" r="2"/></svg>
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+                        <span class="cps-menu-icon">
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn')}">📺</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông')}">🧊</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy')}">🧺</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát')}">❄️</span>
+                            <span th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">🤖</span>
+                            <span th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'thông minh')}">🔌</span>
                             <span th:text="${cat.categoryName}">Danh mục</span>
                         </span>
                         <span style="color: #9CA3AF; font-size: 14px;">&rsaquo;</span>
                     </a>
-                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-menu-item">
-                        <span class="cps-menu-icon" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                            <span>Thu cũ đổi mới</span>
-                        </span>
-                        <span style="background: #F3F4F6; color: #374151; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Trợ giá</span>
+                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-menu-item" style="color: #059669;">
+                        <span class="cps-menu-icon">🔄 Thu cũ đổi mới</span>
+                        <span style="background: #DCFCE7; color: #16A34A; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Trợ giá</span>
                     </a>
-                    <a th:href="@{/info/tra-gop}" class="cps-menu-item">
-                        <span class="cps-menu-icon" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                            <span>Trả góp 0%</span>
-                        </span>
-                        <span style="background: #F3F4F6; color: #374151; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Duyệt 5p</span>
+                    <a th:href="@{/info/tra-gop}" class="cps-menu-item" style="color: #DC2626;">
+                        <span class="cps-menu-icon">💳 Trả góp 0%</span>
+                        <span style="background: #FEE2E2; color: #DC2626; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;">Duyệt 5p</span>
                     </a>
                 </nav>
 
@@ -131,7 +122,7 @@
             <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale fh-reveal" style="margin-top: 24px;">
                 <div class="cps-fs-header">
                     <div class="cps-fs-title">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span style="font-size: 1.4rem;">🔥</span>
                         <span>ĐIỆN MÁY BÁN CHẠY NHẤT</span>
                     </div>
                     <div style="font-size: 12px; color: #6B7280; font-weight: 600;">
@@ -188,11 +179,17 @@
                         <h2 class="catalog-section-title">
                             <span th:if="${selectedCategoryId != null and categories != null}">
                                 <th:block th:each="c : ${categories}" th:if="${c.categoryID == selectedCategoryId}">
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn')}">📺</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông')}">🧊</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy')}">🧺</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát')}">❄️</span>
+                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🤖</span>
+                                    <span th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🔌</span>
                                     <span th:text="${c.categoryName}">Danh mục</span>
                                 </th:block>
                             </span>
                             <span th:unless="${selectedCategoryId != null and categories != null}">
-                                Tất cả sản phẩm điện máy
+                                ⚡ Tất cả sản phẩm điện máy
                             </span>
                         </h2>
                         <span class="catalog-badge-count"
