@@ -171,11 +171,11 @@
                         <!-- Dải 3 bảo chứng dịch vụ điện máy -->
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;">
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
-                                <div style="font-size: 18px; margin-bottom: 2px;">🛡️</div>
+                                <div style="margin-bottom: 4px; color: #374151;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
                                 <span>Bảo hành 24 tháng</span>
                             </div>
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
-                                <div style="font-size: 18px; margin-bottom: 2px;">🔄</div>
+                                <div style="margin-bottom: 4px; color: #374151;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
                                 <span>1 đổi 1 30 ngày</span>
                             </div>
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
@@ -259,7 +259,8 @@
                         <!-- Hộp ưu đãi độc quyền -->
                         <div style="border: 1px solid #FECDD3; background: #FFF5F5; border-radius: var(--cps-radius); padding: 14px; margin-bottom: 20px;">
                             <div style="color: var(--cps-red); font-weight: 800; font-size: 13px; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                                <span>🎁</span> Ưu đãi độc quyền tại FlareHub:
+                                <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                                <span>Ưu đãi độc quyền tại FlareHub:</span>
                             </div>
                             <ul style="font-size: 12px; color: #374151; line-height: 1.8; padding-left: 18px; margin: 0;">
                                 <li>Hỗ trợ trả góp 0% lãi suất duyệt nhanh qua thẻ tín dụng hoặc công ty tài chính</li>
@@ -288,8 +289,9 @@
                                                style="height: 44px; text-align: center; font-weight: 800; border-radius: var(--cps-radius);">
                                     </div>
                                     <div style="flex: 1;">
-                                        <button type="submit" id="addToCartBtn" class="cps-btn-buynow" style="height: 44px;">
-                                            <span>🛒 THÊM VÀO GIỎ HÀNG</span>
+                                        <button type="submit" id="addToCartBtn" class="cps-btn-buynow" style="height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                            <span>THÊM VÀO GIỎ HÀNG</span>
                                         </button>
                                     </div>
                                 </div>
@@ -312,21 +314,23 @@
                                 <input type="hidden" name="returnTo" th:value="'/products/' + ${product.productID}">
                                 <button type="submit"
                                         class="btn btn-plain btn-sm"
-                                        style="border-radius: var(--cps-radius-sm); font-size: 12px;"
-                                        th:text="${inWishlist} ? '💔 Bỏ yêu thích' : '❤️ Thêm vào yêu thích'">
-                                    ❤️ Thêm vào yêu thích
+                                        style="border-radius: var(--cps-radius-sm); font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    <span th:text="${inWishlist} ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'">Thêm vào yêu thích</span>
                                 </button>
                             </form>
 
                             <div sec:authorize="!isAuthenticated()">
-                                <a th:href="@{/auth/login}" class="btn btn-plain btn-sm" style="border-radius: var(--cps-radius-sm); font-size: 12px;">
-                                    ❤️ Đăng nhập để lưu yêu thích
+                                <a th:href="@{/auth/login}" class="btn btn-plain btn-sm" style="border-radius: var(--cps-radius-sm); font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    <span>Đăng nhập để lưu yêu thích</span>
                                 </a>
                             </div>
 
                             <!-- Đánh giá -->
-                            <a th:href="@{/reviews(productId=${product.productID})}" class="btn btn-secondary btn-sm" style="border-radius: var(--cps-radius-sm); font-size: 12px;">
-                                <span>⭐ Xem đánh giá khách hàng</span>
+                            <a th:href="@{/reviews(productId=${product.productID})}" class="btn btn-secondary btn-sm" style="border-radius: var(--cps-radius-sm); font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg class="fh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>Xem đánh giá khách hàng</span>
                             </a>
                         </div>
                     </div>
