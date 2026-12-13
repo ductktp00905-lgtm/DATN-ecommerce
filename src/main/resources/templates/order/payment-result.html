@@ -13,12 +13,19 @@
     <main class="main-content">
         <div class="container" style="padding-top: 24px; padding-bottom: 48px; max-width: 640px;">
             <div class="card" style="text-align: center; padding: 48px 24px;">
-                <div style="font-size: 4rem; margin-bottom: 16px;" th:text="${success} ? '✅' : '❌'">✅</div>
+                <div style="margin-bottom: 16px; display: flex; justify-content: center; color: #111827;">
+                    <svg th:if="${success}" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <svg th:unless="${success}" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </div>
                 <h2 th:text="${success} ? 'Thanh toán thành công' : 'Thanh toán thất bại'">Kết quả</h2>
                 <p style="color: var(--text-muted); margin: 12px 0 8px;" th:text="${message}"></p>
                 <p th:if="${orderId != null}" style="font-weight: 600;" th:text="'Mã đơn hàng: #' + ${orderId}"></p>
                 <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
                     <a th:href="@{/orders/history}" class="btn btn-primary"><span>Xem đơn hàng của tôi</span></a>
+                    <a th:href="@{/products(openChat='1')}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Quay lại khung chat</span>
+                    </a>
                     <a th:href="@{/products}" class="btn btn-outline"><span>Tiếp tục mua sắm</span></a>
                 </div>
             </div>

@@ -74,7 +74,7 @@
                                 </td>
                                 <td style="text-align: center;">
                                     <div class="actions" style="justify-content: center;">
-                                        <a class="link" th:href="@{/admin/vouchers/edit/{id}(id=${v.voucherID})}">✏️ Sửa</a>
+                                        <a class="link" th:href="@{/admin/vouchers/edit/{id}(id=${v.voucherID})}"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Sửa</a>
                                         <form th:action="@{/admin/vouchers/toggle/{id}(id=${v.voucherID})}" method="post" style="display: inline;">
                                             <button type="submit" class="btn-danger" th:text="${v.active} ? 'Tắt' : 'Bật'">Tắt</button>
                                         </form>

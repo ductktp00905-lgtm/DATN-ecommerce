@@ -8,6 +8,19 @@
     --icon-transition: 160ms ease;
 }
 
+.fh-ico {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 /* --------------------------------------------------------------------------
    1. CAT-ICON — ICON DANH MỤC TỐI GIẢN
    -------------------------------------------------------------------------- */

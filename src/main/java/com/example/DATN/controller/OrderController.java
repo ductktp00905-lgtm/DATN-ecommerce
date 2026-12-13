@@ -80,14 +80,21 @@ public class OrderController {
     }
 
     @GetMapping("/checkout")
-    public String checkoutPage(HttpSession session, Authentication authentication, Model model) {
+    public String checkoutPage(@RequestParam(required = false) String from,
+                               HttpSession session,
+                               Authentication authentication,
+                               Model model) {
         Cart cart = (Cart) session.getAttribute("cart");
         if (cart == null || cart.getItems().isEmpty()) {
             return "redirect:/cart";
         }
+        if ("chat".equalsIgnoreCase(from)) {
+            session.setAttribute("fromChat", true);
+        }
         User user = getCurrentUser(authentication);
         populateAddresses(user, model);
         model.addAttribute("cart", cart);
+        model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
         return "order/checkout";
     }
 

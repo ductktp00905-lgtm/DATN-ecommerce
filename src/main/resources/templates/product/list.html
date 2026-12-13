@@ -68,13 +68,16 @@
                                 <span id="cpsSliderBadge" style="background: #D70018; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 900; text-transform: uppercase;">
                                     ĐẠI TIỆC ĐIỆN MÁY 2026
                                 </span>
-                                <span style="color: #FDE047; font-size: 12px; font-weight: 700;">★ Chính hãng FlareHub</span>
+                                <span style="color: #FDE047; font-size: 12px; font-weight: 700; display:inline-flex; align-items:center; gap:4px;">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <span>Chính hãng FlareHub</span>
+                                </span>
                             </div>
                             <h2 id="cpsSliderTitle" style="color: #FFFFFF; font-size: 1.55rem; margin-bottom: 4px; font-weight: 900;">
                                 Smart Tivi Samsung Crystal UHD 4K 2024
                             </h2>
                             <p id="cpsSliderSub" style="color: #E2E8F0; font-size: 13px; margin: 0 0 10px 0; font-weight: 600;">
-                                🔥 Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm &amp; Miễn phí treo tường
+                                Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm &amp; Miễn phí treo tường
                             </p>
                             <div>
                                 <span style="display: inline-block; background: #D70018; color: white; padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 800;">
@@ -131,7 +134,7 @@
             <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale fh-reveal" style="margin-top: 24px;">
                 <div class="cps-fs-header">
                     <div class="cps-fs-title">
-                        <span style="font-size: 1.4rem;">🔥</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                         <span>ĐIỆN MÁY BÁN CHẠY NHẤT</span>
                     </div>
                     <div style="font-size: 12px; color: #6B7280; font-weight: 600;">
@@ -145,7 +148,7 @@
                        class="cps-product-card fh-reveal">
                         
                         <div class="cps-card-badges">
-                            <span class="cps-badge-discount">Bán chạy ★</span>
+                            <span class="cps-badge-discount">Bán chạy</span>
                         </div>
 
                         <div class="cps-card-img-wrap">
@@ -154,7 +157,7 @@
                                  th:alt="${product.name}"
                                  loading="lazy">
                             <div th:unless="${product.imageURL != null and product.imageURL != ''}" style="color: #9CA3AF;">
-                                <span style="font-size: 2.5rem;">📺</span>
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                             </div>
                         </div>
 
@@ -169,7 +172,7 @@
 
                         <div class="cps-card-footer">
                             <div class="cps-card-rating">
-                                <span th:if="${ratings != null and ratings[product.productID] != null}">★</span>
+                                <svg th:if="${ratings != null and ratings[product.productID] != null}" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                 <span th:if="${ratings != null and ratings[product.productID] != null}"
                                       th:text="${#numbers.formatDecimal(ratings[product.productID].avg, 1, 1)}">5.0</span>
                                 <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">Chưa có đánh giá</span>
@@ -186,19 +189,20 @@
                 <div class="catalog-section-header">
                     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <h2 class="catalog-section-title">
-                            <span th:if="${selectedCategoryId != null and categories != null}">
+                            <span th:if="${selectedCategoryId != null and categories != null}" style="display:inline-flex;align-items:center;gap:8px;">
                                 <th:block th:each="c : ${categories}" th:if="${c.categoryID == selectedCategoryId}">
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn')}">📺</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông')}">🧊</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy')}">🧺</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát')}">❄️</span>
-                                    <span th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🤖</span>
-                                    <span th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}">🔌</span>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                                    <svg th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'thông minh')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                                     <span th:text="${c.categoryName}">Danh mục</span>
                                 </th:block>
                             </span>
-                            <span th:unless="${selectedCategoryId != null and categories != null}">
-                                ⚡ Tất cả sản phẩm điện máy
+                            <span th:unless="${selectedCategoryId != null and categories != null}" style="display:inline-flex;align-items:center;gap:8px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <span>Tất cả sản phẩm điện máy</span>
                             </span>
                         </h2>
                         <span class="catalog-badge-count"
@@ -271,8 +275,9 @@
                     </div>
 
                     <div>
-                        <button type="submit" class="btn btn-primary btn-block" style="height: 38px; font-size: 12.5px; font-weight: 800; background: var(--cps-red);">
-                            <span>🔍 Lọc giá</span>
+                        <button type="submit" class="btn btn-primary btn-block" style="height: 38px; font-size: 12.5px; font-weight: 800; background: var(--cps-red); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span>Lọc giá</span>
                         </button>
                     </div>
 
@@ -286,7 +291,9 @@
 
             <!-- THÔNG BÁO KHÔNG CÓ SẢN PHẨM -->
             <div th:if="${#lists.isEmpty(products)}" class="card" style="text-align: center; padding: 48px 20px; background: white; border-radius: var(--cps-radius);">
-                <div style="font-size: 3.5rem; margin-bottom: 12px;">🔍</div>
+                <div style="margin-bottom: 12px; color: #9CA3AF;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
                 <h3 style="color: #111827; font-size: 1.25rem;">Không tìm thấy sản phẩm nào phù hợp</h3>
                 <p style="color: #6B7280; font-size: 13px; margin-bottom: 16px;">
                     Vui lòng thử tìm kiếm bằng từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh mục sản phẩm.
@@ -316,7 +323,7 @@
                              th:alt="${product.name}"
                              loading="lazy">
                         <div th:unless="${product.imageURL != null and product.imageURL != ''}" style="color: #9CA3AF; text-align: center;">
-                            <span style="font-size: 2.5rem; display: block;">📺</span>
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 4px;"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                             <span style="font-size: 11px;">Chưa có ảnh</span>
                         </div>
                     </div>
@@ -342,7 +349,7 @@
                     <!-- Đánh giá và số lượng kho -->
                     <div class="cps-card-footer">
                         <div class="cps-card-rating">
-                            <span th:if="${ratings != null and ratings[product.productID] != null}">★</span>
+                            <svg th:if="${ratings != null and ratings[product.productID] != null}" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                             <span th:if="${ratings != null and ratings[product.productID] != null}"
                                   th:text="${#numbers.formatDecimal(ratings[product.productID].avg, 1, 1)}">5.0</span>
                             <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">Chưa có đánh giá</span>
@@ -380,28 +387,28 @@
             <div class="cps-popup-body">
                 <div class="cps-popup-features">
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">📺</span>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                         <div>
                             <strong>Tivi 4K &amp; Loa Thanh</strong>
                             <span>Giảm sốc từ 4.890.000₫</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">🧊</span>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg>
                         <div>
                             <strong>Tủ Lạnh Inverter</strong>
                             <span>Tiết kiệm 40% điện năng</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">🧺</span>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/></svg>
                         <div>
                             <strong>Máy Giặt AI DD</strong>
                             <span>Miễn phí giao hàng &amp; lắp 2H</span>
                         </div>
                     </div>
                     <div class="cps-popup-feature-item">
-                        <span style="font-size: 1.4rem;">💳</span>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                         <div>
                             <strong>Trả Góp 0% Lãi Suất</strong>
                             <span>Xét duyệt hồ sơ chỉ 5 phút</span>
@@ -410,8 +417,9 @@
                 </div>
 
                 <div class="cps-popup-actions">
-                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-popup-cta-btn">
-                        KHÁM PHÁ CHƯƠNG TRÌNH NGAY 🚀
+                    <a th:href="@{/info/thu-cu-doi-moi}" class="cps-popup-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+                        <span>KHÁM PHÁ CHƯƠNG TRÌNH NGAY</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </a>
                     <a th:href="@{/info/tra-gop}" style="text-align: center; font-size: 13px; font-weight: 700; color: #2563EB; text-decoration: none; padding: 4px;">
                         Xem điều kiện duyệt trả góp 0% lãi suất &rarr;
@@ -441,7 +449,7 @@
                 img: /*[[@{/uploads/products/tv-samsung-crystal.svg}]]*/ '/uploads/products/tv-samsung-crystal.svg',
                 badge: 'ĐẠI TIỆC ĐIỆN MÁY 2026',
                 title: 'Smart Tivi Samsung Crystal UHD 4K 2024',
-                sub: '🔥 Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm & Miễn phí treo tường',
+                sub: 'Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm & Miễn phí treo tường',
                 link: /*[[@{/products/1}]]*/ '/products/1'
             },
             {
@@ -449,7 +457,7 @@
                 img: /*[[@{/uploads/products/fridge-lg-sidebyside.svg}]]*/ '/uploads/products/fridge-lg-sidebyside.svg',
                 badge: 'TIẾT KIỆM ĐIỆN 40%',
                 title: 'Tủ Lạnh Side By Side Inverter LG 519 Lít',
-                sub: '🔥 Giữ trọn độ tươi ngon LinearCooling · Khử mùi than hoạt tính Nano Carbon chỉ từ 13.990.000₫',
+                sub: 'Giữ trọn độ tươi ngon LinearCooling · Khử mùi than hoạt tính Nano Carbon chỉ từ 13.990.000₫',
                 link: /*[[@{/products/4}]]*/ '/products/4'
             },
             {
@@ -457,7 +465,7 @@
                 img: /*[[@{/uploads/products/washing-machine-lg.svg}]]*/ '/uploads/products/washing-machine-lg.svg',
                 badge: 'CÔNG NGHỆ AI DD THÔNG MINH',
                 title: 'Máy Giặt Cửa Ngang LG AI DD Inverter 9Kg',
-                sub: '🔥 Động cơ truyền động trực tiếp · Giặt hơi nước diệt khuẩn 99.9% chỉ từ 8.690.000₫',
+                sub: 'Động cơ truyền động trực tiếp · Giặt hơi nước diệt khuẩn 99.9% chỉ từ 8.690.000₫',
                 link: /*[[@{/products/6}]]*/ '/products/6'
             },
             {
@@ -465,7 +473,7 @@
                 img: /*[[@{/uploads/products/robot-dreame-l10s.svg}]]*/ '/uploads/products/robot-dreame-l10s.svg',
                 badge: 'TỰ GIẶT GIẺ & SẤY KHÔ',
                 title: 'Robot Dreame L10s Ultra Tự Động Toàn Diện',
-                sub: '🔥 Trạm sạc tự giặt sấy giẻ & hút rác tự động · Lực hút khủng 5300Pa giảm ngay 3 triệu',
+                sub: 'Trạm sạc tự giặt sấy giẻ & hút rác tự động · Lực hút khủng 5300Pa giảm ngay 3 triệu',
                 link: /*[[@{/products/10}]]*/ '/products/10'
             }
         ];

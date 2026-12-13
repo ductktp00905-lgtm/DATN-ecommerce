@@ -283,11 +283,11 @@
                         <span class="badge"
                               th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))">
                             <th:block th:switch="${order.status}">
-                                <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
-                                <span th:case="'PENDING'">⏳ Chờ xử lý</span>
-                                <span th:case="'SHIPPING'">🚚 Đang giao</span>
-                                <span th:case="'COMPLETED'">✅ Hoàn thành</span>
-                                <span th:case="'CANCELLED'">❌ Đã hủy</span>
+                                <span th:case="'PENDING_CONFIRMATION'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
+                                <span th:case="'PENDING'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chờ xử lý</span>
+                                <span th:case="'SHIPPING'"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang giao</span>
+                                <span th:case="'COMPLETED'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn thành</span>
+                                <span th:case="'CANCELLED'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                                 <span th:case="*" th:text="${order.status}"></span>
                             </th:block>
                         </span>
@@ -299,7 +299,7 @@
 
                 <div style="display: flex; gap: 8px;">
                     <button type="button" class="btn btn-secondary btn-print" onclick="window.print()" style="font-size: 13px; padding: 8px 14px;">
-                        🖨️ In hóa đơn
+                        <svg class="fh-ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> In hóa đơn
                     </button>
                     <a th:href="@{/admin/orders}" class="btn btn-plain" style="font-size: 13px; padding: 8px 14px;">
                         Đóng
@@ -319,7 +319,7 @@
                     <!-- KHỐI 1: DANH SÁCH THIẾT BỊ / SẢN PHẨM -->
                     <div class="detail-card">
                         <div class="detail-card-title">
-                            <span>📦 Danh sách sản phẩm đặt mua (<span th:text="${#lists.size(order.orderDetails)}">1</span> món)</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Danh sách sản phẩm đặt mua (<span th:text="${#lists.size(order.orderDetails)}">1</span> món)</span>
                         </div>
 
                         <div style="overflow-x: auto;">
@@ -342,7 +342,7 @@
                                                      class="item-thumb">
                                                 <div th:unless="${d.product != null and d.product.imageURL != null and d.product.imageURL != ''}"
                                                      class="item-thumb" style="display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
-                                                    📺
+                                                    <svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                                                 </div>
                                                 <div>
                                                     <a th:if="${d.product != null}"
@@ -381,7 +381,7 @@
                     <!-- KHỐI 2: TỔNG KẾT CHI PHÍ & VẬN CHUYỂN -->
                     <div class="detail-card">
                         <div class="detail-card-title">
-                            <span>💰 Bảng kê chi phí thanh toán</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Bảng kê chi phí thanh toán</span>
                         </div>
 
                         <div class="cost-summary-row">
@@ -391,7 +391,7 @@
 
                         <div class="cost-summary-row" th:if="${order.discountAmount != null and order.discountAmount > 0}">
                             <span class="info-label" style="color: #16a34a;">
-                                🎁 Giảm giá Voucher (<span th:text="${order.voucher != null ? order.voucher.code : 'CODE'}"></span>):
+                                <svg class="fh-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg> Giảm giá Voucher (<span th:text="${order.voucher != null ? order.voucher.code : 'CODE'}"></span>):
                             </span>
                             <span class="info-value" style="color: #16a34a; font-weight: 800;">
                                 - <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}"></span> ₫
@@ -401,7 +401,7 @@
                         <div class="cost-summary-row">
                             <span class="info-label">Phí vận chuyển &amp; Lắp đặt:</span>
                             <span class="info-value" style="color: #16a34a; font-weight: 700;">
-                                🚚 Miễn phí toàn quốc (0 ₫)
+                                <svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Miễn phí toàn quốc (0 ₫)
                             </span>
                         </div>
 
@@ -465,7 +465,7 @@
                     <!-- THẺ 1: TIẾN TRÌNH & HÀNH ĐỘNG STATE MACHINE (ACTION-BASED) -->
                     <div class="detail-card" style="border: 2px solid #e2e8f0;">
                         <div class="detail-card-title">
-                            <span>⚡ Thao tác xử lý đơn hàng</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Thao tác xử lý đơn hàng</span>
                             <span class="badge"
                                   th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))"
                                   th:text="${order.status}">
@@ -483,7 +483,7 @@
                                     <input type="hidden" name="status" value="PENDING">
                                     <input type="hidden" name="note" value="Admin đã xác nhận đơn hàng và chuyển sang bộ phận kho chuẩn bị hàng.">
                                     <button type="submit" class="btn-action-primary">
-                                        <span>✅</span> Xác nhận đơn hàng
+                                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span> Xác nhận đơn hàng
                                     </button>
                                 </form>
                                 <form th:action="@{/admin/orders/update-status/{id}(id=${order.orderID})}" method="post" style="margin: 0;"
@@ -510,7 +510,7 @@
                                     <input type="hidden" name="status" value="SHIPPING">
                                     <input type="hidden" name="note" value="Admin đã xác nhận đơn hàng, hoàn tất đóng gói và bàn giao kỹ thuật viên đi giao tận nơi.">
                                     <button type="submit" class="btn-action-primary">
-                                        <span>🚚</span> Xác nhận &amp; Bàn giao giao hàng
+                                        <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Xác nhận &amp; Bàn giao giao hàng
                                     </button>
                                 </form>
 
@@ -539,7 +539,7 @@
                                     <input type="hidden" name="status" value="COMPLETED">
                                     <input type="hidden" name="note" value="Khách đã nhận máy nguyên seal, ký nhận biên bản bàn giao và thanh toán đầy đủ.">
                                     <button type="submit" class="btn-action-success">
-                                        <span>✅</span> Xác nhận Giao thành công &amp; Hoàn tất
+                                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span> Xác nhận Giao thành công &amp; Hoàn tất
                                     </button>
                                 </form>
 
@@ -550,7 +550,7 @@
                                     <input type="hidden" name="status" value="CANCELLED">
                                     <input type="hidden" name="note" id="cancelShippingNote" value="Giao không thành công (Khách từ chối nhận / Không nghe máy)">
                                     <button type="submit" class="btn-action-danger">
-                                        <span>⚠️</span> Báo Giao thất bại &amp; Hoàn trả về kho
+                                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Báo Giao thất bại &amp; Hoàn trả về kho
                                     </button>
                                 </form>
                             </div>
@@ -559,7 +559,7 @@
                         <!-- 3. KHI ĐƠN ĐÃ HOÀN THÀNH (COMPLETED - TERMINAL STATE) -->
                         <div th:if="${order.status == 'COMPLETED'}">
                             <div class="lock-box">
-                                <div style="font-size: 28px; margin-bottom: 6px;">🎉</div>
+                                <div style="font-size: 28px; margin-bottom: 6px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
                                 <strong style="color: #15803d; font-size: 14px; display: block; margin-bottom: 4px;">
                                     Đơn hàng đã hoàn thành thành công!
                                 </strong>
@@ -570,7 +570,7 @@
                         <!-- 4. KHI ĐƠN ĐÃ HỦY (CANCELLED - TERMINAL STATE) -->
                         <div th:if="${order.status == 'CANCELLED'}">
                             <div class="lock-box" style="border-color: #fca5a5; background: #fff5f5;">
-                                <div style="font-size: 28px; margin-bottom: 6px;">❌</div>
+                                <div style="font-size: 28px; margin-bottom: 6px;"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
                                 <strong style="color: #b91c1c; font-size: 14px; display: block; margin-bottom: 4px;">
                                     Đơn hàng này đã bị hủy!
                                 </strong>
@@ -582,7 +582,7 @@
                     <!-- THẺ 1B: PHÂN CÔNG NHÂN VIÊN XỬ LÝ -->
                     <div class="detail-card">
                         <div class="detail-card-title">
-                            <span>👥 Nhân viên phụ trách</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Nhân viên phụ trách</span>
                         </div>
                         <form th:action="@{/admin/orders/{id}/assign(id=${order.orderID})}" method="post" style="display: flex; gap: 8px; align-items: center;">
                             <input type="hidden" name="redirectTo" value="DETAIL">
@@ -595,37 +595,37 @@
                             <button type="submit" class="btn" style="padding: 7px 12px; font-size: 12.5px;">Lưu</button>
                         </form>
                         <div th:if="${order.orderedByUser != null}" style="margin-top: 8px; font-size: 12px; color: #7c3aed; font-weight: 600;">
-                            🤝 Đơn hàng được đặt hộ bởi khách: <span th:text="${order.orderedByUser.fullName != null and order.orderedByUser.fullName != '' ? order.orderedByUser.fullName : order.orderedByUser.username}">customer</span>
+                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đơn hàng được đặt hộ bởi khách: <span th:text="${order.orderedByUser.fullName != null and order.orderedByUser.fullName != '' ? order.orderedByUser.fullName : order.orderedByUser.username}">customer</span>
                         </div>
                     </div>
 
                     <!-- THẺ 2: THÔNG TIN THANH TOÁN -->
                     <div class="detail-card">
                         <div class="detail-card-title">
-                            <span>💳 Tình trạng thanh toán</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Tình trạng thanh toán</span>
                             <!-- Huy hiệu thanh toán -->
                             <span th:if="${payment != null}">
                                 <span th:if="${payment.status == 'SUCCESS'}" class="badge-payment-success">
                                     ✓ Đã thanh toán
                                 </span>
                                 <span th:if="${payment.status == 'PENDING'}" class="badge-payment-pending">
-                                    ⏳ Chưa thanh toán
+                                    <svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chưa thanh toán
                                 </span>
                                 <span th:if="${payment.status == 'CANCELLED'}" class="badge-payment-cancelled">
                                     ✕ Đã hủy GD
                                 </span>
                             </span>
                             <span th:unless="${payment != null}" class="badge-payment-pending">
-                                ⏳ Chưa thanh toán
+                                <svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chưa thanh toán
                             </span>
                         </div>
 
                         <div class="info-row">
                             <span class="info-label">Phương thức:</span>
                             <span class="info-value">
-                                <span th:if="${payment != null and payment.method == 'CASH'}">💵 Tiền mặt khi nhận hàng (COD)</span>
-                                <span th:if="${payment != null and (payment.method == 'VNPAY' or payment.method == 'VIETQR')}">💳 Chuyển khoản Online VNPay / VietQR</span>
-                                <span th:unless="${payment != null}">💵 Tiền mặt khi nhận hàng (COD)</span>
+                                <span th:if="${payment != null and payment.method == 'CASH'}"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg> Tiền mặt khi nhận hàng (COD)</span>
+                                <span th:if="${payment != null and (payment.method == 'VNPAY' or payment.method == 'VIETQR')}"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Chuyển khoản Online VNPay / VietQR</span>
+                                <span th:unless="${payment != null}"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg> Tiền mặt khi nhận hàng (COD)</span>
                             </span>
                         </div>
 
@@ -670,7 +670,7 @@
                     <!-- THẺ 3: THÔNG TIN KHÁCH HÀNG & GIAO HÀNG -->
                     <div class="detail-card">
                         <div class="detail-card-title">
-                            <span>👤 Thông tin người nhận &amp; Giao hàng</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Thông tin người nhận &amp; Giao hàng</span>
                         </div>
 
                         <div class="info-row">
@@ -689,7 +689,7 @@
                                 <a th:if="${order.user != null and order.user.phone != null}"
                                    th:href="'tel:' + ${order.user.phone}"
                                    style="color: #2563eb; text-decoration: none;"
-                                   th:text="'📞 ' + ${order.user.phone}">
+                                   th:text=" ${order.user.phone}">
                                     0989061245
                                 </a>
                                 <span th:unless="${order.user != null and order.user.phone != null}">Chưa cung cấp</span>
@@ -702,7 +702,7 @@
                         </div>
 
                         <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e2e8f0;">
-                            <div class="info-label" style="margin-bottom: 4px;">📍 Địa chỉ giao hàng tận nơi:</div>
+                            <div class="info-label" style="margin-bottom: 4px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Địa chỉ giao hàng tận nơi:</div>
                             <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; line-height: 1.4; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;"
                                  th:text="${order.shippingAddress != null and order.shippingAddress != '' ? order.shippingAddress : 'Chưa có thông tin địa chỉ'}">
                                 Số 125 Cầu Giấy, Phường Quan Hoa, Quận Cầu Giấy, Hà Nội
@@ -710,7 +710,7 @@
                         </div>
 
                         <div style="margin-top: 10px; font-size: 12px; color: #64748b; line-height: 1.5;">
-                            🚚 <strong>Ghi chú:</strong> Kỹ thuật viên gọi điện xác nhận trước khi giao và hỗ trợ mở hộp, kiểm tra máy, lắp đặt tận nơi.
+                            <svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> <strong>Ghi chú:</strong> Kỹ thuật viên gọi điện xác nhận trước khi giao và hỗ trợ mở hộp, kiểm tra máy, lắp đặt tận nơi.
                         </div>
                     </div>
 

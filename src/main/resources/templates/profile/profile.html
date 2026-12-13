@@ -14,7 +14,7 @@
         <div class="container" style="max-width: 780px; padding-top: 24px; padding-bottom: 48px;">
             
             <div style="margin-bottom: 24px;">
-                <h1>👤 Tài khoản của tôi</h1>
+                <h1><svg class="fh-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Tài khoản của tôi</h1>
                 <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Quản lý thông tin cá nhân, liên hệ, bảo mật và mật khẩu</p>
             </div>
 
@@ -86,7 +86,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; flex-wrap: wrap; gap: 12px;">
                     <div>
                         <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                            <span style="color: var(--danger);">📍</span> Sổ địa chỉ nhận hàng
+                            <span style="color: var(--danger);"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span> Sổ địa chỉ nhận hàng
                         </h3>
                         <p style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0;">
                             Quản lý các địa chỉ giao nhận để đặt hàng nhanh chóng trên FlareHub
@@ -307,7 +307,7 @@
                 <!-- Trường hợp: Đã gửi yêu cầu xóa trước đó (FORM 7: HỦY YÊU CẦU) -->
                 <div th:if="${user.deletionRequested}" class="alert alert-error" style="display: block;">
                     <p style="margin-bottom: 10px;">
-                        ⚠️ Bạn đã gửi yêu cầu xóa tài khoản lúc
+                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Bạn đã gửi yêu cầu xóa tài khoản lúc
                         <strong th:text="${#temporals.format(user.deletionRequestedDate, 'dd/MM/yyyy HH:mm')}"></strong>.
                         Yêu cầu đang chờ quản trị viên phê duyệt.
                     </p>
@@ -388,7 +388,7 @@
                             <input type="radio" name="addressLabel" id="modalLabelHome" value="Nhà riêng" checked> 🏠 Nhà riêng
                         </label>
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
-                            <input type="radio" name="addressLabel" id="modalLabelOffice" value="Văn phòng"> 🏢 Văn phòng / Công ty
+                            <input type="radio" name="addressLabel" id="modalLabelOffice" value="Văn phòng"> <svg class="fh-ico" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg> Văn phòng / Công ty
                         </label>
                     </div>
                 </div>

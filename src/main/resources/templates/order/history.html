@@ -323,7 +323,7 @@
                 <div class="order-lookup-title">
                     <div>
                         <h1 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 4px; color: #111827;">
-                            📦 Tra cứu Đơn hàng &amp; Hóa đơn chi tiết
+                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Tra cứu Đơn hàng &amp; Hóa đơn chi tiết
                         </h1>
                         <p style="color: #6B7280; font-size: 13.5px; margin: 0;">
                             Theo dõi trạng thái đơn hàng, xem hóa đơn chi tiết hoặc in phiếu bán lẻ chuẩn hệ thống
@@ -333,7 +333,7 @@
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <!-- Toggle chuyển chế độ cho Quản trị viên / Nhân viên -->
                         <div th:if="${isAdmin}" class="admin-scope-toggle">
-                            <span>🛡️ Nhân viên:</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Nhân viên:</span>
                             <a th:href="@{/orders/history(scope='MY', status=${currentStatus})}" 
                                class="badge" 
                                th:style="${scope == 'MY'} ? 'background:#B45309; color:#fff; text-decoration:none;' : 'background:#fff; color:#B45309; text-decoration:none;'">
@@ -367,31 +367,31 @@
                     <a th:href="@{/orders/history(status='PENDING_CONFIRMATION', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'PENDING_CONFIRMATION'} ? 'active' : ''">
-                        <span>🔔 Chờ xác nhận</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
                         <span class="tab-badge" th:text="${pendingConfirmationCount}">0</span>
                     </a>
                     <a th:href="@{/orders/history(status='PENDING', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'PENDING'} ? 'active' : ''">
-                        <span>⏳ Chờ xử lý</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chờ xử lý</span>
                         <span class="tab-badge" th:text="${pendingCount}">0</span>
                     </a>
                     <a th:href="@{/orders/history(status='SHIPPING', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'SHIPPING'} ? 'active' : ''">
-                        <span>🚚 Đang giao</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang giao</span>
                         <span class="tab-badge" th:text="${shippingCount}">0</span>
                     </a>
                     <a th:href="@{/orders/history(status='COMPLETED', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'COMPLETED'} ? 'active' : ''">
-                        <span>✅ Hoàn thành</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn thành</span>
                         <span class="tab-badge" th:text="${completedCount}">0</span>
                     </a>
                     <a th:href="@{/orders/history(status='CANCELLED', keyword=${keyword}, scope=${scope})}"
                        class="shopee-tab-item"
                        th:classappend="${currentStatus == 'CANCELLED'} ? 'active' : ''">
-                        <span>❌ Đã hủy</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                         <span class="tab-badge" th:text="${cancelledCount}">0</span>
                     </a>
                 </nav>
@@ -420,7 +420,7 @@
 
             <!-- KHI KHÔNG TÌM THẤY ĐƠN HÀNG NÀO -->
             <div th:if="${#lists.isEmpty(orders)}" class="card" style="text-align: center; padding: 60px 20px; background: #FFFFFF; border-radius: 12px;">
-                <div style="font-size: 4.5rem; margin-bottom: 16px;">📦</div>
+                <div style="font-size: 4.5rem; margin-bottom: 16px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
                 <h2 style="font-size: 1.3rem; font-weight: 800; color: #1F2937; margin-bottom: 8px;">Chưa tìm thấy đơn hàng nào</h2>
                 <p style="color: #6B7280; max-width: 440px; margin: 0 auto 24px auto; font-size: 13.5px;">
                     Không có đơn hàng nào khớp với bộ lọc hoặc từ khóa bạn đang tìm. Hãy thử đổi trạng thái hoặc tìm kiếm từ khóa khác.
@@ -437,7 +437,7 @@
                     <!-- Card Header -->
                     <div class="shopee-card-header">
                         <div class="shopee-header-left">
-                            <span style="font-size: 16px;">🏬</span>
+                            <span style="font-size: 16px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg></span>
                             <span class="shopee-order-id" th:text="'Đơn hàng #' + ${order.orderID}">#1001</span>
                             <span style="color: #D1D5DB;">|</span>
                             <span class="shopee-order-date"
@@ -446,7 +446,7 @@
                             </span>
                             <span th:if="${order.orderedByUser != null}"
                                   style="color: #6d28d9; font-weight: 700; background: #ede9fe; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
-                                🤝 Đặt hộ (<span th:text="${order.behalfRecipientInfo != null ? order.behalfRecipientInfo : order.orderedByUser.username}"></span>)
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đặt hộ (<span th:text="${order.behalfRecipientInfo != null ? order.behalfRecipientInfo : order.orderedByUser.username}"></span>)
                             </span>
                             <span th:if="${order.user != null and isAdmin and scope == 'SYSTEM'}" 
                                   style="color: #4B5563; font-weight: 600; background: #EEF2F6; padding: 2px 8px; border-radius: 4px; font-size: 11px;"
@@ -459,11 +459,11 @@
                             <span class="badge"
                                   th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))">
                                 <th:block th:switch="${order.status}">
-                                    <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
-                                    <span th:case="'PENDING'">⏳ Chờ xử lý</span>
-                                    <span th:case="'SHIPPING'">🚚 Đang vận chuyển</span>
-                                    <span th:case="'COMPLETED'">✅ Hoàn thành</span>
-                                    <span th:case="'CANCELLED'">❌ Đã hủy</span>
+                                    <span th:case="'PENDING_CONFIRMATION'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
+                                    <span th:case="'PENDING'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chờ xử lý</span>
+                                    <span th:case="'SHIPPING'"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang vận chuyển</span>
+                                    <span th:case="'COMPLETED'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn thành</span>
+                                    <span th:case="'CANCELLED'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                                     <span th:case="*" th:text="${order.status}"></span>
                                 </th:block>
                             </span>
@@ -481,7 +481,7 @@
                                 <div th:unless="${detail.product != null and detail.product.imageURL != null and detail.product.imageURL != ''}"
                                      class="shopee-item-thumb"
                                      style="display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #9CA3AF;">
-                                    📺
+                                    <svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                                 </div>
 
                                 <div class="shopee-item-info">
@@ -507,11 +507,11 @@
                     <div class="shopee-card-footer">
                         <div class="shopee-footer-info">
                             <div th:if="${order.shippingAddress != null and order.shippingAddress != ''}">
-                                📍 <strong>Địa chỉ nhận: </strong>
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <strong>Địa chỉ nhận: </strong>
                                 <span th:text="${order.shippingAddress}">Địa chỉ</span>
                             </div>
                             <div th:if="${order.voucher != null}" style="color: #059669; font-weight: 700; margin-top: 2px;">
-                                🎟️ Voucher đã áp dụng: <span th:text="${order.voucher.code}"></span>
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> Voucher đã áp dụng: <span th:text="${order.voucher.code}"></span>
                                 (Giảm <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}"></span> ₫)
                             </div>
                         </div>

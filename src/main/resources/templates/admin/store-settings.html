@@ -22,7 +22,7 @@
 
             <!-- THÔNG BÁO THÀNH CÔNG -->
             <div th:if="${successMessage}" class="panel" style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 14px 18px; margin-bottom: 20px; border-radius: 8px; display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.3rem;">✅</span>
+                <span style="font-size: 1.3rem;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
                 <strong th:text="${successMessage}">Thành công</strong>
             </div>
 
@@ -30,7 +30,7 @@
                 <!-- CỘT 1: FORM CÀI ĐẶT -->
                 <section class="panel" style="padding: 24px;">
                     <h2 style="font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px;">
-                        🏢 Thông Tin Cửa Hàng
+                        <svg class="fh-ico" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg> Thông Tin Cửa Hàng
                     </h2>
 
                     <form th:action="@{/admin/store-settings}" method="post">
@@ -58,7 +58,7 @@
                                    placeholder="VD: Số 134 Nguyễn Thái Học, P. Phạm Ngũ Lão, Q.1, TP.HCM"
                                    style="width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px;">
                             <small style="display: block; color: #6B7280; font-size: 12px; margin-top: 4px;">
-                                💡 Bản đồ Google Maps dưới footer và trang chi nhánh sẽ tự động lấy và ghim vị trí theo địa chỉ này.
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Bản đồ Google Maps dưới footer và trang chi nhánh sẽ tự động lấy và ghim vị trí theo địa chỉ này.
                             </small>
                         </div>
 
@@ -115,7 +115,7 @@
 
                         <div style="display: flex; gap: 12px; align-items: center;">
                             <button type="submit" class="btn btn-primary" style="background: var(--accent); padding: 10px 24px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; border-radius: 6px; color: white;">
-                                💾 Lưu Thay Đổi Cửa Hàng
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Lưu Thay Đổi Cửa Hàng
                             </button>
                             <a th:href="@{/products}" target="_blank" style="font-size: 13px; color: #4B5563; text-decoration: underline;">
                                 Xem hiển thị ở Footer website &nearr;
@@ -127,7 +127,7 @@
                 <!-- CỘT 2: XEM TRƯỚC BẢN ĐỒ & THÔNG TIN -->
                 <section class="panel" style="padding: 24px;">
                     <h2 style="font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-                        <span>📍 Xem Trước Trên Bản Đồ</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Xem Trước Trên Bản Đồ</span>
                         <span style="font-size: 11px; background: #DCFCE7; color: #16A34A; padding: 2px 8px; border-radius: 12px; font-weight: 700;">Live Preview</span>
                     </h2>
 
@@ -136,10 +136,10 @@
                             Tên cửa hàng
                         </div>
                         <div style="font-size: 13px; color: #4B5563; margin-bottom: 4px;">
-                            📍 <strong>Địa chỉ:</strong> <span th:text="${setting.address}">Địa chỉ</span>
+                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <strong>Địa chỉ:</strong> <span th:text="${setting.address}">Địa chỉ</span>
                         </div>
                         <div style="font-size: 13px; color: #4B5563; margin-bottom: 4px;">
-                            📞 <strong>Hotline:</strong> <span th:text="${setting.phone}">1800.2097</span>
+                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg> <strong>Hotline:</strong> <span th:text="${setting.phone}">1800.2097</span>
                         </div>
                         <div style="font-size: 13px; color: #4B5563;">
                             ⏰ <strong>Giờ làm việc:</strong> <span th:text="${setting.openingHours}">08:00 - 21:30</span>
@@ -162,7 +162,7 @@
                         <a th:href="@{'https://www.google.com/maps/search/?api=1&query=' + ${#strings.replace(setting.address, ' ', '+')}}"
                            target="_blank"
                            style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 600;">
-                            🗺️ Mở trên ứng dụng Google Maps &rarr;
+                            <svg class="fh-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg> Mở trên ứng dụng Google Maps &rarr;
                         </a>
                     </div>
                 </section>

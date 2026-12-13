@@ -145,7 +145,7 @@
                                  style="max-width: 100%; max-height: 100%; object-fit: contain;">
                             <div th:unless="${product.imageURL != null and product.imageURL != ''}"
                                  style="height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; gap: 8px;">
-                                <span style="font-size: 3.5rem;">📺</span>
+                                <span style="font-size: 3.5rem;"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
                                 <span>Chưa có hình ảnh sản phẩm</span>
                             </div>
                         </div>
@@ -171,15 +171,15 @@
                         <!-- Dải 3 bảo chứng dịch vụ điện máy -->
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;">
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
-                                <div style="font-size: 18px; margin-bottom: 2px;">🛡️</div>
+                                <div style="font-size: 18px; margin-bottom: 2px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
                                 <span>Bảo hành 24 tháng</span>
                             </div>
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
-                                <div style="font-size: 18px; margin-bottom: 2px;">🔄</div>
+                                <div style="font-size: 18px; margin-bottom: 2px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
                                 <span>1 đổi 1 30 ngày</span>
                             </div>
                             <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
-                                <div style="font-size: 18px; margin-bottom: 2px;">🚚</div>
+                                <div style="font-size: 18px; margin-bottom: 2px;"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
                                 <span>Giao &amp; Lắp tận nơi</span>
                             </div>
                         </div>
@@ -224,7 +224,7 @@
                             
                             <!-- TIÊU ĐỀ BIẾN THỂ -->
                             <div class="variant-group-title">
-                                <span>⚙️ Chọn phiên bản &amp; Tùy chọn:</span>
+                                <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Chọn phiên bản &amp; Tùy chọn:</span>
                                 <span id="selectedVariantLabel" style="color: var(--cps-red); font-weight: 800;"></span>
                             </div>
 
@@ -259,7 +259,7 @@
                         <!-- Hộp ưu đãi độc quyền -->
                         <div style="border: 1px solid #FECDD3; background: #FFF5F5; border-radius: var(--cps-radius); padding: 14px; margin-bottom: 20px;">
                             <div style="color: var(--cps-red); font-weight: 800; font-size: 13px; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                                <span>🎁</span> Ưu đãi độc quyền tại FlareHub:
+                                <span><svg class="fh-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg></span> Ưu đãi độc quyền tại FlareHub:
                             </div>
                             <ul style="font-size: 12px; color: #374151; line-height: 1.8; padding-left: 18px; margin: 0;">
                                 <li>Hỗ trợ trả góp 0% lãi suất duyệt nhanh qua thẻ tín dụng hoặc công ty tài chính</li>
@@ -289,7 +289,7 @@
                                     </div>
                                     <div style="flex: 1;">
                                         <button type="submit" id="addToCartBtn" class="cps-btn-buynow" style="height: 44px;">
-                                            <span>🛒 THÊM VÀO GIỎ HÀNG</span>
+                                            <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> THÊM VÀO GIỎ HÀNG</span>
                                         </button>
                                     </div>
                                 </div>
@@ -336,7 +336,7 @@
                 <div style="border-top: 1px solid var(--cps-border); margin-top: 36px; padding-top: 28px; display: grid; grid-template-columns: 3fr 2fr; gap: 32px;">
                     <div>
                         <h3 style="font-size: 1.25rem; font-weight: 800; color: #111827; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                            <span style="color: var(--cps-red);">📺</span> Đặc điểm nổi bật &amp; Mô tả sản phẩm
+                            <span style="color: var(--cps-red);"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span> Đặc điểm nổi bật &amp; Mô tả sản phẩm
                         </h3>
                         <div style="color: #4B5563; font-size: 13.5px; line-height: 1.8; white-space: pre-line; background: #F8FAFC; padding: 20px; border-radius: var(--cps-radius); border: 1px solid var(--cps-border);" th:text="${product.description}">
                             Mô tả chi tiết tính năng, công nghệ thông minh của thiết bị.
@@ -345,7 +345,7 @@
 
                     <div>
                         <h3 style="font-size: 1.25rem; font-weight: 800; color: #111827; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                            <span>📋</span> Thông số kỹ thuật
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span> Thông số kỹ thuật
                         </h3>
                         <div style="background: white; border: 1px solid var(--cps-border); border-radius: var(--cps-radius); overflow: hidden;">
                             <table class="spec-table">
@@ -404,7 +404,7 @@
                                  th:alt="${item.name}"
                                  loading="lazy">
                             <div th:unless="${item.imageURL != null and item.imageURL != ''}" style="color: #9CA3AF;">
-                                <span>📺</span>
+                                <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
                             </div>
                         </div>
 
@@ -483,7 +483,7 @@
         } else if (stock > 0) {
             badge.style.background = '#FEF3C7';
             badge.style.color = '#B45309';
-            badge.textContent = '⚠️ Sắp hết hàng (Chỉ còn ' + stock + ' sản phẩm)';
+            badge.textContent = '<svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Sắp hết hàng (Chỉ còn ' + stock + ' sản phẩm)';
             if (buyWrap) buyWrap.style.display = 'block';
             if (outWrap) outWrap.style.display = 'none';
             if (qtyInput) qtyInput.max = stock;
@@ -581,7 +581,7 @@
                             thumb.style.objectFit = 'contain';
                             flyer.appendChild(thumb);
                         } else {
-                            flyer.textContent = '🛒';
+                            flyer.textContent = '<svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
                         }
 
                         document.body.appendChild(flyer);

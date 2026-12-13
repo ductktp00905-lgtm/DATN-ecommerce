@@ -1,7 +1,10 @@
 package com.example.DATN.controller.admin;
 
+import com.example.DATN.entity.Product;
+import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
+import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
@@ -13,7 +16,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/admin/support")
@@ -30,6 +36,9 @@ public class AdminSupportController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     @GetMapping
     public String list(@RequestParam(required = false) Integer ticketId,
@@ -56,12 +65,23 @@ public class AdminSupportController {
         }
 
         List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));
+        List<SupportMessage> messages = selected != null
+                ? messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(selected.getTicketID())
+                : List.of();
+        List<Product> activeProducts = productRepository.findAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .toList();
+        Map<Integer, Product> productMap = new HashMap<>();
+        List<Integer> msgProdIds = messages.stream().map(SupportMessage::getProductId).filter(Objects::nonNull).distinct().toList();
+        if (!msgProdIds.isEmpty()) {
+            productRepository.findAllById(msgProdIds).forEach(p -> productMap.put(p.getProductID(), p));
+        }
 
         model.addAttribute("tickets", tickets);
         model.addAttribute("selectedTicket", selected);
-        model.addAttribute("messages", selected != null
-                ? messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(selected.getTicketID())
-                : List.of());
+        model.addAttribute("messages", messages);
+        model.addAttribute("products", activeProducts);
+        model.addAttribute("productMap", productMap);
         model.addAttribute("staffList", staffList);
         model.addAttribute("filter", filter);
         model.addAttribute("isAdmin", isAdmin);
@@ -70,7 +90,8 @@ public class AdminSupportController {
 
     @PostMapping("/{id}/reply")
     public String reply(@PathVariable Integer id,
-                        @RequestParam String content,
+                        @RequestParam(required = false) String content,
+                        @RequestParam(required = false) Integer productId,
                         Principal principal,
                         RedirectAttributes ra) {
         User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
@@ -78,8 +99,8 @@ public class AdminSupportController {
             ra.addFlashAttribute("errorMessage", "Không xác định được tài khoản phản hồi");
             return "redirect:/admin/support";
         }
-        if (content != null && !content.trim().isEmpty()) {
-            supportChatService.sendStaffReply(id, actor, content);
+        if ((content != null && !content.trim().isEmpty()) || productId != null) {
+            supportChatService.sendStaffReply(id, actor, content, productId);
             ra.addFlashAttribute("successMessage", "Đã gửi phản hồi tới khách hàng");
         }
         return "redirect:/admin/support?ticketId=" + id;

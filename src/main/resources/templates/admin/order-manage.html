@@ -102,7 +102,7 @@
                     <form th:action="@{/admin/orders/distribute}" method="post" style="margin: 0;">
                         <button type="submit" class="btn btn-plain"
                                 style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 700;">
-                            ⚖️ Chia đều đơn hàng (<span th:text="${unassignedActiveCount}">0</span> chưa chia)
+                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> Chia đều đơn hàng (<span th:text="${unassignedActiveCount}">0</span> chưa chia)
                         </button>
                     </form>
                 </div>
@@ -111,7 +111,7 @@
             <!-- THÔNG BÁO ƯU TIÊN NẾU CÓ ĐƠN CHỜ XÁC NHẬN HOẶC CHỜ XỬ LÝ -->
             <div th:if="${pendingConfirmationCount > 0 or pendingCount > 0}" style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 20px;">🔔</span>
+                    <span style="font-size: 20px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
                     <div>
                         <strong style="color: #92400e; font-size: 13.5px;">
                             Có <span th:text="${pendingConfirmationCount}">0</span> đơn chờ xác nhận &amp; <span th:text="${pendingCount}">0</span> đơn chờ xử lý!
@@ -127,7 +127,7 @@
             <!-- PHÂN BỔ KHỐI LƯỢNG CÔNG VIỆC NHÂN VIÊN -->
             <div class="panel" style="padding: 10px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
-                    <strong style="color: #334155;">👥 Khối lượng đơn đang xử lý:</strong>
+                    <strong style="color: #334155;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Khối lượng đơn đang xử lý:</strong>
                     <span th:each="entry : ${staffWorkloads}"
                           style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 999px;">
                         <span th:text="${entry.key.fullName != null and entry.key.fullName != '' ? entry.key.fullName : entry.key.username}">NV</span>:
@@ -165,31 +165,31 @@
                    class="filter-tab"
                    th:classappend="${currentStatus == 'PENDING_CONFIRMATION'} ? 'active' : ''"
                    style="border-color: #fde68a;">
-                    <span>🔔 Chờ xác nhận</span>
+                    <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
                     <span class="filter-badge filter-badge-pending" th:text="${pendingConfirmationCount}">0</span>
                 </a>
                 <a th:href="@{/admin/orders(status='PENDING', staffFilter=${staffFilter}, keyword=${keyword})}"
                    class="filter-tab"
                    th:classappend="${currentStatus == 'PENDING'} ? 'active' : ''">
-                    <span>⏳ Chờ xử lý</span>
+                    <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chờ xử lý</span>
                     <span class="filter-badge" th:text="${pendingCount}">0</span>
                 </a>
                 <a th:href="@{/admin/orders(status='SHIPPING', staffFilter=${staffFilter}, keyword=${keyword})}"
                    class="filter-tab"
                    th:classappend="${currentStatus == 'SHIPPING'} ? 'active' : ''">
-                    <span>🚚 Đang giao</span>
+                    <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang giao</span>
                     <span class="filter-badge" th:text="${shippingCount}">0</span>
                 </a>
                 <a th:href="@{/admin/orders(status='COMPLETED', staffFilter=${staffFilter}, keyword=${keyword})}"
                    class="filter-tab"
                    th:classappend="${currentStatus == 'COMPLETED'} ? 'active' : ''">
-                    <span>✅ Hoàn thành</span>
+                    <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn thành</span>
                     <span class="filter-badge" th:text="${completedCount}">0</span>
                 </a>
                 <a th:href="@{/admin/orders(status='CANCELLED', staffFilter=${staffFilter}, keyword=${keyword})}"
                    class="filter-tab"
                    th:classappend="${currentStatus == 'CANCELLED'} ? 'active' : ''">
-                    <span>❌ Đã hủy</span>
+                    <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                     <span class="filter-badge" th:text="${cancelledCount}">0</span>
                 </a>
             </div>
@@ -217,10 +217,10 @@
                                        style="color: #2563eb; text-decoration: underline; font-weight: 800; font-size: 13.5px;"
                                        th:text="'#' + ${o.orderID}">#1001</a>
                                     <div th:if="${o.status == 'PENDING_CONFIRMATION' or o.status == 'PENDING'}" class="priority-tag">
-                                        🔥 Ưu tiên
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Ưu tiên
                                     </div>
                                     <div th:if="${o.orderedByUser != null}" style="font-size: 10px; color: #7c3aed; font-weight: 700; margin-top: 2px;">
-                                        🤝 Đặt hộ
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đặt hộ
                                     </div>
                                 </td>
                                 <td>
@@ -264,11 +264,11 @@
                                     <span class="badge"
                                           th:classappend="${o.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${o.status == 'PENDING'} ? 'badge-pending' : (${o.status == 'SHIPPING'} ? 'badge-shipping' : (${o.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))">
                                         <th:block th:switch="${o.status}">
-                                            <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
-                                            <span th:case="'PENDING'">⏳ Chờ xử lý</span>
-                                            <span th:case="'SHIPPING'">🚚 Đang giao</span>
-                                            <span th:case="'COMPLETED'">✅ Hoàn thành</span>
-                                            <span th:case="'CANCELLED'">❌ Đã hủy</span>
+                                            <span th:case="'PENDING_CONFIRMATION'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
+                                            <span th:case="'PENDING'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Chờ xử lý</span>
+                                            <span th:case="'SHIPPING'"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang giao</span>
+                                            <span th:case="'COMPLETED'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn thành</span>
+                                            <span th:case="'CANCELLED'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                                             <span th:case="*" th:text="${o.status}"></span>
                                         </th:block>
                                     </span>
@@ -278,14 +278,14 @@
                                         <a th:href="@{/admin/orders/{id}(id=${o.orderID})}"
                                            class="btn btn-secondary btn-sm"
                                            style="padding: 4px 10px; font-size: 11.5px; text-decoration: none; font-weight: 700; width: fit-content;">
-                                            👁️ Xem chi tiết
+                                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Xem chi tiết
                                         </a>
                                         <form th:if="${o.status == 'PENDING_CONFIRMATION'}" th:action="@{/admin/orders/update-status/{id}(id=${o.orderID})}" method="post" style="margin: 0;">
                                             <input type="hidden" name="currentFilter" th:value="${currentStatus}">
                                             <input type="hidden" name="status" value="PENDING">
                                             <input type="hidden" name="note" value="Admin xác nhận đơn hàng từ danh sách">
                                             <button type="submit" class="btn btn-plain" style="padding: 3px 8px; font-size: 11px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; cursor: pointer;">
-                                                ✅ Xác nhận đơn
+                                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Xác nhận đơn
                                             </button>
                                         </form>
                                         <!-- Nút thao tác nhanh theo State Machine hợp lệ -->
@@ -294,7 +294,7 @@
                                             <input type="hidden" name="status" value="SHIPPING">
                                             <input type="hidden" name="note" value="Admin chuyển trạng thái sang giao hàng từ danh sách">
                                             <button type="submit" class="btn btn-plain" style="padding: 3px 8px; font-size: 11px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; cursor: pointer;">
-                                                🚚 Bắt đầu giao
+                                                <svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Bắt đầu giao
                                             </button>
                                         </form>
                                         <form th:if="${o.status == 'SHIPPING'}" th:action="@{/admin/orders/update-status/{id}(id=${o.orderID})}" method="post" style="margin: 0;">
@@ -302,11 +302,11 @@
                                             <input type="hidden" name="status" value="COMPLETED">
                                             <input type="hidden" name="note" value="Admin xác nhận giao hàng thành công từ danh sách">
                                             <button type="submit" class="btn btn-plain" style="padding: 3px 8px; font-size: 11px; background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; cursor: pointer;">
-                                                ✅ Hoàn tất
+                                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Hoàn tất
                                             </button>
                                         </form>
                                         <span th:if="${o.status == 'COMPLETED' or o.status == 'CANCELLED'}" style="font-size: 11px; color: #94a3b8; font-weight: 600;">
-                                            🔒 Đã khóa
+                                            <svg class="fh-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đã khóa
                                         </span>
                                     </div>
                                 </td>
