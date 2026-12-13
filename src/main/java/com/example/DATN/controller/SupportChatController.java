@@ -174,14 +174,14 @@ public class SupportChatController {
         }
         List<Map<String, Object>> items = cart.getItems().values().stream().map(ci -> {
             Map<String, Object> m = new HashMap<>();
-            m.put("key", ci.getKey());
+            m.put("key", ci.getItemKey());
             m.put("productId", ci.getProductId());
             m.put("variantId", ci.getVariantId());
             m.put("productName", ci.getProductName());
-            m.put("variantInfo", ci.getVariantInfo());
+            m.put("variantInfo", ci.getVariantName());
             m.put("price", ci.getPrice());
             m.put("quantity", ci.getQuantity());
-            m.put("subtotal", ci.getSubtotal());
+            m.put("subtotal", ci.getSubTotal());
             m.put("imageURL", ci.getImageURL());
             return m;
         }).toList();
@@ -189,7 +189,7 @@ public class SupportChatController {
         Map<String, Object> res = new HashMap<>();
         res.put("items", items);
         res.put("itemCount", cart.getItems().size());
-        res.put("totalQuantity", cart.getTotalQuantity());
+        res.put("totalQuantity", cart.getTotalItems());
         res.put("totalAmount", cart.getTotalAmount());
         return ResponseEntity.ok(res);
     }
@@ -247,7 +247,7 @@ public class SupportChatController {
                 "success", true,
                 "message", "Đã thêm '" + product.getName() + "' vào giỏ hàng!",
                 "itemCount", cart.getItems().size(),
-                "totalQuantity", cart.getTotalQuantity()
+                "totalQuantity", cart.getTotalItems()
         ));
     }
 }
