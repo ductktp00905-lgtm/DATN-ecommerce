@@ -100,6 +100,9 @@ public class ProductController {
     @GetMapping("/{id}")
     public String detail(@PathVariable Integer id, Authentication auth, Model model) {
         Product product = productService.getById(id);
+        if (Boolean.FALSE.equals(product.getIsActive())) {
+            return "redirect:/products";
+        }
 
         model.addAttribute("product", product);
 

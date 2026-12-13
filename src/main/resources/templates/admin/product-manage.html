@@ -111,7 +111,10 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div style="font-weight: 700; color: var(--text-heading);" th:text="${p.name}">Tên SP</div>
+                                    <div style="font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        <span th:text="${p.name}">Tên SP</span>
+                                        <span th:if="${p.isActive == false}" class="badge badge-cancelled" style="font-size: 10px;">Đã ẩn</span>
+                                    </div>
                                     <div th:if="${p.variants != null and !p.variants.isEmpty()}" style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap;">
                                         <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 10px;"
                                               th:text="${#lists.size(p.variants)} + ' biến thể'"></span>
@@ -140,11 +143,18 @@
                                 </td>
                                 <td style="text-align: center;">
                                     <div class="actions" style="justify-content: center;">
-                                        <a class="link" th:href="@{/admin/products/edit/{id}(id=${p.productID})}">✏️ Sửa</a>
-                                        <form th:action="@{/admin/products/delete/{id}(id=${p.productID})}" method="post"
-                                              onsubmit="return confirm('Bạn chắc chắn muốn xóa sản phẩm này?');"
+                                        <a class="link" th:href="@{/admin/products/edit/{id}(id=${p.productID})}">Sửa</a>
+                                        <form th:if="${p.isActive == null or p.isActive}"
+                                              th:action="@{/admin/products/delete/{id}(id=${p.productID})}" method="post"
+                                              onsubmit="return confirm('Bạn chắc chắn muốn ẩn sản phẩm này?');"
                                               style="display: inline;">
-                                            <button type="submit" class="btn-danger">Xóa</button>
+                                            <button type="submit" class="btn-danger">Ẩn</button>
+                                        </form>
+                                        <form th:if="${p.isActive == false}"
+                                              th:action="@{/admin/products/restore/{id}(id=${p.productID})}" method="post"
+                                              onsubmit="return confirm('Bạn muốn hiển thị lại sản phẩm này?');"
+                                              style="display: inline;">
+                                            <button type="submit" class="btn btn-plain" style="padding: 4px 10px; font-size: 12px;">Hiện lại</button>
                                         </form>
                                     </div>
                                 </td>

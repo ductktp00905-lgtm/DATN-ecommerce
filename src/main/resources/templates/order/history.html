@@ -400,7 +400,7 @@
                 <form th:action="@{/orders/history}" method="get" class="shopee-search-bar" role="search">
                     <input type="hidden" name="status" th:value="${currentStatus}">
                     <input type="hidden" name="scope" th:value="${scope}">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: #9CA3AF;">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
@@ -546,8 +546,9 @@
                                 <span>Xem chi tiết hóa đơn</span>
                             </a>
 
-                            <!-- Nút Mua lại -->
-                            <form th:action="@{/orders/{id}/reorder(id=${order.orderID})}" method="post" style="margin: 0;">
+                            <!-- Nút Mua lại (chỉ hiện khi đơn đã hoàn thành hoặc đã hủy) -->
+                            <form th:if="${order.status == 'COMPLETED' or order.status == 'CANCELLED'}"
+                                  th:action="@{/orders/{id}/reorder(id=${order.orderID})}" method="post" style="margin: 0;">
                                 <button type="submit" class="btn-reorder">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <polyline points="1 4 1 10 7 10"></polyline>

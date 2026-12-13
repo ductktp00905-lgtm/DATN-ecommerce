@@ -50,6 +50,9 @@ public class Product {
     @OrderBy("displayOrder ASC")
     private List<ProductImage> images = new ArrayList<>();
 
+    @Column(name = "IsActive")
+    private Boolean isActive = true;
+
     private LocalDateTime createdDate = LocalDateTime.now();
     private LocalDateTime updatedDate;
 

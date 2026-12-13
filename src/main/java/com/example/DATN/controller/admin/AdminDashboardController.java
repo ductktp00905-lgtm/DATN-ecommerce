@@ -123,9 +123,12 @@ public class AdminDashboardController {
                 : BigDecimal.ZERO;
 
         // 3. Chỉ số Kho & Khách hàng
-        long totalProducts = productRepository.count();
+        List<com.example.DATN.entity.Product> activeProducts = productRepository.findAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .toList();
+        long totalProducts = activeProducts.size();
         long totalUsers = userRepository.count();
-        long lowStockCount = productRepository.findAll().stream()
+        long lowStockCount = activeProducts.stream()
                 .filter(p -> p.getStock() != null && p.getStock() <= 20)
                 .count();
 

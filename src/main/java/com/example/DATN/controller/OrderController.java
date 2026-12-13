@@ -401,6 +401,11 @@ public class OrderController {
             return "redirect:/orders/history";
         }
 
+        if (!"COMPLETED".equals(order.getStatus()) && !"CANCELLED".equals(order.getStatus())) {
+            ra.addFlashAttribute("errorMessage", "Chỉ có thể mua lại đơn hàng đã hoàn thành hoặc đã hủy");
+            return "redirect:/orders/" + id;
+        }
+
         Cart cart = (Cart) session.getAttribute("cart");
         if (cart == null) {
             cart = new Cart();
@@ -411,7 +416,7 @@ public class OrderController {
         if (order.getOrderDetails() != null) {
             for (OrderDetail d : order.getOrderDetails()) {
                 Product p = d.getProduct();
-                if (p != null) {
+                if (p != null && !Boolean.FALSE.equals(p.getIsActive())) {
                     int qty = d.getQuantity() != null && d.getQuantity() > 0 ? d.getQuantity() : 1;
                     if (p.getStock() != null && p.getStock() > 0) {
                         qty = Math.min(qty, p.getStock());

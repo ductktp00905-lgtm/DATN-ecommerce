@@ -60,6 +60,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product create(Product product) {
+        if (product.getIsActive() == null) {
+            product.setIsActive(true);
+        }
         product.setCreatedDate(LocalDateTime.now());
         return productRepository.save(product);
     }
@@ -80,7 +83,17 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void delete(Integer id) {
         Product existing = getById(id);
-        productRepository.delete(existing);
+        existing.setIsActive(false);
+        existing.setUpdatedDate(LocalDateTime.now());
+        productRepository.save(existing);
+    }
+
+    @Override
+    public void restore(Integer id) {
+        Product existing = getById(id);
+        existing.setIsActive(true);
+        existing.setUpdatedDate(LocalDateTime.now());
+        productRepository.save(existing);
     }
 
     @Override

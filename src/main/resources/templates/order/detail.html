@@ -332,7 +332,8 @@
                             <span>In hóa đơn / Lưu PDF</span>
                         </button>
 
-                        <form th:action="@{/orders/{id}/reorder(id=${order.orderID})}" method="post" style="margin: 0;">
+                        <form th:if="${order.status == 'COMPLETED' or order.status == 'CANCELLED'}"
+                              th:action="@{/orders/{id}/reorder(id=${order.orderID})}" method="post" style="margin: 0;">
                             <button type="submit" class="btn btn-primary" style="font-weight: 800; font-size: 13px; padding: 8px 16px;">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                     <polyline points="1 4 1 10 7 10"></polyline>
