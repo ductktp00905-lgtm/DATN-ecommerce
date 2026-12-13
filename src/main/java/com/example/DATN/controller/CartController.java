@@ -47,6 +47,9 @@ public class CartController {
             return "Số lượng phải lớn hơn 0";
         }
         Product product = productService.getById(productId);
+        if (Boolean.FALSE.equals(product.getIsActive())) {
+            return "Sản phẩm '" + product.getName() + "' hiện đã ngừng kinh doanh";
+        }
         Cart cart = getCart(session);
 
         ProductVariant variant = null;

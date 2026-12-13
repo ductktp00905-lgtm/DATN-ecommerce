@@ -36,12 +36,17 @@ public class InfoPageController {
         List<Product> promoProducts = new ArrayList<>();
         if (article.getTargetProductIds() != null && !article.getTargetProductIds().isEmpty()) {
             for (Integer pid : article.getTargetProductIds()) {
-                productRepository.findById(pid).ifPresent(promoProducts::add);
+                productRepository.findById(pid)
+                        .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                        .ifPresent(promoProducts::add);
             }
         }
         if (promoProducts.isEmpty()) {
-            // Mặc định lấy 4 sản phẩm đầu tiên nếu không chỉ định
-            promoProducts = productRepository.findAll().stream().limit(4).toList();
+            // Mặc định lấy 4 sản phẩm đầu tiên đang hoạt động nếu không chỉ định
+            promoProducts = productRepository.findAll().stream()
+                    .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                    .limit(4)
+                    .toList();
         }
         model.addAttribute("promoProducts", promoProducts);
 

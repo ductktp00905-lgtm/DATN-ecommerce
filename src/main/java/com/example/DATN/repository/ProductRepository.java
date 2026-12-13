@@ -23,7 +23,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findByNameContainingIgnoreCase(String keyword);
     long countByCategory_CategoryID(Integer categoryId);
 
-    @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))"
+    @Query("SELECT p FROM Product p WHERE (p.isActive IS NULL OR p.isActive = true)"
+            + " AND LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))"
             + " AND (:categoryId IS NULL OR p.category.categoryID = :categoryId)"
             + " AND (:minPrice IS NULL OR p.price >= :minPrice)"
             + " AND (:maxPrice IS NULL OR p.price <= :maxPrice)")
@@ -34,7 +35,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
 
     @Query("SELECT p FROM Product p " +
-           "WHERE p.category.categoryID = :categoryId " +
+           "WHERE (p.isActive IS NULL OR p.isActive = true) " +
+           "AND p.category.categoryID = :categoryId " +
            "AND p.productID <> :productId " +
            "AND p.stock > 0")
     List<Product> findRelatedProducts(
@@ -44,6 +46,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("SELECT od.product FROM OrderDetail od " +
            "WHERE od.order.status = 'COMPLETED' " +
+           "AND (od.product.isActive IS NULL OR od.product.isActive = true) " +
            "GROUP BY od.product " +
            "ORDER BY SUM(od.quantity) DESC")
     List<Product> findBestSellingProducts(Pageable pageable);
@@ -73,7 +76,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
                                                    @Param("to") LocalDateTime to);
     
         @Query("SELECT p FROM Product p "
-         + "WHERE (:categoryId IS NULL OR p.category.categoryID = :categoryId) "
+         + "WHERE (p.isActive IS NULL OR p.isActive = true) "
+         + "AND (:categoryId IS NULL OR p.category.categoryID = :categoryId) "
          + "ORDER BY p.stock ASC")
     List<Product> findForInventory(@Param("categoryId") Integer categoryId);
 

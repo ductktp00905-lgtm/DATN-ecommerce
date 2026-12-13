@@ -1343,11 +1343,11 @@ body {
     transform: translateY(-1px);
 }
 
-/* Floating Action Button (Nút nổi khi cuộn xuống dưới) */
+/* Floating Action Button (Nút nổi khi cuộn xuống dưới — đặt phía trên nút chat) */
 .floating-cat-btn {
     position: fixed;
-    bottom: 32px;
-    right: 28px;
+    bottom: 82px;
+    right: 22px;
     z-index: 999;
     background: var(--cps-red, #D70018);
     color: #FFFFFF;

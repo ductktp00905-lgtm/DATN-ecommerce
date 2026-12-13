@@ -34,6 +34,7 @@ public interface ProductReviewRepository
     );
     
         @Query("SELECT r.product FROM ProductReview r "
+         + "WHERE (r.product.isActive IS NULL OR r.product.isActive = true) "
          + "GROUP BY r.product "
          + "HAVING AVG(r.rating) >= :minRating AND COUNT(r) >= :minReviews "
          + "ORDER BY AVG(r.rating) DESC, COUNT(r) DESC")

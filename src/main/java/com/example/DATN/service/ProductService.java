@@ -18,6 +18,7 @@ public interface ProductService {
     Product create(Product product);
     Product update(Integer id, Product product);
     void delete(Integer id);
+    void restore(Integer id);
     void reduceStock(Integer productId, Integer quantity);
     void reduceStock(Integer productId, Integer variantId, Integer quantity);
     void restoreStock(Integer productId, Integer quantity);

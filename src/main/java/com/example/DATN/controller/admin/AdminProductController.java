@@ -327,17 +327,16 @@ public class AdminProductController {
     @PostMapping("/delete/{id}")
     @Transactional
     public String delete(@PathVariable Integer id, RedirectAttributes ra) {
-        if (orderDetailRepository.existsByProduct_ProductID(id)) {
-            ra.addFlashAttribute("errorMessage",
-                    "Không thể xóa: sản phẩm đã có trong đơn hàng. Hãy đặt tồn kho về 0 thay vì xóa.");
-            return "redirect:/admin/products";
-        }
-        wishlistRepository.deleteByProduct_ProductID(id);
-        reviewRepository.deleteByProduct_ProductID(id);
-        productVariantRepository.deleteByProduct_ProductID(id);
-        productImageRepository.deleteByProduct_ProductID(id);
         productService.delete(id);
-        ra.addFlashAttribute("successMessage", "Đã xóa sản phẩm thành công!");
+        ra.addFlashAttribute("successMessage", "Đã ẩn sản phẩm thành công!");
+        return "redirect:/admin/products";
+    }
+
+    @PostMapping("/restore/{id}")
+    @Transactional
+    public String restore(@PathVariable Integer id, RedirectAttributes ra) {
+        productService.restore(id);
+        ra.addFlashAttribute("successMessage", "Đã hiển thị lại sản phẩm thành công!");
         return "redirect:/admin/products";
     }
 }
