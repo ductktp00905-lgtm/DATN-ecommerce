@@ -342,6 +342,12 @@
                                 <span>Mua lại đơn này</span>
                             </button>
                         </form>
+                        <a th:href="@{/products(openChat='1')}" class="btn-print" style="text-decoration: none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span>Quay lại khung chat</span>
+                        </a>
                     </div>
                 </div>
 
@@ -360,11 +366,11 @@
                                   th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'badge-confirm' : (${order.status == 'PENDING'} ? 'badge-pending' : (${order.status == 'SHIPPING'} ? 'badge-shipping' : (${order.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled')))"
                                   style="font-size: 13px; padding: 6px 14px;">
                                 <th:block th:switch="${order.status}">
-                                    <span th:case="'PENDING_CONFIRMATION'">🔔 Chờ xác nhận</span>
-                                    <span th:case="'PENDING'">⏳ Đã xác nhận &amp; Chuẩn bị hàng</span>
-                                    <span th:case="'SHIPPING'">🚚 Đang giao hàng</span>
-                                    <span th:case="'COMPLETED'">✅ Đã giao thành công</span>
-                                    <span th:case="'CANCELLED'">❌ Đơn hàng đã hủy</span>
+                                    <span th:case="'PENDING_CONFIRMATION'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Chờ xác nhận</span>
+                                    <span th:case="'PENDING'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Đã xác nhận &amp; Chuẩn bị hàng</span>
+                                    <span th:case="'SHIPPING'"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Đang giao hàng</span>
+                                    <span th:case="'COMPLETED'"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Đã giao thành công</span>
+                                    <span th:case="'CANCELLED'"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đơn hàng đã hủy</span>
                                     <span th:case="*" th:text="${order.status}"></span>
                                 </th:block>
                             </span>
@@ -376,21 +382,21 @@
                         <!-- Bước 1: Đặt hàng (Chờ xác nhận) -->
                         <div class="stepper-step"
                              th:classappend="${order.status == 'PENDING_CONFIRMATION'} ? 'active' : 'completed'">
-                            <div class="stepper-icon-circle">📝</div>
+                            <div class="stepper-icon-circle"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
                             <div class="stepper-label">Chờ xác nhận</div>
                         </div>
 
                         <!-- Bước 2: Đã xác nhận / Đang chuẩn bị -->
                         <div class="stepper-step" 
                              th:classappend="${order.status == 'PENDING'} ? 'active' : (${order.status == 'SHIPPING' or order.status == 'COMPLETED'} ? 'completed' : '')">
-                            <div class="stepper-icon-circle">📦</div>
+                            <div class="stepper-icon-circle"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
                             <div class="stepper-label">Đang chuẩn bị</div>
                         </div>
 
                         <!-- Bước 3: Đang giao hàng -->
                         <div class="stepper-step" 
                              th:classappend="${order.status == 'SHIPPING'} ? 'active' : (${order.status == 'COMPLETED'} ? 'completed' : '')">
-                            <div class="stepper-icon-circle">🚚</div>
+                            <div class="stepper-icon-circle"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
                             <div class="stepper-label">Đang giao hàng</div>
                         </div>
 
@@ -417,11 +423,11 @@
                         </form>
                     </div>
                     <div th:if="${order.status == 'PENDING' or order.status == 'SHIPPING'}" style="margin-top: 14px; padding: 10px 14px; background: #f8fafc; border-radius: 8px; font-size: 12.5px; color: #475569;">
-                        🔒 Đơn hàng đã được xác nhận nên khách hàng không thể tự hủy. Nếu cần hỗ trợ hủy đơn, vui lòng liên hệ quản trị viên (Hotline: <strong>1800.2097</strong>).
+                        <svg class="fh-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đơn hàng đã được xác nhận nên khách hàng không thể tự hủy. Nếu cần hỗ trợ hủy đơn, vui lòng liên hệ quản trị viên (Hotline: <strong>1800.2097</strong>).
                     </div>
 
                     <div th:if="${order.status == 'CANCELLED'}" class="alert alert-danger" style="margin: 10px 0 0 0;">
-                        <strong>⚠️ Đơn hàng đã bị hủy.</strong> Nếu quý khách có nhu cầu mua lại, vui lòng bấm nút "Mua lại đơn này" ở phía trên.
+                        <strong><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Đơn hàng đã bị hủy.</strong> Nếu quý khách có nhu cầu mua lại, vui lòng bấm nút "Mua lại đơn này" ở phía trên.
                     </div>
                 </div>
 
@@ -430,7 +436,7 @@
                     <!-- Cột 1: Địa chỉ nhận hàng -->
                     <div class="info-card">
                         <div class="info-card-title">
-                            <span>📍</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
                             <span>Địa chỉ nhận hàng</span>
                         </div>
                         <div class="info-card-content">
@@ -444,10 +450,10 @@
                                 <span th:text="${order.shippingAddress}">123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh</span>
                             </p>
                             <p style="color: #059669; font-weight: 700; margin-top: 10px;">
-                                ⚡ Giao nhanh 2h bởi Đội ngũ kỹ thuật viên FlareHub
+                                <svg class="fh-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Giao nhanh 2h bởi Đội ngũ kỹ thuật viên FlareHub
                             </p>
                             <p th:if="${order.orderedByUser != null}" style="color: #6d28d9; font-weight: 700; margin-top: 6px;">
-                                🤝 Đơn đặt hộ bởi: <span th:text="${order.orderedByUser.fullName != null and order.orderedByUser.fullName != '' ? order.orderedByUser.fullName : order.orderedByUser.username}"></span>
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đơn đặt hộ bởi: <span th:text="${order.orderedByUser.fullName != null and order.orderedByUser.fullName != '' ? order.orderedByUser.fullName : order.orderedByUser.username}"></span>
                                 <span th:if="${order.behalfRecipientInfo != null}"> (Cho: <span th:text="${order.behalfRecipientInfo}"></span>)</span>
                             </p>
                         </div>
@@ -456,7 +462,7 @@
                     <!-- Cột 2: Thông tin thanh toán & Hóa đơn -->
                     <div class="info-card">
                         <div class="info-card-title">
-                            <span>💳</span>
+                            <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
                             <span>Phương thức thanh toán</span>
                         </div>
                         <div class="info-card-content">
@@ -473,14 +479,14 @@
                             <p><strong>Trạng thái thanh toán: </strong>
                                 <th:block th:if="${payment != null}">
                                     <span th:if="${payment.status == 'SUCCESS' or payment.status == 'COMPLETED'}" class="badge badge-completed" style="font-size: 11px;">
-                                        ✅ Đã thanh toán trực tuyến
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Đã thanh toán trực tuyến
                                     </span>
                                     <span th:unless="${payment.status == 'SUCCESS' or payment.status == 'COMPLETED'}" class="badge badge-pending" style="font-size: 11px;">
-                                        ⏳ Thanh toán khi nhận hàng
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Thanh toán khi nhận hàng
                                     </span>
                                 </th:block>
                                 <th:block th:unless="${payment != null}">
-                                    <span class="badge badge-pending" style="font-size: 11px;">⏳ Thanh toán khi nhận hàng</span>
+                                    <span class="badge badge-pending" style="font-size: 11px;"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Thanh toán khi nhận hàng</span>
                                 </th:block>
                             </p>
                             <p th:if="${payment != null and payment.transactionCode != null and payment.transactionCode != ''}">
@@ -497,7 +503,7 @@
                 <!-- CHI TIẾT SẢN PHẨM TRONG HÓA ĐƠN -->
                 <div class="invoice-card">
                     <h3 style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>📋</span>
+                        <span><svg class="fh-ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
                         <span>Danh sách sản phẩm hóa đơn</span>
                     </h3>
 
@@ -521,7 +527,7 @@
                                         <div th:unless="${detail.product != null and detail.product.imageURL != null and detail.product.imageURL != ''}"
                                              class="invoice-prod-img"
                                              style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #9CA3AF;">
-                                            📺
+                                            <svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                                         </div>
                                         <div>
                                             <a th:if="${detail.product != null}"
@@ -578,7 +584,7 @@
 
                     <!-- FOOTER GHI CHÚ BẢO HÀNH -->
                     <div style="margin-top: 20px; font-size: 12px; color: #6B7280; line-height: 1.6; border-top: 1px dashed #E5E7EB; padding-top: 14px;">
-                        <p style="margin: 0;">🛡️ <strong>Chính sách FlareHub:</strong> Đổi mới 1-đổi-1 trong 30 ngày nếu có lỗi từ nhà sản xuất. Bảo hành chính hãng 12-24 tháng tại các trung tâm ủy quyền toàn quốc.</p>
+                        <p style="margin: 0;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> <strong>Chính sách FlareHub:</strong> Đổi mới 1-đổi-1 trong 30 ngày nếu có lỗi từ nhà sản xuất. Bảo hành chính hãng 12-24 tháng tại các trung tâm ủy quyền toàn quốc.</p>
                         <p style="margin: 4px 0 0 0;">Cảm ơn quý khách đã tin tưởng và mua sắm tại <strong>FlareHub</strong>! Mọi thắc mắc vui lòng liên hệ Hotline miễn phí: <strong>1800.2097</strong>.</p>
                     </div>
                 </div>

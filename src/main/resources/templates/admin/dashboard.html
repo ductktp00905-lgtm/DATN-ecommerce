@@ -434,13 +434,17 @@
                     <div class="sub">Theo dõi doanh thu, hiệu suất đơn hàng và sản phẩm bán chạy theo thời gian thực</div>
                 </div>
                 <div class="actions">
-                    <a class="btn btn-plain" th:href="@{/admin/orders(status='PENDING')}" style="position: relative;">
-                        <span>🔔 Đơn chờ xử lý</span>
+                    <a class="btn btn-plain" th:href="@{/admin/orders(status='PENDING')}" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span>Đơn chờ xử lý</span>
                         <span th:if="${pendingOrders > 0}"
-                              style="margin-left: 6px; background: #D70018; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 800;"
+                              style="margin-left: 4px; background: #D70018; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 800;"
                               th:text="${pendingOrders}">1</span>
                     </a>
-                    <a class="btn btn-plain" th:href="@{/admin/best-sellers}">📊 Báo cáo bán chạy</a>
+                    <a class="btn btn-plain" th:href="@{/admin/best-sellers}" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Báo cáo bán chạy</span>
+                    </a>
                     <a class="btn" th:href="@{/admin/products/new}">+ Thêm sản phẩm</a>
                 </div>
             </div>
@@ -449,7 +453,8 @@
             <div class="date-filter-bar">
                 <form class="date-filter-form" th:action="@{/admin/dashboard}" method="get" id="dashboardDateFilterForm">
                     <label>
-                        <span>📅 Từ ngày</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Từ ngày</span>
                         <input type="date" name="fromDate" id="fromDateInput" th:value="${fromDate}">
                     </label>
                     <label>
@@ -457,7 +462,7 @@
                         <input type="date" name="toDate" id="toDateInput" th:value="${toDate}">
                     </label>
                     <button type="submit" class="btn">Lọc dữ liệu</button>
-                    <a th:if="${isFiltered}" th:href="@{/admin/dashboard}" class="btn btn-plain">✕ Xóa lọc</a>
+                    <a th:if="${isFiltered}" th:href="@{/admin/dashboard}" class="btn btn-plain">Xóa lọc</a>
                 </form>
                 <div class="date-presets">
                     <span style="font-size: 12px; color: var(--muted); font-weight: 600;">Nhanh:</span>
@@ -570,8 +575,8 @@
                 <!-- CỘT TRÁI: BIẾN ĐỘNG DOANH THU 7 NGÀY GẦN NHẤT -->
                 <section class="section-panel">
                     <div class="section-header">
-                        <h2>
-                            <span style="color: var(--accent);">📈</span>
+                        <h2 style="display:inline-flex;align-items:center;gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                             <span th:text="${chartTitle != null ? chartTitle : 'Biến động Doanh thu 7 ngày gần nhất'}">Biến động Doanh thu 7 ngày gần nhất</span>
                         </h2>
                         <span style="font-size: 12.5px; color: var(--muted); font-weight: 600;">
@@ -610,8 +615,8 @@
                 <!-- CỘT PHẢI: DOANH THU THEO DANH MỤC SẢN PHẨM & PHƯƠNG THỨC THANH TOÁN -->
                 <section class="section-panel">
                     <div class="section-header">
-                        <h2>
-                            <span style="color: #2563EB;">🏷️</span>
+                        <h2 style="display:inline-flex;align-items:center;gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
                             <span>Doanh thu theo Danh mục</span>
                         </h2>
                         <a th:href="@{/admin/best-sellers}" class="link" style="font-size: 12.5px;">Chi tiết →</a>
@@ -638,11 +643,17 @@
                         <!-- Mini widget: Tỷ trọng Thanh toán -->
                         <div class="payment-breakdown">
                             <div class="pay-box">
-                                <div class="p-title">💵 Thanh toán COD (Tiền mặt)</div>
+                                <div class="p-title" style="display:inline-flex;align-items:center;gap:6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                                    <span>Thanh toán COD (Tiền mặt)</span>
+                                </div>
                                 <div class="p-num" th:text="${codOrdersCount} + ' đơn'">3 đơn</div>
                             </div>
                             <div class="pay-box">
-                                <div class="p-title">💳 Trực tuyến VNPay</div>
+                                <div class="p-title" style="display:inline-flex;align-items:center;gap:6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                                    <span>Trực tuyến VNPay</span>
+                                </div>
                                 <div class="p-num" style="color: #2563EB;" th:text="${vnpayOrdersCount} + ' đơn'">2 đơn</div>
                             </div>
                         </div>
@@ -654,7 +665,10 @@
             <section class="panel bestseller-grid">
                 <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;">
                     <div>
-                        <h2 style="padding: 0; border: 0; font-size: 16px;">🔥 Top Thiết bị Bán chạy nhất</h2>
+                        <h2 style="padding: 0; border: 0; font-size: 16px; display:inline-flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                            <span>Top Thiết bị Bán chạy nhất</span>
+                        </h2>
                         <div style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
                             Các mặt hàng có số lượng đặt mua cao nhất toàn sàn
                         </div>
@@ -708,8 +722,9 @@
                                     <span class="badge badge-completed" th:if="${b.stock != null and b.stock > 10}">
                                         Còn <span th:text="${b.stock}">20</span> chiếc
                                     </span>
-                                    <span class="badge badge-pending" th:if="${b.stock != null and b.stock <= 10}">
-                                        ⚠️ Sắp hết (<span th:text="${b.stock}">5</span>)
+                                    <span class="badge badge-pending" th:if="${b.stock != null and b.stock <= 10}" style="display:inline-flex;align-items:center;gap:4px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        <span>Sắp hết (<span th:text="${b.stock}">5</span>)</span>
                                     </span>
                                 </td>
                                 <td style="text-align: right;">
@@ -729,7 +744,10 @@
             <section class="panel">
                 <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;">
                     <div>
-                        <h2 style="padding: 0; border: 0; font-size: 16px;">📋 Đơn hàng mới nhất</h2>
+                        <h2 style="padding: 0; border: 0; font-size: 16px; display:inline-flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                            <span>Đơn hàng mới nhất</span>
+                        </h2>
                         <div style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
                             Ưu tiên hiển thị các đơn vừa phát sinh cần điều phối và xử lý
                         </div>

@@ -25,6 +25,9 @@ public class SupportMessage {
     @Column(name = "Content", nullable = false, columnDefinition = "NVARCHAR(2000)")
     private String content;
 
+    @Column(name = "ProductID")
+    private Integer productId;
+
     @Column(name = "CreatedAt", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -42,6 +45,9 @@ public class SupportMessage {
 
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
+
+    public Integer getProductId() { return productId; }
+    public void setProductId(Integer productId) { this.productId = productId; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

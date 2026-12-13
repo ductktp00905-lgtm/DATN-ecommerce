@@ -19,8 +19,9 @@
             </div>
             <div style="display: flex; align-items: center; gap: 14px;">
                 <a sec:authorize="hasAnyRole('ADMIN', 'STAFF')" th:href="@{/admin/dashboard}"
-                   style="background: #FDE047; color: #111827; padding: 2px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; text-decoration: none; box-shadow: 0 2px 0 #A16207, 0 3px 8px rgba(253,224,71,0.4);">
-                    ⚡ VÀO TRANG QUẢN TRỊ ADMIN
+                   style="background: #FDE047; color: #111827; padding: 2px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>VÀO TRANG QUẢN TRỊ ADMIN</span>
                 </a>
                 <span sec:authorize="hasAnyRole('ADMIN', 'STAFF')" style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong>1800.2097</strong> (Miễn phí)</span>

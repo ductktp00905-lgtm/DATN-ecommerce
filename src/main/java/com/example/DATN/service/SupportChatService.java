@@ -1,9 +1,11 @@
 package com.example.DATN.service;
 
+import com.example.DATN.entity.Product;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
 import com.example.DATN.exception.ResourceNotFoundException;
+import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class SupportChatService {
@@ -26,6 +29,9 @@ public class SupportChatService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     public String displayName(User u) {
         if (u == null) return "Nhân viên hỗ trợ";
@@ -116,11 +122,89 @@ public class SupportChatService {
         msg.setCreatedAt(LocalDateTime.now());
         messageRepository.save(msg);
 
+        handleChatbotAutoReply(ticket, content.trim());
+
         return ticket;
+    }
+
+    private void handleChatbotAutoReply(SupportTicket ticket, String rawContent) {
+        String lower = rawContent.toLowerCase(Locale.ROOT);
+        if (lower.contains("giỏ hàng") || lower.contains("check giỏ") || lower.contains("kiểm tra giỏ") || lower.contains("thanh toán")) {
+            SupportMessage botMsg = new SupportMessage();
+            botMsg.setTicket(ticket);
+            botMsg.setSenderType("BOT");
+            botMsg.setSenderName("Trợ lý FlareHub");
+            botMsg.setContent("Bạn có thể bấm nút 'Xem giỏ hàng' ở thanh công cụ bên dưới để kiểm tra các sản phẩm trong giỏ hiện tại và nhấn 'Tiến hành thanh toán' để hoàn tất đơn hàng.");
+            botMsg.setCreatedAt(LocalDateTime.now().plusNanos(1_000_000));
+            messageRepository.save(botMsg);
+            return;
+        }
+
+        boolean productIntent = lower.contains("tư vấn") || lower.contains("gợi ý") || lower.contains("sản phẩm")
+                || lower.contains("mua") || lower.contains("giá") || lower.contains("tìm")
+                || lower.contains("tivi") || lower.contains("tv") || lower.contains("tủ lạnh")
+                || lower.contains("máy giặt") || lower.contains("điều hòa") || lower.contains("robot")
+                || lower.contains("loa") || lower.contains("lọc không khí") || lower.contains("bán chạy");
+
+        List<Product> activeProducts = productRepository.findAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .toList();
+
+        String[] tokens = lower.replaceAll("[^\\p{L}\\p{Nd}\\s]", " ").trim().split("\\s+");
+        List<Product> matched = activeProducts.stream()
+                .map(p -> {
+                    String name = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
+                    String cat = (p.getCategory() != null && p.getCategory().getCategoryName() != null)
+                            ? p.getCategory().getCategoryName().toLowerCase(Locale.ROOT) : "";
+                    int score = 0;
+                    for (String t : tokens) {
+                        if (t.length() < 2) continue;
+                        if (name.contains(t)) score += 3;
+                        if (cat.contains(t)) score += 2;
+                    }
+                    return new java.util.AbstractMap.SimpleEntry<>(p, score);
+                })
+                .filter(e -> e.getValue() > 0)
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(3)
+                .map(java.util.AbstractMap.SimpleEntry::getKey)
+                .toList();
+
+        if (matched.isEmpty() && productIntent) {
+            matched = activeProducts.stream().limit(3).toList();
+        }
+
+        if (!matched.isEmpty()) {
+            SupportMessage intro = new SupportMessage();
+            intro.setTicket(ticket);
+            intro.setSenderType("BOT");
+            intro.setSenderName("Trợ lý FlareHub");
+            intro.setContent("Dưới đây là sản phẩm phù hợp tại FLAREHUB. Bạn có thể chọn phiên bản và thêm trực tiếp vào giỏ hàng:");
+            intro.setCreatedAt(LocalDateTime.now().plusNanos(1_000_000));
+            messageRepository.save(intro);
+
+            long offset = 2_000_000L;
+            for (Product p : matched) {
+                SupportMessage card = new SupportMessage();
+                card.setTicket(ticket);
+                card.setSenderType("BOT");
+                card.setSenderName("Trợ lý FlareHub");
+                card.setProductId(p.getProductID());
+                card.setContent("Thông tin sản phẩm: " + p.getName());
+                card.setCreatedAt(LocalDateTime.now().plusNanos(offset));
+                offset += 1_000_000L;
+                messageRepository.save(card);
+            }
+        }
     }
 
     @Transactional
     public void sendStaffReply(Integer ticketId, User actor, String content) {
+        sendStaffReply(ticketId, actor, content, null);
+    }
+
+    @Transactional
+    public void sendStaffReply(Integer ticketId, User actor, String content, Integer productId) {
         SupportTicket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hội thoại #" + ticketId));
         if (ticket.getAssignedStaff() == null) {
@@ -130,11 +214,21 @@ public class SupportChatService {
         ticket.setUpdatedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
 
+        String text = (content != null) ? content.trim() : "";
+        if (text.isEmpty() && productId != null) {
+            Product p = productRepository.findById(productId).orElse(null);
+            text = (p != null) ? ("Nhân viên gửi thông tin sản phẩm: " + p.getName()) : "Thông tin sản phẩm tư vấn:";
+        }
+        if (text.isEmpty() && productId == null) {
+            return;
+        }
+
         SupportMessage msg = new SupportMessage();
         msg.setTicket(ticket);
         msg.setSenderType("ADMIN".equals(actor.getRole()) ? "ADMIN" : "STAFF");
         msg.setSenderName(displayName(actor));
-        msg.setContent(content.trim());
+        msg.setContent(text);
+        msg.setProductId(productId);
         msg.setCreatedAt(LocalDateTime.now());
         messageRepository.save(msg);
     }

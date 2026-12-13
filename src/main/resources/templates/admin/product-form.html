@@ -205,7 +205,7 @@
                     <a th:if="${product.productID != null}"
                        th:href="@{/products/{id}(id=${product.productID})}"
                        target="_blank"
-                       class="btn btn-plain">🔗 Xem trên cửa hàng</a>
+                       class="btn btn-plain"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Xem trên cửa hàng</a>
                     <a th:href="@{/admin/products}" class="btn btn-plain">&larr; Quay lại danh sách</a>
                 </div>
             </div>
@@ -222,7 +222,7 @@
                     <!-- CỘT TRÁI: THÔNG TIN CHÍNH & BIẾN THỂ -->
                     <div>
                         <div class="pf-card">
-                            <h2 class="pf-card-title">📝 Thông tin cơ bản</h2>
+                            <h2 class="pf-card-title"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Thông tin cơ bản</h2>
 
                             <div class="pf-field">
                                 <label for="p-name">Tên sản phẩm *</label>
@@ -275,7 +275,7 @@
                         <!-- BIẾN THỂ SẢN PHẨM -->
                         <div class="pf-card">
                             <div class="pf-card-title">
-                                <span>⚙️ Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
+                                <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
                                 <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
                                     + Thêm biến thể
                                 </button>
@@ -322,7 +322,7 @@
                     <!-- CỘT PHẢI: XEM TRƯỚC TRỰC TIẾP, ẢNH & LƯU -->
                     <div>
                         <div class="pf-card">
-                            <h2 class="pf-card-title">👁️ Xem trước hiển thị</h2>
+                            <h2 class="pf-card-title"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Xem trước hiển thị</h2>
                             <div class="pf-preview-card">
                                 <div class="pf-preview-img">
                                     <img id="livePreviewImg"
@@ -330,7 +330,7 @@
                                          th:style="${product.imageURL != null and product.imageURL != ''} ? 'display:block' : 'display:none'"
                                          alt="Xem trước">
                                     <span id="livePreviewEmpty"
-                                          th:style="${product.imageURL != null and product.imageURL != ''} ? 'display:none' : 'font-size: 3rem; color: #9ca3af;'">📺</span>
+                                          th:style="${product.imageURL != null and product.imageURL != ''} ? 'display:none' : 'font-size: 3rem; color: #9ca3af;'"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
                                 </div>
                                 <span class="pf-preview-badge" id="livePreviewCat">Danh mục</span>
                                 <div class="pf-preview-name" id="livePreviewName"
@@ -351,7 +351,7 @@
                         </div>
 
                         <div class="pf-card">
-                            <h2 class="pf-card-title">📷 Ảnh đại diện</h2>
+                            <h2 class="pf-card-title"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Ảnh đại diện</h2>
                             <input type="file" id="mainImageFile" name="mainImageFile" accept="image/*" onchange="previewMainImage(this)">
                             <div class="image-preview-box" id="mainImagePreviewContainer"
                                  th:style="${product.imageURL != null and product.imageURL != ''} ? 'display: flex;' : 'display: none;'">
@@ -364,7 +364,7 @@
                         </div>
 
                         <div class="pf-card">
-                            <h2 class="pf-card-title">🖼️ Thư viện ảnh chi tiết</h2>
+                            <h2 class="pf-card-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Thư viện ảnh chi tiết</h2>
                             <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewGalleryImages(this)">
                             <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 6px;">Giữ Ctrl hoặc Shift để chọn nhiều ảnh góc chụp khác nhau.</small>
                             <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 10px;">
@@ -378,7 +378,7 @@
 
                         <div class="pf-card" style="background: #f8fafc;">
                             <button type="submit" class="btn" style="width: 100%; padding: 11px 18px; font-weight: 800; font-size: 14px; margin-bottom: 10px;">
-                                💾 Lưu thông tin sản phẩm
+                                <svg class="fh-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Lưu thông tin sản phẩm
                             </button>
                             <a class="btn btn-plain" th:href="@{/admin/products}" style="width: 100%; text-align: center; display: block;">
                                 Hủy bỏ &amp; Quay lại

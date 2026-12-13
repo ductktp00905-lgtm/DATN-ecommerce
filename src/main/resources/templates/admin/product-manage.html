@@ -48,7 +48,7 @@
                                 <td><strong style="color: var(--text-heading);" th:text="${c.categoryName}">Danh mục</strong></td>
                                 <td style="text-align: center;">
                                     <div class="actions" style="justify-content: center;">
-                                        <a class="link" th:href="@{/admin/categories/edit/{id}(id=${c.categoryID})}">✏️ Sửa</a>
+                                        <a class="link" th:href="@{/admin/categories/edit/{id}(id=${c.categoryID})}"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Sửa</a>
                                         <form th:action="@{/admin/categories/delete/{id}(id=${c.categoryID})}" method="post"
                                               onsubmit="return confirm('Bạn chắc chắn muốn xóa danh mục này?');"
                                               style="display: inline;">
@@ -76,7 +76,7 @@
                         <option value="">-- Tất cả danh mục --</option>
                         <option th:each="c : ${categories}" th:value="${c.categoryID}" th:text="${c.categoryName}" th:selected="${c.categoryID == categoryId}"></option>
                     </select>
-                    <button type="submit" class="btn">🔍 Tìm kiếm</button>
+                    <button type="submit" class="btn"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Tìm kiếm</button>
                     <a th:if="${(keyword != null and keyword != '') or categoryId != null}"
                        th:href="@{/admin/products}" class="btn btn-plain">Đặt lại</a>
                 </form>
@@ -107,7 +107,7 @@
                                          style="width: 48px; height: 48px; object-fit: contain; border-radius: 4px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 2px;">
                                     <div th:unless="${p.imageURL != null and p.imageURL != ''}"
                                          style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 4px; font-size: 1.2rem;">
-                                        📺
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
                                     </div>
                                 </td>
                                 <td>

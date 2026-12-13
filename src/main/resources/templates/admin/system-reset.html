@@ -22,11 +22,11 @@
 
             <!-- Thông báo thành công nếu có param.success -->
             <div th:if="${param.success}" class="alert alert-success">
-                <span>✅ Đã dọn sạch toàn bộ dữ liệu hệ thống (Đơn hàng, Đánh giá, Yêu thích, Sản phẩm, Danh mục, Người dùng không phải ADMIN).</span>
+                <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Đã dọn sạch toàn bộ dữ liệu hệ thống (Đơn hàng, Đánh giá, Yêu thích, Sản phẩm, Danh mục, Người dùng không phải ADMIN).</span>
             </div>
 
             <section class="panel" style="border: 2px solid var(--danger); background: rgba(220, 38, 38, 0.03); max-width: 680px;">
-                <div style="font-size: 3rem; margin-bottom: 12px; text-align: center;">⚠️</div>
+                <div style="font-size: 3rem; margin-bottom: 12px; text-align: center;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                 <h2 style="color: var(--danger); text-align: center; margin-bottom: 12px;">CẢNH BÁO NGUY HIỂM</h2>
                 <p style="color: var(--text); line-height: 1.6; margin-bottom: 16px;">
                     Thao tác này sẽ thực hiện <strong>xóa vĩnh viễn không thể khôi phục</strong>:
@@ -42,7 +42,7 @@
                       onsubmit="return confirm('CẢNH BÁO LẦN CUỐI:\nBạn CHẮC CHẮN muốn xóa sạch toàn bộ dữ liệu hệ thống?\nThao tác này KHÔNG THỂ HOÀN TÁC!');"
                       style="text-align: center;">
                     <button type="submit" class="btn" style="background: var(--danger); font-size: 14px; padding: 10px 24px;">
-                        🚨 Xác nhận xóa sạch dữ liệu hệ thống
+                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Xác nhận xóa sạch dữ liệu hệ thống
                     </button>
                 </form>
             </section>

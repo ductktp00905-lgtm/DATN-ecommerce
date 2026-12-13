@@ -160,14 +160,36 @@
                             <div style="font-size: 11px; font-weight: 700; opacity: 0.75; margin-bottom: 3px;"
                                  th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</div>
                             <div th:text="${m.content}">Nội dung</div>
+                            <div th:if="${m.productId != null and productMap[m.productId] != null}"
+                                 th:with="prod=${productMap[m.productId]}"
+                                 style="margin-top: 8px; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; display: flex; gap: 8px; align-items: center;">
+                                <img th:src="${prod.imageURL != null and prod.imageURL != ''} ? @{${prod.imageURL}} : @{/uploads/products/tv-samsung-crystal.svg}"
+                                     alt="SP" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb;">
+                                <div style="min-width: 0;">
+                                    <div style="font-weight: 700; font-size: 12.5px;" th:text="${prod.name}">Tên SP</div>
+                                    <div style="font-size: 12px; font-weight: 700; color: #D70018;"
+                                         th:text="${#numbers.formatDecimal(prod.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <form th:action="@{/admin/support/{id}/reply(id=${selectedTicket.ticketID})}"
-                          method="post" style="display: flex; gap: 10px; margin: 0;">
-                        <input type="text" name="content" required placeholder="Nhập nội dung trả lời khách hàng..."
-                               style="flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px;">
-                        <button type="submit" class="btn">Gửi phản hồi</button>
+                          method="post" style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
+                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <select name="productId" style="flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 12.5px;">
+                                <option value="">-- Đính kèm sản phẩm tư vấn (tùy chọn) --</option>
+                                <option th:each="p : ${products}"
+                                        th:value="${p.productID}"
+                                        th:text="${p.name + ' (' + #numbers.formatDecimal(p.minPrice, 0, 'POINT', 0, 'COMMA') + ' ₫)'}">
+                                </option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" name="content" placeholder="Nhập nội dung trả lời khách hàng (hoặc chọn sản phẩm ở trên)..."
+                                   style="flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px;">
+                            <button type="submit" class="btn">Gửi phản hồi</button>
+                        </div>
                     </form>
                 </section>
 
