@@ -104,4 +104,16 @@ public class Product {
                 .distinct()
                 .collect(Collectors.toList());
     }
+
+    public List<String> getDistinctColorHexes() {
+        if (variants == null) return List.of();
+        return variants.stream()
+                .map(ProductVariant::getColorHex)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .limit(6)
+                .collect(Collectors.toList());
+    }
 }
