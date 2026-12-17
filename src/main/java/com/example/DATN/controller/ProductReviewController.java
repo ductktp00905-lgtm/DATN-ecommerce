@@ -7,7 +7,9 @@ import com.example.DATN.repository.OrderDetailRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -17,7 +19,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/reviews")
@@ -29,7 +33,7 @@ public class ProductReviewController {
     private final OrderDetailRepository orderDetailRepository;
 
     @Value("${app.review.edit-window-minutes:15}")
-    private long editWindowMinutes;
+    private long editWindowMinutes = 15;
 
     public ProductReviewController(ProductReviewRepository reviewRepository,
                                    ProductRepository productRepository,
@@ -59,6 +63,9 @@ public class ProductReviewController {
     }
 
     private boolean withinWindow(ProductReview r) {
+        if (r == null || r.getCreatedDate() == null) {
+            return false;
+        }
         return LocalDateTime.now().isBefore(r.getCreatedDate().plusMinutes(editWindowMinutes));
     }
 
@@ -68,18 +75,52 @@ public class ProductReviewController {
 
     // ---------- Xem đánh giá ----------
     @GetMapping
-    public String list(@RequestParam(required = false) Integer productId, Authentication auth, Model model) {
+    public String list(@RequestParam(required = false) Integer productId,
+                       @RequestParam(required = false) Integer ratingFilter,
+                       @RequestParam(defaultValue = "1") int page,
+                       @RequestParam(defaultValue = "10") int size,
+                       Authentication auth,
+                       Model model) {
         if (productId == null) {
             return "redirect:/products";
         }
         Product product = productRepository.findById(productId).orElse(null);
-        if (product == null) {
+        if (product == null || Boolean.FALSE.equals(product.getIsActive())) {
             return "redirect:/products";
         }
 
-        List<ProductReview> reviews = reviewRepository.findByProduct_ProductIDOrderByCreatedDateDesc(productId);
-        User user = currentUser(auth);
+        List<ProductReview> allReviews = reviewRepository.findByProduct_ProductIDOrderByCreatedDateDesc(productId);
 
+        // Thống kê phân bổ sao (5★ -> 1★) trên toàn bộ đánh giá của sản phẩm
+        Map<Integer, Long> ratingCounts = new LinkedHashMap<>();
+        Map<Integer, Integer> ratingPercents = new LinkedHashMap<>();
+        for (int star = 5; star >= 1; star--) {
+            final int s = star;
+            long count = allReviews.stream().filter(r -> r.getRating() != null && r.getRating() == s).count();
+            ratingCounts.put(star, count);
+            int pct = allReviews.isEmpty() ? 0 : (int) Math.round(count * 100.0 / allReviews.size());
+            ratingPercents.put(star, pct);
+        }
+
+        double averageRating = allReviews.stream()
+                .filter(r -> r.getRating() != null)
+                .mapToInt(ProductReview::getRating)
+                .average()
+                .orElse(0.0);
+        averageRating = Math.round(averageRating * 10.0) / 10.0;
+
+        Integer validRatingFilter = (ratingFilter != null && ratingFilter >= 1 && ratingFilter <= 5)
+                ? ratingFilter : null;
+
+        List<ProductReview> filteredReviews = (validRatingFilter != null)
+                ? allReviews.stream()
+                        .filter(r -> r.getRating() != null && r.getRating().equals(validRatingFilter))
+                        .toList()
+                : allReviews;
+
+        PaginationUtil.PageResult<ProductReview> pageResult = PaginationUtil.paginate(filteredReviews, page, size);
+
+        User user = currentUser(auth);
         ProductReview mine = null;
         boolean purchased = false;
         if (user != null) {
@@ -97,8 +138,14 @@ public class ProductReviewController {
         }
 
         model.addAttribute("product", product);
-        model.addAttribute("reviews", reviews);
-        model.addAttribute("reviewCount", reviews.size());
+        model.addAttribute("reviews", pageResult.content());
+        model.addAttribute("pageResult", pageResult);
+        model.addAttribute("reviewCount", allReviews.size());
+        model.addAttribute("filteredReviewCount", filteredReviews.size());
+        model.addAttribute("averageRating", averageRating);
+        model.addAttribute("ratingCounts", ratingCounts);
+        model.addAttribute("ratingPercents", ratingPercents);
+        model.addAttribute("ratingFilter", validRatingFilter);
         model.addAttribute("myReview", mine);
         model.addAttribute("alreadyReviewed", mine != null);
         model.addAttribute("canReview", purchased && mine == null);
@@ -121,14 +168,14 @@ public class ProductReviewController {
         }
 
         Product product = productRepository.findById(productId).orElse(null);
-        if (product == null) {
+        if (product == null || Boolean.FALSE.equals(product.getIsActive())) {
             return "redirect:/products";
         }
 
-        if (rating < 1 || rating > 5) {
+        if (rating == null || rating < 1 || rating > 5) {
             return fail(ra, productId, "Điểm đánh giá phải từ 1 đến 5 sao.");
         }
-        if (comment != null && comment.length() > 1000) {
+        if (comment != null && comment.trim().length() > 1000) {
             return fail(ra, productId, "Nhận xét không được vượt quá 1000 ký tự.");
         }
         if (orderDetailRepository.countPurchased(user.getUserID(), productId) == 0) {
@@ -138,12 +185,16 @@ public class ProductReviewController {
             return fail(ra, productId, "Bạn đã đánh giá sản phẩm này rồi.");
         }
 
-        ProductReview review = new ProductReview();
-        review.setUser(user);
-        review.setProduct(product);
-        review.setRating(rating);
-        review.setComment(cleanComment(comment));
-        reviewRepository.save(review);
+        try {
+            ProductReview review = new ProductReview();
+            review.setUser(user);
+            review.setProduct(product);
+            review.setRating(rating);
+            review.setComment(cleanComment(comment));
+            reviewRepository.save(review);
+        } catch (DataIntegrityViolationException ex) {
+            return fail(ra, productId, "Bạn đã đánh giá sản phẩm này rồi.");
+        }
 
         ra.addFlashAttribute("successMessage", "Đánh giá sản phẩm thành công!");
         return back(productId);
@@ -172,10 +223,10 @@ public class ProductReviewController {
         if (!withinWindow(review)) {
             return fail(ra, productId, "Đã quá " + editWindowMinutes + " phút kể từ lúc đăng, không thể sửa đánh giá.");
         }
-        if (rating < 1 || rating > 5) {
+        if (rating == null || rating < 1 || rating > 5) {
             return fail(ra, productId, "Điểm đánh giá phải từ 1 đến 5 sao.");
         }
-        if (comment != null && comment.length() > 1000) {
+        if (comment != null && comment.trim().length() > 1000) {
             return fail(ra, productId, "Nhận xét không được vượt quá 1000 ký tự.");
         }
 
