@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.name} + ' — FlareHub Điện Máy'"></title>
     <link rel="stylesheet" th:href="@{/css/style.css(v='2026')}">
-    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026b')}">
     <style>
         .gallery-thumbs {
             display: flex;
@@ -257,7 +257,10 @@
                                 <span id="selectedVariantLabel" style="color: var(--cps-red); font-weight: 800;"></span>
                             </div>
 
-                            <!-- DANH SÁCH CÁC THẺ BIẾN THỂ TRỰC QUAN -->
+                            <!-- NHÓM CHỌN BIẾN THỂ 2 HÀNG CHUẨN SHOPEE (KÍCH THƯỚC/PHIÊN BẢN x MÀU SẮC) -->
+                            <div id="shopeeVariantGroups" class="fh-shopee-groups" style="display: none;"></div>
+
+                            <!-- DANH SÁCH CÁC THẺ BIẾN THỂ TRỰC QUAN (CÓ ẢNH THU NHỎ CHUẨN SHOPEE) -->
                             <div class="variant-pills" id="variantButtonsContainer">
                                 <button type="button"
                                         th:each="v, iterStat : ${product.variants}"
@@ -274,6 +277,10 @@
                                                  data-image=${v.imageURL},
                                                  data-default=${v.isDefault}"
                                         onclick="selectVariant(this)">
+                                    <img class="fh-variant-mini-thumb"
+                                         th:if="${v.imageURL != null and v.imageURL != ''}"
+                                         th:src="${v.imageURL}"
+                                         th:alt="${v.variantName}">
                                     <span class="color-dot"
                                           th:if="${v.colorHex != null and v.colorHex != ''}"
                                           th:style="'background-color: ' + ${v.colorHex}">
@@ -608,6 +615,128 @@
         }
     }
 
+    // Dựng bộ chọn biến thể 2 hàng chuẩn Shopee (Phân loại/Kích thước x Màu sắc)
+    function initShopeeVariantMatrix() {
+        const container = document.getElementById('shopeeVariantGroups');
+        const rawContainer = document.getElementById('variantButtonsContainer');
+        if (!container || !rawContainer) return;
+
+        const buttons = Array.from(rawContainer.querySelectorAll('.variant-pill-btn'));
+        if (buttons.length < 3) return;
+
+        const variants = buttons.map(btn => ({
+            btn,
+            id: btn.getAttribute('data-id'),
+            size: (btn.getAttribute('data-size') || '').trim(),
+            color: (btn.getAttribute('data-color') || '').trim(),
+            colorHex: (btn.getAttribute('data-color-hex') || '').trim(),
+            image: (btn.getAttribute('data-image') || '').trim(),
+            stock: parseInt(btn.getAttribute('data-stock') || '0', 10)
+        }));
+
+        const uniqueSizes = [...new Set(variants.map(v => v.size).filter(Boolean))];
+        const uniqueColors = [...new Set(variants.map(v => v.color).filter(Boolean))];
+
+        // Chỉ tách 2 hàng chuẩn Shopee khi có từ 2 nhóm kích thước/phiên bản VÀ 2 nhóm màu/tùy chọn trở lên
+        if (uniqueSizes.length < 2 || uniqueColors.length < 2) return;
+
+        let activeBtn = rawContainer.querySelector('.variant-pill-btn.active') || buttons[0];
+        let selSize = (activeBtn.getAttribute('data-size') || '').trim() || uniqueSizes[0];
+        let selColor = (activeBtn.getAttribute('data-color') || '').trim() || uniqueColors[0];
+
+        function findBestMatch(size, color) {
+            return variants.find(v => v.size === size && v.color === color)
+                || variants.find(v => v.size === size)
+                || variants.find(v => v.color === color)
+                || variants[0];
+        }
+
+        function renderMatrix() {
+            container.innerHTML = '';
+
+            // Hàng 1: Phiên bản / Kích thước / Dung tích
+            const row1 = document.createElement('div');
+            row1.className = 'fh-shopee-row';
+            const lbl1 = document.createElement('div');
+            lbl1.className = 'fh-shopee-row-label';
+            lbl1.textContent = 'Phiên bản / Kích thước';
+            const opts1 = document.createElement('div');
+            opts1.className = 'fh-shopee-row-opts';
+
+            uniqueSizes.forEach(sz => {
+                const match = variants.find(v => v.size === sz && v.color === selColor) || variants.find(v => v.size === sz);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'fh-shopee-chip' + (sz === selSize ? ' active' : '') + (!match || match.stock <= 0 ? ' is-oos' : '');
+                chip.textContent = sz;
+                chip.addEventListener('click', function() {
+                    selSize = sz;
+                    const chosen = findBestMatch(selSize, selColor);
+                    selSize = chosen.size;
+                    selColor = chosen.color;
+                    selectVariant(chosen.btn);
+                    renderMatrix();
+                });
+                opts1.appendChild(chip);
+            });
+            row1.appendChild(lbl1);
+            row1.appendChild(opts1);
+
+            // Hàng 2: Màu sắc / Gói tùy chọn (kèm ảnh thu nhỏ + chấm màu chuẩn Shopee)
+            const row2 = document.createElement('div');
+            row2.className = 'fh-shopee-row';
+            const lbl2 = document.createElement('div');
+            lbl2.className = 'fh-shopee-row-label';
+            lbl2.textContent = 'Màu sắc / Gói';
+            const opts2 = document.createElement('div');
+            opts2.className = 'fh-shopee-row-opts';
+
+            uniqueColors.forEach(cl => {
+                const match = variants.find(v => v.size === selSize && v.color === cl) || variants.find(v => v.color === cl);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'fh-shopee-chip fh-shopee-color-chip' + (cl === selColor ? ' active' : '') + (!match || match.stock <= 0 ? ' is-oos' : '');
+                if (match && match.image) {
+                    const thumb = document.createElement('img');
+                    thumb.src = match.image;
+                    thumb.alt = cl;
+                    thumb.className = 'fh-variant-mini-thumb';
+                    chip.appendChild(thumb);
+                }
+                if (match && match.colorHex) {
+                    const dot = document.createElement('span');
+                    dot.className = 'color-dot';
+                    dot.style.backgroundColor = match.colorHex;
+                    dot.style.width = '12px';
+                    dot.style.height = '12px';
+                    chip.appendChild(dot);
+                }
+                const span = document.createElement('span');
+                span.textContent = cl;
+                chip.appendChild(span);
+
+                chip.addEventListener('click', function() {
+                    selColor = cl;
+                    const chosen = findBestMatch(selSize, selColor);
+                    selSize = chosen.size;
+                    selColor = chosen.color;
+                    selectVariant(chosen.btn);
+                    renderMatrix();
+                });
+                opts2.appendChild(chip);
+            });
+            row2.appendChild(lbl2);
+            row2.appendChild(opts2);
+
+            container.appendChild(row1);
+            container.appendChild(row2);
+        }
+
+        container.style.display = 'flex';
+        rawContainer.style.display = 'none';
+        renderMatrix();
+    }
+
     // Tự động kích hoạt biến thể mặc định (isDefault) hoặc đầu tiên khi tải trang
     document.addEventListener('DOMContentLoaded', function() {
         const defaultBtn = document.querySelector('.variant-pill-btn[data-default="true"]')
@@ -615,6 +744,7 @@
         if (defaultBtn) {
             selectVariant(defaultBtn);
         }
+        initShopeeVariantMatrix();
 
         // Hiệu ứng Add to Cart (300-500ms)
         const cartForm = document.getElementById('addToCartForm');

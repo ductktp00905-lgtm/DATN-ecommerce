@@ -30,6 +30,7 @@ class DataInitializerVariantSyncTest {
     @Test
     void syncDefaultVariantImages_upgradesDefaultSvgsToPhotosAndPreservesCustomUploads() throws Exception {
         Product robotProd = new Product();
+        robotProd.setProductID(10);
         robotProd.setImageURL("/uploads/products/robot-dreame-l10s.svg");
 
         ProductImage galleryImg = new ProductImage();
@@ -60,5 +61,7 @@ class DataInitializerVariantSyncTest {
         verify(productImageRepository).save(galleryImg);
         verify(variantRepository).save(blackRobot);
         verify(variantRepository, never()).save(customPhotoVariant);
+        // Product 10 has 4 Shopee variants in total; 1 already existed (RB-DRM-BLK), so 3 missing variants should be added
+        verify(variantRepository, times(4)).save(any(ProductVariant.class));
     }
 }
