@@ -33,7 +33,7 @@ class DataInitializerVariantSyncTest {
     private ProductVariantRepository variantRepository;
 
     @Test
-    void syncDefaultVariantImages_upgradesSvgsSeedsNewCatalogAndPreservesCustomUploads() throws Exception {
+    void syncDefaultVariantImages_upgradesToRealisticElectronicsFinishesSeeds48ProductsAndPreservesCustomUploads() throws Exception {
         Category c1 = new Category(1, "Tivi & Thiết bị nghe nhìn");
         Category c5 = new Category(5, "Robot & Thiết bị thông minh");
         when(categoryRepository.findAll()).thenReturn(List.of(c1, c5));
@@ -51,6 +51,15 @@ class DataInitializerVariantSyncTest {
         blackRobot.setSku("RB-DRM-BLK");
         blackRobot.setImageURL("/uploads/products/robot-dreame-l10s.svg");
 
+        // Old toy-colored variant should be automatically cleaned up to realistic electronics finish
+        ProductVariant oldToyVariant = new ProductVariant();
+        oldToyVariant.setSku("RB-ROB-ROS");
+        oldToyVariant.setVariantName("Trạm Đa Năng - Hồng Rose Gold");
+        oldToyVariant.setAttributeColor("Hồng Rose Gold");
+        oldToyVariant.setColorHex("#db7093");
+        oldToyVariant.setImageURL("/uploads/products/robot-roborock-qrevo-rose.jpg");
+
+        // Custom admin-uploaded image must NEVER be overwritten
         ProductVariant customPhotoVariant = new ProductVariant();
         customPhotoVariant.setSku("FR-LG-BLK");
         customPhotoVariant.setImageURL("/uploads/products/custom-admin-photo.jpg");
@@ -58,7 +67,7 @@ class DataInitializerVariantSyncTest {
         when(productRepository.findAll()).thenReturn(List.of(robotProd));
         when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
         when(productImageRepository.findAll()).thenReturn(List.of(galleryImg));
-        when(variantRepository.findAll()).thenReturn(List.of(blackRobot, customPhotoVariant));
+        when(variantRepository.findAll()).thenReturn(List.of(blackRobot, oldToyVariant, customPhotoVariant));
 
         DataInitializer initializer = new DataInitializer();
         CommandLineRunner runner = initializer.syncDefaultVariantImages(
@@ -68,15 +77,18 @@ class DataInitializerVariantSyncTest {
         assertEquals("/uploads/products/robot-dreame-l10s.jpg", robotProd.getImageURL());
         assertEquals("/uploads/products/robot-dreame-l10s.jpg", galleryImg.getImageURL());
         assertEquals("/uploads/products/robot-dreame-l10s-black.jpg", blackRobot.getImageURL());
+        assertEquals("Kem Sữa", oldToyVariant.getAttributeColor());
+        assertEquals("#d6cfc4", oldToyVariant.getColorHex());
+        assertEquals("/uploads/products/robot-roborock-qrevo-beige.jpg", oldToyVariant.getImageURL());
         assertEquals("/uploads/products/custom-admin-photo.jpg", customPhotoVariant.getImageURL());
 
-        // 6 missing categories created out of 8 target categories
+        // 6 missing categories created out of 8
         verify(categoryRepository, times(6)).save(any(Category.class));
-        // 1 existing product upgraded + 9 new products seeded = 10 saves
-        verify(productRepository, times(10)).save(any(Product.class));
+        // 1 existing product upgraded + 33 new products seeded = 34 saves
+        verify(productRepository, times(34)).save(any(Product.class));
         verify(variantRepository).save(blackRobot);
+        verify(variantRepository).save(oldToyVariant);
         verify(variantRepository, never()).save(customPhotoVariant);
-        // Product 10 has 8 variants (1 existed -> 7 added + 1 updated) + 9 new products have 61 variants -> 69 variant saves total
-        verify(variantRepository, atLeast(68)).save(any(ProductVariant.class));
+        verify(variantRepository, atLeast(165)).save(any(ProductVariant.class));
     }
 }
