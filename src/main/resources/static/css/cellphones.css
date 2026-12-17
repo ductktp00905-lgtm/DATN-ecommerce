@@ -1389,3 +1389,320 @@ body {
     transform: translateY(-2px);
 }
 
+/* ==========================================================================
+   FLAREHUB 2026 FLAGSHIP UI POLISH (SITE-WIDE ENHANCEMENTS)
+   ========================================================================== */
+
+body {
+    background-color: #F3F5F8;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.cps-topbar {
+    background: linear-gradient(90deg, #8F0010 0%, #A90013 50%, #8F0010 100%);
+    letter-spacing: 0.01em;
+}
+
+.cps-header {
+    background: linear-gradient(135deg, #D70018 0%, #C20016 55%, #A90013 100%);
+    box-shadow: 0 4px 18px rgba(185, 0, 20, 0.28);
+}
+
+.cps-search-input {
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.cps-search-input:focus {
+    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+/* Elevated Product Cards across Homepage, Catalog, Related & Wishlist */
+.cps-product-card,
+.product-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E9F0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 220ms ease,
+                border-color 220ms ease !important;
+}
+
+.cps-product-card:hover,
+.product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(215, 0, 24, 0.32) !important;
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(215, 0, 24, 0.08) !important;
+}
+
+.cps-card-img-wrap {
+    background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1F5F9 100%);
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.cps-card-img-wrap img {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cps-product-card:hover .cps-card-img-wrap img {
+    transform: scale(1.04);
+}
+
+/* Color Swatches Preview on Product Cards */
+.fh-card-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.fh-card-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 42, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    display: inline-block;
+}
+
+/* Hero Slider Studio Framing */
+.cps-slider-box {
+    border-radius: 14px !important;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+}
+
+.cps-slider-screen {
+    background: radial-gradient(circle at 50% 38%, #1E293B 0%, #090D16 100%);
+}
+
+.cps-slider-overlay {
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.04) 0%, rgba(2, 6, 23, 0.65) 55%, rgba(2, 6, 23, 0.92) 100%) !important;
+}
+
+/* Sidebar Menu & Side Promos Polish */
+.cps-sidebar-menu {
+    border-radius: 14px !important;
+    border: 1px solid #E5E9F0 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.cps-side-promo {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.cps-side-promo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+}
+
+/* PDP Studio Gallery Stage & Variant Showcase */
+.cps-pdp-container {
+    background: #FFFFFF;
+    border: 1px solid #E5E9F0;
+    border-radius: 16px !important;
+    padding: 26px !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+
+.fh-pdp-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1F5F9 100%);
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 18px;
+    height: 410px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.fh-pdp-stage:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+}
+
+.fh-pdp-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fh-pdp-stage img.is-switching {
+    opacity: 0.15;
+    transform: scale(0.96);
+}
+
+.fh-variant-stage-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0F172A;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    pointer-events: none;
+}
+
+.fh-zoom-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.82;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+}
+
+.fh-pdp-stage:hover .fh-zoom-hint {
+    opacity: 1;
+}
+
+/* Lightbox Zoom Modal */
+.fh-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.fh-lightbox.open {
+    display: flex;
+}
+
+.fh-lightbox-inner {
+    position: relative;
+    max-width: 880px;
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+.fh-lightbox-inner img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.fh-lightbox-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+/* Upgraded PDP Price Box & Variant Pills */
+.cps-pdp-price-box {
+    background: linear-gradient(135deg, #FFF5F5 0%, #FFFBEB 100%) !important;
+    border: 1px solid #FECDD3 !important;
+    border-radius: 12px !important;
+    padding: 16px 18px !important;
+}
+
+.fh-installment-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.variant-pill-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.variant-pill-btn.active::after {
+    content: '✓';
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--cps-red);
+    color: #FFFFFF;
+    font-size: 9px;
+    font-weight: 900;
+    width: 17px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    border-bottom-left-radius: 6px;
+}
+
+.variant-pill-btn.is-oos {
+    opacity: 0.58;
+    border-style: dashed;
+}
+
+/* Footer Polish */
+.cps-footer-props {
+    background: #FFFFFF;
+    border-top: 1px solid #E5E9F0;
+    border-bottom: 1px solid #E5E9F0;
+}
+
+.cps-prop-card {
+    border-radius: 12px;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.cps-prop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+

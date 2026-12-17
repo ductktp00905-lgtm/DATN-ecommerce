@@ -136,29 +136,39 @@
                     
                     <!-- CỘT TRÁI: GALLERY NHIỀU ẢNH + BẢO HÀNH CHÍNH HÃNG -->
                     <div>
-                        <!-- Khung ảnh chính lớn -->
-                        <div class="cps-pdp-gallery-main" style="background: white; border: 1px solid var(--cps-border); border-radius: var(--cps-radius); padding: 16px; text-align: center; height: 380px; display: flex; align-items: center; justify-content: center;">
+                        <!-- Khung ảnh chính lớn (Studio Stage + Lightbox Zoom) -->
+                        <div class="cps-pdp-gallery-main fh-pdp-stage" onclick="openImageLightbox()">
+                            <div id="variantStageBadge" class="fh-variant-stage-badge" style="display: none;">
+                                <span id="variantStageDot" class="color-dot" style="width: 11px; height: 11px;"></span>
+                                <span id="variantStageText">Phiên bản</span>
+                            </div>
                             <img id="mainProductImg"
                                  th:if="${product.imageURL != null and product.imageURL != ''}"
                                  th:src="${product.imageURL}"
-                                 th:alt="${product.name}"
-                                 style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                 th:alt="${product.name}">
                             <div th:unless="${product.imageURL != null and product.imageURL != ''}"
                                  style="height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; gap: 8px;">
                                 <span style="font-size: 3.5rem;"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>
                                 <span>Chưa có hình ảnh sản phẩm</span>
                             </div>
+                            <span class="fh-zoom-hint">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                <span>Bấm phóng to</span>
+                            </span>
                         </div>
 
-                        <!-- Danh sách thumbnail nhiều góc chụp (Gallery) -->
-                        <div class="gallery-thumbs" th:if="${product.images != null and !product.images.isEmpty()}">
-                            <!-- Ảnh chính -->
-                            <div class="gallery-thumb-item active"
+                        <!-- Danh sách thumbnail nhiều góc chụp + tự động đồng bộ theo biến thể -->
+                        <div class="gallery-thumbs" id="galleryThumbsWrap"
+                             th:if="${(product.images != null and !product.images.isEmpty()) or (product.variants != null and !product.variants.isEmpty())}">
+                            <!-- Ảnh biến thể đang chọn (tự động cập nhật khi đổi biến thể) -->
+                            <div id="variantPreviewThumb"
+                                 class="gallery-thumb-item active"
                                  th:attr="data-src=${product.imageURL}"
-                                 onclick="switchGalleryImage(this)">
-                                <img th:src="${product.imageURL}" alt="Ảnh chính">
+                                 onclick="switchGalleryImage(this)"
+                                 title="Ảnh phiên bản đang chọn">
+                                <img id="variantPreviewThumbImg" th:src="${product.imageURL}" alt="Ảnh phiên bản">
                             </div>
-                            <!-- Các ảnh góc chụp khác -->
+                            <!-- Các ảnh góc chụp phụ khác của sản phẩm -->
                             <div th:each="img : ${product.images}"
                                  th:if="${img.imageURL != product.imageURL}"
                                  class="gallery-thumb-item"
@@ -219,9 +229,14 @@
                                 <div class="cps-pdp-price">
                                     <span id="displayPrice" th:text="${#numbers.formatDecimal(product.minPrice, 0, 'POINT', 0, 'COMMA')}">8,490,000</span> ₫
                                 </div>
-                                <span style="font-size: 12px; color: #6B7280; font-weight: 500;">
-                                    Đã bao gồm thuế VAT &amp; Miễn phí vận chuyển
-                                </span>
+                                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
+                                    <span style="font-size: 12px; color: #6B7280; font-weight: 500;">
+                                        Đã bao gồm thuế VAT &amp; Miễn phí vận chuyển
+                                    </span>
+                                    <span class="fh-installment-pill" id="installmentEstimate">
+                                        Trả góp 0% chỉ từ <strong id="monthlyInstallment" th:text="${#numbers.formatDecimal(product.minPrice / 12, 0, 'POINT', 0, 'COMMA')}">707.500</strong> ₫/tháng
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
@@ -247,14 +262,17 @@
                                 <button type="button"
                                         th:each="v, iterStat : ${product.variants}"
                                         class="variant-pill-btn"
-                                        th:classappend="${iterStat.index == 0} ? ' active' : ''"
+                                        th:classappend="${(v.isDefault != null and v.isDefault) ? ' active' : (iterStat.index == 0 ? ' default-fallback' : '')} + ${(v.stock == null or v.stock <= 0) ? ' is-oos' : ''}"
                                         th:attr="data-id=${v.variantID},
+                                                 data-sku=${v.sku},
                                                  data-name=${v.variantName},
                                                  data-size=${v.attributeSize},
                                                  data-color=${v.attributeColor},
+                                                 data-color-hex=${v.colorHex},
                                                  data-price=${v.price},
                                                  data-stock=${v.stock},
-                                                 data-image=${v.imageURL}"
+                                                 data-image=${v.imageURL},
+                                                 data-default=${v.isDefault}"
                                         onclick="selectVariant(this)">
                                     <span class="color-dot"
                                           th:if="${v.colorHex != null and v.colorHex != ''}"
@@ -440,6 +458,15 @@
         </div>
     </main>
 
+    <!-- LIGHTBOX PHÓNG TO ẢNH SẢN PHẨM -->
+    <div id="fhImageLightbox" class="fh-lightbox" onclick="if (event.target === this) closeImageLightbox()">
+        <div class="fh-lightbox-inner">
+            <button type="button" class="fh-lightbox-close" onclick="closeImageLightbox()" aria-label="Đóng">&times;</button>
+            <img id="fhLightboxImg" src="" alt="Phóng to sản phẩm">
+            <div id="fhLightboxCaption" style="margin-top: 10px; font-size: 13px; font-weight: 700; color: #334155;"></div>
+        </div>
+    </div>
+
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
 
@@ -448,10 +475,43 @@
         return Number(amount).toLocaleString('vi-VN');
     }
 
+    function setMainImageSmooth(src) {
+        const mainImg = document.getElementById('mainProductImg');
+        if (!mainImg || !src || src.trim() === '') return;
+        const currentAttr = mainImg.getAttribute('src') || '';
+        if (currentAttr === src) return;
+        mainImg.classList.add('is-switching');
+        setTimeout(function() {
+            mainImg.src = src;
+            mainImg.classList.remove('is-switching');
+        }, 120);
+    }
+
+    function openImageLightbox() {
+        const mainImg = document.getElementById('mainProductImg');
+        const modal = document.getElementById('fhImageLightbox');
+        const lbImg = document.getElementById('fhLightboxImg');
+        const lbCap = document.getElementById('fhLightboxCaption');
+        if (!mainImg || !modal || !lbImg) return;
+        lbImg.src = mainImg.src;
+        const badgeText = document.getElementById('variantStageText');
+        lbCap.textContent = (mainImg.alt || '') + (badgeText && badgeText.textContent ? ' — ' + badgeText.textContent : '');
+        modal.classList.add('open');
+    }
+
+    function closeImageLightbox() {
+        const modal = document.getElementById('fhImageLightbox');
+        if (modal) modal.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeImageLightbox();
+    });
+
     function switchGalleryImage(thumbElement) {
         const src = thumbElement.getAttribute('data-src');
         if (src) {
-            document.getElementById('mainProductImg').src = src;
+            setMainImageSmooth(src);
             document.querySelectorAll('.gallery-thumb-item').forEach(el => el.classList.remove('active'));
             thumbElement.classList.add('active');
         }
@@ -462,7 +522,9 @@
         button.classList.add('active');
 
         const variantId = button.getAttribute('data-id');
-        const variantName = button.getAttribute('data-name');
+        const variantSku = button.getAttribute('data-sku') || '';
+        const variantName = button.getAttribute('data-name') || '';
+        const colorHex = button.getAttribute('data-color-hex') || '';
         const price = parseFloat(button.getAttribute('data-price'));
         const stock = parseInt(button.getAttribute('data-stock'), 10);
         const image = button.getAttribute('data-image');
@@ -475,10 +537,31 @@
         const labelEl = document.getElementById('selectedVariantLabel');
         if (labelEl) labelEl.textContent = '(' + variantName + ')';
 
-        // Cập nhật giá
+        // Cập nhật huy hiệu biến thể trên khung ảnh sản phẩm
+        const stageBadge = document.getElementById('variantStageBadge');
+        const stageDot = document.getElementById('variantStageDot');
+        const stageText = document.getElementById('variantStageText');
+        if (stageBadge && stageText) {
+            stageBadge.style.display = 'inline-flex';
+            stageText.textContent = variantName + (variantSku ? ' · ' + variantSku : '');
+            if (stageDot) {
+                if (colorHex) {
+                    stageDot.style.display = 'inline-block';
+                    stageDot.style.backgroundColor = colorHex;
+                } else {
+                    stageDot.style.display = 'none';
+                }
+            }
+        }
+
+        // Cập nhật giá & ước tính trả góp 0% (12 tháng)
         const priceEl = document.getElementById('displayPrice');
         if (priceEl && !isNaN(price)) {
             priceEl.textContent = formatMoney(price);
+        }
+        const monthlyEl = document.getElementById('monthlyInstallment');
+        if (monthlyEl && !isNaN(price)) {
+            monthlyEl.textContent = formatMoney(Math.round(price / 12));
         }
 
         // Cập nhật tình trạng tồn kho
@@ -497,7 +580,7 @@
         } else if (stock > 0) {
             badge.style.background = '#FEF3C7';
             badge.style.color = '#B45309';
-            badge.textContent = '<svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Sắp hết hàng (Chỉ còn ' + stock + ' sản phẩm)';
+            badge.textContent = '⚠ Sắp hết hàng (Chỉ còn ' + stock + ' sản phẩm)';
             if (buyWrap) buyWrap.style.display = 'block';
             if (outWrap) outWrap.style.display = 'none';
             if (qtyInput) qtyInput.max = stock;
@@ -509,18 +592,28 @@
             if (outWrap) outWrap.style.display = 'block';
         }
 
-        // Nếu biến thể có ảnh riêng, chuyển ảnh chính sang ảnh đó
+        // Chuyển ảnh chính & đồng bộ thumbnail đúng biến thể đang chọn
         if (image && image.trim() !== '') {
-            const mainImg = document.getElementById('mainProductImg');
-            if (mainImg) mainImg.src = image;
+            const cleanImg = image.trim();
+            setMainImageSmooth(cleanImg);
+
+            const previewThumb = document.getElementById('variantPreviewThumb');
+            const previewThumbImg = document.getElementById('variantPreviewThumbImg');
+            if (previewThumb && previewThumbImg) {
+                previewThumb.setAttribute('data-src', cleanImg);
+                previewThumbImg.src = cleanImg;
+                document.querySelectorAll('.gallery-thumb-item').forEach(el => el.classList.remove('active'));
+                previewThumb.classList.add('active');
+            }
         }
     }
 
-    // Tự động kích hoạt biến thể đầu tiên khi tải trang
+    // Tự động kích hoạt biến thể mặc định (isDefault) hoặc đầu tiên khi tải trang
     document.addEventListener('DOMContentLoaded', function() {
-        const firstVariantBtn = document.querySelector('.variant-pill-btn');
-        if (firstVariantBtn) {
-            selectVariant(firstVariantBtn);
+        const defaultBtn = document.querySelector('.variant-pill-btn[data-default="true"]')
+                || document.querySelector('.variant-pill-btn');
+        if (defaultBtn) {
+            selectVariant(defaultBtn);
         }
 
         // Hiệu ứng Add to Cart (300-500ms)

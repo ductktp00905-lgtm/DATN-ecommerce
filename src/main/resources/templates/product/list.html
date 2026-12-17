@@ -62,7 +62,7 @@
                         <img id="cpsSliderImg"
                              th:src="@{/uploads/products/tv-samsung-crystal.svg}"
                              alt="Thiết bị điện máy thông minh"
-                             style="width: 100%; height: 100%; object-fit: cover;">
+                             style="width: 100%; height: 100%; object-fit: contain; padding: 8px 0 42px 0;">
                         <div class="cps-slider-overlay">
                             <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                                 <span id="cpsSliderBadge" style="background: #D70018; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 900; text-transform: uppercase;">
@@ -331,10 +331,17 @@
                     <!-- Tên sản phẩm -->
                     <h3 class="cps-card-title" th:text="${product.name}">Tên sản phẩm</h3>
 
-                    <!-- Huy hiệu số lượng biến thể nếu có -->
-                    <div th:if="${product.variants != null and !product.variants.isEmpty()}" style="margin-bottom: 6px;">
-                        <span style="background: #e0f2fe; color: #0284c7; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px;"
+                    <!-- Huy hiệu số lượng biến thể + chấm màu trực quan -->
+                    <div th:if="${product.variants != null and !product.variants.isEmpty()}" style="margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
+                        <span style="background: #EFF6FF; color: #1D4ED8; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;"
                               th:text="${#lists.size(product.variants)} + ' phiên bản'">
+                        </span>
+                        <span class="fh-card-swatches">
+                            <span class="fh-card-dot"
+                                  th:each="v, vStat : ${product.variants}"
+                                  th:if="${vStat.index < 4 and v.colorHex != null and v.colorHex != ''}"
+                                  th:style="'background-color: ' + ${v.colorHex}"
+                                  th:title="${v.variantName}"></span>
                         </span>
                     </div>
 
