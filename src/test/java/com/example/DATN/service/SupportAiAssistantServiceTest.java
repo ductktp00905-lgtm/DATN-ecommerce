@@ -194,7 +194,7 @@ class SupportAiAssistantServiceTest {
         var general = service.generateReply(ticket, null, "Mình đang gặp khó khăn cần giúp đỡ");
         assertNotNull(general.replyText());
         assertFalse(general.replyText().isBlank());
-        assertTrue(general.replyText().contains("1800.2097"));
+        assertTrue(general.replyText().contains("Nguyễn Minh Quân"));
     }
 
     @Test
@@ -205,13 +205,42 @@ class SupportAiAssistantServiceTest {
         SupportAiAssistantService failingGeminiService = spy(service);
         ReflectionTestUtils.setField(failingGeminiService, "geminiApiKey", "dummy-key");
         try {
-            doThrow(new RuntimeException("Simulated network timeout")).when(failingGeminiService).callGeminiApi(anyString());
+            doThrow(new RuntimeException("Simulated network timeout"))
+                    .when(failingGeminiService).callGeminiChat(anyString(), anyList(), anyString());
         } catch (Exception ignored) {
         }
 
         var fallback = failingGeminiService.generateReply(ticket, null, "Địa chỉ cửa hàng ở đâu?");
         assertFalse(fallback.usedGemini());
         assertTrue(fallback.replyText().contains("134 Nguyễn Thái Học"));
+    }
+
+    @Test
+    void generateReply_handlesNaturalBrowsingWaitingFollowUpAndAuthenticityFlexibly() {
+        var waiting = service.generateReply(ticket, null, "đợi mình xem sản phẩm xong rồi sẽ nhờ bạn tư vấn tiếp nhé");
+        assertTrue(waiting.replyText().contains("thoải mái xem"));
+        assertFalse(waiting.replyText().contains("chưa rõ chủ đề"));
+        assertTrue(waiting.recommendedProducts().isEmpty());
+
+        var trust = service.generateReply(ticket, null, "hàng bên shop có chính hãng không?");
+        assertTrue(trust.replyText().contains("chính hãng"));
+        assertTrue(trust.recommendedProducts().isEmpty());
+
+        var ack = service.generateReply(ticket, null, "ok bạn");
+        assertTrue(ack.replyText().contains("Dạ vâng"));
+        assertTrue(ack.recommendedProducts().isEmpty());
+
+        // Follow-up context referencing the last product card sent in this ticket
+        com.example.DATN.entity.SupportMessage prevCard = new com.example.DATN.entity.SupportMessage();
+        prevCard.setSenderType("BOT");
+        prevCard.setProductId(1);
+        prevCard.setContent("Gợi ý sản phẩm: Smart Tivi Samsung Crystal UHD 4K");
+        when(messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(10)).thenReturn(List.of(prevCard));
+
+        var followUp = service.generateReply(ticket, null, "mẫu đó có những màu nào?");
+        assertTrue(followUp.replyText().contains("Smart Tivi Samsung Crystal UHD 4K"));
+        assertTrue(followUp.replyText().contains("55 inch"));
+        assertTrue(followUp.recommendedProducts().isEmpty());
     }
 
     @Test

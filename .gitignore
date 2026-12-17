@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local AI API Key (never commit secrets) ###
+.flarehub-ai.local.properties

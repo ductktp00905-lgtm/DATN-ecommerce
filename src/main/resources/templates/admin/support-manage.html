@@ -115,6 +115,37 @@
             <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
+            <!-- CẤU HÌNH GEMINI AI (CHỈ ADMIN) ĐỂ TRỢ LÝ TRẢ LỜI TỰ NHIÊN MỌI CÂU HỎI TỰ DO -->
+            <details th:if="${isAdmin}" class="panel" style="margin-bottom: 16px; padding: 12px 16px;">
+                <summary style="cursor: pointer; font-weight: 800; font-size: 13.5px; color: #1E1B4B; display: flex; align-items: center; justify-content: space-between; list-style: none;">
+                    <span>
+                        ⚙ Cấu hình Trợ lý AI tạo sinh (Gemini API) —
+                        <span th:if="${geminiConfigured}" style="color: #16A34A;" th:text="'Đang bật (' + ${maskedGeminiKey} + ' · ' + ${geminiModel} + ')'">Đang bật</span>
+                        <span th:unless="${geminiConfigured}" style="color: #D97706;">Chưa gắn API Key (đang chạy Smart Local DB)</span>
+                    </span>
+                    <span style="font-size: 12px; color: #4F46E5; font-weight: 700;">Mở rộng / Thu gọn ▾</span>
+                </summary>
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E5E7EB;">
+                    <div style="font-size: 12.5px; color: #475569; margin-bottom: 10px; line-height: 1.55;">
+                        Gắn <strong>Google Gemini API Key miễn phí</strong> (lấy trong 10 giây tại
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: #4F46E5; font-weight: 700;">aistudio.google.com/apikey</a>)
+                        để AI hiểu và đối thoại linh hoạt <strong>mọi câu hỏi tự do</strong> của khách hàng dựa trên dữ liệu thật 48 sản phẩm, 288 biến thể, đơn hàng và voucher của FlareHub.
+                        Key chỉ lưu cục bộ trên máy (<code>.flarehub-ai.local.properties</code>), không bị đẩy lên GitHub.
+                    </div>
+                    <form th:action="@{/admin/support/ai-config}" method="post" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0;">
+                        <input type="password" name="apiKey" autocomplete="off"
+                               th:placeholder="${geminiConfigured} ? 'Đã có key (' + ${maskedGeminiKey} + ') — nhập key mới nếu muốn đổi' : 'Dán Gemini API Key (AIzaSy...) vào đây'"
+                               style="flex: 2; min-width: 240px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px;">
+                        <select name="model" style="padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px;">
+                            <option value="gemini-2.5-flash" th:selected="${geminiModel == 'gemini-2.5-flash'}">gemini-2.5-flash (Khuyên dùng)</option>
+                            <option value="gemini-2.0-flash" th:selected="${geminiModel == 'gemini-2.0-flash'}">gemini-2.0-flash</option>
+                        </select>
+                        <button type="submit" name="action" value="save" class="btn" style="padding: 8px 14px; font-size: 12.5px;">Lưu &amp; Kích hoạt Gemini AI</button>
+                        <button th:if="${geminiConfigured}" type="submit" name="action" value="clear" class="btn btn-plain" style="padding: 8px 12px; font-size: 12.5px;">Gỡ key</button>
+                    </form>
+                </div>
+            </details>
+
             <div class="sup-grid">
                 <!-- DANH SÁCH HỘI THOẠI -->
                 <section class="panel" style="padding: 0; overflow: hidden;">
