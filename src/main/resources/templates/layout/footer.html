@@ -198,13 +198,34 @@
             animation: fhModalPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .fh-chat-head {
-            background: linear-gradient(135deg, #D70018 0%, #B30013 100%);
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #991B1B 100%);
             color: #FFFFFF;
             padding: 12px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+        }
+        .fh-ai-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            background: rgba(99, 102, 241, 0.24);
+            border: 1px solid rgba(165, 180, 252, 0.55);
+            color: #E0E7FF;
+            vertical-align: middle;
+        }
+        .fh-ai-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ADE80;
+            box-shadow: 0 0 6px #4ADE80;
         }
         .fh-chat-messages {
             flex: 1;
@@ -216,12 +237,13 @@
             gap: 10px;
         }
         .fh-msg {
-            max-width: 82%;
+            max-width: 84%;
             padding: 9px 12px;
             border-radius: 12px;
             font-size: 13px;
-            line-height: 1.45;
+            line-height: 1.48;
             word-break: break-word;
+            white-space: pre-line;
         }
         .fh-msg-customer {
             align-self: flex-end;
@@ -235,6 +257,34 @@
             color: #111827;
             border: 1px solid #E5E7EB;
             border-bottom-left-radius: 4px;
+        }
+        .fh-msg-bot {
+            align-self: flex-start;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+            color: #0F172A;
+            border: 1px solid #C7D2FE;
+            border-left: 3px solid #4F46E5;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.07);
+        }
+        .fh-msg-bot-tag {
+            display: inline-block;
+            background: #EEF2FF;
+            color: #4338CA;
+            border: 1px solid #C7D2FE;
+            border-radius: 999px;
+            padding: 1px 6px;
+            font-size: 9.5px;
+            font-weight: 800;
+            margin-right: 5px;
+        }
+        .fh-msg-typing {
+            align-self: flex-start;
+            background: #EEF2FF;
+            color: #4338CA;
+            border: 1px dashed #A5B4FC;
+            font-size: 12px;
+            font-style: italic;
         }
         .fh-msg-system {
             align-self: center;
@@ -421,10 +471,13 @@
     <div class="fh-chat-box" id="fhChatBox" role="dialog" aria-label="Hỗ trợ khách hàng FlareHub">
         <div class="fh-chat-head">
             <div>
-                <div style="font-weight: 800; font-size: 14px;">Hỗ trợ khách hàng FlareHub</div>
-                <div id="fhChatStaffLabel" style="font-size: 11px; opacity: 0.92;">Đang kết nối nhân viên...</div>
+                <div style="font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span>Hỗ trợ FlareHub</span>
+                    <span class="fh-ai-pill" id="fhChatAiBadge"><span class="fh-ai-dot"></span>AI 24/7</span>
+                </div>
+                <div id="fhChatStaffLabel" style="font-size: 11px; opacity: 0.88; margin-top: 2px;">Đang kết nối trợ lý AI &amp; nhân viên...</div>
             </div>
-            <button type="button" id="fhChatCloseBtn" style="background: rgba(255,255,255,0.2); color: #fff; border: 0; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: 700;">&times;</button>
+            <button type="button" id="fhChatCloseBtn" style="background: rgba(255,255,255,0.16); color: #fff; border: 0; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: 700;">&times;</button>
         </div>
         <div class="fh-chat-messages" id="fhChatMessages"></div>
         <div class="fh-chat-cart-drawer" id="fhChatCartDrawer"></div>
@@ -433,13 +486,22 @@
                 <svg class="fh-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 <span>Gợi ý SP</span>
             </button>
+            <button type="button" class="fh-chat-chip" data-quick-ask="Kiểm tra đơn hàng của tôi">
+                <span>Tra cứu đơn</span>
+            </button>
+            <button type="button" class="fh-chat-chip" data-quick-ask="Hiện có mã giảm giá nào không?">
+                <span>Mã giảm giá</span>
+            </button>
+            <button type="button" class="fh-chat-chip" data-quick-ask="Chính sách bảo hành và đổi trả">
+                <span>Bảo hành</span>
+            </button>
             <button type="button" class="fh-chat-chip" id="fhChatCheckCartBtn">
                 <svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                <span>Xem giỏ hàng</span>
+                <span>Giỏ hàng</span>
             </button>
             <a th:href="@{/orders/checkout(from='chat')}" class="fh-chat-chip fh-chat-chip-primary">
                 <svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                <span>Tiến hành thanh toán</span>
+                <span>Thanh toán</span>
             </a>
         </div>
         <form class="fh-chat-input-bar" id="fhChatForm" data-ajax-form="true">
@@ -582,6 +644,7 @@
                         var opt = document.createElement('option');
                         opt.value = v.variantId;
                         opt.dataset.price = v.price;
+                        if (v.imageURL) opt.dataset.image = v.imageURL;
                         opt.textContent = v.variantName + ' — ' + formatVnd(v.price) + ' (còn ' + v.stock + ')';
                         if (v.isDefault) opt.selected = true;
                         variantSelect.appendChild(opt);
@@ -591,10 +654,16 @@
                         if (sel && sel.dataset.price) {
                             priceEl.textContent = formatVnd(sel.dataset.price);
                         }
+                        if (sel && sel.dataset.image) {
+                            img.src = sel.dataset.image;
+                        }
                     });
                     var firstSel = variantSelect.options[variantSelect.selectedIndex];
                     if (firstSel && firstSel.dataset.price) {
                         priceEl.textContent = formatVnd(firstSel.dataset.price);
+                    }
+                    if (firstSel && firstSel.dataset.image) {
+                        img.src = firstSel.dataset.image;
                     }
                     controls.appendChild(variantSelect);
                 }
@@ -662,7 +731,8 @@
             function renderChat(data) {
                 if (!data) return;
                 if (staffLabel) {
-                    staffLabel.textContent = 'Nhân viên phụ trách: ' + (data.staffName || 'Đang trực tuyến');
+                    staffLabel.textContent = 'Phụ trách: ' + (data.staffName || 'Nhân viên trực tuyến')
+                        + (data.aiEnabled ? ' · Trợ lý AI trực 24/7' : '');
                 }
                 if (!msgBox) return;
                 var msgs = data.messages || [];
@@ -680,13 +750,21 @@
                         div.className = 'fh-msg fh-msg-customer';
                     } else if (m.senderType === 'SYSTEM') {
                         div.className = 'fh-msg fh-msg-system';
+                    } else if (m.senderType === 'BOT') {
+                        div.className = 'fh-msg fh-msg-bot';
                     } else {
                         div.className = 'fh-msg fh-msg-staff';
                     }
                     if (m.senderType !== 'SYSTEM') {
                         var meta = document.createElement('div');
                         meta.className = 'fh-msg-meta';
-                        meta.textContent = (m.senderName || '') + (m.time ? ' · ' + m.time : '');
+                        if (m.senderType === 'BOT') {
+                            var aiTag = document.createElement('span');
+                            aiTag.className = 'fh-msg-bot-tag';
+                            aiTag.textContent = 'AI';
+                            meta.appendChild(aiTag);
+                        }
+                        meta.appendChild(document.createTextNode((m.senderName || '') + (m.time ? ' · ' + m.time : '')));
                         div.appendChild(meta);
                     }
                     var body = document.createElement('div');
@@ -711,6 +789,14 @@
 
             function sendText(text) {
                 if (!text) return;
+                var typingEl = null;
+                if (msgBox) {
+                    typingEl = document.createElement('div');
+                    typingEl.className = 'fh-msg fh-msg-typing';
+                    typingEl.textContent = 'Trợ lý AI FlareHub đang kiểm tra thông tin...';
+                    msgBox.appendChild(typingEl);
+                    msgBox.scrollTop = msgBox.scrollHeight;
+                }
                 var params = new URLSearchParams();
                 params.append('content', text);
                 var token = getCsrfToken();
@@ -723,11 +809,15 @@
                 })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (data) {
+                    if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
                     if (data) {
                         lastMsgSig = '';
                         renderChat(data);
                         msgBox.scrollTop = msgBox.scrollHeight;
                     }
+                })
+                .catch(function () {
+                    if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
                 });
             }
 
@@ -758,6 +848,12 @@
                     sendText('Gợi ý sản phẩm nổi bật');
                 });
             }
+            chatBox.querySelectorAll('[data-quick-ask]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var q = btn.getAttribute('data-quick-ask');
+                    if (q) sendText(q);
+                });
+            });
             if (checkCartBtn) {
                 checkCartBtn.addEventListener('click', function () {
                     loadCartDrawer(false);

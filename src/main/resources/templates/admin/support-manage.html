@@ -45,7 +45,8 @@
             padding: 10px 14px;
             border-radius: 12px;
             font-size: 13.5px;
-            line-height: 1.45;
+            line-height: 1.48;
+            white-space: pre-line;
         }
         .sup-bubble-customer {
             align-self: flex-start;
@@ -57,6 +58,25 @@
             align-self: flex-end;
             background: #D70018;
             color: #ffffff;
+        }
+        .sup-bubble-bot {
+            align-self: flex-end;
+            background: #EEF2FF;
+            color: #1E1B4B;
+            border: 1px solid #C7D2FE;
+            border-right: 3px solid #4F46E5;
+        }
+        .sup-ai-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #EEF2FF;
+            color: #3730A3;
+            border: 1px solid #C7D2FE;
         }
         .sup-bubble-system {
             align-self: center;
@@ -78,11 +98,17 @@
             <div class="toolbar">
                 <div>
                     <h1>Chăm sóc &amp; Hỗ trợ khách hàng</h1>
-                    <div class="sub">Hội thoại được tự động phân công cho nhân viên; quản trị viên có thể theo dõi và can thiệp điều phối</div>
+                    <div class="sub">Trợ lý AI tự động hỗ trợ khách 24/7 khi nhân viên bận; nhân viên &amp; quản trị viên có thể xem lịch sử AI trả lời và can thiệp tiếp quản bất cứ lúc nào</div>
                 </div>
-                <div th:if="${isAdmin}" style="display: flex; gap: 8px;">
-                    <a th:href="@{/admin/support(filter='ALL')}" class="btn" th:classappend="${filter == 'ALL'} ? '' : 'btn-plain'">Tất cả hội thoại</a>
-                    <a th:href="@{/admin/support(filter='MINE')}" class="btn" th:classappend="${filter == 'MINE'} ? '' : 'btn-plain'">Việc của tôi</a>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <span class="sup-ai-chip" th:if="${aiEnabled}">
+                        <span style="width:7px;height:7px;border-radius:50%;background:#16A34A;display:inline-block;"></span>
+                        <span th:text="${aiMode == 'HYBRID_GEMINI'} ? 'AI 24/7: Gemini + DB thật' : 'AI 24/7: Smart Local DB'">AI 24/7</span>
+                    </span>
+                    <div th:if="${isAdmin}" style="display: flex; gap: 8px;">
+                        <a th:href="@{/admin/support(filter='ALL')}" class="btn" th:classappend="${filter == 'ALL'} ? '' : 'btn-plain'">Tất cả hội thoại</a>
+                        <a th:href="@{/admin/support(filter='MINE')}" class="btn" th:classappend="${filter == 'MINE'} ? '' : 'btn-plain'">Việc của tôi</a>
+                    </div>
                 </div>
             </div>
 
@@ -156,9 +182,11 @@
                     <div class="sup-thread" id="adminSupThread">
                         <div th:each="m : ${messages}"
                              class="sup-bubble"
-                             th:classappend="${m.senderType == 'CUSTOMER'} ? 'sup-bubble-customer' : (${m.senderType == 'SYSTEM'} ? 'sup-bubble-system' : 'sup-bubble-staff')">
-                            <div style="font-size: 11px; font-weight: 700; opacity: 0.75; margin-bottom: 3px;"
-                                 th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</div>
+                             th:classappend="${m.senderType == 'CUSTOMER'} ? 'sup-bubble-customer' : (${m.senderType == 'SYSTEM'} ? 'sup-bubble-system' : (${m.senderType == 'BOT'} ? 'sup-bubble-bot' : 'sup-bubble-staff'))">
+                            <div style="font-size: 11px; font-weight: 700; opacity: 0.8; margin-bottom: 3px;">
+                                <span th:if="${m.senderType == 'BOT'}" style="background:#4F46E5;color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-right:4px;">AI tự động</span>
+                                <span th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</span>
+                            </div>
                             <div th:text="${m.content}">Nội dung</div>
                             <div th:if="${m.productId != null and productMap[m.productId] != null}"
                                  th:with="prod=${productMap[m.productId]}"
