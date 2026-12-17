@@ -14,6 +14,7 @@ import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.service.SupportAiAssistantService;
 import com.example.DATN.service.SupportChatService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class SupportChatController {
 
     @Autowired
     private SupportChatService supportChatService;
+
+    @Autowired
+    private SupportAiAssistantService aiAssistantService;
 
     @Autowired
     private SupportMessageRepository messageRepository;
@@ -94,6 +98,7 @@ public class SupportChatController {
                     vm.put("stock", v.getStock());
                     vm.put("color", v.getAttributeColor());
                     vm.put("size", v.getAttributeSize());
+                    vm.put("imageURL", v.getImageURL());
                     vm.put("isDefault", Boolean.TRUE.equals(v.getIsDefault()));
                     return vm;
                 }).toList();
@@ -140,6 +145,8 @@ public class SupportChatController {
                 ? supportChatService.displayName(ticket.getAssignedStaff())
                 : "Nhân viên trực tuyến");
         res.put("staffRole", ticket.getAssignedStaff() != null ? ticket.getAssignedStaff().getRole() : "STAFF");
+        res.put("aiEnabled", aiAssistantService != null && aiAssistantService.isAiEnabled());
+        res.put("aiMode", aiAssistantService != null ? aiAssistantService.getActiveModeLabel() : "OFF");
         res.put("messages", msgList);
         return res;
     }

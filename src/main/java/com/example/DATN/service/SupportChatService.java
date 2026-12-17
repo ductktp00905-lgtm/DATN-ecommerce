@@ -9,6 +9,9 @@ import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
+import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class SupportChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(SupportChatService.class);
 
     @Autowired
     private SupportTicketRepository ticketRepository;
@@ -32,6 +39,20 @@ public class SupportChatService {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private SupportAiAssistantService aiAssistantService;
+
+    private final ScheduledExecutorService fallbackScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "flarehub-ai-support-fallback");
+        t.setDaemon(true);
+        return t;
+    });
+
+    @PreDestroy
+    public void shutdownScheduler() {
+        fallbackScheduler.shutdownNow();
+    }
 
     public String displayName(User u) {
         if (u == null) return "Nhân viên hỗ trợ";
@@ -91,9 +112,9 @@ public class SupportChatService {
         welcome.setSenderName("Hệ thống FlareHub");
         if (assigned != null) {
             welcome.setContent("Xin chào! Nhân viên " + displayName(assigned)
-                    + " đã được phân công tự động để hỗ trợ bạn. Bạn cần tư vấn sản phẩm hoặc đơn hàng nào ạ?");
+                    + " đã được phân công hỗ trợ bạn. Trong lúc chờ nhân viên, Trợ lý AI FlareHub 24/7 sẵn sàng giải đáp ngay mọi thắc mắc về sản phẩm, đơn hàng, mã giảm giá & bảo hành!");
         } else {
-            welcome.setContent("Xin chào! Bộ phận hỗ trợ FlareHub sẵn sàng giải đáp thắc mắc của bạn.");
+            welcome.setContent("Xin chào! Trợ lý AI & bộ phận hỗ trợ FlareHub sẵn sàng giải đáp thắc mắc của bạn 24/7.");
         }
         welcome.setCreatedAt(LocalDateTime.now());
         messageRepository.save(welcome);
@@ -120,82 +141,91 @@ public class SupportChatService {
         msg.setSenderName(customer != null ? displayName(customer) : ticket.getCustomerName());
         msg.setContent(content.trim());
         msg.setCreatedAt(LocalDateTime.now());
-        messageRepository.save(msg);
+        SupportMessage savedCustomerMsg = messageRepository.save(msg);
 
-        handleChatbotAutoReply(ticket, content.trim());
+        if (aiAssistantService != null && aiAssistantService.isAiEnabled()) {
+            int delaySeconds = aiAssistantService.getFallbackDelaySeconds();
+            if (delaySeconds <= 0) {
+                persistAiReply(ticket, customer, content.trim());
+            } else {
+                Integer ticketId = ticket.getTicketID();
+                Integer customerMsgId = savedCustomerMsg != null ? savedCustomerMsg.getMessageID() : null;
+                Integer customerUserId = customer != null ? customer.getUserID() : null;
+                String trimmed = content.trim();
+                fallbackScheduler.schedule(
+                        () -> triggerDelayedAiFallback(ticketId, customerMsgId, customerUserId, trimmed),
+                        delaySeconds,
+                        TimeUnit.SECONDS
+                );
+            }
+        }
 
         return ticket;
     }
 
-    private void handleChatbotAutoReply(SupportTicket ticket, String rawContent) {
-        String lower = rawContent.toLowerCase(Locale.ROOT);
-        if (lower.contains("giỏ hàng") || lower.contains("check giỏ") || lower.contains("kiểm tra giỏ") || lower.contains("thanh toán")) {
+    @Transactional
+    public void triggerDelayedAiFallback(Integer ticketId, Integer customerMsgId, Integer customerUserId, String rawContent) {
+        try {
+            SupportTicket ticket = ticketRepository.findById(ticketId).orElse(null);
+            if (ticket == null || !"OPEN".equalsIgnoreCase(ticket.getStatus())) {
+                return;
+            }
+            List<SupportMessage> messages = messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(ticketId);
+            boolean staffAlreadyReplied = false;
+            boolean passedCustomerMsg = (customerMsgId == null);
+            for (SupportMessage m : messages) {
+                if (!passedCustomerMsg) {
+                    if (customerMsgId.equals(m.getMessageID())) {
+                        passedCustomerMsg = true;
+                    }
+                    continue;
+                }
+                if ("STAFF".equalsIgnoreCase(m.getSenderType()) || "ADMIN".equalsIgnoreCase(m.getSenderType())) {
+                    staffAlreadyReplied = true;
+                    break;
+                }
+            }
+            if (staffAlreadyReplied) {
+                return;
+            }
+            User customer = (customerUserId != null) ? userRepository.findById(customerUserId).orElse(null) : null;
+            persistAiReply(ticket, customer, rawContent);
+        } catch (Exception ex) {
+            log.warn("Delayed AI fallback error for ticket #{}: {}", ticketId, ex.getMessage());
+        }
+    }
+
+    private void persistAiReply(SupportTicket ticket, User customer, String rawContent) {
+        SupportAiAssistantService.AiReplyResult result = aiAssistantService.generateReply(ticket, customer, rawContent);
+        if (result == null) return;
+
+        long offsetNanos = 1_000_000L;
+        if (result.replyText() != null && !result.replyText().isBlank()) {
             SupportMessage botMsg = new SupportMessage();
             botMsg.setTicket(ticket);
             botMsg.setSenderType("BOT");
-            botMsg.setSenderName("Trợ lý FlareHub");
-            botMsg.setContent("Bạn có thể bấm nút 'Xem giỏ hàng' ở thanh công cụ bên dưới để kiểm tra các sản phẩm trong giỏ hiện tại và nhấn 'Tiến hành thanh toán' để hoàn tất đơn hàng.");
-            botMsg.setCreatedAt(LocalDateTime.now().plusNanos(1_000_000));
+            botMsg.setSenderName(result.senderName());
+            botMsg.setContent(result.replyText());
+            botMsg.setCreatedAt(LocalDateTime.now().plusNanos(offsetNanos));
+            offsetNanos += 1_000_000L;
             messageRepository.save(botMsg);
-            return;
         }
 
-        boolean productIntent = lower.contains("tư vấn") || lower.contains("gợi ý") || lower.contains("sản phẩm")
-                || lower.contains("mua") || lower.contains("giá") || lower.contains("tìm")
-                || lower.contains("tivi") || lower.contains("tv") || lower.contains("tủ lạnh")
-                || lower.contains("máy giặt") || lower.contains("điều hòa") || lower.contains("robot")
-                || lower.contains("loa") || lower.contains("lọc không khí") || lower.contains("bán chạy");
-
-        List<Product> activeProducts = productRepository.findAll().stream()
-                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
-                .toList();
-
-        String[] tokens = lower.replaceAll("[^\\p{L}\\p{Nd}\\s]", " ").trim().split("\\s+");
-        List<Product> matched = activeProducts.stream()
-                .map(p -> {
-                    String name = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
-                    String cat = (p.getCategory() != null && p.getCategory().getCategoryName() != null)
-                            ? p.getCategory().getCategoryName().toLowerCase(Locale.ROOT) : "";
-                    int score = 0;
-                    for (String t : tokens) {
-                        if (t.length() < 2) continue;
-                        if (name.contains(t)) score += 3;
-                        if (cat.contains(t)) score += 2;
-                    }
-                    return new java.util.AbstractMap.SimpleEntry<>(p, score);
-                })
-                .filter(e -> e.getValue() > 0)
-                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
-                .limit(3)
-                .map(java.util.AbstractMap.SimpleEntry::getKey)
-                .toList();
-
-        if (matched.isEmpty() && productIntent) {
-            matched = activeProducts.stream().limit(3).toList();
-        }
-
-        if (!matched.isEmpty()) {
-            SupportMessage intro = new SupportMessage();
-            intro.setTicket(ticket);
-            intro.setSenderType("BOT");
-            intro.setSenderName("Trợ lý FlareHub");
-            intro.setContent("Dưới đây là sản phẩm phù hợp tại FLAREHUB. Bạn có thể chọn phiên bản và thêm trực tiếp vào giỏ hàng:");
-            intro.setCreatedAt(LocalDateTime.now().plusNanos(1_000_000));
-            messageRepository.save(intro);
-
-            long offset = 2_000_000L;
-            for (Product p : matched) {
+        if (result.recommendedProducts() != null && !result.recommendedProducts().isEmpty()) {
+            for (Product p : result.recommendedProducts()) {
                 SupportMessage card = new SupportMessage();
                 card.setTicket(ticket);
                 card.setSenderType("BOT");
-                card.setSenderName("Trợ lý FlareHub");
+                card.setSenderName(result.senderName());
                 card.setProductId(p.getProductID());
-                card.setContent("Thông tin sản phẩm: " + p.getName());
-                card.setCreatedAt(LocalDateTime.now().plusNanos(offset));
-                offset += 1_000_000L;
+                card.setContent("Gợi ý sản phẩm: " + p.getName());
+                card.setCreatedAt(LocalDateTime.now().plusNanos(offsetNanos));
+                offsetNanos += 1_000_000L;
                 messageRepository.save(card);
             }
         }
+        ticket.setUpdatedAt(LocalDateTime.now());
+        ticketRepository.save(ticket);
     }
 
     @Transactional

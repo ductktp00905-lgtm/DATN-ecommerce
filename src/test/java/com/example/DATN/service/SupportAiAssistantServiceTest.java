@@ -1,0 +1,216 @@
+package com.example.DATN.service;
+
+import com.example.DATN.entity.Category;
+import com.example.DATN.entity.Order;
+import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.entity.StoreSetting;
+import com.example.DATN.entity.SupportTicket;
+import com.example.DATN.entity.User;
+import com.example.DATN.entity.Voucher;
+import com.example.DATN.repository.OrderRepository;
+import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.StoreSettingRepository;
+import com.example.DATN.repository.SupportMessageRepository;
+import com.example.DATN.repository.VoucherRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class SupportAiAssistantServiceTest {
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @Mock
+    private VoucherRepository voucherRepository;
+
+    @Mock
+    private StoreSettingRepository storeSettingRepository;
+
+    @Mock
+    private SupportMessageRepository messageRepository;
+
+    @InjectMocks
+    private SupportAiAssistantService service;
+
+    private SupportTicket ticket;
+    private Product tvProduct;
+    private Product robotProduct;
+
+    @BeforeEach
+    void setUp() {
+        User staff = new User();
+        staff.setUserID(2);
+        staff.setUsername("staff01");
+        staff.setFullName("Nguyễn Minh Quân");
+        staff.setRole("STAFF");
+
+        ticket = new SupportTicket();
+        ticket.setTicketID(10);
+        ticket.setAssignedStaff(staff);
+
+        StoreSetting setting = new StoreSetting();
+        setting.setStoreName("FlareHub Flagship Store");
+        setting.setAddress("134 Nguyễn Thái Học, Q.1, TP.HCM");
+        setting.setPhone("1800.2097");
+        setting.setEmail("cskh@flarehub.vn");
+        setting.setOpeningHours("08:00 - 21:30");
+        lenient().when(storeSettingRepository.findTopByOrderByIdAsc()).thenReturn(Optional.of(setting));
+
+        Category tvCat = new Category();
+        tvCat.setCategoryName("Tivi & Thiết bị nghe nhìn");
+        tvProduct = new Product();
+        tvProduct.setProductID(1);
+        tvProduct.setName("Smart Tivi Samsung Crystal UHD 4K");
+        tvProduct.setIsActive(true);
+        tvProduct.setCategory(tvCat);
+        tvProduct.setPrice(new BigDecimal("11990000"));
+        ProductVariant tv55 = new ProductVariant();
+        tv55.setVariantID(101);
+        tv55.setVariantName("55 inch - Đen Titan");
+        tv55.setAttributeSize("55 inch");
+        tv55.setAttributeColor("Đen Titan");
+        tv55.setPrice(new BigDecimal("11990000"));
+        tv55.setStock(8);
+        tv55.setIsDefault(true);
+        ProductVariant tv65 = new ProductVariant();
+        tv65.setVariantID(102);
+        tv65.setVariantName("65 inch - Đen Titan");
+        tv65.setAttributeSize("65 inch");
+        tv65.setAttributeColor("Đen Titan");
+        tv65.setPrice(new BigDecimal("14490000"));
+        tv65.setStock(5);
+        tv65.setIsDefault(false);
+        tvProduct.setVariants(List.of(tv55, tv65));
+
+        Category robotCat = new Category();
+        robotCat.setCategoryName("Robot hút bụi & Smart Home");
+        robotProduct = new Product();
+        robotProduct.setProductID(2);
+        robotProduct.setName("Robot Hút Bụi Lau Nhà Dreame L10s Ultra");
+        robotProduct.setIsActive(true);
+        robotProduct.setCategory(robotCat);
+        robotProduct.setPrice(new BigDecimal("12990000"));
+        ProductVariant robotBlack = new ProductVariant();
+        robotBlack.setVariantID(201);
+        robotBlack.setVariantName("Bản Đặc Biệt - Đen Mờ");
+        robotBlack.setAttributeColor("Đen Mờ");
+        robotBlack.setPrice(new BigDecimal("13490000"));
+        robotBlack.setStock(7);
+        robotBlack.setIsDefault(true);
+        robotProduct.setVariants(List.of(robotBlack));
+
+        lenient().when(productRepository.findAll()).thenReturn(List.of(tvProduct, robotProduct));
+        lenient().when(voucherRepository.findAll()).thenReturn(List.of());
+    }
+
+    @Test
+    void generateReply_matchesProductBudgetAndSpecificVariant() {
+        var res = service.generateReply(ticket, null, "tư vấn tivi 65 inch dưới 15 triệu");
+
+        assertFalse(res.usedGemini());
+        assertEquals("Trợ lý AI FlareHub", res.senderName());
+        assertTrue(res.replyText().contains("65 inch"));
+        assertTrue(res.replyText().contains("14.490.000"));
+        assertEquals(1, res.recommendedProducts().size());
+        assertEquals(1, res.recommendedProducts().get(0).getProductID());
+    }
+
+    @Test
+    void generateReply_looksUpSpecificOrderForLoggedInCustomer() {
+        User customer = new User();
+        customer.setUserID(99);
+        customer.setFullName("Trần Tùng");
+
+        Order order = new Order();
+        order.setOrderID(42);
+        order.setStatus("SHIPPING");
+        order.setTotalAmount(new BigDecimal("13490000"));
+        order.setOrderDate(LocalDateTime.of(2026, 12, 17, 10, 30));
+        order.setShippingAddress("Quận 1, TP.HCM");
+
+        when(orderRepository.findOrdersForCustomerOrBehalf(99)).thenReturn(List.of(order));
+
+        var res = service.generateReply(ticket, customer, "Kiểm tra đơn #42 giúp mình");
+
+        assertTrue(res.replyText().contains("#42"));
+        assertTrue(res.replyText().contains("Đang giao hàng"));
+        assertTrue(res.replyText().contains("13.490.000"));
+        assertTrue(res.recommendedProducts().isEmpty());
+    }
+
+    @Test
+    void generateReply_promptsGuestToLoginWhenCheckingOrders() {
+        var res = service.generateReply(ticket, null, "Kiểm tra đơn hàng của tôi");
+
+        assertTrue(res.replyText().contains("/auth/login"));
+        assertTrue(res.replyText().contains("1800.2097"));
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void generateReply_listsActiveVouchersFromDatabase() {
+        Voucher v = new Voucher();
+        v.setCode("FLARE500");
+        v.setDiscountType("AMOUNT");
+        v.setDiscountValue(new BigDecimal("500000"));
+        v.setMinOrderAmount(new BigDecimal("5000000"));
+        v.setQuantity(100);
+        v.setUsedCount(10);
+        v.setActive(true);
+        v.setStartDate(LocalDateTime.now().minusDays(1));
+        v.setEndDate(LocalDateTime.now().plusDays(10));
+        when(voucherRepository.findAll()).thenReturn(List.of(v));
+
+        var res = service.generateReply(ticket, null, "Hiện có mã giảm giá nào không?");
+
+        assertTrue(res.replyText().contains("FLARE500"));
+        assertTrue(res.replyText().contains("500.000"));
+    }
+
+    @Test
+    void generateReply_handlesWarrantyAndGeneralDifficultiesNeverSilent() {
+        var warranty = service.generateReply(ticket, null, "Máy bị lỗi không lên nguồn, bảo hành thế nào?");
+        assertTrue(warranty.replyText().contains("1 đổi 1 trong 30 ngày"));
+        assertTrue(warranty.replyText().contains("Nguyễn Minh Quân"));
+
+        var general = service.generateReply(ticket, null, "Mình đang gặp khó khăn cần giúp đỡ");
+        assertNotNull(general.replyText());
+        assertFalse(general.replyText().isBlank());
+        assertTrue(general.replyText().contains("1800.2097"));
+    }
+
+    @Test
+    void extractGeminiText_parsesStandardResponseAndFallsBackWhenApiFails() {
+        String sample = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Xin chào!\\nFlareHub hỗ trợ ngay.\"}]}}]}";
+        assertEquals("Xin chào!\nFlareHub hỗ trợ ngay.", SupportAiAssistantService.extractGeminiText(sample));
+
+        SupportAiAssistantService failingGeminiService = spy(service);
+        ReflectionTestUtils.setField(failingGeminiService, "geminiApiKey", "dummy-key");
+        try {
+            doThrow(new RuntimeException("Simulated network timeout")).when(failingGeminiService).callGeminiApi(anyString());
+        } catch (Exception ignored) {
+        }
+
+        var fallback = failingGeminiService.generateReply(ticket, null, "Địa chỉ cửa hàng ở đâu?");
+        assertFalse(fallback.usedGemini());
+        assertTrue(fallback.replyText().contains("134 Nguyễn Thái Học"));
+    }
+}

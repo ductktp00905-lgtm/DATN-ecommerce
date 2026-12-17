@@ -8,6 +8,7 @@ import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.SupportAiAssistantService;
 import com.example.DATN.service.SupportChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -33,6 +34,9 @@ public class AdminSupportController {
 
     @Autowired
     private SupportChatService supportChatService;
+
+    @Autowired
+    private SupportAiAssistantService aiAssistantService;
 
     @Autowired
     private UserRepository userRepository;
@@ -85,6 +89,8 @@ public class AdminSupportController {
         model.addAttribute("staffList", staffList);
         model.addAttribute("filter", filter);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("aiEnabled", aiAssistantService != null && aiAssistantService.isAiEnabled());
+        model.addAttribute("aiMode", aiAssistantService != null ? aiAssistantService.getActiveModeLabel() : "OFF");
         return "admin/support-manage";
     }
 
