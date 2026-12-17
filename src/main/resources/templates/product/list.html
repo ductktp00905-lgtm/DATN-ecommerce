@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FlareHub — Hệ Thống Điện Máy & Gia Dụng Thông Minh</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/cellphones.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026')}">
 </head>
 <body>
     <div th:replace="~{layout/header :: header}"></div>
@@ -60,9 +60,9 @@
                 <div class="cps-slider-box" id="cpsHeroSlider">
                     <a th:href="@{/products/1}" id="cpsSliderLink" class="cps-slider-screen" style="text-decoration: none; display: block; cursor: pointer;">
                         <img id="cpsSliderImg"
-                             th:src="@{/uploads/products/tv-samsung-crystal.svg}"
+                             th:src="@{/uploads/products/tv-samsung-crystal.jpg}"
                              alt="Thiết bị điện máy thông minh"
-                             style="width: 100%; height: 100%; object-fit: contain; padding: 8px 0 42px 0;">
+                             style="width: 100%; height: 100%; object-fit: contain; padding: 6px 0 36px 0;">
                         <div class="cps-slider-overlay">
                             <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                                 <span id="cpsSliderBadge" style="background: #D70018; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 900; text-transform: uppercase;">
@@ -453,7 +453,7 @@
         const heroSlides = [
             {
                 index: 0,
-                img: /*[[@{/uploads/products/tv-samsung-crystal.svg}]]*/ '/uploads/products/tv-samsung-crystal.svg',
+                img: /*[[@{/uploads/products/tv-samsung-crystal.jpg}]]*/ '/uploads/products/tv-samsung-crystal.jpg',
                 badge: 'ĐẠI TIỆC ĐIỆN MÁY 2026',
                 title: 'Smart Tivi Samsung Crystal UHD 4K 2024',
                 sub: 'Giảm sốc chỉ từ 8.490.000₫ · Tặng gói bảo hành chính hãng 2 năm & Miễn phí treo tường',
@@ -461,7 +461,7 @@
             },
             {
                 index: 1,
-                img: /*[[@{/uploads/products/fridge-lg-sidebyside.svg}]]*/ '/uploads/products/fridge-lg-sidebyside.svg',
+                img: /*[[@{/uploads/products/fridge-lg-sidebyside.jpg}]]*/ '/uploads/products/fridge-lg-sidebyside.jpg',
                 badge: 'TIẾT KIỆM ĐIỆN 40%',
                 title: 'Tủ Lạnh Side By Side Inverter LG 519 Lít',
                 sub: 'Giữ trọn độ tươi ngon LinearCooling · Khử mùi than hoạt tính Nano Carbon chỉ từ 13.990.000₫',
@@ -469,7 +469,7 @@
             },
             {
                 index: 2,
-                img: /*[[@{/uploads/products/washing-machine-lg.svg}]]*/ '/uploads/products/washing-machine-lg.svg',
+                img: /*[[@{/uploads/products/washing-machine-lg.jpg}]]*/ '/uploads/products/washing-machine-lg.jpg',
                 badge: 'CÔNG NGHỆ AI DD THÔNG MINH',
                 title: 'Máy Giặt Cửa Ngang LG AI DD Inverter 9Kg',
                 sub: 'Động cơ truyền động trực tiếp · Giặt hơi nước diệt khuẩn 99.9% chỉ từ 8.690.000₫',
@@ -477,7 +477,7 @@
             },
             {
                 index: 3,
-                img: /*[[@{/uploads/products/robot-dreame-l10s.svg}]]*/ '/uploads/products/robot-dreame-l10s.svg',
+                img: /*[[@{/uploads/products/robot-dreame-l10s.jpg}]]*/ '/uploads/products/robot-dreame-l10s.jpg',
                 badge: 'TỰ GIẶT GIẺ & SẤY KHÔ',
                 title: 'Robot Dreame L10s Ultra Tự Động Toàn Diện',
                 sub: 'Trạm sạc tự giặt sấy giẻ & hút rác tự động · Lực hút khủng 5300Pa giảm ngay 3 triệu',
