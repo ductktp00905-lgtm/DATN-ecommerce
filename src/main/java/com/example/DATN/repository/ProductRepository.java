@@ -55,10 +55,11 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
          + "SUM(od.quantity), SUM(od.price * od.quantity)) "
          + "FROM OrderDetail od JOIN od.product p "
          + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
          + "AND od.order.orderDate >= :from AND od.order.orderDate < :to "
          + "AND (:categoryId IS NULL OR p.category.categoryID = :categoryId) "
          + "GROUP BY p.productID, p.name, p.category.categoryName "
-         + "ORDER BY SUM(od.quantity) DESC")
+         + "ORDER BY SUM(od.quantity) DESC, SUM(od.price * od.quantity) DESC")
     List<BestSellerDTO> findBestSellerStats(@Param("from") LocalDateTime from,
                                             @Param("to") LocalDateTime to,
                                             @Param("categoryId") Integer categoryId,
@@ -100,10 +101,25 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     @Query("SELECT new com.example.DATN.dto.DashboardBestSellerDTO(p.productID, p.name, p.category.categoryName, p.imageURL, "
          + "SUM(od.quantity), SUM(od.price * od.quantity), p.stock) "
          + "FROM OrderDetail od JOIN od.product p "
-         + "WHERE od.order.status != 'CANCELLED' "
+         + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
          + "GROUP BY p.productID, p.name, p.category.categoryName, p.imageURL, p.stock "
          + "ORDER BY SUM(od.quantity) DESC, SUM(od.price * od.quantity) DESC")
     List<com.example.DATN.dto.DashboardBestSellerDTO> findDashboardBestSellers(Pageable pageable);
+
+    @Query("SELECT new com.example.DATN.dto.DashboardBestSellerDTO(p.productID, p.name, p.category.categoryName, p.imageURL, "
+         + "SUM(od.quantity), SUM(od.price * od.quantity), p.stock) "
+         + "FROM OrderDetail od JOIN od.product p "
+         + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
+         + "AND (:from IS NULL OR od.order.orderDate >= :from) "
+         + "AND (:to IS NULL OR od.order.orderDate < :to) "
+         + "GROUP BY p.productID, p.name, p.category.categoryName, p.imageURL, p.stock "
+         + "ORDER BY SUM(od.quantity) DESC, SUM(od.price * od.quantity) DESC")
+    List<com.example.DATN.dto.DashboardBestSellerDTO> findDashboardBestSellersByDateRange(
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to,
+            Pageable pageable);
 
     @Query("SELECT new com.example.DATN.dto.CategoryRevenueDTO(p.category.categoryName, "
          + "SUM(od.quantity), SUM(od.price * od.quantity)) "
@@ -113,5 +129,18 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
          + "GROUP BY p.category.categoryName "
          + "ORDER BY SUM(od.price * od.quantity) DESC")
     List<CategoryRevenueDTO> findActiveRevenueByCategory();
+
+    @Query("SELECT new com.example.DATN.dto.CategoryRevenueDTO(p.category.categoryName, "
+         + "SUM(od.quantity), SUM(od.price * od.quantity)) "
+         + "FROM OrderDetail od JOIN od.product p "
+         + "WHERE od.order.status = 'COMPLETED' "
+         + "AND EXISTS (SELECT pay FROM Payment pay WHERE pay.order = od.order AND pay.status IN ('SUCCESS', 'COMPLETED')) "
+         + "AND (:from IS NULL OR od.order.orderDate >= :from) "
+         + "AND (:to IS NULL OR od.order.orderDate < :to) "
+         + "GROUP BY p.category.categoryName "
+         + "ORDER BY SUM(od.price * od.quantity) DESC")
+    List<CategoryRevenueDTO> findActiveRevenueByCategoryByDateRange(
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
 }
 
