@@ -55,12 +55,14 @@ public class SupportAiAssistantService {
     private static final Set<String> BRAND_TOKENS = Set.of(
             "samsung", "sony", "lg", "panasonic", "electrolux", "daikin", "dreame",
             "roborock", "xiaomi", "philips", "kaadas", "ezviz", "bosch", "cuckoo",
-            "delonghi", "dyson", "karofi", "sharp", "aqara", "bravia", "qrevo", "l10s", "oled"
+            "delonghi", "dyson", "karofi", "sharp", "aqara", "bravia", "qrevo", "l10s",
+            "oled", "qled", "jbl", "hitachi", "toshiba", "sanaky", "casper", "mitsubishi",
+            "ecovacs", "deebot", "aosmith", "bespoke"
     );
 
     private static final Set<String> COLOR_TOKENS = Set.of(
-            "den", "trang", "bac", "xam", "xanh", "navy", "vang", "gold", "champagne",
-            "do", "ruby", "hong", "rose", "kem", "beige", "dong", "mint", "ngoc", "titan"
+            "den", "trang", "bac", "xam", "than", "chi", "kem", "be", "nau", "dong",
+            "titan", "inox", "obsidian", "graphite", "guong", "nham", "su"
     );
 
     @Autowired
@@ -566,7 +568,8 @@ public class SupportAiAssistantService {
                 return "Hiện tại mình chưa tìm thấy mẫu khớp đúng khoảng giá bạn yêu cầu trong danh mục đang bán. "
                         + "Bạn có thể mở rộng ngân sách một chút hoặc cho mình biết loại thiết bị bạn cần (Tivi, Tủ lạnh, Máy giặt, Điều hòa, Bếp từ, Nồi cơm, Robot hút bụi...) để mình lọc mẫu sát nhất nhé!";
             }
-            return "FLAREHUB hiện có 24 sản phẩm thuộc 8 danh mục (Tivi, Tủ lạnh, Máy giặt, Điều hòa, Robot hút bụi, Gia dụng nhà bếp, Lọc khí & Chăm sóc sức khỏe, An ninh thông minh) với nhiều màu sắc đa dạng. "
+            return "FLAREHUB hiện có " + activeProducts.size()
+                    + " sản phẩm chính hãng thuộc 8 danh mục (Tivi, Tủ lạnh, Máy giặt/sấy, Điều hòa, Robot hút bụi, Gia dụng nhà bếp, Lọc khí & Chăm sóc sức khỏe, An ninh thông minh). "
                     + "Bạn đang quan tâm dòng thiết bị nào và tầm giá bao nhiêu để mình gợi ý đúng mẫu đang sẵn hàng nhé!";
         }
 
@@ -631,21 +634,26 @@ public class SupportAiAssistantService {
 
             int score = 0;
             // Alias boosting theo cụm từ nguyên vẹn (whole-phrase boundary — không bao giờ khớp nhầm trong từ khác!)
-            if (hasAnyPhrase(padded, "tivi", "tv", "oled") && hasAnyPhrase(namePadded + catPadded, "tivi", "tv", "oled")) score += 10;
-            if (hasAnyPhrase(padded, "tu lanh", "ngan dong", "side by side") && hasAnyPhrase(namePadded + catPadded, "tu lanh", "side by side")) score += 10;
-            if (hasAnyPhrase(padded, "may giat", "giat say") && hasAnyPhrase(namePadded + catPadded, "may giat")) score += 10;
+            if (hasAnyPhrase(padded, "tivi", "tv", "oled", "qled") && hasAnyPhrase(namePadded + catPadded, "tivi", "tv", "oled", "qled")) score += 10;
+            if (hasAnyPhrase(padded, "tu lanh", "tu dong", "ngan dong", "side by side") && hasAnyPhrase(namePadded + catPadded, "tu lanh", "tu dong", "side by side")) score += 10;
+            if (hasAnyPhrase(padded, "may giat", "may say", "giat say") && hasAnyPhrase(namePadded + catPadded, "may giat", "may say")) score += 10;
             if (hasAnyPhrase(padded, "dieu hoa", "may lanh", "btu", "hp") && hasAnyPhrase(namePadded + catPadded, "dieu hoa")) score += 10;
-            if (hasAnyPhrase(padded, "robot", "hut bui", "lau nha") && hasAnyPhrase(namePadded + catPadded, "robot")) score += 10;
+            if (hasAnyPhrase(padded, "robot", "hut bui", "lau nha") && hasAnyPhrase(namePadded + catPadded, "robot", "hut bui")) score += 10;
             if (hasAnyPhrase(padded, "loa", "soundbar", "loa thanh", "am thanh") && hasAnyPhrase(namePadded, "loa", "soundbar")) score += 10;
             if (hasAnyPhrase(padded, "loc khong khi", "loc khi", "bui min") && hasAnyPhrase(namePadded + catPadded, "loc khong khi", "loc khi")) score += 10;
             if (hasAnyPhrase(padded, "noi chien", "chien khong dau") && hasAnyPhrase(namePadded, "noi chien")) score += 10;
             if (hasAnyPhrase(padded, "bep tu", "bep dien", "bep doi") && hasAnyPhrase(namePadded, "bep tu")) score += 10;
             if (hasAnyPhrase(padded, "noi com", "cao tan") && hasAnyPhrase(namePadded, "noi com")) score += 10;
+            if (hasAnyPhrase(padded, "may rua bat", "rua bat", "rua chen") && hasAnyPhrase(namePadded, "rua bat")) score += 10;
+            if (hasAnyPhrase(padded, "lo vi song", "vi song") && hasAnyPhrase(namePadded, "lo vi song")) score += 10;
+            if (hasAnyPhrase(padded, "lo nuong", "nuong am tu") && hasAnyPhrase(namePadded, "lo nuong")) score += 10;
             if (hasAnyPhrase(padded, "ca phe", "pha ca phe", "espresso", "latte") && hasAnyPhrase(namePadded, "ca phe")) score += 10;
-            if (hasAnyPhrase(padded, "quat", "khong canh") && hasAnyPhrase(namePadded, "quat")) score += 10;
+            if (hasAnyPhrase(padded, "quat", "khong canh", "quat dung") && hasAnyPhrase(namePadded, "quat")) score += 10;
             if (hasAnyPhrase(padded, "loc nuoc", "may loc nuoc", "nong lanh") && hasAnyPhrase(namePadded, "loc nuoc")) score += 10;
+            if (hasAnyPhrase(padded, "tam nuoc", "rang mieng") && hasAnyPhrase(namePadded, "tam nuoc")) score += 10;
             if (hasAnyPhrase(padded, "hut am", "nom am") && hasAnyPhrase(namePadded, "hut am")) score += 10;
             if (hasAnyPhrase(padded, "chuong cua", "chuong man hinh") && hasAnyPhrase(namePadded, "chuong cua")) score += 10;
+            if (hasAnyPhrase(padded, "cong tac", "cam bien", "hub") && hasAnyPhrase(namePadded, "hub", "cam bien")) score += 10;
             if (hasAnyPhrase(padded, "khoa cua", "khoa van tay", "smart lock", "face id") && hasAnyPhrase(namePadded, "khoa")) score += 10;
             if (hasAnyPhrase(padded, "camera", "giam sat", "an ninh") && hasAnyPhrase(namePadded + catPadded, "camera", "an ninh")) score += 10;
             if (hasAnyPhrase(padded, "nha bep", "gia dung bep") && hasAnyPhrase(catPadded, "nha bep")) score += 9;
@@ -977,10 +985,11 @@ public class SupportAiAssistantService {
         return hasAnyPhrase(padded,
                 "tu van mua", "goi y san pham", "goi y sp", "mua san pham", "gia bao nhieu",
                 "bao nhieu tien", "con hang khong", "co mau nao", "san pham noi bat", "san pham ban chay",
-                "tivi", "tv", "oled", "tu lanh", "may giat", "dieu hoa", "may lanh", "robot hut bui",
-                "loa", "soundbar", "loc khong khi", "loc khi", "noi chien", "bep tu", "noi com",
-                "ca phe", "quat", "dyson", "loc nuoc", "karofi", "hut am", "chuong cua",
-                "khoa cua", "khoa van tay", "camera", "re nhat", "dat nhat");
+                "tivi", "tv", "oled", "qled", "tu lanh", "tu dong", "may giat", "may say", "dieu hoa", "may lanh",
+                "robot hut bui", "hut bui", "loa", "soundbar", "loc khong khi", "loc khi", "noi chien",
+                "bep tu", "noi com", "may rua bat", "lo vi song", "lo nuong", "ca phe", "quat", "dyson",
+                "loc nuoc", "karofi", "tam nuoc", "hut am", "chuong cua", "khoa cua", "khoa van tay",
+                "camera", "hub", "re nhat", "dat nhat");
     }
 
     private boolean isStoreInfoIntent(String padded) {
