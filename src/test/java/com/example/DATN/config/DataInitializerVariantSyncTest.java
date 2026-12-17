@@ -1,6 +1,10 @@
 package com.example.DATN.config;
 
+import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductImage;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.repository.ProductImageRepository;
+import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,10 +21,20 @@ import static org.mockito.Mockito.*;
 class DataInitializerVariantSyncTest {
 
     @Mock
+    private ProductRepository productRepository;
+    @Mock
+    private ProductImageRepository productImageRepository;
+    @Mock
     private ProductVariantRepository variantRepository;
 
     @Test
-    void syncDefaultVariantImages_updatesOldSharedSvgsAndPreservesCustomUploads() throws Exception {
+    void syncDefaultVariantImages_upgradesDefaultSvgsToPhotosAndPreservesCustomUploads() throws Exception {
+        Product robotProd = new Product();
+        robotProd.setImageURL("/uploads/products/robot-dreame-l10s.svg");
+
+        ProductImage galleryImg = new ProductImage();
+        galleryImg.setImageURL("/uploads/products/robot-dreame-l10s.svg");
+
         ProductVariant blackRobot = new ProductVariant();
         blackRobot.setSku("RB-DRM-BLK");
         blackRobot.setImageURL("/uploads/products/robot-dreame-l10s.svg");
@@ -29,14 +43,21 @@ class DataInitializerVariantSyncTest {
         customPhotoVariant.setSku("FR-LG-BLK");
         customPhotoVariant.setImageURL("/uploads/products/custom-admin-photo.jpg");
 
+        when(productRepository.findAll()).thenReturn(List.of(robotProd));
+        when(productImageRepository.findAll()).thenReturn(List.of(galleryImg));
         when(variantRepository.findAll()).thenReturn(List.of(blackRobot, customPhotoVariant));
 
         DataInitializer initializer = new DataInitializer();
-        CommandLineRunner runner = initializer.syncDefaultVariantImages(variantRepository);
+        CommandLineRunner runner = initializer.syncDefaultVariantImages(
+                productRepository, productImageRepository, variantRepository);
         runner.run();
 
-        assertEquals("/uploads/products/robot-dreame-l10s-black.svg", blackRobot.getImageURL());
+        assertEquals("/uploads/products/robot-dreame-l10s.jpg", robotProd.getImageURL());
+        assertEquals("/uploads/products/robot-dreame-l10s.jpg", galleryImg.getImageURL());
+        assertEquals("/uploads/products/robot-dreame-l10s-black.jpg", blackRobot.getImageURL());
         assertEquals("/uploads/products/custom-admin-photo.jpg", customPhotoVariant.getImageURL());
+        verify(productRepository).save(robotProd);
+        verify(productImageRepository).save(galleryImg);
         verify(variantRepository).save(blackRobot);
         verify(variantRepository, never()).save(customPhotoVariant);
     }
