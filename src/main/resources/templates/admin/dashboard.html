@@ -434,12 +434,16 @@
                     <div class="sub">Theo dõi doanh thu, hiệu suất đơn hàng và sản phẩm bán chạy theo thời gian thực</div>
                 </div>
                 <div class="actions">
-                    <a class="btn btn-plain" th:href="@{/admin/orders(status='PENDING')}" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
+                    <a class="btn btn-plain" th:href="@{/admin/orders(status=${pendingConfirmationOrders > 0 ? 'PENDING_CONFIRMATION' : 'PENDING'})}" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                         <span>Đơn chờ xử lý</span>
-                        <span th:if="${pendingOrders > 0}"
+                        <span th:if="${awaitingActionOrders != null and awaitingActionOrders > 0}"
                               style="margin-left: 4px; background: #D70018; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 800;"
-                              th:text="${pendingOrders}">1</span>
+                              th:text="${awaitingActionOrders}">1</span>
+                    </a>
+                    <a class="btn btn-plain" th:href="@{/admin/dashboard/export(fromDate=${fromDate}, toDate=${toDate})}" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Xuất CSV</span>
                     </a>
                     <a class="btn btn-plain" th:href="@{/admin/best-sellers}" style="display: inline-flex; align-items: center; gap: 6px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -492,6 +496,12 @@
                     <div class="kpi-bottom">
                         <span class="kpi-pill kpi-pill-success" title="Doanh thu hôm nay">
                             Hôm nay: +<span th:text="${#numbers.formatDecimal(todayRevenue, 0, 'POINT', 0, 'COMMA')}">0</span> đ
+                        </span>
+                        <span th:if="${revenueGrowthPct != null}"
+                              class="kpi-pill"
+                              th:classappend="${revenueGrowthPct >= 0 ? 'kpi-pill-success' : 'kpi-pill-warn'}"
+                              th:title="'So với kỳ trước'">
+                            <span th:text="${(revenueGrowthPct >= 0 ? '▲ +' : '▼ ') + revenueGrowthPct + '%'}">+0%</span>
                         </span>
                         <span>• Chờ thu: <strong style="color: #EA580C;" th:text="${#numbers.formatDecimal(pendingRevenue, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
                     </div>
@@ -565,7 +575,21 @@
                         <span class="kpi-pill kpi-pill-info">
                             <span th:text="${totalUsers}">0</span> tài khoản
                         </span>
-                        <span>• Tồn kho: <strong style="color: #16A34A;">Đảm bảo</strong></span>
+                        <a th:if="${lowStockCount != null and lowStockCount > 0}"
+                           th:href="@{/admin/inventory}"
+                           class="kpi-pill kpi-pill-warn"
+                           style="text-decoration: none;"
+                           title="Sản phẩm có tổng tồn kho ≤ 20">
+                            <span th:text="${lowStockCount}">0</span> SP sắp hết
+                        </a>
+                        <span th:if="${lowStockCount == null or lowStockCount == 0}">• Tồn kho: <strong style="color: #16A34A;">Đảm bảo</strong></span>
+                        <a th:if="${totalReviews != null and totalReviews > 0}"
+                           th:href="@{/admin/reviews(maxRating=${lowRatingReviews > 0 ? 2 : null})}"
+                           style="text-decoration: none; color: var(--muted);"
+                           title="Điểm đánh giá trung bình toàn hệ thống">
+                            • ★ <strong style="color: #D97706;" th:text="${avgRating}">0.0</strong>
+                            (<span th:text="${totalReviews}">0</span>)<span th:if="${lowRatingReviews != null and lowRatingReviews > 0}" style="color: #DC2626; font-weight: 700;" th:text="' · ' + ${lowRatingReviews} + ' thấp'"></span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -603,7 +627,7 @@
                         </div>
 
                         <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted);">
-                            <span>Ghi chú: Biểu đồ tính tổng giá trị các đơn hàng phát sinh trong ngày.</span>
+                            <span>Ghi chú: Biểu đồ tính doanh thu thực tế các đơn đã hoàn thành và thanh toán theo ngày.</span>
                             <span style="display: flex; align-items: center; gap: 6px;">
                                 <span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #16A34A;"></span>
                                 <strong style="color: var(--text);">Hôm nay</strong>
