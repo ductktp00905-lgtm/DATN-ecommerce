@@ -253,7 +253,7 @@ GO
 -- =============================================================================
 
 -- -------------------------------------------------------------
--- Dữ liệu bảng: categories (5 dòng)
+-- Dữ liệu bảng: categories (8 dòng)
 -- -------------------------------------------------------------
 SET IDENTITY_INSERT dbo.[categories] ON;
 GO
@@ -262,7 +262,10 @@ INSERT INTO dbo.[categories] ([categoryid], [category_name]) VALUES
 (2, N'Tủ lạnh & Tủ đông'),
 (3, N'Máy giặt & Máy sấy'),
 (4, N'Điều hòa & Làm mát'),
-(5, N'Robot & Thiết bị thông minh');
+(5, N'Robot & Thiết bị thông minh'),
+(6, N'Gia dụng nhà bếp'),
+(7, N'Lọc khí & Chăm sóc sức khỏe'),
+(8, N'An ninh & Nhà thông minh');
 GO
 SET IDENTITY_INSERT dbo.[categories] OFF;
 GO
@@ -328,7 +331,7 @@ SET IDENTITY_INSERT dbo.[user_addresses] OFF;
 GO
 
 -- -------------------------------------------------------------
--- Dữ liệu bảng: products (15 dòng)
+-- Dữ liệu bảng: products (24 dòng)
 -- -------------------------------------------------------------
 SET IDENTITY_INSERT dbo.[products] ON;
 GO
@@ -347,13 +350,22 @@ INSERT INTO dbo.[products] ([productid], [created_date], [description], [imageur
 (12, '2026-11-22 14:56:12.990', N'CADR lên tới 500m³/h phù hợp cho phòng khách và căn hộ diện tích từ 35-60m², màng lọc HEPA hiệu suất cao lọc 99.97% hạt bụi mịn PM2.5, phấn hoa và mùi khó chịu. Màn hình OLED cảm ứng hiện đại.', N'/uploads/products/airpurifier-xiaomi-pro4.svg', N'Máy Lọc Không Khí Xiaomi Smart Air Purifier 4 Pro', 1890000.00, 35, '2026-11-22 14:56:12.990', 5),
 (13, '2026-11-22 14:56:12.990', N'Công nghệ Rapid Air độc quyền giảm 90% lượng chất béo trong thực phẩm, dung tích lớn 7.2L chứa vừa gà nguyên con, điều khiển cảm ứng điện tử một chạm với 16 chế độ nấu cài sẵn.', N'/uploads/products/airfryer-philips.svg', N'Nồi Chiên Không Dầu Điện Tử Philips 7.2 Lít', 2790000.00, 25, '2026-11-22 14:56:12.990', 5),
 (14, '2026-11-22 14:56:12.990', N'Công nghệ nhận diện gương mặt 3D Face ID tiên tiến chống giả mạo bằng ảnh/video, cảm biến vân tay FPC Thụy Điển nhận diện trong 0.5s, kết nối Wi-Fi quản lý lịch sử mở cửa qua điện thoại thông minh.', N'/uploads/products/smartlock-kaadas.jpg', N'Khóa Cửa Thông Minh Nhận Diện Khuôn Mặt Kaadas K20-F', 7890000.00, 18, '2026-11-22 14:56:12.990', 5),
-(15, '2026-11-22 14:56:12.990', N'Độ phân giải 2K+ siêu nét, khả năng xoay 360 độ bao quát toàn cảnh không điểm mù, ghi hình có màu ban đêm với đèn spotlight trợ sáng, cảnh báo còi hú và đèn chớp khi phát hiện người lạ.', N'/uploads/products/camera-ezviz-c8w.svg', N'Camera An Ninh Xoay 360 Ngoài Trời Ezviz C8W 4MP 2K+', 1390000.00, 40, '2026-11-22 14:56:12.990', 5);
+(15, '2026-11-22 14:56:12.990', N'Độ phân giải 2K+ siêu nét, khả năng xoay 360 độ bao quát toàn cảnh không điểm mù, ghi hình có màu ban đêm với đèn spotlight trợ sáng, cảnh báo còi hú và đèn chớp khi phát hiện người lạ.', N'/uploads/products/camera-ezviz-c8w.svg', N'Camera An Ninh Xoay 360 Ngoài Trời Ezviz C8W 4MP 2K+', 1390000.00, 40, '2026-11-22 14:56:12.990', 5),
+(16, '2026-12-18 02:50:00.000', N'Mặt kính Schott Ceran cao cấp nhập khẩu Đức chịu lực chịu nhiệt 1000°C, 2 vùng nấu cảm ứng từ PowerBoost gia nhiệt siêu tốc, 9 mức công suất trượt DirectSelect cùng khóa trẻ em và cảnh báo nhiệt dư an toàn tuyệt đối.', N'/uploads/products/cooktop-bosch-black.svg', N'Bếp Từ Đôi Cao Cấp Bosch Series 8 PPI82560MS', 12490000.00, 48, '2026-12-18 02:50:00.000', 6),
+(17, '2026-12-18 02:50:00.000', N'Công nghệ áp suất kép Twin Pressure độc quyền Hàn Quốc tùy chọn nấu áp suất cực cao cho gạo dẻo hoặc không áp suất cho cơm tơi, lòng nồi phủ men X-Wall Black Shine siêu bền cùng 16 chế độ nấu thông minh.', N'/uploads/products/ricecooker-cuckoo-black.svg', N'Nồi Cơm Điện Cao Tần IH Cuckoo 1.8 Lít CRP-LHTR1010F', 7890000.00, 55, '2026-12-18 02:50:00.000', 6),
+(18, '2026-12-18 02:50:00.000', N'Tích hợp cối xay hạt thép không gỉ 13 cấp độ mịn, áp suất bơm chuẩn Ý 15 Bar chiết xuất lớp crema hoàn hảo, hệ thống đánh bọt sữa LatteCrema tự động pha Espresso, Cappuccino, Latte chỉ với một chạm.', N'/uploads/products/coffee-delonghi-black.svg', N'Máy Pha Cà Phê Tự Động DeLonghi Magnifica Evo', 15990000.00, 38, '2026-12-18 02:50:00.000', 6),
+(19, '2026-12-18 02:50:00.000', N'Công nghệ Air Multiplier tạo luồng gió mát êm ái không cánh an toàn cho trẻ nhỏ, màng lọc HEPA H13 kết hợp cảm biến xúc tác khử Formaldehyde liên tục, lọc sạch 99.95% bụi siêu mịn 0.1 micron và điều khiển qua app MyDyson.', N'/uploads/products/fan-dyson-white.svg', N'Quạt Không Cánh Lọc Khí Dyson Purifier Cool TP09', 16490000.00, 42, '2026-12-18 02:50:00.000', 7),
+(20, '2026-12-18 02:50:00.000', N'Hệ thống 10 lõi lọc Smax công suất mạnh mẽ tích hợp màng RO Purifim Mỹ loại bỏ 99.99% vi khuẩn & kim loại nặng, 2 vòi 3 chế độ Nóng - Lạnh - Tinh khiết cùng công nghệ AioTec giám sát chất lượng nước qua điện thoại.', N'/uploads/products/water-karofi-black.svg', N'Máy Lọc Nước Nóng Lạnh RO Karofi KAQ-U95 Pro 10 Lõi', 8290000.00, 52, '2026-12-18 02:50:00.000', 7),
+(21, '2026-12-18 02:50:00.000', N'Giải pháp 2 trong 1 cho mùa nồm ẩm: Công suất hút ẩm mạnh mẽ 16–20 lít/ngày kết hợp công nghệ Plasmacluster Ion mật độ cao diệt nấm mốc, vi khuẩn và chế độ sấy quần áo nhanh không ám mùi.', N'/uploads/products/dehumidifier-sharp-white.svg', N'Máy Hút Ẩm Kiêm Lọc Khí Sharp DW-E16FA Inverter', 6990000.00, 46, '2026-12-18 02:50:00.000', 7),
+(22, '2026-12-18 02:50:00.000', N'Camera góc siêu rộng 162° độ phân giải 2K sắc nét, nhận diện khuôn mặt AI cục bộ phân biệt người thân và khách lạ, hỗ trợ Apple HomeKit Secure Video, Google Home, đàm thoại 2 chiều và dùng pin hoặc nguồn trực tiếp linh hoạt.', N'/uploads/products/doorbell-aqara-grey.svg', N'Chuông Cửa Màn Hình Thông Minh Aqara G4 2K AI', 2890000.00, 60, '2026-12-18 02:50:00.000', 8),
+(23, '2026-12-18 02:50:00.000', N'Thiết kế tay cầm Push-Pull hiện đại, tích hợp sẵn mô-đun Wi-Fi cấp mã PIN một lần từ xa, cảm biến vân tay bán dẫn FPC siêu nhạy 0.5 giây, tự động chốt khóa an toàn và cảnh báo cạy phá qua ứng dụng Philips EasyKey.', N'/uploads/products/smartlock-philips-black.svg', N'Khóa Cửa Vân Tay Philips DDL702E-5HWS Wi-Fi', 6890000.00, 44, '2026-12-18 02:50:00.000', 8),
+(24, '2026-12-18 02:50:00.000', N'Tấm nền OLED evo tự phát sáng cho màu đen tuyệt đối và độ sáng tăng cường Brightness Booster, bộ xử lý AI α9 Gen7 4K, tần số quét 144Hz hỗ trợ G-Sync/FreeSync chuẩn Gaming cùng Dolby Vision & Dolby Atmos sống động.', N'/uploads/products/tv-lg-oled-black.svg', N'Smart Tivi LG OLED evo C4 4K 144Hz Gaming', 28990000.00, 36, '2026-12-18 02:50:00.000', 1);
 GO
 SET IDENTITY_INSERT dbo.[products] OFF;
 GO
 
 -- -------------------------------------------------------------
--- Dữ liệu bảng: product_variants (68 dòng - 4 đến 6 biến thể/sản phẩm)
+-- Dữ liệu bảng: product_variants (184 dòng - 6 đến 9 biến thể đa màu sắc/sản phẩm)
 -- -------------------------------------------------------------
 SET IDENTITY_INSERT dbo.[product_variants] ON;
 GO
@@ -393,12 +405,12 @@ INSERT INTO dbo.[product_variants] ([variantid], [productid], [sku], [variant_na
 (33, 15, N'CAM-EZV-32', N'Kèm Thẻ 32GB - Trắng Sứ', N'Kèm Thẻ 32GB', N'Trắng Sứ', N'#ffffff', 1390000.00, 15, N'/uploads/products/camera-ezviz-c8w.svg', 1),
 (34, 15, N'CAM-EZV-64', N'Kèm Thẻ 64GB - Trắng Sứ', N'Kèm Thẻ 64GB', N'Trắng Sứ', N'#ffffff', 1590000.00, 15, N'/uploads/products/camera-ezviz-c8w-64gb.svg', 0),
 (35, 15, N'CAM-EZV-128', N'Kèm Thẻ 128GB - Trắng Sứ', N'Kèm Thẻ 128GB', N'Trắng Sứ', N'#ffffff', 1850000.00, 10, N'/uploads/products/camera-ezviz-c8w-128gb.svg', 0),
-(36, 1, N'SAM-TV-43-SLV', N'43 inch - Bạc Titan', N'43 inch', N'Bạc Titan', N'#94a3b8', 8790000.00, 14, N'/uploads/products/tv-samsung-crystal-43.jpg', 0),
-(37, 1, N'SAM-TV-55-SLV', N'55 inch - Bạc Titan', N'55 inch', N'Bạc Titan', N'#94a3b8', 12390000.00, 12, N'/uploads/products/tv-samsung-crystal-55.jpg', 0),
-(38, 1, N'SAM-TV-65-SLV', N'65 inch - Bạc Titan', N'65 inch', N'Bạc Titan', N'#94a3b8', 15990000.00, 8, N'/uploads/products/tv-samsung-crystal-65.jpg', 0),
-(39, 2, N'SNY-TV-50-SLV', N'50 inch - Xám Bạc', N'50 inch', N'Xám Bạc', N'#94a3b8', 11390000.00, 10, N'/uploads/products/tv-sony-bravia-50.jpg', 0),
-(40, 2, N'SNY-TV-65-SLV', N'65 inch - Xám Bạc', N'65 inch', N'Xám Bạc', N'#94a3b8', 17290000.00, 9, N'/uploads/products/tv-sony-bravia-65.jpg', 0),
-(41, 2, N'SNY-TV-75-SLV', N'75 inch - Xám Bạc', N'75 inch', N'Xám Bạc', N'#94a3b8', 25490000.00, 6, N'/uploads/products/tv-sony-bravia-75.jpg', 0),
+(36, 1, N'SAM-TV-43-SLV', N'43 inch - Bạc Titan', N'43 inch', N'Bạc Titan', N'#94a3b8', 8790000.00, 14, N'/uploads/products/tv-samsung-crystal-43-silver.jpg', 0),
+(37, 1, N'SAM-TV-55-SLV', N'55 inch - Bạc Titan', N'55 inch', N'Bạc Titan', N'#94a3b8', 12390000.00, 12, N'/uploads/products/tv-samsung-crystal-55-silver.jpg', 0),
+(38, 1, N'SAM-TV-65-SLV', N'65 inch - Bạc Titan', N'65 inch', N'Bạc Titan', N'#94a3b8', 15990000.00, 8, N'/uploads/products/tv-samsung-crystal-65-silver.jpg', 0),
+(39, 2, N'SNY-TV-50-SLV', N'50 inch - Xám Bạc', N'50 inch', N'Xám Bạc', N'#94a3b8', 11390000.00, 10, N'/uploads/products/tv-sony-bravia-50-silver.jpg', 0),
+(40, 2, N'SNY-TV-65-SLV', N'65 inch - Xám Bạc', N'65 inch', N'Xám Bạc', N'#94a3b8', 17290000.00, 9, N'/uploads/products/tv-sony-bravia-65-silver.jpg', 0),
+(41, 2, N'SNY-TV-75-SLV', N'75 inch - Xám Bạc', N'75 inch', N'Xám Bạc', N'#94a3b8', 25490000.00, 6, N'/uploads/products/tv-sony-bravia-75-silver.jpg', 0),
 (42, 3, N'SND-SAM-PRO-BLK', N'Kèm Loa Vệ Tinh - Đen Huyền Bí', N'Kèm Loa Vệ Tinh', N'Đen Huyền Bí', N'#0f172a', 6990000.00, 12, N'/uploads/products/soundbar-samsung.jpg', 0),
 (43, 3, N'SND-SAM-PRO-SLV', N'Kèm Loa Vệ Tinh - Bạc Titan', N'Kèm Loa Vệ Tinh', N'Bạc Titan', N'#94a3b8', 7290000.00, 8, N'/uploads/products/soundbar-samsung-silver.jpg', 0),
 (44, 4, N'FR-LG-635-SLV', N'635 Lít - Bạc Thép', N'635 Lít', N'Bạc Thép', N'#94a3b8', 17990000.00, 9, N'/uploads/products/fridge-lg-sidebyside.jpg', 0),
@@ -425,13 +437,130 @@ INSERT INTO dbo.[product_variants] ([variantid], [productid], [sku], [variant_na
 (65, 13, N'AF-PHI-72-SLV', N'7.2 Lít - Đen Viền Bạc', N'7.2 Lít', N'Đen Viền Bạc', N'#94a3b8', 3390000.00, 11, N'/uploads/products/airfryer-philips-silver.svg', 0),
 (66, 14, N'LK-KAA-WIFI-BLK', N'Bản Wi-Fi App - Đen Nhám Titan', N'Kèm Wi-Fi + Lắp Đặt', N'Đen Nhám Titan', N'#1e1e1e', 8690000.00, 9, N'/uploads/products/smartlock-kaadas.jpg', 0),
 (67, 14, N'LK-KAA-WIFI-COP', N'Bản Wi-Fi App - Đồng Đỏ Cổ Điển', N'Kèm Wi-Fi + Lắp Đặt', N'Đồng Đỏ Cổ Điển', N'#9a3412', 9090000.00, 7, N'/uploads/products/smartlock-kaadas-copper.jpg', 0),
-(68, 15, N'CAM-EZV-0', N'Chỉ Camera (Không Thẻ) - Trắng Sứ', N'Chỉ Camera', N'Trắng Sứ', N'#ffffff', 1190000.00, 18, N'/uploads/products/camera-ezviz-c8w.svg', 0);
+(68, 15, N'CAM-EZV-0', N'Chỉ Camera (Không Thẻ) - Trắng Sứ', N'Chỉ Camera', N'Trắng Sứ', N'#ffffff', 1190000.00, 18, N'/uploads/products/camera-ezviz-c8w.svg', 0),
+-- Biến thể đa màu sắc mở rộng cho 15 sản phẩm hiện có & 9 sản phẩm mới (ID 69..184)
+(69, 1, N'SAM-TV-43-GLD', N'43 inch - Vàng Champagne', N'43 inch', N'Vàng Champagne', N'#ca8a04', 8990000.00, 11, N'/uploads/products/tv-samsung-crystal-43-gold.jpg', 0),
+(70, 1, N'SAM-TV-55-GLD', N'55 inch - Vàng Champagne', N'55 inch', N'Vàng Champagne', N'#ca8a04', 12690000.00, 10, N'/uploads/products/tv-samsung-crystal-55-gold.jpg', 0),
+(71, 1, N'SAM-TV-65-GLD', N'65 inch - Vàng Champagne', N'65 inch', N'Vàng Champagne', N'#ca8a04', 16290000.00, 7, N'/uploads/products/tv-samsung-crystal-65-gold.jpg', 0),
+(72, 2, N'SNY-TV-50-NVY', N'50 inch - Xanh Navy', N'50 inch', N'Xanh Navy', N'#1e3a8a', 11590000.00, 9, N'/uploads/products/tv-sony-bravia-50-navy.jpg', 0),
+(73, 2, N'SNY-TV-65-NVY', N'65 inch - Xanh Navy', N'65 inch', N'Xanh Navy', N'#1e3a8a', 17590000.00, 8, N'/uploads/products/tv-sony-bravia-65-navy.jpg', 0),
+(74, 2, N'SNY-TV-75-NVY', N'75 inch - Xanh Navy', N'75 inch', N'Xanh Navy', N'#1e3a8a', 25890000.00, 5, N'/uploads/products/tv-sony-bravia-75-navy.jpg', 0),
+(75, 3, N'SND-SAM-GLD', N'Tiêu chuẩn 360W - Vàng Đồng Gold', N'Tiêu chuẩn 360W', N'Vàng Đồng Gold', N'#ca8a04', 5390000.00, 9, N'/uploads/products/soundbar-samsung-gold.jpg', 0),
+(76, 3, N'SND-SAM-NVY', N'Tiêu chuẩn 360W - Xanh Navy', N'Tiêu chuẩn 360W', N'Xanh Navy', N'#1e3a8a', 5290000.00, 11, N'/uploads/products/soundbar-samsung-navy.jpg', 0),
+(77, 3, N'SND-SAM-WHT', N'Tiêu chuẩn 360W - Trắng Sứ', N'Tiêu chuẩn 360W', N'Trắng Sứ', N'#f8fafc', 5190000.00, 12, N'/uploads/products/soundbar-samsung-white.jpg', 0),
+(78, 3, N'SND-SAM-PRO-GLD', N'Kèm Loa Vệ Tinh - Vàng Đồng Gold', N'Kèm Loa Vệ Tinh', N'Vàng Đồng Gold', N'#ca8a04', 7490000.00, 7, N'/uploads/products/soundbar-samsung-gold.jpg', 0),
+(79, 4, N'FR-LG-NVY', N'519 Lít - Xanh Navy Bespoke', N'519 Lít', N'Xanh Navy Bespoke', N'#1e3a8a', 15490000.00, 9, N'/uploads/products/fridge-lg-sidebyside-navy.jpg', 0),
+(80, 4, N'FR-LG-BEI', N'519 Lít - Kem Beige', N'519 Lít', N'Kem Beige', N'#d6c2a5', 15290000.00, 10, N'/uploads/products/fridge-lg-sidebyside-beige.jpg', 0),
+(81, 4, N'FR-LG-GLD', N'519 Lít - Vàng Champagne', N'519 Lít', N'Vàng Champagne', N'#ca8a04', 15790000.00, 8, N'/uploads/products/fridge-lg-sidebyside-gold.jpg', 0),
+(82, 4, N'FR-LG-635-NVY', N'635 Lít - Xanh Navy Bespoke', N'635 Lít', N'Xanh Navy Bespoke', N'#1e3a8a', 19490000.00, 6, N'/uploads/products/fridge-lg-sidebyside-navy.jpg', 0),
+(83, 5, N'FR-PAN-EMR', N'322 Lít - Xanh Ngọc Bích', N'322 Lít', N'Xanh Ngọc Bích', N'#0f766e', 10590000.00, 9, N'/uploads/products/fridge-panasonic-emerald.jpg', 0),
+(84, 5, N'FR-PAN-GLD', N'322 Lít - Vàng Champagne', N'322 Lít', N'Vàng Champagne', N'#ca8a04', 10690000.00, 8, N'/uploads/products/fridge-panasonic-gold.jpg', 0),
+(85, 5, N'FR-PAN-BEI', N'322 Lít - Kem Sữa Pastel', N'322 Lít', N'Kem Sữa Pastel', N'#e5d5bc', 10490000.00, 10, N'/uploads/products/fridge-panasonic-beige.jpg', 0),
+(86, 5, N'FR-PAN-410-EMR', N'410 Lít - Xanh Ngọc Bích', N'410 Lít', N'Xanh Ngọc Bích', N'#0f766e', 13290000.00, 6, N'/uploads/products/fridge-panasonic-emerald.jpg', 0),
+(87, 6, N'WM-LG-9NVY', N'9.0 Kg - Xanh Navy', N'9.0 Kg', N'Xanh Navy', N'#1e3a8a', 9290000.00, 9, N'/uploads/products/washing-machine-lg-navy.jpg', 0),
+(88, 6, N'WM-LG-9BEI', N'9.0 Kg - Kem Beige', N'9.0 Kg', N'Kem Beige', N'#d6c2a5', 9190000.00, 8, N'/uploads/products/washing-machine-lg-beige.jpg', 0),
+(89, 6, N'WM-LG-9SLV', N'9.0 Kg - Bạc Titan', N'9.0 Kg', N'Bạc Titan', N'#94a3b8', 9090000.00, 11, N'/uploads/products/washing-machine-lg-silver.jpg', 0),
+(90, 7, N'WM-ELX-NVY', N'Giặt 10kg/Sấy 7kg - Xanh Navy', N'Giặt 10kg/Sấy 7kg', N'Xanh Navy', N'#1e3a8a', 15490000.00, 7, N'/uploads/products/washing-machine-electrolux-navy.jpg', 0),
+(91, 7, N'WM-ELX-GLD', N'Giặt 10kg/Sấy 7kg - Vàng Champagne', N'Giặt 10kg/Sấy 7kg', N'Vàng Champagne', N'#ca8a04', 15690000.00, 6, N'/uploads/products/washing-machine-electrolux-gold.jpg', 0),
+(92, 7, N'WM-ELX-MNT', N'Giặt 10kg/Sấy 7kg - Xanh Bạc Hà', N'Giặt 10kg/Sấy 7kg', N'Xanh Bạc Hà', N'#14b8a6', 15390000.00, 9, N'/uploads/products/washing-machine-electrolux-mint.jpg', 0),
+(93, 7, N'WM-ELX-11NVY', N'Giặt 11kg/Sấy 7kg - Xanh Navy', N'Giặt 11kg/Sấy 7kg', N'Xanh Navy', N'#1e3a8a', 17590000.00, 5, N'/uploads/products/washing-machine-electrolux-navy.jpg', 0),
+(94, 8, N'AC-DKN-10-SLV', N'1.0 HP - Bạc Titan', N'1.0 HP (9000 BTU)', N'Bạc Titan', N'#94a3b8', 9690000.00, 12, N'/uploads/products/ac-daikin-silver.svg', 0),
+(95, 8, N'AC-DKN-10-GLD', N'1.0 HP - Vàng Champagne', N'1.0 HP (9000 BTU)', N'Vàng Champagne', N'#d4af37', 9890000.00, 10, N'/uploads/products/ac-daikin-gold.svg', 0),
+(96, 8, N'AC-DKN-10-MNT', N'1.0 HP - Xanh Bạc Hà', N'1.0 HP (9000 BTU)', N'Xanh Bạc Hà', N'#14b8a6', 9790000.00, 11, N'/uploads/products/ac-daikin-mint.svg', 0),
+(97, 9, N'AC-PAN-10-SLV', N'1.0 HP - Bạc Ánh Kim', N'1.0 HP (9000 BTU)', N'Bạc Ánh Kim', N'#94a3b8', 10890000.00, 11, N'/uploads/products/ac-panasonic-silver.svg', 0),
+(98, 9, N'AC-PAN-10-GLD', N'1.0 HP - Vàng Gold', N'1.0 HP (9000 BTU)', N'Vàng Gold', N'#ca8a04', 11090000.00, 9, N'/uploads/products/ac-panasonic-gold.svg', 0),
+(99, 9, N'AC-PAN-10-NVY', N'1.0 HP - Xanh Navy', N'1.0 HP (9000 BTU)', N'Xanh Navy', N'#1e3a8a', 10990000.00, 10, N'/uploads/products/ac-panasonic-navy.svg', 0),
+(100, 9, N'AC-PAN-15-SLV', N'1.5 HP - Bạc Ánh Kim', N'1.5 HP (12000 BTU)', N'Bạc Ánh Kim', N'#94a3b8', 13290000.00, 8, N'/uploads/products/ac-panasonic-silver.svg', 0),
+(101, 10, N'RB-DRM-GLD', N'Tiêu Chuẩn - Vàng Champagne', N'Tiêu Chuẩn', N'Vàng Champagne', N'#ca8a04', 13790000.00, 9, N'/uploads/products/robot-dreame-l10s-gold.jpg', 0),
+(102, 10, N'RB-DRM-NVY', N'Tiêu Chuẩn - Xanh Navy', N'Tiêu Chuẩn', N'Xanh Navy', N'#1e3a8a', 13690000.00, 10, N'/uploads/products/robot-dreame-l10s-navy.jpg', 0),
+(103, 10, N'RB-DRM-SLV', N'Tiêu Chuẩn - Bạc Titan', N'Tiêu Chuẩn', N'Bạc Titan', N'#94a3b8', 13390000.00, 11, N'/uploads/products/robot-dreame-l10s-silver.jpg', 0),
+(104, 10, N'RB-DRM-PRO-GLD', N'Full Phụ Kiện 1 Năm - Vàng Champagne', N'Full Phụ Kiện 1 Năm', N'Vàng Champagne', N'#ca8a04', 14790000.00, 7, N'/uploads/products/robot-dreame-l10s-gold.jpg', 0),
+(105, 11, N'RB-ROB-GLD', N'Trạm Đa Năng - Vàng Gold', N'Trạm Đa Năng', N'Vàng Gold', N'#ca8a04', 14290000.00, 8, N'/uploads/products/robot-roborock-qrevo-gold.jpg', 0),
+(106, 11, N'RB-ROB-SLV', N'Trạm Đa Năng - Bạc Bạch Kim', N'Trạm Đa Năng', N'Bạc Bạch Kim', N'#94a3b8', 13890000.00, 10, N'/uploads/products/robot-roborock-qrevo-silver.jpg', 0),
+(107, 11, N'RB-ROB-ROS', N'Trạm Đa Năng - Hồng Rose Gold', N'Trạm Đa Năng', N'Hồng Rose Gold', N'#db7093', 14390000.00, 9, N'/uploads/products/robot-roborock-qrevo-rose.jpg', 0),
+(108, 11, N'RB-ROB-PRO-ROS', N'Kèm Combo Phụ Kiện - Hồng Rose Gold', N'Kèm Combo Phụ Kiện', N'Hồng Rose Gold', N'#db7093', 15190000.00, 6, N'/uploads/products/robot-roborock-qrevo-rose.jpg', 0),
+(109, 12, N'AP-MI-PRO-GRY', N'Bản Pro (35-60m²) - Xám Titan', N'Pro (35-60m²)', N'Xám Titan', N'#475569', 4190000.00, 14, N'/uploads/products/airpurifier-xiaomi-grey.svg', 0),
+(110, 12, N'AP-MI-PRO-MNT', N'Bản Pro (35-60m²) - Xanh Bạc Hà', N'Pro (35-60m²)', N'Xanh Bạc Hà', N'#10b981', 4190000.00, 12, N'/uploads/products/airpurifier-xiaomi-mint.svg', 0),
+(111, 12, N'AP-MI-PRO-BEI', N'Bản Pro (35-60m²) - Kem Beige', N'Pro (35-60m²)', N'Kem Beige', N'#d6c0a1', 4190000.00, 11, N'/uploads/products/airpurifier-xiaomi-beige.svg', 0),
+(112, 12, N'AP-MI-PRO-PNK', N'Bản Pro (35-60m²) - Hồng Phấn Pastel', N'Pro (35-60m²)', N'Hồng Phấn Pastel', N'#f472b6', 4290000.00, 10, N'/uploads/products/airpurifier-xiaomi-pink.svg', 0),
+(113, 13, N'AF-PHI-72-WHT', N'7.2 Lít - Trắng Kem', N'7.2 Lít', N'Trắng Kem', N'#f8fafc', 3590000.00, 12, N'/uploads/products/airfryer-philips-white.svg', 0),
+(114, 13, N'AF-PHI-72-RED', N'7.2 Lít - Đỏ Đô Ruby', N'7.2 Lít', N'Đỏ Đô Ruby', N'#991b1b', 3690000.00, 10, N'/uploads/products/airfryer-philips-red.svg', 0),
+(115, 13, N'AF-PHI-72-MNT', N'7.2 Lít - Xanh Bạc Hà', N'7.2 Lít', N'Xanh Bạc Hà', N'#14b8a6', 3590000.00, 9, N'/uploads/products/airfryer-philips-mint.svg', 0),
+(116, 13, N'AF-PHI-72-NVY', N'7.2 Lít - Xanh Navy', N'7.2 Lít', N'Xanh Navy', N'#1e3a8a', 3650000.00, 11, N'/uploads/products/airfryer-philips-navy.svg', 0),
+(117, 14, N'LK-KAA-GLD', N'Tiêu Chuẩn - Vàng Champagne', N'Tiêu Chuẩn (Cửa Gỗ/Thép)', N'Vàng Champagne', N'#ca8a04', 8490000.00, 9, N'/uploads/products/smartlock-kaadas-gold.jpg', 0),
+(118, 14, N'LK-KAA-SLV', N'Tiêu Chuẩn - Bạc Titan', N'Tiêu Chuẩn (Cửa Gỗ/Thép)', N'Bạc Titan', N'#94a3b8', 8090000.00, 10, N'/uploads/products/smartlock-kaadas-silver.jpg', 0),
+(119, 14, N'LK-KAA-NVY', N'Tiêu Chuẩn - Xanh Slate Navy', N'Tiêu Chuẩn (Cửa Gỗ/Thép)', N'Xanh Slate Navy', N'#1e3a8a', 8390000.00, 7, N'/uploads/products/smartlock-kaadas-navy.jpg', 0),
+(120, 14, N'LK-KAA-WIFI-GLD', N'Kèm Wi-Fi + Lắp Đặt - Vàng Champagne', N'Kèm Wi-Fi + Lắp Đặt', N'Vàng Champagne', N'#ca8a04', 9290000.00, 6, N'/uploads/products/smartlock-kaadas-gold.jpg', 0),
+(121, 15, N'CAM-EZV-32-BLK', N'Kèm Thẻ 32GB - Đen Obsidian', N'Kèm Thẻ 32GB', N'Đen Obsidian', N'#0f172a', 1450000.00, 14, N'/uploads/products/camera-ezviz-black.svg', 0),
+(122, 15, N'CAM-EZV-32-GRY', N'Kèm Thẻ 32GB - Xám Titan', N'Kèm Thẻ 32GB', N'Xám Titan', N'#475569', 1450000.00, 12, N'/uploads/products/camera-ezviz-grey.svg', 0),
+(123, 15, N'CAM-EZV-32-SLV', N'Kèm Thẻ 32GB - Bạc Bạch Kim', N'Kèm Thẻ 32GB', N'Bạc Bạch Kim', N'#cbd5e1', 1490000.00, 10, N'/uploads/products/camera-ezviz-silver.svg', 0),
+(124, 16, N'BSC-CK-BLK', N'Tiêu Chuẩn - Đen Kính Schott', N'Tiêu Chuẩn', N'Đen Kính Schott', N'#0f172a', 12490000.00, 14, N'/uploads/products/cooktop-bosch-black.svg', 1),
+(125, 16, N'BSC-CK-GRY', N'Tiêu Chuẩn - Xám Khói Titan', N'Tiêu Chuẩn', N'Xám Khói Titan', N'#475569', 12890000.00, 10, N'/uploads/products/cooktop-bosch-grey.svg', 0),
+(126, 16, N'BSC-CK-SLV', N'Tiêu Chuẩn - Viền Inox Bạc', N'Tiêu Chuẩn', N'Viền Inox Bạc', N'#cbd5e1', 12990000.00, 12, N'/uploads/products/cooktop-bosch-silver.svg', 0),
+(127, 16, N'BSC-CK-GLD', N'Tiêu Chuẩn - Viền Vàng Gold', N'Tiêu Chuẩn', N'Viền Vàng Gold', N'#d4af37', 13490000.00, 8, N'/uploads/products/cooktop-bosch-gold.svg', 0),
+(128, 16, N'BSC-CK-SET-BLK', N'Kèm Bộ Nồi Inox - Đen Kính Schott', N'Kèm Bộ Nồi Inox', N'Đen Kính Schott', N'#0f172a', 14290000.00, 9, N'/uploads/products/cooktop-bosch-black.svg', 0),
+(129, 16, N'BSC-CK-SET-GLD', N'Kèm Bộ Nồi Inox - Viền Vàng Gold', N'Kèm Bộ Nồi Inox', N'Viền Vàng Gold', N'#d4af37', 15290000.00, 6, N'/uploads/products/cooktop-bosch-gold.svg', 0),
+(130, 17, N'CKO-18-BLK', N'1.8 Lít - Đen Nhám', N'1.8 Lít', N'Đen Nhám', N'#1f2937', 7890000.00, 15, N'/uploads/products/ricecooker-cuckoo-black.svg', 1),
+(131, 17, N'CKO-18-WHT', N'1.8 Lít - Trắng Sứ', N'1.8 Lít', N'Trắng Sứ', N'#f8fafc', 7990000.00, 12, N'/uploads/products/ricecooker-cuckoo-white.svg', 0),
+(132, 17, N'CKO-18-RED', N'1.8 Lít - Đỏ Đô Ruby', N'1.8 Lít', N'Đỏ Đô Ruby', N'#991b1b', 8290000.00, 10, N'/uploads/products/ricecooker-cuckoo-red.svg', 0),
+(133, 17, N'CKO-18-GLD', N'1.8 Lít - Vàng Champagne', N'1.8 Lít', N'Vàng Champagne', N'#ca8a04', 8490000.00, 9, N'/uploads/products/ricecooker-cuckoo-gold.svg', 0),
+(134, 17, N'CKO-18-NVY', N'1.8 Lít - Xanh Navy', N'1.8 Lít', N'Xanh Navy', N'#1e3a8a', 8190000.00, 10, N'/uploads/products/ricecooker-cuckoo-navy.svg', 0),
+(135, 17, N'CKO-10-WHT', N'1.08 Lít - Trắng Sứ', N'1.08 Lít', N'Trắng Sứ', N'#f8fafc', 6490000.00, 11, N'/uploads/products/ricecooker-cuckoo-white.svg', 0),
+(136, 17, N'CKO-10-RED', N'1.08 Lít - Đỏ Đô Ruby', N'1.08 Lít', N'Đỏ Đô Ruby', N'#991b1b', 6690000.00, 8, N'/uploads/products/ricecooker-cuckoo-red.svg', 0),
+(137, 18, N'DLG-CF-BLK', N'Tiêu Chuẩn - Đen Carbon', N'Tiêu Chuẩn', N'Đen Carbon', N'#18181b', 15990000.00, 10, N'/uploads/products/coffee-delonghi-black.svg', 1),
+(138, 18, N'DLG-CF-SLV', N'Tiêu Chuẩn - Bạc Titan', N'Tiêu Chuẩn', N'Bạc Titan', N'#94a3b8', 16490000.00, 9, N'/uploads/products/coffee-delonghi-silver.svg', 0),
+(139, 18, N'DLG-CF-RED', N'Tiêu Chuẩn - Đỏ Espresso', N'Tiêu Chuẩn', N'Đỏ Espresso', N'#b91c1c', 16790000.00, 8, N'/uploads/products/coffee-delonghi-red.svg', 0),
+(140, 18, N'DLG-CF-TEL', N'Tiêu Chuẩn - Xanh Cổ Vịt', N'Tiêu Chuẩn', N'Xanh Cổ Vịt', N'#0f766e', 16690000.00, 7, N'/uploads/products/coffee-delonghi-teal.svg', 0),
+(141, 18, N'DLG-CF-CRM', N'Tiêu Chuẩn - Kem Vintage', N'Tiêu Chuẩn', N'Kem Vintage', N'#d6c0a1', 16590000.00, 8, N'/uploads/products/coffee-delonghi-cream.svg', 0),
+(142, 18, N'DLG-CF-LAT-BLK', N'Bản LatteCrema - Đen Carbon', N'Có Bình LatteCrema', N'Đen Carbon', N'#18181b', 18990000.00, 7, N'/uploads/products/coffee-delonghi-black.svg', 0),
+(143, 18, N'DLG-CF-LAT-SLV', N'Bản LatteCrema - Bạc Titan', N'Có Bình LatteCrema', N'Bạc Titan', N'#94a3b8', 19490000.00, 6, N'/uploads/products/coffee-delonghi-silver.svg', 0),
+(144, 19, N'DYS-TP09-WHT', N'Tiêu Chuẩn - Trắng Bạc', N'Tiêu Chuẩn', N'Trắng Bạc', N'#f8fafc', 16490000.00, 12, N'/uploads/products/fan-dyson-white.svg', 1),
+(145, 19, N'DYS-TP09-GLD', N'Tiêu Chuẩn - Vàng Đồng Gold', N'Tiêu Chuẩn', N'Vàng Đồng Gold', N'#d4af37', 17490000.00, 10, N'/uploads/products/fan-dyson-gold.svg', 0),
+(146, 19, N'DYS-TP09-NVY', N'Tiêu Chuẩn - Xanh Phổ Prussian', N'Tiêu Chuẩn', N'Xanh Phổ Prussian', N'#1e3a8a', 17890000.00, 8, N'/uploads/products/fan-dyson-navy.svg', 0),
+(147, 19, N'DYS-TP09-BLK', N'Tiêu Chuẩn - Đen Niken', N'Tiêu Chuẩn', N'Đen Niken', N'#1f2937', 16990000.00, 11, N'/uploads/products/fan-dyson-black.svg', 0),
+(148, 19, N'DYS-TP09-ROS', N'Tiêu Chuẩn - Hồng Rose Gold', N'Tiêu Chuẩn', N'Hồng Rose Gold', N'#db2777', 17590000.00, 9, N'/uploads/products/fan-dyson-rose.svg', 0),
+(149, 19, N'DYS-TP09-PRO-WHT', N'Kèm Lõi HEPA - Trắng Bạc', N'Kèm Lõi HEPA', N'Trắng Bạc', N'#f8fafc', 18290000.00, 7, N'/uploads/products/fan-dyson-white.svg', 0),
+(150, 19, N'DYS-TP09-PRO-GLD', N'Kèm Lõi HEPA - Vàng Đồng Gold', N'Kèm Lõi HEPA', N'Vàng Đồng Gold', N'#d4af37', 19290000.00, 6, N'/uploads/products/fan-dyson-gold.svg', 0),
+(151, 20, N'KRF-U95-BLK', N'Tiêu Chuẩn - Đen Gương', N'Tiêu Chuẩn', N'Đen Gương', N'#0f172a', 8290000.00, 15, N'/uploads/products/water-karofi-black.svg', 1),
+(152, 20, N'KRF-U95-EMR', N'Tiêu Chuẩn - Xanh Ngọc Bích', N'Tiêu Chuẩn', N'Xanh Ngọc Bích', N'#047857', 8590000.00, 12, N'/uploads/products/water-karofi-emerald.svg', 0),
+(153, 20, N'KRF-U95-WHT', N'Tiêu Chuẩn - Trắng Ngọc Trai', N'Tiêu Chuẩn', N'Trắng Ngọc Trai', N'#f8fafc', 8390000.00, 14, N'/uploads/products/water-karofi-white.svg', 0),
+(154, 20, N'KRF-U95-GRY', N'Tiêu Chuẩn - Xám Titan', N'Tiêu Chuẩn', N'Xám Titan', N'#475569', 8490000.00, 11, N'/uploads/products/water-karofi-grey.svg', 0),
+(155, 20, N'KRF-U95-GLD', N'Tiêu Chuẩn - Vàng Champagne', N'Tiêu Chuẩn', N'Vàng Champagne', N'#ca8a04', 8790000.00, 9, N'/uploads/products/water-karofi-gold.svg', 0),
+(156, 20, N'KRF-U95-PRO-BLK', N'Kèm Bộ Lõi 2 Năm - Đen Gương', N'Kèm Bộ Lõi 2 Năm', N'Đen Gương', N'#0f172a', 9490000.00, 10, N'/uploads/products/water-karofi-black.svg', 0),
+(157, 20, N'KRF-U95-PRO-EMR', N'Kèm Bộ Lõi 2 Năm - Xanh Ngọc Bích', N'Kèm Bộ Lõi 2 Năm', N'Xanh Ngọc Bích', N'#047857', 9790000.00, 8, N'/uploads/products/water-karofi-emerald.svg', 0),
+(158, 21, N'SHP-16-WHT', N'16 Lít/ngày - Trắng Sứ', N'16 Lít/ngày', N'Trắng Sứ', N'#ffffff', 6990000.00, 14, N'/uploads/products/dehumidifier-sharp-white.svg', 1),
+(159, 21, N'SHP-16-GRY', N'16 Lít/ngày - Xám Bạc', N'16 Lít/ngày', N'Xám Bạc', N'#94a3b8', 7190000.00, 11, N'/uploads/products/dehumidifier-sharp-grey.svg', 0),
+(160, 21, N'SHP-16-MNT', N'16 Lít/ngày - Xanh Bạc Hà', N'16 Lít/ngày', N'Xanh Bạc Hà', N'#2dd4bf', 7290000.00, 10, N'/uploads/products/dehumidifier-sharp-mint.svg', 0),
+(161, 21, N'SHP-16-BEI', N'16 Lít/ngày - Vàng Kem Pastel', N'16 Lít/ngày', N'Vàng Kem Pastel', N'#e5c687', 7290000.00, 9, N'/uploads/products/dehumidifier-sharp-beige.svg', 0),
+(162, 21, N'SHP-16-NVY', N'16 Lít/ngày - Xanh Navy', N'16 Lít/ngày', N'Xanh Navy', N'#1e3a8a', 7390000.00, 8, N'/uploads/products/dehumidifier-sharp-navy.svg', 0),
+(163, 21, N'SHP-20-WHT', N'20 Lít/ngày - Trắng Sứ', N'20 Lít/ngày', N'Trắng Sứ', N'#ffffff', 8490000.00, 9, N'/uploads/products/dehumidifier-sharp-white.svg', 0),
+(164, 21, N'SHP-20-MNT', N'20 Lít/ngày - Xanh Bạc Hà', N'20 Lít/ngày', N'Xanh Bạc Hà', N'#2dd4bf', 8790000.00, 7, N'/uploads/products/dehumidifier-sharp-mint.svg', 0),
+(165, 22, N'AQR-G4-GRY', N'Tiêu Chuẩn - Xám Không Gian', N'Tiêu Chuẩn', N'Xám Không Gian', N'#475569', 2890000.00, 18, N'/uploads/products/doorbell-aqara-grey.svg', 1),
+(166, 22, N'AQR-G4-BLK', N'Tiêu Chuẩn - Đen Obsidian', N'Tiêu Chuẩn', N'Đen Obsidian', N'#18181b', 2990000.00, 15, N'/uploads/products/doorbell-aqara-black.svg', 0),
+(167, 22, N'AQR-G4-WHT', N'Tiêu Chuẩn - Trắng Sứ', N'Tiêu Chuẩn', N'Trắng Sứ', N'#f1f5f9', 2990000.00, 14, N'/uploads/products/doorbell-aqara-white.svg', 0),
+(168, 22, N'AQR-G4-GLD', N'Tiêu Chuẩn - Vàng Đồng', N'Tiêu Chuẩn', N'Vàng Đồng', N'#ca8a04', 3190000.00, 10, N'/uploads/products/doorbell-aqara-gold.svg', 0),
+(169, 22, N'AQR-G4-128-GRY', N'Kèm Thẻ 128GB - Xám Không Gian', N'Kèm Thẻ 128GB', N'Xám Không Gian', N'#475569', 3390000.00, 12, N'/uploads/products/doorbell-aqara-grey.svg', 0),
+(170, 22, N'AQR-G4-128-BLK', N'Kèm Thẻ 128GB - Đen Obsidian', N'Kèm Thẻ 128GB', N'Đen Obsidian', N'#18181b', 3490000.00, 10, N'/uploads/products/doorbell-aqara-black.svg', 0),
+(171, 23, N'PHI-702-BLK', N'Tiêu Chuẩn - Đen Huyền Bí', N'Tiêu Chuẩn', N'Đen Huyền Bí', N'#18181b', 6890000.00, 14, N'/uploads/products/smartlock-philips-black.svg', 1),
+(172, 23, N'PHI-702-COP', N'Tiêu Chuẩn - Đồng Đỏ Cổ Điển', N'Tiêu Chuẩn', N'Đồng Đỏ Cổ Điển', N'#9a3412', 7190000.00, 10, N'/uploads/products/smartlock-philips-copper.svg', 0),
+(173, 23, N'PHI-702-GLD', N'Tiêu Chuẩn - Vàng Champagne', N'Tiêu Chuẩn', N'Vàng Champagne', N'#d4af37', 7390000.00, 9, N'/uploads/products/smartlock-philips-gold.svg', 0),
+(174, 23, N'PHI-702-SLV', N'Tiêu Chuẩn - Bạc Titan', N'Tiêu Chuẩn', N'Bạc Titan', N'#94a3b8', 7090000.00, 11, N'/uploads/products/smartlock-philips-silver.svg', 0),
+(175, 23, N'PHI-702-NVY', N'Tiêu Chuẩn - Xanh Navy', N'Tiêu Chuẩn', N'Xanh Navy', N'#1e3a8a', 7290000.00, 8, N'/uploads/products/smartlock-philips-navy.svg', 0),
+(176, 23, N'PHI-702-INS-BLK', N'Kèm Lắp Đặt - Đen Huyền Bí', N'Kèm Lắp Đặt', N'Đen Huyền Bí', N'#18181b', 7590000.00, 10, N'/uploads/products/smartlock-philips-black.svg', 0),
+(177, 23, N'PHI-702-INS-GLD', N'Kèm Lắp Đặt - Vàng Champagne', N'Kèm Lắp Đặt', N'Vàng Champagne', N'#d4af37', 8090000.00, 7, N'/uploads/products/smartlock-philips-gold.svg', 0),
+(178, 24, N'LG-C4-55-BLK', N'55 inch - Đen Obsidian', N'55 inch', N'Đen Obsidian', N'#0f172a', 28990000.00, 10, N'/uploads/products/tv-lg-oled-black.svg', 1),
+(179, 24, N'LG-C4-55-SLV', N'55 inch - Bạc Bạch Kim', N'55 inch', N'Bạc Bạch Kim', N'#cbd5e1', 29490000.00, 8, N'/uploads/products/tv-lg-oled-silver.svg', 0),
+(180, 24, N'LG-C4-55-GLD', N'55 inch - Vàng Champagne', N'55 inch', N'Vàng Champagne', N'#d4af37', 29990000.00, 7, N'/uploads/products/tv-lg-oled-gold.svg', 0),
+(181, 24, N'LG-C4-55-NVY', N'55 inch - Xanh Navy Titan', N'55 inch', N'Xanh Navy Titan', N'#1e3a8a', 29690000.00, 8, N'/uploads/products/tv-lg-oled-navy.svg', 0),
+(182, 24, N'LG-C4-65-BLK', N'65 inch - Đen Obsidian', N'65 inch', N'Đen Obsidian', N'#0f172a', 38990000.00, 8, N'/uploads/products/tv-lg-oled-black.svg', 0),
+(183, 24, N'LG-C4-65-SLV', N'65 inch - Bạc Bạch Kim', N'65 inch', N'Bạc Bạch Kim', N'#cbd5e1', 39490000.00, 6, N'/uploads/products/tv-lg-oled-silver.svg', 0),
+(184, 24, N'LG-C4-77-BLK', N'77 inch - Đen Obsidian', N'77 inch', N'Đen Obsidian', N'#0f172a', 58990000.00, 5, N'/uploads/products/tv-lg-oled-black.svg', 0);
 GO
 SET IDENTITY_INSERT dbo.[product_variants] OFF;
 GO
 
 -- -------------------------------------------------------------
--- Dữ liệu bảng: product_images (22 dòng)
+-- Dữ liệu bảng: product_images (31 dòng)
 -- -------------------------------------------------------------
 SET IDENTITY_INSERT dbo.[product_images] ON;
 GO
@@ -457,7 +586,16 @@ INSERT INTO dbo.[product_images] ([imageid], [productid], [image_url], [display_
 (19, 12, N'/uploads/products/airpurifier-xiaomi-pro4.svg', 1, 1),
 (20, 13, N'/uploads/products/airfryer-philips.svg', 1, 1),
 (21, 14, N'/uploads/products/smartlock-kaadas.jpg', 1, 1),
-(22, 15, N'/uploads/products/camera-ezviz-c8w.svg', 1, 1);
+(22, 15, N'/uploads/products/camera-ezviz-c8w.svg', 1, 1),
+(23, 16, N'/uploads/products/cooktop-bosch-black.svg', 1, 1),
+(24, 17, N'/uploads/products/ricecooker-cuckoo-black.svg', 1, 1),
+(25, 18, N'/uploads/products/coffee-delonghi-black.svg', 1, 1),
+(26, 19, N'/uploads/products/fan-dyson-white.svg', 1, 1),
+(27, 20, N'/uploads/products/water-karofi-black.svg', 1, 1),
+(28, 21, N'/uploads/products/dehumidifier-sharp-white.svg', 1, 1),
+(29, 22, N'/uploads/products/doorbell-aqara-grey.svg', 1, 1),
+(30, 23, N'/uploads/products/smartlock-philips-black.svg', 1, 1),
+(31, 24, N'/uploads/products/tv-lg-oled-black.svg', 1, 1);
 GO
 SET IDENTITY_INSERT dbo.[product_images] OFF;
 GO

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720">
+  <defs>
+    <radialGradient id="studioBg" cx="50%%" cy="42%%" r="62%%">
+      <stop offset="0%%" stop-color="#FFFFFF"/>
+      <stop offset="68%%" stop-color="#F8FAFC"/>
+      <stop offset="100%%" stop-color="#E2E8F0"/>
+    </radialGradient>
+    <filter id="dropShadow" x="-15%%" y="-10%%" width="130%%" height="130%%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="720" height="720" fill="url(#studioBg)"/>
+  <ellipse cx="360" cy="605" rx="220" ry="26" fill="#0F172A" opacity="0.10"/>
+  <g filter="url(#dropShadow)">
+<defs>
+  <linearGradient id="slG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#A16207"/>
+  </linearGradient>
+</defs>
+<rect x="272" y="88" width="176" height="504" rx="34" fill="url(#slG)" stroke="#CBD5E1" stroke-width="3"/>
+<rect x="294" y="120" width="132" height="190" rx="18" fill="#020617"/>
+<text x="360" y="176" text-anchor="middle" font-family="Segoe UI, Arial" font-size="22" font-weight="800" fill="#FEF08A" letter-spacing="10">1 2 3</text>
+<text x="360" y="218" text-anchor="middle" font-family="Segoe UI, Arial" font-size="22" font-weight="800" fill="#FEF08A" letter-spacing="10">4 5 6</text>
+<text x="360" y="260" text-anchor="middle" font-family="Segoe UI, Arial" font-size="22" font-weight="800" fill="#FEF08A" letter-spacing="10">7 8 9</text>
+<rect x="310" y="346" width="100" height="186" rx="22" fill="#0F172A" stroke="#FEF08A" stroke-width="2.5"/>
+<circle cx="360" cy="396" r="24" fill="none" stroke="#FEF08A" stroke-width="3.5"/>
+<text x="360" y="562" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="900" fill="#FFFFFF" letter-spacing="2.5">PHILIPS</text>
+  </g>
+  <g transform="translate(26, 26)">
+    <rect width="170" height="34" rx="17" fill="#0F172A" opacity="0.88"/>
+    <circle cx="20" cy="17" r="6" fill="#D70018"/>
+    <text x="34" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF" letter-spacing="0.8">FLAREHUB STUDIO</text>
+  </g>
+  <g transform="translate(360, 668)">
+    <rect x="-190" y="-22" width="380" height="38" rx="19" fill="#0F172A" opacity="0.90"/>
+    <circle cx="-164" cy="-3" r="7" fill="#D4AF37" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="-148" y="2" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">PHILIPS DDL702E · Vàng Champagne</text>
+  </g>
+</svg>

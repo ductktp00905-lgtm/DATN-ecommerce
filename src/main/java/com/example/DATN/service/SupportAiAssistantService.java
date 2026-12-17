@@ -516,14 +516,21 @@ public class SupportAiAssistantService {
 
             int score = 0;
             // Alias boosting cho từ khóa ngành hàng tiếng Việt phổ biến
-            if (containsAny(normalized, "tivi", "tv", "man hinh") && (name.contains("tivi") || name.contains("tv") || cat.contains("tivi"))) score += 8;
+            if (containsAny(normalized, "tivi", "tv", "man hinh", "oled") && (name.contains("tivi") || name.contains("tv") || cat.contains("tivi"))) score += 8;
             if (containsAny(normalized, "tu lanh", "ngan dong", "side by side") && (name.contains("tu lanh") || cat.contains("tu lanh"))) score += 8;
             if (containsAny(normalized, "may giat", "giat say") && (name.contains("may giat") || cat.contains("may giat"))) score += 8;
             if (containsAny(normalized, "dieu hoa", "may lanh", "inverter 1", "hp") && (name.contains("dieu hoa") || cat.contains("dieu hoa"))) score += 8;
             if (containsAny(normalized, "robot", "hut bui", "lau nha") && (name.contains("robot") || cat.contains("robot"))) score += 8;
             if (containsAny(normalized, "loa", "soundbar", "am thanh") && (name.contains("loa") || name.contains("soundbar"))) score += 8;
-            if (containsAny(normalized, "loc khong khi", "buimin", "bui min") && name.contains("loc khong khi")) score += 8;
+            if (containsAny(normalized, "loc khong khi", "buimin", "bui min", "loc khi") && (name.contains("loc khong khi") || name.contains("loc khi"))) score += 8;
             if (containsAny(normalized, "noi chien", "chien khong dau") && name.contains("noi chien")) score += 8;
+            if (containsAny(normalized, "bep tu", "bep dien", "bosch") && name.contains("bep tu")) score += 8;
+            if (containsAny(normalized, "noi com", "cuckoo", "cao tan") && name.contains("noi com")) score += 8;
+            if (containsAny(normalized, "ca phe", "espresso", "delonghi", "latte") && name.contains("ca phe")) score += 8;
+            if (containsAny(normalized, "quat", "dyson", "khong canh") && name.contains("quat")) score += 8;
+            if (containsAny(normalized, "loc nuoc", "karofi", "nong lanh", "ro") && name.contains("loc nuoc")) score += 8;
+            if (containsAny(normalized, "hut am", "sharp", "nom am") && name.contains("hut am")) score += 8;
+            if (containsAny(normalized, "chuong cua", "aqara", "man hinh") && name.contains("chuong cua")) score += 8;
             if (containsAny(normalized, "khoa cua", "khoa van tay", "kaadas", "smart lock") && name.contains("khoa")) score += 8;
             if (containsAny(normalized, "camera", "ezviz", "giam sat") && name.contains("camera")) score += 8;
 
@@ -824,9 +831,10 @@ public class SupportAiAssistantService {
 
     private boolean isProductIntent(String normalized) {
         return containsAny(normalized, "tu van", "goi y", "san pham", "mua", "gia", "tim",
-                "tivi", "tv", "tu lanh", "may giat", "dieu hoa", "may lanh", "robot", "hut bui",
-                "loa", "soundbar", "loc khong khi", "noi chien", "khoa", "camera",
-                "ban chay", "noi bat", "con hang", "phien ban", "bien the", "inch", "hp");
+                "tivi", "tv", "oled", "tu lanh", "may giat", "dieu hoa", "may lanh", "robot", "hut bui",
+                "loa", "soundbar", "loc khong khi", "loc khi", "noi chien", "bep tu", "noi com", "ca phe",
+                "quat", "dyson", "loc nuoc", "karofi", "hut am", "chuong cua", "khoa", "camera",
+                "nha bep", "an ninh", "ban chay", "noi bat", "con hang", "phien ban", "bien the", "inch", "hp");
     }
 
     private boolean isStoreInfoIntent(String normalized) {

@@ -64,17 +64,15 @@
                 </div>
             </div>
 
-            <!-- Cột 2: Danh mục điện máy chuẩn 5 ngành hàng -->
+            <!-- Cột 2: Danh mục điện máy & Smart Home lấy động từ DB (đủ 8 ngành hàng) -->
             <div class="cps-footer-col">
                 <h4>Danh mục thiết bị điện máy</h4>
                 <ul>
-                    <li><a th:href="@{/products(categoryId=1)}">Tivi &amp; Thiết bị nghe nhìn</a></li>
-                    <li><a th:href="@{/products(categoryId=2)}">Tủ lạnh &amp; Tủ đông Inverter</a></li>
-                    <li><a th:href="@{/products(categoryId=3)}">Máy giặt &amp; Máy sấy quần áo</a></li>
-                    <li><a th:href="@{/products(categoryId=4)}">Điều hòa &amp; Làm mát gia đình</a></li>
-                    <li><a th:href="@{/products(categoryId=5)}">Robot hút bụi &amp; Smart Home</a></li>
+                    <li th:each="cat : ${globalCategories}">
+                        <a th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'" th:text="${cat.categoryName}">Danh mục</a>
+                    </li>
                     <li><a th:href="@{/info/thu-cu-doi-moi}" style="color: #16A34A; font-weight: 700;">Thu cũ đổi mới trợ giá 2.5tr</a></li>
-                    <li><a th:href="@{/info/tra-gop}" style="color: #2563EB; font-weight: 700;">Mua trả góp 0% lãi suất</a></li>
+                    <li><a th:href="@{/info/tra-gop}" style="color: #38BDF8; font-weight: 700;">Mua trả góp 0% lãi suất</a></li>
                 </ul>
             </div>
 
