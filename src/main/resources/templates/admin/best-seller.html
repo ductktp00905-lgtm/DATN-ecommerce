@@ -36,7 +36,18 @@
                     <div class="sub">
                         Kỳ báo cáo: <strong style="color: var(--accent);" th:text="${rangeLabel}">Hôm nay</strong> —
                         Tổng doanh thu đạt: <strong style="color: #16A34A;" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                        <span th:if="${totalUnitsSold != null}">
+                            — Đã bán: <strong style="color: var(--text-heading);" th:text="${totalUnitsSold}">0</strong> sản phẩm
+                        </span>
                     </div>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-plain"
+                       th:href="@{/admin/best-sellers/export(period=${period}, date=${refDate}, from=${from}, to=${to}, categoryId=${categoryId}, limit=${limit})}"
+                       style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Xuất báo cáo CSV</span>
+                    </a>
                 </div>
             </div>
 
@@ -73,7 +84,7 @@
 
                 <!-- BỘ LỌC 2: KHOẢNG NGÀY TÙY CHỌN (FROM - TO) -->
                 <form method="get" th:action="@{/admin/best-sellers}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);">
-                    <input type="hidden" name="period" th:value="${period}">
+                    <input type="hidden" name="period" value="custom">
                     <input type="hidden" name="categoryId" th:value="${categoryId}">
                     <input type="hidden" name="limit" th:value="${limit}">
 
@@ -151,14 +162,19 @@
                         <thead>
                             <tr>
                                 <th>Danh mục công nghệ</th>
+                                <th style="text-align: center;">Số lượng đã bán</th>
                                 <th>Doanh thu đạt được</th>
+                                <th style="text-align: right;">Tỷ trọng</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="rc : ${revenueByCategory}">
                                 <td><strong th:text="${rc.categoryName}">Danh mục</strong></td>
+                                <td style="text-align: center;"><strong th:text="${rc.totalQuantity}">0</strong> chiếc</td>
                                 <td class="nowrap" style="font-weight: 700; color: #16A34A;"
                                     th:text="${#numbers.formatDecimal(rc.totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                                <td style="text-align: right; font-weight: 600; color: var(--muted);"
+                                    th:text="${totalRevenue > 0 ? #numbers.formatDecimal(rc.totalRevenue * 100 / totalRevenue, 1, 1) + '%' : '0.0%'}">0.0%</td>
                             </tr>
                         </tbody>
                     </table>
