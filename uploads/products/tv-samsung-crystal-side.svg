@@ -1,9 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
-  <rect width="600" height="450" fill="#0f172a"/>
-  <!-- Side angle representation -->
-  <path d="M180,60 L420,100 L420,340 L180,310 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
-  <text x="300" y="210" font-family="Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">AirSlim Design</text>
-  <text x="300" y="240" font-family="Arial, sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">Độ mỏng ấn tượng chỉ 2.5cm</text>
-  <!-- Stand angle -->
-  <polygon points="270,325 330,335 340,390 260,385" fill="#475569"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="sbg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="slimEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#sbg)"/>
+  <ellipse cx="300" cy="365" rx="160" ry="14" fill="#000" opacity="0.45"/>
+  <path d="M165,65 L435,105 L435,330 L165,305 Z" fill="#0f172a" stroke="url(#slimEdge)" stroke-width="4"/>
+  <path d="M174,75 L425,112 L425,318 L174,295 Z" fill="#1e293b"/>
+  <line x1="435" y1="105" x2="443" y2="107" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M435,105 L443,107 L443,332 L435,330 Z" fill="#475569"/>
+  <polygon points="275,316 325,321 335,362 265,358" fill="#334155"/>
+  <text x="300" y="195" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="#ffffff" text-anchor="middle">AirSlim Design</text>
+  <text x="300" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#38bdf8" text-anchor="middle">Độ mỏng ấn tượng chỉ 2.5cm</text>
+  <text x="300" y="405" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#f8fafc" text-anchor="middle">THIẾT KẾ SIÊU MỎNG THANH LỊCH</text>
+  <text x="300" y="426" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">Góc nhìn cạnh bên • Dễ dàng treo sát tường</text>
 </svg>

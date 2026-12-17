@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="xmcBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </radialGradient>
+    <linearGradient id="xmcBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="35%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <filter id="xmcSh" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#xmcBg)"/>
+  <ellipse cx="300" cy="358" rx="95" ry="13" fill="#0f172a" opacity="0.16"/>
+  <g filter="url(#xmcSh)">
+    <!-- Compact cylindrical body -->
+    <rect x="232" y="114" width="136" height="236" rx="44" fill="url(#xmcBody)" stroke="#cbd5e1" stroke-width="3"/>
+    <ellipse cx="300" cy="128" rx="56" ry="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+    <circle cx="300" cy="172" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="300" cy="172" r="5" fill="#22c55e"/>
+    <!-- 360 Intake Grille -->
+    <rect x="248" y="210" width="104" height="114" rx="16" fill="#f1f5f9"/>
+    <line x1="258" y1="230" x2="342" y2="230" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,4"/>
+    <line x1="258" y1="254" x2="342" y2="254" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,4"/>
+    <line x1="258" y1="278" x2="342" y2="278" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,4"/>
+    <line x1="258" y1="302" x2="342" y2="302" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3,4"/>
+  </g>
+  <rect x="394" y="24" width="182" height="28" rx="14" fill="#0284c7"/>
+  <text x="485" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">BẢN COMPACT • 16 - 27m²</text>
+  <text x="300" y="394" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle">XIAOMI AIR PURIFIER 4 COMPACT</text>
+  <text x="300" y="418" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">Thiết kế trụ nhỏ gọn đặt bàn/phòng ngủ • Êm ái 20dB</text>
+</svg>

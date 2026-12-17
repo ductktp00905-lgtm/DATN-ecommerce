@@ -1,6 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
-  <rect width="600" height="450" fill="#0f172a"/>
-  <circle cx="300" cy="225" r="140" fill="#1e1b4b" opacity="0.6"/>
-  <text x="300" y="210" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">X-Protection PRO</text>
-  <text x="300" y="245" font-family="Arial, sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">Chống bụi bẩn, độ ẩm, sốc điện và sấm sét</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="sb2" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#sb2)"/>
+  <circle cx="300" cy="200" r="118" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+  <circle cx="300" cy="200" r="92" fill="none" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <text x="300" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="900" fill="#ffffff" text-anchor="middle">X-Protection PRO</text>
+  <text x="300" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#c7d2fe" text-anchor="middle">4 Bảo Vệ: Chống bụi • Chống ẩm • Sốc điện • Sấm sét</text>
+  <text x="300" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc" text-anchor="middle">ĐỘ BỀN VƯỢT TRỘI CHUẨN NHẬT BẢN</text>
 </svg>

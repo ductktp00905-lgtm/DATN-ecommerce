@@ -1,19 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
-  <rect width="600" height="450" fill="#f8fafc"/>
-  <!-- Outer Body -->
-  <rect x="180" y="40" width="240" height="330" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
-  <!-- Top Panel -->
-  <rect x="190" y="55" width="220" height="45" rx="4" fill="#f1f5f9"/>
-  <!-- Knob -->
-  <circle cx="300" cy="77" r="14" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
-  <!-- LED Display -->
-  <rect x="330" y="65" width="65" height="25" rx="3" fill="#0f172a"/>
-  <text x="362" y="82" font-family="monospace" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">18:00</text>
-  <!-- Circular Door -->
-  <circle cx="300" cy="225" r="90" fill="#0f172a" stroke="#475569" stroke-width="6"/>
-  <circle cx="300" cy="225" r="70" fill="#1e293b"/>
-  <circle cx="300" cy="225" r="50" fill="#0284c7" opacity="0.4"/>
-  <!-- Text -->
-  <text x="300" y="405" font-family="Arial, sans-serif" font-size="18" font-weight="900" fill="#0f172a" text-anchor="middle">LG AI DD INVERTER</text>
-  <text x="300" y="425" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b" text-anchor="middle">Giặt hơi nước Steam diệt khuẩn 99.9%</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="wbg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="wbody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <radialGradient id="wglass" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#0f172a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <filter id="wSh" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#wbg)"/>
+  <ellipse cx="300" cy="378" rx="145" ry="13" fill="#0f172a" opacity="0.18"/>
+  <g filter="url(#wSh)">
+    <rect x="176" y="38" width="248" height="330" rx="16" fill="url(#wbody)" stroke="#94a3b8" stroke-width="3"/>
+    <!-- Top Control Strip -->
+    <rect x="184" y="48" width="232" height="52" rx="8" fill="#f1f5f9"/>
+    <!-- Detergent Drawer -->
+    <rect x="192" y="56" width="64" height="36" rx="5" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="224" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900" fill="#d70018" text-anchor="middle">LG</text>
+    <!-- Rotary Dial -->
+    <circle cx="300" cy="74" r="18" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+    <circle cx="300" cy="74" r="11" fill="#0f172a"/>
+    <!-- LED Time Display -->
+    <rect x="336" y="60" width="70" height="28" rx="5" fill="#020617"/>
+    <text x="371" y="79" font-family="monospace" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="middle">0:59</text>
+    <!-- Glass Door -->
+    <circle cx="300" cy="232" r="86" fill="#0f172a" stroke="#334155" stroke-width="7"/>
+    <circle cx="300" cy="232" r="68" fill="url(#wglass)"/>
+    <path d="M250,192 A66,66 0 0,1 320,174" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+    <!-- Capacity Badge -->
+    <rect x="338" y="326" width="72" height="24" rx="12" fill="#d70018"/>
+    <text x="374" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900" fill="#ffffff" text-anchor="middle">9.0 KG</text>
+  </g>
+  <rect x="444" y="24" width="132" height="26" rx="13" fill="#0284c7"/>
+  <text x="510" y="41" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">TRẮNG SỨ</text>
+  <text x="300" y="404" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle">LG AI DD INVERTER 9.0 KG — TRẮNG SỨ</text>
+  <text x="300" y="426" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">Giặt hơi nước Steam diệt khuẩn 99.9% • Truyền động trực tiếp</text>
 </svg>

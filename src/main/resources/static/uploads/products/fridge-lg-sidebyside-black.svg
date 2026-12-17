@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="fbg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="doorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="mirrorSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+    <filter id="frSh" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#fbg)"/>
+  <ellipse cx="300" cy="382" rx="145" ry="14" fill="#0f172a" opacity="0.18"/>
+
+  <g filter="url(#frSh)">
+    <!-- Main Fridge Chassis -->
+    <rect x="182" y="34" width="236" height="340" rx="12" fill="url(#doorGrad)" stroke="#475569" stroke-width="3"/>
+    <!-- Glass/Metal diagonal reflection -->
+    <polygon points="184,36 330,36 225,372 184,372" fill="url(#mirrorSheen)"/>
+    <!-- Center Split -->
+    <line x1="300" y1="34" x2="300" y2="374" stroke="#020617" stroke-width="3"/>
+    <!-- Recessed Handles -->
+    <rect x="285" y="135" width="7" height="105" rx="3.5" fill="#64748b"/>
+    <rect x="308" y="135" width="7" height="105" rx="3.5" fill="#64748b"/>
+    <!-- Digital Control & Water Dispenser -->
+    <rect x="208" y="106" width="58" height="86" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <rect x="216" y="114" width="42" height="18" rx="3" fill="#0284c7" opacity="0.9"/>
+    <text x="237" y="127" font-family="monospace" font-size="10" font-weight="700" fill="#e0f2fe" text-anchor="middle">-18° 3°</text>
+    <rect x="220" y="142" width="34" height="40" rx="4" fill="#1e293b"/>
+    <circle cx="237" cy="154" r="4" fill="#38bdf8"/>
+    <!-- LG Brand Mark -->
+    <text x="360" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900" fill="#d70018" text-anchor="middle">LG</text>
+    <text x="360" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#94a3b8" text-anchor="middle">SMART INVERTER</text>
+  </g>
+
+  <rect x="448" y="24" width="124" height="26" rx="13" fill="#0f172a"/>
+  <text x="510" y="41" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">ĐEN GƯƠNG</text>
+
+  <text x="300" y="408" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle">LG SIDE BY SIDE 519L — ĐEN GƯƠNG</text>
+  <text x="300" y="430" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">Smart Inverter • Multi Air Flow • Khử mùi bộ lọc than hoạt tính</text>
+</svg>
