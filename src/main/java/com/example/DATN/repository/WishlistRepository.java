@@ -29,6 +29,8 @@ public interface WishlistRepository
         Integer productId
     );
 
+    long countByUser_UserID(Integer userId);
+
     void deleteByUser_UserID(Integer userId); 
     
     void deleteByProduct_ProductID(Integer productId);

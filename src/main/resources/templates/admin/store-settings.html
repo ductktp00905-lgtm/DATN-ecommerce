@@ -20,10 +20,14 @@
                 </div>
             </div>
 
-            <!-- THÔNG BÁO THÀNH CÔNG -->
+            <!-- THÔNG BÁO THÀNH CÔNG / LỖI -->
             <div th:if="${successMessage}" class="panel" style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 14px 18px; margin-bottom: 20px; border-radius: 8px; display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 1.3rem;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
                 <strong th:text="${successMessage}">Thành công</strong>
+            </div>
+            <div th:if="${errorMessage}" class="panel" style="background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 14px 18px; margin-bottom: 20px; border-radius: 8px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.2rem;">⚠️</span>
+                <strong th:text="${errorMessage}">Lỗi dữ liệu</strong>
             </div>
 
             <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start;">

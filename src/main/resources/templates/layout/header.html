@@ -24,7 +24,7 @@
                     <span>VÀO TRANG QUẢN TRỊ ADMIN</span>
                 </a>
                 <span sec:authorize="hasAnyRole('ADMIN', 'STAFF')" style="opacity: 0.6;">|</span>
-                <span>Hotline: <strong>1800.2097</strong> (Miễn phí)</span>
+                <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
             </div>
         </div>
     </div>
@@ -194,11 +194,15 @@
                 </a>
 
                 <!-- Yêu thích — 3D Heart icon -->
-                <a th:href="@{/wishlist}" class="cps-action-btn">
+                <a th:href="@{/wishlist}" class="cps-action-btn" style="position: relative;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
                     <span class="cps-hide-md">Yêu thích</span>
+                    <span th:if="${wishlistCount != null and wishlistCount > 0}"
+                          class="cps-cart-badge"
+                          style="margin-left: 2px;"
+                          th:text="${wishlistCount}">0</span>
                 </a>
 
                 <!-- Giỏ hàng — 3D Cart icon -->
