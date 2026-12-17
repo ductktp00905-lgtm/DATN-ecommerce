@@ -91,6 +91,9 @@ public class AdminSupportController {
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("aiEnabled", aiAssistantService != null && aiAssistantService.isAiEnabled());
         model.addAttribute("aiMode", aiAssistantService != null ? aiAssistantService.getActiveModeLabel() : "OFF");
+        model.addAttribute("geminiConfigured", aiAssistantService != null && aiAssistantService.isGeminiConfigured());
+        model.addAttribute("maskedGeminiKey", aiAssistantService != null ? aiAssistantService.getMaskedGeminiKey() : "");
+        model.addAttribute("geminiModel", aiAssistantService != null ? aiAssistantService.getGeminiModel() : "gemini-2.5-flash");
         return "admin/support-manage";
     }
 
@@ -132,5 +135,38 @@ public class AdminSupportController {
         supportChatService.closeTicket(id);
         ra.addFlashAttribute("successMessage", "Đã đóng phiên hỗ trợ #" + id);
         return "redirect:/admin/support?ticketId=" + id;
+    }
+
+    @PostMapping("/ai-config")
+    public String updateAiConfig(@RequestParam(required = false) String apiKey,
+                                 @RequestParam(required = false, defaultValue = "gemini-2.5-flash") String model,
+                                 @RequestParam(required = false, defaultValue = "save") String action,
+                                 Principal principal,
+                                 RedirectAttributes ra) {
+        User admin = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        if (admin == null || !"ADMIN".equals(admin.getRole())) {
+            ra.addFlashAttribute("errorMessage", "Chỉ quản trị viên mới có quyền cấu hình Gemini AI");
+            return "redirect:/admin/support";
+        }
+        if ("clear".equalsIgnoreCase(action)) {
+            aiAssistantService.clearGeminiApiKey();
+            ra.addFlashAttribute("successMessage", "Đã gỡ Gemini API Key — Trợ lý đang chạy ở chế độ Smart Local DB.");
+            return "redirect:/admin/support";
+        }
+        if (apiKey != null && !apiKey.trim().isEmpty()) {
+            aiAssistantService.updateGeminiConfig(apiKey, model);
+        } else if (aiAssistantService.isGeminiConfigured()) {
+            aiAssistantService.updateGeminiConfig(null, model);
+        } else {
+            ra.addFlashAttribute("errorMessage", "Vui lòng dán Gemini API Key (lấy miễn phí tại aistudio.google.com/apikey)");
+            return "redirect:/admin/support";
+        }
+        String testResult = aiAssistantService.testGeminiConnection();
+        if (testResult.startsWith("OK:")) {
+            ra.addFlashAttribute("successMessage", "Đã kích hoạt Gemini AI thành công! Phản hồi thử: " + testResult.substring(3).trim());
+        } else {
+            ra.addFlashAttribute("errorMessage", "Đã lưu cấu hình nhưng kiểm tra kết nối chưa thành công (" + testResult + "). Hệ thống vẫn tự dùng Smart Local DB dự phòng.");
+        }
+        return "redirect:/admin/support";
     }
 }
