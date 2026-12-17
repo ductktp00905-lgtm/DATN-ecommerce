@@ -1,7 +1,12 @@
 package com.example.DATN.config;
 
+import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.StoreSetting;
+import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.StoreSettingRepository;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import com.example.DATN.entity.Voucher;
 import com.example.DATN.repository.VoucherRepository;
 import java.math.BigDecimal;
@@ -76,6 +81,71 @@ public class DataInitializer {
                 setting.setUpdatedAt(LocalDateTime.now());
                 storeSettingRepository.save(setting);
                 System.out.println(">>> Da khoi tao thong tin cua hang & ban do FlareHub");
+            }
+        };
+    }
+
+    @Bean
+    CommandLineRunner syncDefaultVariantImages(ProductVariantRepository variantRepository) {
+        return args -> {
+            try {
+                Map<String, String> skuToImage = Map.ofEntries(
+                        Map.entry("SAM-TV-43", "/uploads/products/tv-samsung-crystal-43.svg"),
+                        Map.entry("SAM-TV-55", "/uploads/products/tv-samsung-crystal.svg"),
+                        Map.entry("SAM-TV-65", "/uploads/products/tv-samsung-crystal-65.svg"),
+                        Map.entry("SNY-TV-50", "/uploads/products/tv-sony-bravia-50.svg"),
+                        Map.entry("SNY-TV-65", "/uploads/products/tv-sony-bravia.svg"),
+                        Map.entry("SNY-TV-75", "/uploads/products/tv-sony-bravia-75.svg"),
+                        Map.entry("SND-SAM-BLK", "/uploads/products/soundbar-samsung.svg"),
+                        Map.entry("SND-SAM-SLV", "/uploads/products/soundbar-samsung-silver.svg"),
+                        Map.entry("FR-LG-SLV", "/uploads/products/fridge-lg-sidebyside.svg"),
+                        Map.entry("FR-LG-BLK", "/uploads/products/fridge-lg-sidebyside-black.svg"),
+                        Map.entry("FR-PAN-SLV", "/uploads/products/fridge-panasonic.svg"),
+                        Map.entry("FR-PAN-BLK", "/uploads/products/fridge-panasonic-black.svg"),
+                        Map.entry("WM-LG-9W", "/uploads/products/washing-machine-lg.svg"),
+                        Map.entry("WM-LG-9G", "/uploads/products/washing-machine-lg-grey.svg"),
+                        Map.entry("WM-LG-10G", "/uploads/products/washing-machine-lg-10kg-grey.svg"),
+                        Map.entry("WM-ELX-W", "/uploads/products/washing-machine-electrolux-white.svg"),
+                        Map.entry("WM-ELX-G", "/uploads/products/washing-machine-electrolux.svg"),
+                        Map.entry("AC-DKN-10", "/uploads/products/ac-daikin-inverter.svg"),
+                        Map.entry("AC-DKN-15", "/uploads/products/ac-daikin-inverter-15.svg"),
+                        Map.entry("AC-DKN-20", "/uploads/products/ac-daikin-inverter-20.svg"),
+                        Map.entry("AC-PAN-10", "/uploads/products/ac-panasonic-nanoe.svg"),
+                        Map.entry("AC-PAN-15", "/uploads/products/ac-panasonic-nanoe-15.svg"),
+                        Map.entry("RB-DRM-WHT", "/uploads/products/robot-dreame-l10s.svg"),
+                        Map.entry("RB-DRM-BLK", "/uploads/products/robot-dreame-l10s-black.svg"),
+                        Map.entry("RB-ROB-WHT", "/uploads/products/robot-roborock-qrevo.svg"),
+                        Map.entry("RB-ROB-BLK", "/uploads/products/robot-roborock-qrevo-black.svg"),
+                        Map.entry("AP-MI-PRO", "/uploads/products/airpurifier-xiaomi-pro4.svg"),
+                        Map.entry("AP-MI-CMP", "/uploads/products/airpurifier-xiaomi-compact.svg"),
+                        Map.entry("AF-PHI-72", "/uploads/products/airfryer-philips.svg"),
+                        Map.entry("AF-PHI-62", "/uploads/products/airfryer-philips-silver.svg"),
+                        Map.entry("LK-KAA-BLK", "/uploads/products/smartlock-kaadas.svg"),
+                        Map.entry("LK-KAA-COP", "/uploads/products/smartlock-kaadas-copper.svg"),
+                        Map.entry("CAM-EZV-32", "/uploads/products/camera-ezviz-c8w.svg"),
+                        Map.entry("CAM-EZV-64", "/uploads/products/camera-ezviz-c8w-64gb.svg"),
+                        Map.entry("CAM-EZV-128", "/uploads/products/camera-ezviz-c8w-128gb.svg")
+                );
+
+                List<ProductVariant> variants = variantRepository.findAll();
+                int updated = 0;
+                for (ProductVariant v : variants) {
+                    if (v.getSku() == null) continue;
+                    String target = skuToImage.get(v.getSku().trim().toUpperCase(Locale.ROOT));
+                    if (target == null) continue;
+                    String current = v.getImageURL();
+                    boolean isDefaultSvg = (current == null || current.isBlank()
+                            || (current.startsWith("/uploads/products/") && current.endsWith(".svg")));
+                    if (isDefaultSvg && !target.equals(current)) {
+                        v.setImageURL(target);
+                        variantRepository.save(v);
+                        updated++;
+                    }
+                }
+                if (updated > 0) {
+                    System.out.println(">>> Da dong bo hinh anh rieng cho " + updated + " bien the san pham");
+                }
+            } catch (Exception ignored) {
             }
         };
     }

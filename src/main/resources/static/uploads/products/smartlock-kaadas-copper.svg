@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="lkBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="lkBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="50%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+    <filter id="lkSh" x="-20%" y="-10%" width="140%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#lkBg)"/>
+  <ellipse cx="300" cy="376" rx="95" ry="12" fill="#0f172a" opacity="0.22"/>
+  <g filter="url(#lkSh)">
+    <!-- Main Lock Body -->
+    <rect x="242" y="34" width="116" height="332" rx="20" fill="url(#lkBody)" stroke="#fb923c" stroke-width="3"/>
+    <!-- 3D Face ID Sensor -->
+    <rect x="258" y="54" width="84" height="42" rx="10" fill="#09090b" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="282" cy="75" r="8" fill="#0284c7"/>
+    <circle cx="282" cy="75" r="3.5" fill="#7dd3fc"/>
+    <circle cx="318" cy="75" r="8" fill="#1e293b" stroke="#64748b"/>
+    <text x="300" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#fb923c" text-anchor="middle" letter-spacing="1.5">3D FACE ID</text>
+    <!-- Touch Keypad -->
+    <circle cx="274" cy="136" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="300" cy="136" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="326" cy="136" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="274" cy="160" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="300" cy="160" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="326" cy="160" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="274" cy="184" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="300" cy="184" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <circle cx="326" cy="184" r="6" fill="#e2e8f0" opacity="0.7"/>
+    <!-- Push-Pull Ergonomic Handle with Fingerprint -->
+    <rect x="260" y="216" width="80" height="114" rx="16" fill="#b45309" stroke="#fb923c" stroke-width="2.5"/>
+    <circle cx="300" cy="248" r="14" fill="#09090b" stroke="#22c55e" stroke-width="2.5"/>
+    <text x="300" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900" fill="#fb923c" text-anchor="middle" letter-spacing="2">KAADAS</text>
+  </g>
+  <rect x="412" y="24" width="164" height="28" rx="14" fill="#9a3412"/>
+  <text x="494" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">ĐỒNG ĐỎ CỔ ĐIỂN</text>
+  <text x="300" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle">KHÓA THÔNG MINH KAADAS K20-F</text>
+  <text x="300" y="422" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">ĐỒNG ĐỎ CỔ ĐIỂN • Nhận diện khuôn mặt 3D • Vân tay FPC Thụy Điển</text>
+</svg>

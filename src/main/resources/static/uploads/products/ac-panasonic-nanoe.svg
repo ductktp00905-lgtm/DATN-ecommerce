@@ -1,11 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
-  <rect width="600" height="450" fill="#f8fafc"/>
-  <rect x="80" y="130" width="440" height="150" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
-  <text x="130" y="165" font-family="Arial, sans-serif" font-size="14" font-weight="900" fill="#1e293b" letter-spacing="2">Panasonic</text>
-  <rect x="420" y="150" width="60" height="26" rx="4" fill="#0284c7"/>
-  <text x="450" y="168" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">nanoe-X</text>
-  <line x1="85" y1="230" x2="515" y2="230" stroke="#e2e8f0" stroke-width="2"/>
-  <rect x="110" y="240" width="380" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-  <text x="300" y="390" font-family="Arial, sans-serif" font-size="18" font-weight="900" fill="#0f172a" text-anchor="middle">PANASONIC NANOE-X</text>
-  <text x="300" y="415" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b" text-anchor="middle">Lọc Bụi Mịn PM2.5 • Diệt Khuẩn Suốt 24 Giờ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <radialGradient id="pacbg" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </radialGradient>
+    <linearGradient id="pacBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <filter id="pacSh" x="-10%" y="-15%" width="120%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1e3a8a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="450" fill="url(#pacbg)"/>
+  <g filter="url(#pacSh)">
+    <rect x="87" y="108" width="426" height="142" rx="18" fill="url(#pacBody)" stroke="#cbd5e1" stroke-width="2.5"/>
+    <text x="121" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="900" fill="#1e3a8a" letter-spacing="1.5">Panasonic</text>
+    <rect x="411" y="124" width="76" height="26" rx="13" fill="#0284c7"/>
+    <text x="449" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">nanoe-X</text>
+    <line x1="99" y1="202" x2="501" y2="202" stroke="#e2e8f0" stroke-width="2"/>
+    <rect x="113" y="212" width="374" height="24" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  </g>
+  <!-- Nanoe-X purification ions -->
+  <circle cx="205" cy="296" r="14" fill="#38bdf8" opacity="0.25"/>
+  <circle cx="300" cy="306" r="18" fill="#0284c7" opacity="0.22"/>
+  <circle cx="395" cy="294" r="14" fill="#38bdf8" opacity="0.25"/>
+  <text x="300" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#0369a1" text-anchor="middle">PM2.5 • NANOE-X 24H</text>
+
+  <rect x="408" y="24" width="166" height="28" rx="14" fill="#1d4ed8"/>
+  <text x="491" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle">1.0 HP • 9.000 BTU</text>
+
+  <text x="300" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle">PANASONIC INVERTER NANOE-X 1.0 HP</text>
+  <text x="300" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#475569" text-anchor="middle">9.000 BTU • Phòng dưới 15m² • Diệt khuẩn &amp; lọc bụi mịn 24h</text>
 </svg>
