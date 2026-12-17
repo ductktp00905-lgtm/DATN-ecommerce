@@ -115,6 +115,17 @@ public class ProductController {
         }
         model.addAttribute("inWishlist", inWishlist);
 
+        List<RatingStatDTO> statList = reviewRepository.findRatingStats(List.of(product.getProductID()));
+        if (!statList.isEmpty()) {
+            RatingStatDTO stat = statList.get(0);
+            double avg = stat.avg() != null ? Math.round(stat.avg() * 10.0) / 10.0 : 0.0;
+            model.addAttribute("avgRating", avg);
+            model.addAttribute("reviewCount", stat.count() != null ? stat.count() : 0L);
+        } else {
+            model.addAttribute("avgRating", 0.0);
+            model.addAttribute("reviewCount", 0L);
+        }
+
         model.addAttribute("relatedProducts",
                 productService.getRelatedProducts(
                         product.getCategory().getCategoryID(),

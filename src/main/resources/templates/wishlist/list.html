@@ -13,19 +13,38 @@
     <main class="main-content">
         <div class="container" style="padding-top: 24px; padding-bottom: 48px;">
             
-            <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
                 <div>
-                    <h1>❤️ Sản phẩm yêu thích</h1>
+                    <h1>
+                        ❤️ Sản phẩm yêu thích
+                        <span th:if="${itemCount != null and itemCount > 0}"
+                              style="font-size: 1rem; font-weight: 700; color: var(--text-muted);"
+                              th:text="'(' + ${itemCount} + ')'">(0)</span>
+                    </h1>
                     <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Danh sách các thiết bị bạn đã lưu lại để theo dõi và mua sắm sau</p>
                 </div>
-                <a th:href="@{/products}" class="btn btn-outline btn-sm">
-                    <span>+ Khám phá thêm sản phẩm</span>
-                </a>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <a th:href="@{/products}" class="btn btn-outline btn-sm">
+                        <span>+ Khám phá thêm sản phẩm</span>
+                    </a>
+                    <form th:unless="${#lists.isEmpty(items)}"
+                          th:action="@{/wishlist/clear}"
+                          method="post"
+                          onsubmit="return confirm('Bạn chắc chắn muốn xóa toàn bộ danh sách yêu thích?');"
+                          style="margin: 0;">
+                        <button type="submit" class="btn btn-danger-sm btn-sm">
+                            <span>Xóa tất cả</span>
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            <!-- Thông báo thành công nếu có -->
+            <!-- Thông báo thành công / lỗi nếu có -->
             <div th:if="${successMessage}" class="alert alert-success" role="alert">
                 <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+                <span th:text="${errorMessage}"></span>
             </div>
 
             <!-- KHI DANH SÁCH YÊU THÍCH TRỐNG -->
@@ -43,7 +62,7 @@
             <!-- LƯỚI SẢN PHẨM YÊU THÍCH -->
             <div class="product-grid" th:unless="${#lists.isEmpty(items)}">
                 <div class="product-card" th:each="item : ${items}">
-                    <!-- Ảnh sản phẩm -->
+                    <!-- Ảnh sản phẩm + nhãn tình trạng kho -->
                     <div style="position: relative;">
                         <img class="product-img"
                              th:if="${item.product.imageURL != null and item.product.imageURL != ''}"
@@ -55,23 +74,45 @@
                             <span style="font-size: 2rem;">📱</span>
                             <span>Chưa có ảnh</span>
                         </div>
+                        <span th:if="${item.product.totalVariantStock > 0}"
+                              style="position: absolute; top: 8px; right: 8px; background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                            Còn hàng
+                        </span>
+                        <span th:unless="${item.product.totalVariantStock > 0}"
+                              style="position: absolute; top: 8px; right: 8px; background: #FEE2E2; color: #B91C1C; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                            Hết hàng
+                        </span>
                     </div>
+
+                    <!-- Danh mục -->
+                    <div th:if="${item.product.category != null}"
+                         style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 4px;"
+                         th:text="${item.product.category.categoryName}">Danh mục</div>
 
                     <!-- Tên sản phẩm -->
                     <h3 th:text="${item.product.name}">Tên sản phẩm</h3>
 
-                    <!-- Giá sản phẩm -->
+                    <!-- Giá sản phẩm (dùng minPrice đồng bộ với trang chi tiết) -->
                     <div class="price">
-                        <span th:text="${#numbers.formatDecimal(item.product.price, 0, 'POINT', 0, 'COMMA')}"></span> ₫
+                        <span th:text="${#numbers.formatDecimal(item.product.minPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                     </div>
 
-                    <!-- Hành động: Xem chi tiết & Nút bỏ yêu thích -->
+                    <!-- Hành động: Thêm nhanh vào giỏ / Xem chi tiết / Bỏ yêu thích -->
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
+                        <form th:if="${item.product.totalVariantStock > 0 and (item.product.variants == null or item.product.variants.isEmpty())}"
+                              th:action="@{/cart/add}" method="post" style="margin: 0;">
+                            <input type="hidden" name="productId" th:value="${item.product.productID}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-block btn-sm">
+                                <span>🛒 Thêm vào giỏ</span>
+                            </button>
+                        </form>
+
                         <a th:href="@{/products/{id}(id=${item.product.productID})}" class="btn btn-outline btn-block btn-sm">
-                            <span>Xem chi tiết →</span>
+                            <span th:text="${item.product.variants != null and !item.product.variants.isEmpty()} ? 'Chọn phiên bản →' : 'Xem chi tiết →'">Xem chi tiết →</span>
                         </a>
 
-                        <form th:action="@{/wishlist/remove/{productId}(productId=${item.product.productID})}" method="post">
+                        <form th:action="@{/wishlist/remove/{productId}(productId=${item.product.productID})}" method="post" style="margin: 0;">
                             <button type="submit" class="btn btn-danger-sm btn-block btn-sm">
                                 <span>💔 Bỏ yêu thích</span>
                             </button>

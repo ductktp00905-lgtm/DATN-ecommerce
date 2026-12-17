@@ -49,10 +49,50 @@
                         <div style="display: flex; align-items: center; gap: 12px; font-size: 0.95rem; color: var(--text-muted); flex-wrap: wrap;">
                             <span>Tổng số đánh giá: <strong style="color: var(--text-heading);" th:text="${reviewCount}">0</strong></span>
                             <span th:if="${reviewCount > 0}" style="display: inline-flex; align-items: center; gap: 4px; color: #F59E0B; font-weight: 700;">
-                                · ★ <span th:text="${#numbers.formatDecimal(#aggregates.avg(reviews.![rating]), 1, 1)}">5.0</span> / 5 sao
+                                · ★ <span th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">5.0</span> / 5 sao
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <!-- PHÂN BỔ SỐ SAO (5★ -> 1★) & BỘ LỌC NHANH -->
+                <div th:if="${reviewCount > 0}" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center;">
+                    <div style="text-align: center; padding: 12px; background: var(--card-subtle); border-radius: var(--radius); border: 1px solid var(--border);">
+                        <div style="font-size: 2.2rem; font-weight: 900; color: #F59E0B; line-height: 1.1;"
+                             th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">5.0</div>
+                        <div style="color: #F59E0B; font-size: 1rem; margin: 4px 0;">★★★★★</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            <span th:text="${reviewCount}">0</span> lượt đánh giá
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <div th:each="star : ${#numbers.sequence(5, 1, -1)}"
+                             style="display: grid; grid-template-columns: 44px 1fr 78px; gap: 10px; align-items: center; font-size: 0.85rem;">
+                            <span style="font-weight: 700; color: var(--text-heading);" th:text="${star} + ' ★'">5 ★</span>
+                            <div style="height: 8px; background: var(--border); border-radius: 999px; overflow: hidden;">
+                                <div style="height: 100%; background: #F59E0B; border-radius: 999px;"
+                                     th:style="'width: ' + ${ratingPercents[star]} + '%;'"></div>
+                            </div>
+                            <span style="color: var(--text-muted); text-align: right; font-size: 0.8rem;"
+                                  th:text="${ratingCounts[star]} + ' (' + ${ratingPercents[star]} + '%)'">0 (0%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NÚT LỌC ĐÁNH GIÁ THEO SỐ SAO -->
+                <div th:if="${reviewCount > 0}" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;">
+                    <a th:href="@{/reviews(productId=${product.productID})}"
+                       class="btn btn-sm"
+                       th:classappend="${ratingFilter == null} ? 'btn-primary' : 'btn-plain'">
+                        <span>Tất cả (<span th:text="${reviewCount}">0</span>)</span>
+                    </a>
+                    <a th:each="star : ${#numbers.sequence(5, 1, -1)}"
+                       th:href="@{/reviews(productId=${product.productID}, ratingFilter=${star})}"
+                       class="btn btn-sm"
+                       th:classappend="${ratingFilter == star} ? 'btn-primary' : 'btn-plain'">
+                        <span th:text="${star} + ' ★ (' + ${ratingCounts[star]} + ')'">5 ★ (0)</span>
+                    </a>
                 </div>
             </div>
 
@@ -122,7 +162,10 @@
             <!-- KHỐI 3: DANH SÁCH TẤT CẢ ĐÁNH GIÁ TỪ KHÁCH HÀNG -->
             <div class="card" style="padding: 28px;">
                 <h3 style="margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
-                    Đánh giá từ khách hàng (<span th:text="${reviewCount}">0</span>)
+                    Đánh giá từ khách hàng
+                    (<span th:text="${filteredReviewCount != null ? filteredReviewCount : reviewCount}">0</span>)
+                    <span th:if="${ratingFilter != null}" style="font-size: 0.85rem; color: #F59E0B; font-weight: 600;"
+                          th:text="'· Đang lọc ' + ${ratingFilter} + ' ★'"></span>
                 </h3>
 
                 <!-- Khi chưa có đánh giá nào -->
@@ -206,6 +249,10 @@
                         </div>
 
                     </div>
+                </div>
+
+                <div th:if="${pageResult != null}" style="margin-top: 20px;">
+                    <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
                 </div>
 
             </div>
