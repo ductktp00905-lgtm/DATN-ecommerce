@@ -213,4 +213,35 @@ class SupportAiAssistantServiceTest {
         assertFalse(fallback.usedGemini());
         assertTrue(fallback.replyText().contains("134 Nguyễn Thái Học"));
     }
+
+    @Test
+    void generateReply_answersBotIdentityDirectlyWithoutDumpingUnrelatedProducts() {
+        Category secCat = new Category();
+        secCat.setCategoryName("An ninh & Nhà thông minh");
+        Product camera = new Product();
+        camera.setProductID(15);
+        camera.setName("Camera An Ninh Xoay 360 Ngoài Trời Ezviz C8W 4MP 2K+");
+        camera.setIsActive(true);
+        camera.setCategory(secCat);
+        camera.setPrice(new BigDecimal("1390000"));
+        when(productRepository.findAll()).thenReturn(List.of(tvProduct, robotProduct, camera));
+
+        var identity = service.generateReply(ticket, null, "bạn là trợ lý AI hả");
+        assertTrue(identity.replyText().contains("Trợ lý AI"));
+        assertTrue(identity.replyText().contains("Nguyễn Minh Quân"));
+        assertFalse(identity.replyText().contains("Camera"));
+        assertTrue(identity.recommendedProducts().isEmpty());
+
+        var capabilities = service.generateReply(ticket, null, "bạn làm được gì");
+        assertTrue(capabilities.replyText().contains("Tư vấn sản phẩm"));
+        assertTrue(capabilities.recommendedProducts().isEmpty());
+
+        var overview = service.generateReply(ticket, null, "shop bán những gì");
+        assertTrue(overview.replyText().contains("Tivi & Thiết bị nghe nhìn"));
+        assertTrue(overview.recommendedProducts().isEmpty());
+
+        var complaint = service.generateReply(ticket, null, "hỏi 1 đằng trả lời 1 nẻo");
+        assertTrue(complaint.replyText().contains("xin lỗi"));
+        assertTrue(complaint.recommendedProducts().isEmpty());
+    }
 }
