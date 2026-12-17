@@ -1883,6 +1883,104 @@ body {
     border-style: dashed;
 }
 
+/* Shopee-style 2-Row Variant Selector & Mini Thumbnails */
+.fh-variant-mini-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    flex-shrink: 0;
+}
+
+.fh-shopee-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 6px;
+}
+
+.fh-shopee-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 10px;
+    align-items: start;
+}
+
+@media (max-width: 640px) {
+    .fh-shopee-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+}
+
+.fh-shopee-row-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    padding-top: 8px;
+}
+
+.fh-shopee-row-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fh-shopee-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1E293B;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 160ms ease;
+}
+
+.fh-shopee-chip:hover {
+    border-color: #D70018;
+    color: #D70018;
+    background: #FFF5F5;
+    transform: translateY(-1px);
+}
+
+.fh-shopee-chip.active {
+    border-color: #D70018;
+    background: #FFF1F2;
+    color: #D70018;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(215, 0, 24, 0.14);
+}
+
+.fh-shopee-chip.active::after {
+    content: '✓';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: #D70018;
+    color: #FFFFFF;
+    font-size: 9px;
+    font-weight: 900;
+    width: 16px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    border-top-left-radius: 6px;
+}
+
+.fh-shopee-chip.is-oos {
+    opacity: 0.5;
+    border-style: dashed;
+}
+
 /* 5. DARK MIDNIGHT FLAGSHIP FOOTER */
 .cps-footer {
     background: #0B1120 !important;
