@@ -42,7 +42,9 @@ public class CartController {
         return "cart/cart";
     }
 
-    private String tryAddToCart(Integer productId, Integer variantId, Integer quantity, HttpSession session) {
+    private String tryAddToCart(Integer productId, Integer variantId, Integer quantity,
+                                String selectedVariantLabel, String selectedVariantImage,
+                                HttpSession session) {
         if (quantity == null || quantity < 1) {
             return "Số lượng phải lớn hơn 0";
         }
@@ -81,6 +83,13 @@ public class CartController {
                 imageUrl = variant.getImageURL();
             }
         }
+        if (selectedVariantLabel != null && !selectedVariantLabel.trim().isEmpty()) {
+            String cleanLabel = selectedVariantLabel.trim();
+            variantName = cleanLabel.length() > 120 ? cleanLabel.substring(0, 120) : cleanLabel;
+        }
+        if (selectedVariantImage != null && selectedVariantImage.trim().startsWith("/uploads/")) {
+            imageUrl = selectedVariantImage.trim();
+        }
 
         if (total > maxStock) {
             String label = variant != null ? ("'" + product.getName() + " (" + variantName + ")'") : ("'" + product.getName() + "'");
@@ -96,8 +105,10 @@ public class CartController {
     public String addToCart(@RequestParam Integer productId,
                             @RequestParam(required = false) Integer variantId,
                             @RequestParam Integer quantity,
+                            @RequestParam(required = false) String selectedVariantLabel,
+                            @RequestParam(required = false) String selectedVariantImage,
                             HttpSession session, RedirectAttributes ra) {
-        String error = tryAddToCart(productId, variantId, quantity, session);
+        String error = tryAddToCart(productId, variantId, quantity, selectedVariantLabel, selectedVariantImage, session);
         if (error != null) {
             ra.addFlashAttribute("cartError", error);
         }
@@ -109,8 +120,10 @@ public class CartController {
     public ResponseEntity<Map<String, Object>> addToCartAjax(@RequestParam Integer productId,
                                                              @RequestParam(required = false) Integer variantId,
                                                              @RequestParam Integer quantity,
+                                                             @RequestParam(required = false) String selectedVariantLabel,
+                                                             @RequestParam(required = false) String selectedVariantImage,
                                                              HttpSession session) {
-        String error = tryAddToCart(productId, variantId, quantity, session);
+        String error = tryAddToCart(productId, variantId, quantity, selectedVariantLabel, selectedVariantImage, session);
         if (error != null) {
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false,
