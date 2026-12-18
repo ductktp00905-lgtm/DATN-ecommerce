@@ -45,6 +45,10 @@ import java.util.Map;
 public class OrderController {
 
     public static final String SESSION_PENDING_VNPAY_ORDER_ID = "pendingVnPayOrderId";
+    public static final String SESSION_PENDING_CHECKOUT_ORDER_ID = "pendingCheckoutOrderId";
+    public static final String SESSION_CHECKOUT_TOKEN = "activeCheckoutToken";
+    public static final String SESSION_CHECKOUT_ADDRESS = "activeCheckoutAddress";
+    public static final String SESSION_CHECKOUT_METHOD = "activeCheckoutMethod";
 
     @Autowired
     private OrderService orderService;
@@ -99,9 +103,48 @@ public class OrderController {
         }
         User user = getCurrentUser(authentication);
         populateAddresses(user, model);
+        String checkoutToken = java.util.UUID.randomUUID().toString();
+        session.setAttribute(SESSION_CHECKOUT_TOKEN, checkoutToken);
+        UserAddress defaultAddr = (UserAddress) model.getAttribute("selectedAddress");
+        session.setAttribute(SESSION_CHECKOUT_ADDRESS, defaultAddr != null ? defaultAddr.getFullDisplay() : "");
+        session.setAttribute(SESSION_CHECKOUT_METHOD, "CASH");
+        model.addAttribute("checkoutToken", checkoutToken);
         model.addAttribute("cart", cart);
         model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
         return "order/checkout";
+    }
+
+    @PostMapping("/checkout/abandon")
+    @ResponseBody
+    public Map<String, Object> abandonCheckout(@RequestParam(required = false) String token,
+                                               @RequestParam(required = false) String shippingAddress,
+                                               @RequestParam(required = false, defaultValue = "CASH") String paymentMethod,
+                                               HttpSession session,
+                                               Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        Object activeToken = session.getAttribute(SESSION_CHECKOUT_TOKEN);
+        if (activeToken == null || (token != null && !token.equals(activeToken.toString()))) {
+            res.put("cancelled", false);
+            return res;
+        }
+        session.removeAttribute(SESSION_CHECKOUT_TOKEN);
+        session.removeAttribute(SESSION_CHECKOUT_ADDRESS);
+        session.removeAttribute(SESSION_CHECKOUT_METHOD);
+
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart == null || cart.getItems().isEmpty() || authentication == null) {
+            res.put("cancelled", false);
+            return res;
+        }
+        User user = getCurrentUser(authentication);
+        Order cancelled = orderService.recordAbandonedDraftOrder(
+                user.getUserID(), cart, shippingAddress, paymentMethod,
+                "Tự động hủy đơn do khách thoát trang hoặc tắt trình duyệt khi đang thao tác đặt hàng.");
+        res.put("cancelled", cancelled != null);
+        if (cancelled != null) {
+            res.put("orderId", cancelled.getOrderID());
+        }
+        return res;
     }
 
     @PostMapping("/address/quick-add")
@@ -173,6 +216,10 @@ public class OrderController {
             return "order/checkout";
         }
         try {
+            session.removeAttribute(SESSION_CHECKOUT_TOKEN);
+            session.removeAttribute(SESSION_CHECKOUT_ADDRESS);
+            session.removeAttribute(SESSION_CHECKOUT_METHOD);
+
             String fullAddress = shippingAddress != null ? shippingAddress.trim() : "";
             if (orderNote != null && !orderNote.trim().isEmpty()) {
                 fullAddress += " (Ghi chú: " + orderNote.trim() + ")";
@@ -181,11 +228,12 @@ public class OrderController {
             Order order = orderService.checkout(
                     user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
+            session.setAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID, order.getOrderID());
             if ("VNPAY".equals(paymentMethod)) {
                 session.setAttribute(SESSION_PENDING_VNPAY_ORDER_ID, order.getOrderID());
                 return "redirect:" + vnPayService.createPaymentUrl(order, request.getRemoteAddr());
             }
-            return "redirect:/orders/history";
+            return "redirect:/orders/confirm/" + order.getOrderID();
         } catch (IllegalStateException | ResourceNotFoundException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("cart", cart);
@@ -250,6 +298,110 @@ public class OrderController {
         return result;
     }
     
+    @GetMapping("/confirm/{id}")
+    public String confirmCheckoutPage(@PathVariable Integer id,
+                                      Authentication authentication,
+                                      Model model,
+                                      RedirectAttributes ra) {
+        User user = getCurrentUser(authentication);
+        Order order;
+        try {
+            order = orderService.getById(id);
+        } catch (ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isOwner && !isOrderer) {
+            ra.addFlashAttribute("errorMessage", "Bạn không có quyền truy cập đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            ra.addFlashAttribute("errorMessage", "Đơn hàng #" + id + " đã bị hủy do bạn rời hoặc đóng trang đặt hàng.");
+            return "redirect:/orders/history";
+        }
+        if (Boolean.TRUE.equals(order.getCheckoutConfirmed())) {
+            return "redirect:/orders/" + id;
+        }
+        Payment payment = paymentRepository.findByOrder_OrderID(id);
+        model.addAttribute("order", order);
+        model.addAttribute("payment", payment);
+        return "order/confirm-cod";
+    }
+
+    @PostMapping("/confirm/{id}/complete")
+    public String completeCheckoutOrder(@PathVariable Integer id,
+                                        HttpSession session,
+                                        Authentication authentication,
+                                        RedirectAttributes ra) {
+        session.removeAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID);
+        session.removeAttribute(SESSION_PENDING_VNPAY_ORDER_ID);
+        User user = getCurrentUser(authentication);
+        try {
+            orderService.confirmCheckoutOrder(id, user.getUserID());
+            Cart cart = (Cart) session.getAttribute("cart");
+            if (cart != null) {
+                cart.clear();
+            }
+            ra.addFlashAttribute("successMessage",
+                    "Đặt hàng thành công đơn #" + id + "! Đơn hàng đã chuyển sang trạng thái Chờ xác nhận.");
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/orders/history";
+    }
+
+    @PostMapping("/confirm/{id}/cancel")
+    public String cancelPendingCheckoutOrder(@PathVariable Integer id,
+                                             HttpSession session,
+                                             Authentication authentication,
+                                             RedirectAttributes ra) {
+        session.removeAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID);
+        session.removeAttribute(SESSION_PENDING_VNPAY_ORDER_ID);
+        User user = getCurrentUser(authentication);
+        try {
+            Order order = orderService.getById(id);
+            boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+            boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+            if (isOwner || isOrderer) {
+                orderService.cancelAbandonedCheckoutOrder(id, "Khách hàng chọn hủy đơn tại bước xác nhận hoàn tất đặt hàng.");
+                ra.addFlashAttribute("errorMessage", "Đơn hàng #" + id + " đã được hủy và hoàn lại tồn kho.");
+            }
+        } catch (ResourceNotFoundException ignored) {
+        }
+        return "redirect:/orders/history";
+    }
+
+    @PostMapping("/confirm/{id}/abandon")
+    @ResponseBody
+    public Map<String, Object> abandonPendingCheckoutOrder(@PathVariable Integer id,
+                                                           HttpSession session,
+                                                           Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        session.removeAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID);
+        session.removeAttribute(SESSION_PENDING_VNPAY_ORDER_ID);
+        if (authentication == null) {
+            res.put("cancelled", false);
+            return res;
+        }
+        User user = getCurrentUser(authentication);
+        try {
+            Order order = orderService.getById(id);
+            boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+            boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+            if (isOwner || isOrderer) {
+                boolean cancelled = orderService.cancelAbandonedCheckoutOrder(id,
+                        "Tự động hủy đơn do khách thoát trang hoặc tắt tab web khi chưa hoàn tất xác nhận đặt hàng.");
+                res.put("cancelled", cancelled);
+                return res;
+            }
+        } catch (ResourceNotFoundException ignored) {
+        }
+        res.put("cancelled", false);
+        return res;
+    }
+
     @GetMapping("/history")
     public String history(@RequestParam(required = false, defaultValue = "ALL") String status,
                           @RequestParam(required = false) String keyword,
@@ -258,8 +410,8 @@ public class OrderController {
                           @RequestParam(defaultValue = "10") int size,
                           Authentication authentication, Model model) {
         User user = getCurrentUser(authentication);
-        orderService.cancelAbandonedVnPayOrdersForUser(user.getUserID(),
-                "Tự động hủy do khách đóng hoặc rời khỏi trang thanh toán VNPay trước khi hoàn tất.");
+        orderService.cancelAbandonedCheckoutOrdersForUser(user.getUserID(),
+                "Tự động hủy do khách thoát hoặc đóng trình duyệt trước khi hoàn tất đặt hàng.");
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
 
@@ -398,8 +550,8 @@ public class OrderController {
                               Model model,
                               RedirectAttributes ra) {
         User user = getCurrentUser(authentication);
-        orderService.cancelAbandonedVnPayOrdersForUser(user.getUserID(),
-                "Tự động hủy do khách đóng hoặc rời khỏi trang thanh toán VNPay trước khi hoàn tất.");
+        orderService.cancelAbandonedCheckoutOrdersForUser(user.getUserID(),
+                "Tự động hủy do khách thoát hoặc đóng trình duyệt trước khi hoàn tất đặt hàng.");
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 

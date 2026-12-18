@@ -73,4 +73,11 @@ public class Order {
 
     @Column(name = "delivery_issue_note", columnDefinition = "NVARCHAR(500)")
     private String deliveryIssueNote;
+
+    /**
+     * false = đơn đang trong bước xác nhận/thanh toán (COD chưa bấm hoàn tất hoặc VNPay chưa thanh toán);
+     * true / null (đơn cũ) = đơn đã hoàn tất đặt hàng.
+     */
+    @Column(name = "checkout_confirmed")
+    private Boolean checkoutConfirmed;
 }

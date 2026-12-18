@@ -57,7 +57,7 @@ public class AdminOrderController {
                        Authentication authentication,
                        Principal principal,
                        Model model) {
-        orderService.cancelExpiredUnpaidVnPayOrders(3);
+        orderService.cancelExpiredUnconfirmedOrders(3);
         List<Order> allOrders = orderService.getAllPrioritized();
         List<Order> orders = allOrders;
 
@@ -177,7 +177,7 @@ public class AdminOrderController {
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Integer id, Authentication authentication, Model model) {
-        orderService.cancelExpiredUnpaidVnPayOrders(3);
+        orderService.cancelExpiredUnconfirmedOrders(3);
         Order order = orderService.getById(id);
         Payment payment = paymentRepository.findByOrder_OrderID(id);
         List<OrderStatusHistory> histories = orderService.getOrderHistories(id);

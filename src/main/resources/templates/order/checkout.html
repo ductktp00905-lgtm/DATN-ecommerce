@@ -718,6 +718,7 @@
                     </div>
                 </div>
 
+                <input type="hidden" id="fhCheckoutToken" th:value="${checkoutToken}">
             </form>
         </div>
     </main>
@@ -949,20 +950,68 @@
             if (box) box.style.display = checked ? 'block' : 'none';
         }
 
-        // Bắt buộc phải có địa chỉ giao hàng trước khi submit đặt đơn
+        // Bắt buộc phải có địa chỉ giao hàng trước khi submit đặt đơn & tự động hủy nếu thoát/tắt tab giữa chừng
         (function () {
             const form = document.querySelector('form[action*="/orders/checkout"]');
-            if (!form) return;
-            form.addEventListener('submit', function (e) {
-                const addrInput = document.getElementById('shippingAddressInput');
-                if (!addrInput || !addrInput.value || !addrInput.value.trim()) {
-                    e.preventDefault();
-                    alert('Vui lòng thêm hoặc chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn!');
-                    if (typeof openAddressModal === 'function') {
-                        openAddressModal();
-                    }
-                }
+            let isProceedingCheckout = false;
+            let abandonSent = false;
+
+            // Đánh dấu đang thêm địa chỉ nhanh để không tính là thoát đặt hàng
+            document.querySelectorAll('form[action*="/orders/address/quick-add"]').forEach(function (addrForm) {
+                addrForm.addEventListener('submit', function () {
+                    isProceedingCheckout = true;
+                });
             });
+
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    const addrInput = document.getElementById('shippingAddressInput');
+                    if (!addrInput || !addrInput.value || !addrInput.value.trim()) {
+                        e.preventDefault();
+                        alert('Vui lòng thêm hoặc chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn!');
+                        if (typeof openAddressModal === 'function') {
+                            openAddressModal();
+                        }
+                        return;
+                    }
+                    isProceedingCheckout = true;
+                });
+            }
+
+            function sendCheckoutAbandonBeacon() {
+                if (isProceedingCheckout || abandonSent) return;
+                const tokenEl = document.getElementById('fhCheckoutToken');
+                const token = tokenEl ? tokenEl.value : '';
+                if (!token) return;
+                abandonSent = true;
+
+                const params = new URLSearchParams();
+                params.append('token', token);
+                const csrfEl = form ? form.querySelector('input[name="_csrf"]') : document.querySelector('input[name="_csrf"]');
+                if (csrfEl && csrfEl.value) {
+                    params.append('_csrf', csrfEl.value);
+                }
+                const addrEl = document.getElementById('shippingAddressInput');
+                if (addrEl && addrEl.value) {
+                    params.append('shippingAddress', addrEl.value);
+                }
+                const checkedPay = document.querySelector('input[name="paymentMethod"]:checked');
+                params.append('paymentMethod', checkedPay ? checkedPay.value : 'CASH');
+
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/orders/checkout/abandon', params);
+                } else {
+                    fetch('/orders/checkout/abandon', {
+                        method: 'POST',
+                        body: params,
+                        keepalive: true,
+                        credentials: 'same-origin'
+                    }).catch(function () {});
+                }
+            }
+
+            window.addEventListener('pagehide', sendCheckoutAbandonBeacon);
+            window.addEventListener('beforeunload', sendCheckoutAbandonBeacon);
         })();
 
         function lookupBehalfCustomer() {

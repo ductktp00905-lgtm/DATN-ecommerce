@@ -36,6 +36,7 @@ public class PaymentController {
     @GetMapping("/vnpay-return")
     public String vnpayReturn(HttpServletRequest request, HttpSession session, Authentication authentication, Model model) {
         session.removeAttribute(OrderController.SESSION_PENDING_VNPAY_ORDER_ID);
+        session.removeAttribute(OrderController.SESSION_PENDING_CHECKOUT_ORDER_ID);
 
         Map<String, String> params = new HashMap<>();
         request.getParameterMap().forEach((k, v) -> params.put(k, v[0]));
