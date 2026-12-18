@@ -81,11 +81,27 @@ public class SupportChatService {
             if (existingByUser.isPresent()) {
                 return existingByUser.get();
             }
+            // Nếu khách đã có hội thoại nhưng đang Đã đóng (CLOSED), vẫn giữ đúng hội thoại đó (giữ nguyên trạng thái CLOSED)
+            // để khách nhắn tin bình thường và tin nhắn mới hiện ngay lên khung chat của Admin/Staff.
+            var latestByUser = ticketRepository.findFirstByCustomer_UserIDOrderByUpdatedAtDesc(customer.getUserID());
+            if (latestByUser.isPresent()) {
+                return latestByUser.get();
+            }
         }
         var existingBySession = ticketRepository.findFirstBySessionKeyAndStatusOrderByUpdatedAtDesc(
                 sessionKey, "OPEN");
         if (existingBySession.isPresent()) {
             SupportTicket t = existingBySession.get();
+            if (customer != null && t.getCustomer() == null) {
+                t.setCustomer(customer);
+                t.setCustomerName(displayName(customer));
+                ticketRepository.save(t);
+            }
+            return t;
+        }
+        var latestBySession = ticketRepository.findFirstBySessionKeyOrderByUpdatedAtDesc(sessionKey);
+        if (latestBySession.isPresent()) {
+            SupportTicket t = latestBySession.get();
             if (customer != null && t.getCustomer() == null) {
                 t.setCustomer(customer);
                 t.setCustomerName(displayName(customer));
@@ -167,7 +183,7 @@ public class SupportChatService {
     public void triggerDelayedAiFallback(Integer ticketId, Integer customerMsgId, Integer customerUserId, String rawContent) {
         try {
             SupportTicket ticket = ticketRepository.findById(ticketId).orElse(null);
-            if (ticket == null || !"OPEN".equalsIgnoreCase(ticket.getStatus())) {
+            if (ticket == null) {
                 return;
             }
             List<SupportMessage> messages = messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(ticketId);
@@ -237,10 +253,12 @@ public class SupportChatService {
     public void sendStaffReply(Integer ticketId, User actor, String content, Integer productId) {
         SupportTicket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hội thoại #" + ticketId));
+        if (!"OPEN".equalsIgnoreCase(ticket.getStatus())) {
+            throw new IllegalStateException("Phiên hỗ trợ #" + ticketId + " đang đóng. Vui lòng bấm \"Mở lại phiên\" trước khi tiếp tục trò chuyện với khách hàng.");
+        }
         if (ticket.getAssignedStaff() == null) {
             ticket.setAssignedStaff(actor);
         }
-        ticket.setStatus("OPEN");
         ticket.setUpdatedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
 
@@ -290,11 +308,25 @@ public class SupportChatService {
 
     @Transactional
     public void closeTicket(Integer ticketId) {
+        closeTicket(ticketId, null);
+    }
+
+    @Transactional
+    public void closeTicket(Integer ticketId, User actor) {
         SupportTicket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hội thoại #" + ticketId));
         ticket.setStatus("CLOSED");
         ticket.setUpdatedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
+
+        SupportMessage sys = new SupportMessage();
+        sys.setTicket(ticket);
+        sys.setSenderType("SYSTEM");
+        sys.setSenderName("Hệ thống FlareHub");
+        sys.setContent((actor != null ? displayName(actor) : "Nhân viên hỗ trợ")
+                + " đã đóng phiên hỗ trợ. Khách hàng vẫn có thể nhắn tin và hệ thống sẽ báo tin nhắn mới; nhân viên/quản trị viên cần mở lại phiên để tiếp tục trả lời.");
+        sys.setCreatedAt(LocalDateTime.now());
+        messageRepository.save(sys);
     }
 
     @Transactional
