@@ -57,7 +57,7 @@ public class SecurityConfig {
                 .requestMatchers("/error", "/error/**").permitAll()
                 .requestMatchers("/", "/home", "/products/**", "/info/**", "/auth/**", "/support/**", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/reviews").permitAll()
-                .requestMatchers("/admin/users/**", "/admin/system/**").hasRole("ADMIN")
+                .requestMatchers("/admin/users/**", "/admin/system/**", "/admin/store-settings/**", "/admin/orders/distribute", "/admin/orders/*/assign").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/cart/**", "/orders/**").hasAnyRole("CUSTOMER", "ADMIN", "STAFF")
                 .anyRequest().authenticated()

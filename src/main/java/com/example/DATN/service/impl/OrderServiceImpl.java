@@ -420,6 +420,93 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    public boolean cancelAbandonedVnPayOrder(Integer orderId, String reason) {
+        if (orderId == null) {
+            return false;
+        }
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null || !"PENDING_CONFIRMATION".equalsIgnoreCase(order.getStatus())) {
+            return false;
+        }
+        Payment payment = paymentRepository.findByOrder_OrderID(orderId);
+        if (payment == null
+                || !"VNPAY".equalsIgnoreCase(payment.getMethod())
+                || !"PENDING".equalsIgnoreCase(payment.getStatus())) {
+            return false;
+        }
+
+        restoreOrderResources(order);
+        order.setStatus("CANCELLED");
+        Order saved = orderRepository.save(order);
+
+        String cleanNote = (reason != null && !reason.isBlank())
+                ? reason.trim()
+                : "Tự động hủy đơn do khách đóng hoặc rời khỏi trang thanh toán VNPay trước khi hoàn tất.";
+        saveHistory(saved, "PENDING_CONFIRMATION", "CANCELLED", "Hệ thống tự động",
+                "Tự động hủy đơn chưa thanh toán VNPay", cleanNote);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public int cancelAbandonedVnPayOrdersForUser(Integer userId, String reason) {
+        if (userId == null) {
+            return 0;
+        }
+        java.util.LinkedHashSet<Integer> candidateOrderIds = new java.util.LinkedHashSet<>();
+        List<Payment> owned = paymentRepository.findByMethodAndStatusAndOrder_User_UserID("VNPAY", "PENDING", userId);
+        if (owned != null) {
+            for (Payment p : owned) {
+                if (p.getOrder() != null && p.getOrder().getOrderID() != null) {
+                    candidateOrderIds.add(p.getOrder().getOrderID());
+                }
+            }
+        }
+        List<Payment> behalf = paymentRepository.findByMethodAndStatusAndOrder_OrderedByUser_UserID("VNPAY", "PENDING", userId);
+        if (behalf != null) {
+            for (Payment p : behalf) {
+                if (p.getOrder() != null && p.getOrder().getOrderID() != null) {
+                    candidateOrderIds.add(p.getOrder().getOrderID());
+                }
+            }
+        }
+        int cancelled = 0;
+        for (Integer oid : candidateOrderIds) {
+            if (cancelAbandonedVnPayOrder(oid, reason)) {
+                cancelled++;
+            }
+        }
+        return cancelled;
+    }
+
+    @Override
+    @Transactional
+    public int cancelExpiredUnpaidVnPayOrders(int maxMinutes) {
+        int safeMinutes = Math.max(1, maxMinutes);
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(safeMinutes);
+        List<Payment> pendingPayments = paymentRepository.findByMethodAndStatus("VNPAY", "PENDING");
+        if (pendingPayments == null || pendingPayments.isEmpty()) {
+            return 0;
+        }
+        int cancelled = 0;
+        for (Payment p : pendingPayments) {
+            Order o = p.getOrder();
+            if (o != null
+                    && o.getOrderID() != null
+                    && "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                    && o.getOrderDate() != null
+                    && o.getOrderDate().isBefore(cutoff)) {
+                if (cancelAbandonedVnPayOrder(o.getOrderID(),
+                        "Tự động hủy đơn do quá " + safeMinutes + " phút chưa hoàn tất thanh toán trên cổng VNPay.")) {
+                    cancelled++;
+                }
+            }
+        }
+        return cancelled;
+    }
+
+    @Override
+    @Transactional
     public void addOrderNote(Integer orderId, String updatedBy, String note) {
         Order order = getById(orderId);
         saveHistory(order, order.getStatus(), order.getStatus(), updatedBy, "Ghi chú tiến độ", note);

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 
 <!-- Thanh trên cùng: cùng màu đỏ & logo với cửa hàng -->
@@ -29,7 +30,8 @@
 </header>
 
 <!-- Menu trái; active = overview | orders | products | categories | vouchers | inventory | bestsellers | reviews | users | reset -->
-<aside th:fragment="sidebar(active)" class="sidebar">
+<aside xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+       th:fragment="sidebar(active)" class="sidebar">
     <nav class="nav">
         <a th:href="@{/admin/dashboard}" title="Tổng quan" th:classappend="${active == 'overview'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -73,8 +75,8 @@
         </a>
     </nav>
 
-    <div class="label">Hệ thống</div>
-    <nav class="nav">
+    <div class="label" sec:authorize="hasRole('ADMIN')">Hệ thống</div>
+    <nav class="nav" sec:authorize="hasRole('ADMIN')">
         <a th:href="@{/admin/users}" title="Người dùng" th:classappend="${active == 'users'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="t">Người dùng</span>

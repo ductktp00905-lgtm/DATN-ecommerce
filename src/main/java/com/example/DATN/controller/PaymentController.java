@@ -35,6 +35,8 @@ public class PaymentController {
 
     @GetMapping("/vnpay-return")
     public String vnpayReturn(HttpServletRequest request, HttpSession session, Authentication authentication, Model model) {
+        session.removeAttribute(OrderController.SESSION_PENDING_VNPAY_ORDER_ID);
+
         Map<String, String> params = new HashMap<>();
         request.getParameterMap().forEach((k, v) -> params.put(k, v[0]));
 
@@ -71,11 +73,15 @@ public class PaymentController {
                 && "00".equals(params.get("vnp_TransactionStatus"));
 
         Payment payment = paymentRepository.findByOrder_OrderID(order.getOrderID());
-        if (payment != null && "PENDING".equals(payment.getStatus())) {
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            paid = false;
+        } else if (payment != null && "PENDING".equals(payment.getStatus())) {
             if (paid) {
                 orderService.markPaymentSuccess(order.getOrderID(), params.get("vnp_TransactionNo"));
             } else {
-                orderService.updateStatus(order.getOrderID(), "CANCELLED"); // hoàn kho + hoàn voucher
+                orderService.cancelAbandonedVnPayOrder(order.getOrderID(),
+                        "Thanh toán VNPay không thành công hoặc khách hàng đã hủy trên cổng VNPay (Mã: "
+                                + params.get("vnp_ResponseCode") + ").");
             }
         } else if (payment != null && "SUCCESS".equals(payment.getStatus())) {
             paid = true; // người dùng tải lại trang kết quả

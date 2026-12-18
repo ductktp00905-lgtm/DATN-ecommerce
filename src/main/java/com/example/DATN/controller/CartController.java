@@ -130,10 +130,12 @@ public class CartController {
                     "message", error
             ));
         }
-        int cartCount = getCart(session).getItems().size();
+        Cart cart = getCart(session);
+        int cartCount = cart.getTotalItems();
         return ResponseEntity.ok(Map.of(
                 "success", true,
                 "cartCount", cartCount,
+                "distinctCount", cart.getItems().size(),
                 "message", "Đã thêm sản phẩm vào giỏ hàng!"
         ));
     }
