@@ -11,6 +11,7 @@ import com.example.DATN.repository.WishlistRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.FileUploadService;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.service.VariantImageColorizerService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -55,6 +56,9 @@ public class AdminProductController {
 
     @Autowired
     private ProductImageRepository productImageRepository;
+
+    @Autowired
+    private VariantImageColorizerService variantImageColorizerService;
 
     @GetMapping
     public String list(@RequestParam(required = false) String keyword,
@@ -187,8 +191,10 @@ public class AdminProductController {
             }
         }
 
-        // Lưu các biến thể nếu có
+        // Lưu các biến thể nếu có (tự sinh ảnh studio theo mã màu chọn cho biến thể màu khác)
         if (variantNames != null && !variantNames.isEmpty()) {
+            String defaultHex = getAt(colorHexes, 0);
+            String defaultColor = getAt(attributeColors, 0);
             for (int i = 0; i < variantNames.size(); i++) {
                 String vName = variantNames.get(i);
                 if (vName != null && !vName.trim().isEmpty()) {
@@ -196,8 +202,10 @@ public class AdminProductController {
                     pv.setProduct(savedProduct);
                     pv.setVariantName(vName.trim());
                     pv.setAttributeSize(attributeSizes != null && i < attributeSizes.size() ? attributeSizes.get(i) : null);
-                    pv.setAttributeColor(attributeColors != null && i < attributeColors.size() ? attributeColors.get(i) : null);
-                    pv.setColorHex(colorHexes != null && i < colorHexes.size() ? colorHexes.get(i) : null);
+                    String vColor = attributeColors != null && i < attributeColors.size() ? attributeColors.get(i) : null;
+                    String vHex = colorHexes != null && i < colorHexes.size() ? colorHexes.get(i) : null;
+                    pv.setAttributeColor(vColor);
+                    pv.setColorHex(vHex);
                     BigDecimal p = (variantPrices != null && i < variantPrices.size() && variantPrices.get(i) != null)
                             ? variantPrices.get(i) : savedProduct.getPrice();
                     pv.setPrice(p);
@@ -206,7 +214,13 @@ public class AdminProductController {
                     pv.setStock(Math.max(0, s));
                     String rawSku = (variantSkus != null && i < variantSkus.size()) ? variantSkus.get(i) : null;
                     pv.setSku(resolveNonBlankSku(rawSku, savedProduct.getProductID(), i + 1));
-                    pv.setImageURL(savedProduct.getImageURL());
+                    String variantImg = savedProduct.getImageURL();
+                    if (i > 0 && variantImageColorizerService != null
+                            && variantImageColorizerService.isDistinctColor(vHex, vColor, defaultHex, defaultColor)) {
+                        variantImg = variantImageColorizerService.generateTintedVariantImage(
+                                savedProduct.getImageURL(), savedProduct.getProductID(), vHex, vColor);
+                    }
+                    pv.setImageURL(variantImg);
                     pv.setIsDefault(i == 0);
                     productVariantRepository.save(pv);
                 }
@@ -303,6 +317,16 @@ public class AdminProductController {
         Set<Integer> keptIds = new HashSet<>();
         List<ProductVariant> newlyAdded = new ArrayList<>();
         if (variantNames != null && !variantNames.isEmpty()) {
+            String defaultHex = null;
+            String defaultColor = null;
+            for (int i = 0; i < variantNames.size(); i++) {
+                if (variantNames.get(i) != null && !variantNames.get(i).trim().isEmpty()) {
+                    defaultHex = trimToNull(getAt(colorHexes, i), 20);
+                    defaultColor = trimToNull(getAt(attributeColors, i), 50);
+                    break;
+                }
+            }
+
             int validIdx = 0;
             for (int i = 0; i < variantNames.size(); i++) {
                 String vName = variantNames.get(i);
@@ -312,6 +336,7 @@ public class AdminProductController {
                 Integer vId = parseOptionalInt(variantIds, i);
                 ProductVariant pv = (vId != null) ? existingById.get(vId) : null;
                 boolean isNew = (pv == null);
+                String oldHex = isNew ? null : pv.getColorHex();
                 if (isNew) {
                     pv = new ProductVariant();
                     pv.setProduct(existing);
@@ -320,11 +345,14 @@ public class AdminProductController {
                     keptIds.add(vId);
                 }
 
+                String newColor = trimToNull(getAt(attributeColors, i), 50);
+                String hex = trimToNull(getAt(colorHexes, i), 20);
+                String resolvedHex = (hex != null) ? hex : "#1e293b";
+
                 pv.setVariantName(trimToNull(vName, 100));
                 pv.setAttributeSize(trimToNull(getAt(attributeSizes, i), 50));
-                pv.setAttributeColor(trimToNull(getAt(attributeColors, i), 50));
-                String hex = trimToNull(getAt(colorHexes, i), 20);
-                pv.setColorHex(hex != null ? hex : "#1e293b");
+                pv.setAttributeColor(newColor);
+                pv.setColorHex(resolvedHex);
                 BigDecimal p = (variantPrices != null && i < variantPrices.size() && variantPrices.get(i) != null
                         && variantPrices.get(i).compareTo(BigDecimal.ZERO) >= 0)
                         ? variantPrices.get(i) : existing.getPrice();
@@ -334,6 +362,20 @@ public class AdminProductController {
                 pv.setStock(Math.max(0, s));
                 pv.setSku(resolveNonBlankSku(getAt(variantSkus, i), id, validIdx + 1));
                 pv.setIsDefault(validIdx == 0);
+
+                // Tự động tạo ảnh studio chuyển đúng màu khi thêm biến thể màu mới hoặc đổi mã màu trong Admin
+                boolean colorChanged = !isNew && oldHex != null && !oldHex.equalsIgnoreCase(resolvedHex);
+                boolean sharesBaseImage = pv.getImageURL() == null || pv.getImageURL().isBlank()
+                        || pv.getImageURL().equals(existing.getImageURL());
+                boolean distinctFromDefault = variantImageColorizerService != null
+                        && variantImageColorizerService.isDistinctColor(resolvedHex, newColor, defaultHex, defaultColor);
+                if (variantImageColorizerService != null && ((isNew && distinctFromDefault) || colorChanged || (sharesBaseImage && distinctFromDefault))) {
+                    String tintedUrl = variantImageColorizerService.generateTintedVariantImage(
+                            existing.getImageURL(), id, resolvedHex, newColor != null ? newColor : pv.getVariantName());
+                    if (tintedUrl != null && !tintedUrl.isBlank()) {
+                        pv.setImageURL(tintedUrl);
+                    }
+                }
                 validIdx++;
 
                 if (isNew) {

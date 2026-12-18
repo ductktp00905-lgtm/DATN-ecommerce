@@ -640,7 +640,13 @@
         let selSize = (activeBtn.getAttribute('data-size') || '').trim() || uniqueSizes[0];
         let selColor = (activeBtn.getAttribute('data-color') || '').trim() || uniqueColors[0];
 
-        function findBestMatch(size, color) {
+        function findBestMatch(size, color, preferColor) {
+            if (preferColor) {
+                return variants.find(v => v.size === size && v.color === color)
+                    || variants.find(v => v.color === color)
+                    || variants.find(v => v.size === size)
+                    || variants[0];
+            }
             return variants.find(v => v.size === size && v.color === color)
                 || variants.find(v => v.size === size)
                 || variants.find(v => v.color === color)
@@ -667,7 +673,7 @@
                 chip.textContent = sz;
                 chip.addEventListener('click', function() {
                     selSize = sz;
-                    const chosen = findBestMatch(selSize, selColor);
+                    const chosen = findBestMatch(selSize, selColor, false);
                     selSize = chosen.size;
                     selColor = chosen.color;
                     selectVariant(chosen.btn);
@@ -704,7 +710,7 @@
 
                 chip.addEventListener('click', function() {
                     selColor = cl;
-                    const chosen = findBestMatch(selSize, selColor);
+                    const chosen = findBestMatch(selSize, selColor, true);
                     selSize = chosen.size;
                     selColor = chosen.color;
                     selectVariant(chosen.btn);

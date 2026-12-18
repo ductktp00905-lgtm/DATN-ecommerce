@@ -1,12 +1,15 @@
 package com.example.DATN.controller;
 
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.UserRepository;       // SỬA: thêm import
 import com.example.DATN.repository.WishlistRepository;   // SỬA: thêm import
 import org.springframework.security.authentication.AnonymousAuthenticationToken; // SỬA
 import org.springframework.security.core.Authentication; // SỬA
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.service.VariantImageColorizerService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -41,6 +44,12 @@ public class ProductController {
 
     @Autowired
     private WishlistRepository wishlistRepository;
+
+    @Autowired
+    private ProductVariantRepository productVariantRepository;
+
+    @Autowired
+    private VariantImageColorizerService variantImageColorizerService;
     
         @Autowired
     private ProductReviewRepository reviewRepository;
@@ -104,6 +113,7 @@ public class ProductController {
             return "redirect:/products";
         }
 
+        ensureCustomVariantColorImages(product);
         model.addAttribute("product", product);
 
         boolean inWishlist = false;
@@ -132,6 +142,43 @@ public class ProductController {
                         product.getProductID()));
 
         return "product/detail";
+    }
+
+    /**
+     * Tự động sinh ảnh studio chuyển màu cho các biến thể Admin thêm trước đó nếu ảnh biến thể vẫn trùng ảnh gốc
+     * trong khi màu sắc khác với biến thể mặc định.
+     */
+    private void ensureCustomVariantColorImages(Product product) {
+        if (product == null || product.getVariants() == null || product.getVariants().isEmpty()
+                || product.getImageURL() == null || product.getImageURL().isBlank()
+                || variantImageColorizerService == null) {
+            return;
+        }
+        ProductVariant defaultVariant = product.getVariants().stream()
+                .filter(v -> Boolean.TRUE.equals(v.getIsDefault()))
+                .findFirst()
+                .orElse(product.getVariants().get(0));
+        String defaultHex = defaultVariant.getColorHex();
+        String defaultColor = defaultVariant.getAttributeColor();
+
+        for (ProductVariant v : product.getVariants()) {
+            boolean sharesBase = v.getImageURL() == null || v.getImageURL().isBlank()
+                    || v.getImageURL().equals(product.getImageURL());
+            if (!sharesBase) continue;
+            if (!variantImageColorizerService.isDistinctColor(v.getColorHex(), v.getAttributeColor(), defaultHex, defaultColor)) {
+                continue;
+            }
+            String label = (v.getAttributeColor() != null && !v.getAttributeColor().isBlank())
+                    ? v.getAttributeColor() : v.getVariantName();
+            String tinted = variantImageColorizerService.generateTintedVariantImage(
+                    product.getImageURL(), product.getProductID(), v.getColorHex(), label);
+            if (tinted != null && !tinted.equals(v.getImageURL())) {
+                v.setImageURL(tinted);
+                if (productVariantRepository != null) {
+                    productVariantRepository.save(v);
+                }
+            }
+        }
     }
 
 }
