@@ -44,8 +44,21 @@ class DataInitializerVariantSyncTest {
         robotProd.setName("Robot Hút Bụi Lau Nhà Dreame L10s Ultra Tự Giặt Giẻ");
         robotProd.setImageURL("/uploads/products/robot-dreame-l10s.svg");
 
+        Product washerProd = new Product();
+        washerProd.setProductID(31);
+        washerProd.setName("Máy Giặt Samsung Bespoke AI EcoBubble 12 Kg");
+        washerProd.setImageURL("/uploads/products/washer-samsung-white.svg");
+
+        Product customProd = new Product();
+        customProd.setProductID(99);
+        customProd.setName("Sản Phẩm Tự Thêm");
+        customProd.setImageURL("/uploads/products/custom-admin-logo.svg");
+
         ProductImage galleryImg = new ProductImage();
         galleryImg.setImageURL("/uploads/products/robot-dreame-l10s.svg");
+
+        ProductImage sideGalleryImg = new ProductImage();
+        sideGalleryImg.setImageURL("/uploads/products/tv-samsung-crystal-side.svg");
 
         ProductVariant blackRobot = new ProductVariant();
         blackRobot.setSku("RB-DRM-BLK");
@@ -64,9 +77,9 @@ class DataInitializerVariantSyncTest {
         customPhotoVariant.setSku("FR-LG-BLK");
         customPhotoVariant.setImageURL("/uploads/products/custom-admin-photo.jpg");
 
-        when(productRepository.findAll()).thenReturn(List.of(robotProd));
+        when(productRepository.findAll()).thenReturn(List.of(robotProd, washerProd, customProd));
         when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(productImageRepository.findAll()).thenReturn(List.of(galleryImg));
+        when(productImageRepository.findAll()).thenReturn(List.of(galleryImg, sideGalleryImg));
         when(variantRepository.findAll()).thenReturn(List.of(blackRobot, oldToyVariant, customPhotoVariant));
 
         DataInitializer initializer = new DataInitializer();
@@ -75,7 +88,10 @@ class DataInitializerVariantSyncTest {
         runner.run();
 
         assertEquals("/uploads/products/robot-dreame-l10s.jpg", robotProd.getImageURL());
+        assertEquals("/uploads/products/washer-samsung-white.jpg", washerProd.getImageURL());
+        assertEquals("/uploads/products/custom-admin-logo.svg", customProd.getImageURL());
         assertEquals("/uploads/products/robot-dreame-l10s.jpg", galleryImg.getImageURL());
+        assertEquals("/uploads/products/tv-samsung-crystal-side.jpg", sideGalleryImg.getImageURL());
         assertEquals("/uploads/products/robot-dreame-l10s-black.jpg", blackRobot.getImageURL());
         assertEquals("Kem Sữa", oldToyVariant.getAttributeColor());
         assertEquals("#d6cfc4", oldToyVariant.getColorHex());
@@ -84,8 +100,9 @@ class DataInitializerVariantSyncTest {
 
         // 6 missing categories created out of 8
         verify(categoryRepository, times(6)).save(any(Category.class));
-        // 1 existing product upgraded + 33 new products seeded = 34 saves
+        // 2 existing seed products upgraded + 32 remaining new products seeded = 34 saves
         verify(productRepository, times(34)).save(any(Product.class));
+        verify(productRepository, never()).save(customProd);
         verify(variantRepository).save(blackRobot);
         verify(variantRepository).save(oldToyVariant);
         verify(variantRepository, never()).save(customPhotoVariant);

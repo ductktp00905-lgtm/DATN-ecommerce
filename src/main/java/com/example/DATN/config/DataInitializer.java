@@ -155,20 +155,7 @@ public class DataInitializer {
                     }
                 }
 
-                // 1. Nâng cấp ảnh chính của sản phẩm & thư viện ảnh từ SVG cũ sang ảnh studio (.jpg)
-                Map<String, String> svgToPhoto = Map.ofEntries(
-                        Map.entry("/uploads/products/tv-samsung-crystal.svg", "/uploads/products/tv-samsung-crystal.jpg"),
-                        Map.entry("/uploads/products/tv-sony-bravia.svg", "/uploads/products/tv-sony-bravia.jpg"),
-                        Map.entry("/uploads/products/soundbar-samsung.svg", "/uploads/products/soundbar-samsung.jpg"),
-                        Map.entry("/uploads/products/fridge-lg-sidebyside.svg", "/uploads/products/fridge-lg-sidebyside.jpg"),
-                        Map.entry("/uploads/products/fridge-panasonic.svg", "/uploads/products/fridge-panasonic.jpg"),
-                        Map.entry("/uploads/products/washing-machine-lg.svg", "/uploads/products/washing-machine-lg.jpg"),
-                        Map.entry("/uploads/products/washing-machine-electrolux.svg", "/uploads/products/washing-machine-electrolux.jpg"),
-                        Map.entry("/uploads/products/robot-dreame-l10s.svg", "/uploads/products/robot-dreame-l10s.jpg"),
-                        Map.entry("/uploads/products/robot-roborock-qrevo.svg", "/uploads/products/robot-roborock-qrevo.jpg"),
-                        Map.entry("/uploads/products/smartlock-kaadas.svg", "/uploads/products/smartlock-kaadas.jpg")
-                );
-
+                // 1. Nâng cấp toàn bộ ảnh sản phẩm & thư viện ảnh seed-managed từ SVG cũ sang ảnh studio (.jpg)
                 List<Product> allProducts = productRepository.findAll();
                 Map<Integer, Product> productById = new HashMap<>();
                 Map<String, Product> productByName = new HashMap<>();
@@ -180,7 +167,7 @@ public class DataInitializer {
                     if (p.getName() != null) {
                         productByName.put(p.getName().trim().toLowerCase(Locale.ROOT), p);
                     }
-                    String next = p.getImageURL() != null ? svgToPhoto.get(p.getImageURL().trim()) : null;
+                    String next = upgradeSeedSvgToPhoto(p.getImageURL());
                     if (next != null) {
                         p.setImageURL(next);
                         productRepository.save(p);
@@ -188,7 +175,7 @@ public class DataInitializer {
                     }
                 }
                 for (ProductImage pi : productImageRepository.findAll()) {
-                    String next = pi.getImageURL() != null ? svgToPhoto.get(pi.getImageURL().trim()) : null;
+                    String next = upgradeSeedSvgToPhoto(pi.getImageURL());
                     if (next != null) {
                         pi.setImageURL(next);
                         productImageRepository.save(pi);
@@ -312,6 +299,19 @@ public class DataInitializer {
             } catch (Exception ignored) {
             }
         };
+    }
+
+    private String upgradeSeedSvgToPhoto(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) return null;
+        String trimmed = imageUrl.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (!lower.endsWith(".svg")) return null;
+        for (String prefix : KNOWN_SEED_PREFIXES) {
+            if (lower.startsWith(prefix)) {
+                return trimmed.substring(0, trimmed.length() - 4) + ".jpg";
+            }
+        }
+        return null;
     }
 
     private boolean isSeedManagedImage(String imageUrl) {

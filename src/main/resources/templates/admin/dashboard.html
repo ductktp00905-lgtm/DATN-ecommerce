@@ -725,8 +725,8 @@
                                 <td>
                                     <div class="prod-cell">
                                         <img class="prod-thumb"
-                                             th:src="${b.imageURL != null and !b.imageURL.isEmpty()} ? @{${b.imageURL}} : @{/uploads/products/tv-samsung-crystal.svg}"
-                                             alt="Ảnh" onerror="this.src='/uploads/products/tv-samsung-crystal.svg'">
+                                             th:src="${b.imageURL != null and !b.imageURL.isEmpty()} ? @{${b.imageURL}} : @{/uploads/products/tv-samsung-crystal.jpg}"
+                                             alt="Ảnh" onerror="this.src='/uploads/products/tv-samsung-crystal.jpg'">
                                         <div>
                                             <div class="prod-info-title" th:text="${b.name}">Tên sản phẩm</div>
                                             <div class="prod-info-cat" th:text="'Mã SP: #' + ${b.productId}">#1</div>
