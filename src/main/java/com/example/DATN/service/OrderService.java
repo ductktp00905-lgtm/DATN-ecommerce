@@ -26,6 +26,7 @@ public interface OrderService {
     void markPaymentSuccess(Integer orderId, String transactionCode);
     Order confirmDeliveryByCustomer(Integer orderId, Integer userId, boolean received, String issueNote);
     Order confirmCheckoutOrder(Integer orderId, Integer userId);
+    boolean discardUnconfirmedOrder(Integer orderId, Integer userId);
     boolean cancelAbandonedCheckoutOrder(Integer orderId, String reason);
     int cancelAbandonedCheckoutOrdersForUser(Integer userId, String reason);
     int cancelExpiredUnconfirmedOrders(int maxMinutes);

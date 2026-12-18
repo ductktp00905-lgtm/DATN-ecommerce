@@ -501,4 +501,44 @@ class SecurityCartAndVnPayTest {
         assertEquals("redirect:/admin/orders", detailView);
         assertTrue(ra.getFlashAttributes().containsKey("errorMessage"));
     }
+
+    @Test
+    void discardUnconfirmedOrder_deletesDraftCompletelyAndNeverShowsInAdmin() {
+        User customer = new User();
+        customer.setUserID(5);
+
+        Order draft = new Order();
+        draft.setOrderID(4140);
+        draft.setUser(customer);
+        draft.setStatus("PENDING_CONFIRMATION");
+        draft.setCheckoutConfirmed(false);
+        draft.setOrderDetails(List.of());
+
+        Payment pay = new Payment();
+        pay.setOrder(draft);
+        pay.setMethod("CASH");
+        pay.setStatus("PENDING");
+
+        when(orderRepository.findById(4140)).thenReturn(Optional.of(draft));
+        when(paymentRepository.findByOrder_OrderID(4140)).thenReturn(pay);
+
+        boolean discarded = orderServiceImpl.discardUnconfirmedOrder(4140, 5);
+        assertTrue(discarded);
+        verify(paymentRepository, times(1)).delete(pay);
+        verify(orderStatusHistoryRepository, times(1)).deleteByOrder_OrderID(4140);
+        verify(orderRepository, times(1)).delete(draft);
+
+        // Confirmed-then-cancelled order IS visible in admin, while unconfirmed-cancelled is NOT
+        Order unconfirmedCancelled = new Order();
+        unconfirmedCancelled.setOrderID(4141);
+        unconfirmedCancelled.setStatus("CANCELLED");
+        unconfirmedCancelled.setCheckoutConfirmed(false);
+        assertFalse(unconfirmedCancelled.isVisibleInAdmin());
+
+        Order confirmedThenCancelled = new Order();
+        confirmedThenCancelled.setOrderID(4142);
+        confirmedThenCancelled.setStatus("CANCELLED");
+        confirmedThenCancelled.setCheckoutConfirmed(true);
+        assertTrue(confirmedThenCancelled.isVisibleInAdmin());
+    }
 }

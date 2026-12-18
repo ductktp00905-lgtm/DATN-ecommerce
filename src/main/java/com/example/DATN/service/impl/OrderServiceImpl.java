@@ -450,6 +450,43 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    public boolean discardUnconfirmedOrder(Integer orderId, Integer userId) {
+        if (orderId == null) {
+            return false;
+        }
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null || !order.isAwaitingCustomerCheckoutConfirm()) {
+            return false;
+        }
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(userId);
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(userId);
+        if (!isOwner && !isOrderer) {
+            return false;
+        }
+
+        // Hoàn tồn kho & lượt sử dụng voucher trước khi xóa đơn tạm chưa xác nhận
+        if (order.getOrderDetails() != null) {
+            for (OrderDetail d : order.getOrderDetails()) {
+                if (d.getProduct() != null) {
+                    productService.restoreStock(d.getProduct().getProductID(), d.getVariantID(), d.getQuantity());
+                }
+            }
+        }
+        if (order.getVoucher() != null) {
+            voucherRepository.decreaseUsedCount(order.getVoucher().getVoucherID());
+        }
+
+        Payment payment = paymentRepository.findByOrder_OrderID(orderId);
+        if (payment != null) {
+            paymentRepository.delete(payment);
+        }
+        orderStatusHistoryRepository.deleteByOrder_OrderID(orderId);
+        orderRepository.delete(order);
+        return true;
+    }
+
+    @Override
+    @Transactional
     public boolean cancelAbandonedCheckoutOrder(Integer orderId, String reason) {
         if (orderId == null) {
             return false;

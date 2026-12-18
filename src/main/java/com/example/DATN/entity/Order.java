@@ -83,10 +83,18 @@ public class Order {
 
     /**
      * Trả về true nếu đơn mới tạo ở bước xác nhận/thanh toán và khách CHƯA ấn hoàn tất đặt hàng.
-     * Các đơn này không được hiển thị ở trang Admin/Staff cho tới khi khách xác nhận hoàn tất (hoặc bị hủy).
      */
     public boolean isAwaitingCustomerCheckoutConfirm() {
         return "PENDING_CONFIRMATION".equalsIgnoreCase(this.status)
                 && Boolean.FALSE.equals(this.checkoutConfirmed);
+    }
+
+    /**
+     * Chỉ hiển thị hóa đơn ở trang quản trị (Admin/STAFF) khi đơn đã được khách xác nhận đặt hàng
+     * (checkoutConfirmed == true, hoặc null với dữ liệu đơn cũ).
+     * Đơn chưa từng được khách xác nhận hoàn tất (checkoutConfirmed == false) không hiện ở trang quản trị.
+     */
+    public boolean isVisibleInAdmin() {
+        return !Boolean.FALSE.equals(this.checkoutConfirmed);
     }
 }
