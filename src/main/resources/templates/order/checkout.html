@@ -597,8 +597,8 @@
                     <div th:each="entry : ${cart.items}" class="product-row-item">
                         <div class="prod-col-info">
                             <img class="prod-thumb-img"
-                                 th:src="${entry.value.imageURL != null and !entry.value.imageURL.isEmpty()} ? @{${entry.value.imageURL}} : @{/uploads/products/tv-samsung-crystal.svg}"
-                                 alt="Ảnh SP" onerror="this.src='/uploads/products/tv-samsung-crystal.svg'">
+                                 th:src="${entry.value.imageURL != null and !entry.value.imageURL.isEmpty()} ? @{${entry.value.imageURL}} : @{/uploads/products/tv-samsung-crystal.jpg}"
+                                 alt="Ảnh SP" onerror="this.src='/uploads/products/tv-samsung-crystal.jpg'">
                             <div>
                                 <div class="prod-meta-title" th:text="${entry.value.productName}">Tên thiết bị điện máy</div>
                                 <div th:if="${entry.value.variantName != null and entry.value.variantName != ''}"

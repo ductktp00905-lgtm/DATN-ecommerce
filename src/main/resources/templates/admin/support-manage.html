@@ -222,7 +222,7 @@
                             <div th:if="${m.productId != null and productMap[m.productId] != null}"
                                  th:with="prod=${productMap[m.productId]}"
                                  style="margin-top: 8px; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; display: flex; gap: 8px; align-items: center;">
-                                <img th:src="${prod.imageURL != null and prod.imageURL != ''} ? @{${prod.imageURL}} : @{/uploads/products/tv-samsung-crystal.svg}"
+                                <img th:src="${prod.imageURL != null and prod.imageURL != ''} ? @{${prod.imageURL}} : @{/uploads/products/tv-samsung-crystal.jpg}"
                                      alt="SP" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb;">
                                 <div style="min-width: 0;">
                                     <div style="font-weight: 700; font-size: 12.5px;" th:text="${prod.name}">Tên SP</div>
