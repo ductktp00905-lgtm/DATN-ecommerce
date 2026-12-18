@@ -272,6 +272,21 @@
                                             <span th:case="*" th:text="${o.status}"></span>
                                         </th:block>
                                     </span>
+                                    <div th:if="${o.status == 'COMPLETED'}" style="margin-top: 5px;">
+                                        <span th:if="${o.deliveryConfirmationStatus == 'RECEIVED'}"
+                                              style="display: inline-block; font-size: 10.5px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 999px;">
+                                            ✓ Khách đã nhận hàng
+                                        </span>
+                                        <span th:if="${o.deliveryConfirmationStatus == 'NOT_RECEIVED'}"
+                                              th:title="${o.deliveryIssueNote != null and !o.deliveryIssueNote.isEmpty() ? 'Ghi chú khách: ' + o.deliveryIssueNote : 'Khách báo chưa nhận được hàng'}"
+                                              style="display: inline-block; font-size: 10.5px; font-weight: 800; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 2px 7px; border-radius: 999px;">
+                                            ⚠ Khách báo chưa nhận
+                                        </span>
+                                        <span th:if="${o.deliveryConfirmationStatus == null or o.deliveryConfirmationStatus == 'PENDING_CONFIRM'}"
+                                              style="display: inline-block; font-size: 10.5px; font-weight: 600; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 999px;">
+                                            ⏳ Chờ khách xác nhận
+                                        </span>
+                                    </div>
                                 </td>
                                 <td style="text-align: center;">
                                     <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">

@@ -24,4 +24,5 @@ public interface OrderService {
     List<Order> getOrdersByStatus(String status);
     long countByStatus(String status);
     void markPaymentSuccess(Integer orderId, String transactionCode);
+    Order confirmDeliveryByCustomer(Integer orderId, Integer userId, boolean received, String issueNote);
 }

@@ -30,4 +30,10 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     long countByStatus(String status);
 
     long countByAssignedStaff_UserIDAndStatusIn(Integer staffId, List<String> statuses);
+
+    @Query("SELECT o FROM Order o WHERE (o.user.userID = :userId OR o.orderedByUser.userID = :userId) " +
+           "AND o.status = 'COMPLETED' " +
+           "AND (o.deliveryConfirmationStatus IS NULL OR o.deliveryConfirmationStatus = 'PENDING_CONFIRM') " +
+           "ORDER BY o.orderDate DESC")
+    List<Order> findCompletedAwaitingCustomerConfirmation(@Param("userId") Integer userId);
 }

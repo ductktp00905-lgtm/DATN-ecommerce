@@ -204,7 +204,7 @@
             <!-- Các nút hành động bên phải -->
             <div class="cps-nav-actions">
                 <!-- Tra cứu đơn hàng — 3D Truck icon -->
-                <a th:href="@{/orders/history}" class="cps-action-btn">
+                <a th:href="@{/orders/history}" class="cps-action-btn" style="position: relative;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="1" y="3" width="15" height="13"></rect>
                         <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
@@ -215,6 +215,11 @@
                         <span style="font-size: 10px; opacity: 0.85; display: block;">Tra cứu</span>
                         <strong style="font-size: 12px;">Đơn hàng</strong>
                     </div>
+                    <span th:if="${pendingDeliveryConfirmCount != null and pendingDeliveryConfirmCount > 0}"
+                          class="cps-cart-badge"
+                          style="background: #FACC15; color: #111827; font-weight: 900; margin-left: 2px;"
+                          th:title="'Bạn có ' + ${pendingDeliveryConfirmCount} + ' đơn hàng đã giao hoàn thành cần xác nhận nhận hàng'"
+                          th:text="${pendingDeliveryConfirmCount}">1</span>
                 </a>
 
                 <!-- Yêu thích — 3D Heart icon -->
@@ -278,9 +283,75 @@
         </div>
     </div>
 
-    <!-- Script điều khiển Dropdown Danh mục -->
+    <!-- Thanh thông báo xác nhận nhận hàng khi có đơn COMPLETED chờ khách xác nhận -->
+    <div th:if="${pendingDeliveryConfirmCount != null and pendingDeliveryConfirmCount > 0}"
+         id="fhDeliveryConfirmBanner"
+         th:attr="data-banner-key=${pendingDeliveryConfirmCount + '-' + (pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty() ? pendingDeliveryOrders[0].orderID : 0)}"
+         style="background: linear-gradient(90deg, #FEF3C7 0%, #FFFBEB 60%, #FEF3C7 100%); border-bottom: 1px solid #FCD34D; color: #78350F; font-size: 13px;">
+        <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 9px; padding-bottom: 9px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #F59E0B; color: #FFFFFF; flex-shrink: 0;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                    </svg>
+                </span>
+                <span th:if="${pendingDeliveryConfirmCount == 1 and pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty()}">
+                    <strong>Thông báo giao hàng:</strong> Đơn hàng
+                    <strong th:text="'#' + ${pendingDeliveryOrders[0].orderID}">#3121</strong>
+                    đã được giao hoàn thành! Vui lòng xác nhận bạn <strong>đã nhận</strong> hay <strong>chưa nhận được hàng</strong> và đánh giá sản phẩm.
+                </span>
+                <span th:if="${pendingDeliveryConfirmCount > 1}">
+                    <strong>Thông báo giao hàng:</strong> Bạn có
+                    <strong th:text="${pendingDeliveryConfirmCount}">2</strong>
+                    đơn hàng đã giao hoàn thành (gần nhất
+                    <strong th:if="${pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty()}" th:text="'#' + ${pendingDeliveryOrders[0].orderID}">#3121</strong>)
+                    đang chờ xác nhận đã nhận hàng &amp; đánh giá sản phẩm.
+                </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <a th:href="@{/orders/history(status='COMPLETED')}"
+                   style="display: inline-flex; align-items: center; gap: 5px; background: #D97706; color: #FFFFFF !important; text-decoration: none; padding: 5px 12px; border-radius: 6px; font-weight: 800; font-size: 12px; white-space: nowrap;">
+                    <span>Xác nhận &amp; Đánh giá ngay</span>
+                    <span>&rarr;</span>
+                </a>
+                <button type="button"
+                        id="fhDismissDeliveryBanner"
+                        aria-label="Ẩn thông báo này"
+                        title="Ẩn thông báo tạm thời"
+                        style="background: transparent; border: none; color: #92400E; font-size: 16px; line-height: 1; padding: 4px 6px; cursor: pointer; font-weight: 800;">
+                    &times;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script điều khiển Dropdown Danh mục & Banner xác nhận giao hàng -->
     <script>
         (function () {
+            var banner = document.getElementById('fhDeliveryConfirmBanner');
+            var dismissBtn = document.getElementById('fhDismissDeliveryBanner');
+            if (banner) {
+                var key = 'fh_dismissed_delivery_' + (banner.getAttribute('data-banner-key') || '');
+                try {
+                    if (sessionStorage.getItem(key) === '1') {
+                        banner.style.display = 'none';
+                    }
+                    if (dismissBtn) {
+                        dismissBtn.addEventListener('click', function () {
+                            banner.style.display = 'none';
+                            sessionStorage.setItem(key, '1');
+                        });
+                    }
+                } catch (err) {
+                    if (dismissBtn) {
+                        dismissBtn.addEventListener('click', function () {
+                            banner.style.display = 'none';
+                        });
+                    }
+                }
+            }
+
             var catDropdown = document.getElementById('cpsCategoryDropdown');
             var catBtn = document.getElementById('cpsCategoryBtn');
             if (!catDropdown || !catBtn) return;

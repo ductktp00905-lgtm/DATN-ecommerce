@@ -17,6 +17,7 @@ import com.example.DATN.entity.UserAddress;
 import com.example.DATN.entity.Voucher;
 import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
@@ -60,6 +61,9 @@ public class OrderController {
 
     @Autowired
     private PaymentRepository paymentRepository;
+
+    @Autowired(required = false)
+    private ProductReviewRepository productReviewRepository;
 
     private User getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
@@ -315,8 +319,53 @@ public class OrderController {
         model.addAttribute("shippingCount", shippingCount);
         model.addAttribute("completedCount", completedCount);
         model.addAttribute("cancelledCount", cancelledCount);
+        model.addAttribute("reviewedProductIds", loadReviewedProductIds(user.getUserID(), pageResult.content()));
 
         return "order/history";
+    }
+
+    @PostMapping("/{id}/confirm-delivery")
+    public String confirmDelivery(@PathVariable Integer id,
+                                  @RequestParam boolean received,
+                                  @RequestParam(required = false) String issueNote,
+                                  @RequestParam(required = false, defaultValue = "history") String redirectTo,
+                                  Authentication authentication,
+                                  RedirectAttributes ra) {
+        User user = getCurrentUser(authentication);
+        try {
+            orderService.confirmDeliveryByCustomer(id, user.getUserID(), received, issueNote);
+            if (received) {
+                ra.addFlashAttribute("successMessage",
+                        "Cảm ơn bạn đã xác nhận ĐÃ NHẬN ĐƯỢC HÀNG cho đơn #" + id + "! Bạn có thể bấm nút \"Đánh giá sản phẩm\" ngay bên cạnh hóa đơn để chia sẻ cảm nhận.");
+            } else {
+                ra.addFlashAttribute("errorMessage",
+                        "Đã ghi nhận thông báo CHƯA NHẬN ĐƯỢC HÀNG cho đơn #" + id + ". Quản trị viên & bộ phận CSKH FlareHub sẽ kiểm tra và liên hệ hỗ trợ bạn ngay!");
+            }
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        if ("detail".equalsIgnoreCase(redirectTo)) {
+            return "redirect:/orders/" + id;
+        }
+        return "redirect:/orders/history?status=COMPLETED";
+    }
+
+    private java.util.Set<Integer> loadReviewedProductIds(Integer userId, List<Order> orders) {
+        java.util.Set<Integer> reviewed = new java.util.HashSet<>();
+        if (productReviewRepository == null || userId == null || orders == null) return reviewed;
+        for (Order o : orders) {
+            if (o.getOrderDetails() == null) continue;
+            for (OrderDetail d : o.getOrderDetails()) {
+                if (d.getProduct() != null && d.getProduct().getProductID() != null) {
+                    Integer pid = d.getProduct().getProductID();
+                    if (!reviewed.contains(pid)
+                            && productReviewRepository.existsByUser_UserIDAndProduct_ProductID(userId, pid)) {
+                        reviewed.add(pid);
+                    }
+                }
+            }
+        }
+        return reviewed;
     }
 
     @PostMapping("/{id}/cancel")
@@ -380,6 +429,7 @@ public class OrderController {
         model.addAttribute("histories", histories);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("reviewedProductIds", loadReviewedProductIds(user.getUserID(), List.of(order)));
 
         return "order/detail";
     }

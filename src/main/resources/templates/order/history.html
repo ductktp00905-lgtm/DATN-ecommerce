@@ -298,6 +298,150 @@
             background: #F9FAFB;
             border-color: #9CA3AF;
         }
+        .btn-review-order {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #F59E0B;
+            color: #FFFFFF !important;
+            border: 1px solid #D97706;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 180ms ease;
+        }
+        .btn-review-order:hover {
+            background: #D97706;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+        }
+        .btn-review-order.reviewed {
+            background: #ECFDF5;
+            color: #047857 !important;
+            border-color: #A7F3D0;
+        }
+        .btn-review-order.reviewed:hover {
+            background: #D1FAE5;
+            box-shadow: none;
+        }
+        .delivery-confirm-box {
+            width: 100%;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+        }
+        .delivery-confirm-box.pending {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            color: #78350F;
+        }
+        .delivery-confirm-box.received {
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+        }
+        .delivery-confirm-box.not-received {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+        }
+        .delivery-confirm-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .delivery-confirm-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-confirm-received {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 14px;
+            background: #059669;
+            color: #FFFFFF;
+            border: 1px solid #047857;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 150ms ease;
+        }
+        .btn-confirm-received:hover {
+            background: #047857;
+        }
+        .btn-confirm-not-received {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 14px;
+            background: #FFFFFF;
+            color: #B91C1C;
+            border: 1px solid #FCA5A5;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+        .btn-confirm-not-received:hover {
+            background: #FEE2E2;
+        }
+        .not-received-inline-form {
+            display: none;
+            padding-top: 10px;
+            border-top: 1px dashed #FCD34D;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .not-received-inline-form.open {
+            display: flex;
+        }
+        .not-received-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 7px 11px;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            font-size: 12.5px;
+            background: #FFFFFF;
+            color: #111827;
+        }
+        .review-picker-panel {
+            display: none;
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px 14px;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 8px;
+        }
+        .review-picker-panel.open {
+            display: block;
+        }
+        .review-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #FDE68A;
+        }
+        .review-picker-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
         .admin-scope-toggle {
             display: flex;
             align-items: center;
@@ -523,6 +667,105 @@
                             </span>
                         </div>
 
+                        <!-- Xác nhận đã nhận / chưa nhận hàng sau khi đơn hoàn thành -->
+                        <th:block th:if="${order.status == 'COMPLETED'}">
+                            <!-- Chờ khách hàng xác nhận -->
+                            <div th:if="${order.deliveryConfirmationStatus == null or order.deliveryConfirmationStatus == 'PENDING_CONFIRM'}"
+                                 class="delivery-confirm-box pending">
+                                <div class="delivery-confirm-row">
+                                    <div>
+                                        <div style="font-weight: 800; color: #92400E;">
+                                            <svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                            Đơn hàng đã giao hoàn thành — Bạn đã nhận được hàng chưa?
+                                        </div>
+                                        <div style="font-size: 12px; color: #92400E; opacity: 0.9; margin-top: 2px;">
+                                            Vui lòng cập nhật tình trạng nhận hàng để FlareHub hỗ trợ kịp thời hoặc chia sẻ đánh giá sản phẩm ngay bên dưới.
+                                        </div>
+                                    </div>
+                                    <div class="delivery-confirm-actions">
+                                        <form th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}" method="post" style="margin: 0;">
+                                            <input type="hidden" name="received" value="true">
+                                            <input type="hidden" name="redirectTo" value="history">
+                                            <button type="submit" class="btn-confirm-received">
+                                                ✓ Đã nhận được hàng
+                                            </button>
+                                        </form>
+                                        <button type="button"
+                                                class="btn-confirm-not-received"
+                                                th:attr="onclick='toggleNotReceivedForm(' + ${order.orderID} + ')'">
+                                            ✕ Chưa nhận được hàng
+                                        </button>
+                                    </div>
+                                </div>
+                                <form th:id="'notReceivedForm-' + ${order.orderID}"
+                                      th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}"
+                                      method="post"
+                                      class="not-received-inline-form">
+                                    <input type="hidden" name="received" value="false">
+                                    <input type="hidden" name="redirectTo" value="history">
+                                    <input type="text"
+                                           name="issueNote"
+                                           maxlength="450"
+                                           class="not-received-input"
+                                           placeholder="Mô tả nhanh (VD: Chưa thấy shipper liên hệ, giao sai địa chỉ, thiếu hàng)...">
+                                    <button type="submit"
+                                            style="background: #DC2626; color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                        Gửi báo chưa nhận hàng
+                                    </button>
+                                    <button type="button"
+                                            th:attr="onclick='toggleNotReceivedForm(' + ${order.orderID} + ')'"
+                                            style="background: #FFFFFF; color: #6B7280; border: 1px solid #D1D5DB; padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                                        Đóng
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Khách đã xác nhận nhận được hàng -->
+                            <div th:if="${order.deliveryConfirmationStatus == 'RECEIVED'}"
+                                 class="delivery-confirm-box received">
+                                <div class="delivery-confirm-row">
+                                    <div>
+                                        <strong>✓ Bạn đã xác nhận ĐÃ NHẬN ĐƯỢC HÀNG</strong>
+                                        <span th:if="${order.deliveryConfirmedAt != null}"
+                                              style="font-size: 12px; opacity: 0.85; margin-left: 6px;"
+                                              th:text="'(' + ${#temporals.format(order.deliveryConfirmedAt, 'dd/MM/yyyy HH:mm')} + ')'"></span>
+                                    </div>
+                                    <span style="font-size: 12px; font-weight: 600;">
+                                        Cảm ơn bạn đã mua sắm tại FlareHub!
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Khách báo chưa nhận được hàng -->
+                            <div th:if="${order.deliveryConfirmationStatus == 'NOT_RECEIVED'}"
+                                 class="delivery-confirm-box not-received">
+                                <div class="delivery-confirm-row">
+                                    <div>
+                                        <div>
+                                            <strong>⚠ Bạn đã báo CHƯA NHẬN ĐƯỢC HÀNG</strong>
+                                            <span th:if="${order.deliveryConfirmedAt != null}"
+                                                  style="font-size: 12px; opacity: 0.85; margin-left: 6px;"
+                                                  th:text="'(' + ${#temporals.format(order.deliveryConfirmedAt, 'dd/MM/yyyy HH:mm')} + ')'"></span>
+                                        </div>
+                                        <div th:if="${order.deliveryIssueNote != null and !order.deliveryIssueNote.isEmpty()}"
+                                             style="font-size: 12px; margin-top: 3px;">
+                                            Ghi chú của bạn: <em th:text="${order.deliveryIssueNote}"></em>
+                                        </div>
+                                        <div style="font-size: 12px; margin-top: 2px; opacity: 0.9;">
+                                            Bộ phận CSKH FlareHub đã nhận được thông báo và đang kiểm tra hỗ trợ bạn.
+                                        </div>
+                                    </div>
+                                    <form th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}" method="post" style="margin: 0;">
+                                        <input type="hidden" name="received" value="true">
+                                        <input type="hidden" name="redirectTo" value="history">
+                                        <button type="submit" class="btn-confirm-received">
+                                            ✓ Cập nhật: Đã nhận được hàng
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </th:block>
+
                         <div class="shopee-footer-actions">
                             <!-- Nút Hủy đơn hàng: CHỈ hiển thị khi đơn đang ở trạng thái Chờ xác nhận -->
                             <form th:if="${order.status == 'PENDING_CONFIRMATION'}"
@@ -533,6 +776,29 @@
                                     ✕ Hủy đơn hàng
                                 </button>
                             </form>
+
+                            <!-- Nút Đánh giá sản phẩm cạnh Xem chi tiết hóa đơn (hiện ngay khi đơn đã hoàn thành) -->
+                            <th:block th:if="${order.status == 'COMPLETED' and order.orderDetails != null and !order.orderDetails.isEmpty()}">
+                                <a th:if="${#lists.size(order.orderDetails) == 1 and order.orderDetails[0].product != null}"
+                                   th:href="@{/reviews(productId=${order.orderDetails[0].product.productID})}"
+                                   class="btn-review-order"
+                                   th:classappend="${reviewedProductIds != null and reviewedProductIds.contains(order.orderDetails[0].product.productID)} ? ' reviewed' : ''">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <span th:text="${reviewedProductIds != null and reviewedProductIds.contains(order.orderDetails[0].product.productID)} ? 'Xem đánh giá' : 'Đánh giá sản phẩm'">Đánh giá sản phẩm</span>
+                                </a>
+
+                                <button th:if="${#lists.size(order.orderDetails) > 1}"
+                                        type="button"
+                                        class="btn-review-order"
+                                        th:attr="onclick='toggleReviewPicker(' + ${order.orderID} + ')'">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <span>Đánh giá sản phẩm</span>
+                                </button>
+                            </th:block>
 
                             <!-- Nút Xem chi tiết hóa đơn (Chuẩn Shopee) -->
                             <a th:href="@{/orders/{id}(id=${order.orderID})}" class="btn-view-invoice">
@@ -558,6 +824,35 @@
                                 </button>
                             </form>
                         </div>
+
+                        <!-- Danh sách chọn sản phẩm để đánh giá (cho đơn nhiều sản phẩm) -->
+                        <div th:if="${order.status == 'COMPLETED' and order.orderDetails != null and #lists.size(order.orderDetails) > 1}"
+                             th:id="'reviewPicker-' + ${order.orderID}"
+                             class="review-picker-panel">
+                            <div style="font-size: 12.5px; font-weight: 800; color: #92400E; margin-bottom: 6px;">
+                                Chọn sản phẩm trong đơn #<span th:text="${order.orderID}"></span> bạn muốn đánh giá:
+                            </div>
+                            <div th:each="detail : ${order.orderDetails}" th:if="${detail.product != null}" class="review-picker-item">
+                                <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                    <img th:if="${detail.product.imageURL != null and detail.product.imageURL != ''}"
+                                         th:src="${detail.product.imageURL}"
+                                         th:alt="${detail.product.name}"
+                                         style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: #FFFFFF; border: 1px solid #E5E7EB; padding: 2px; flex-shrink: 0;">
+                                    <div style="min-width: 0;">
+                                        <div style="font-weight: 700; font-size: 13px; color: #111827;" th:text="${detail.product.name}"></div>
+                                        <div th:if="${detail.variantInfo != null and detail.variantInfo != ''}"
+                                             style="font-size: 11.5px; color: #6B7280;"
+                                             th:text="${detail.variantInfo}"></div>
+                                    </div>
+                                </div>
+                                <a th:href="@{/reviews(productId=${detail.product.productID})}"
+                                   class="btn-review-order"
+                                   th:classappend="${reviewedProductIds != null and reviewedProductIds.contains(detail.product.productID)} ? ' reviewed' : ''"
+                                   style="padding: 6px 12px; font-size: 12px; white-space: nowrap;">
+                                    <span th:text="${reviewedProductIds != null and reviewedProductIds.contains(detail.product.productID)} ? '✓ Xem đánh giá' : '★ Đánh giá ngay'">★ Đánh giá ngay</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
@@ -570,6 +865,20 @@
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
     <script>
+        function toggleNotReceivedForm(orderId) {
+            var form = document.getElementById('notReceivedForm-' + orderId);
+            if (!form) return;
+            form.classList.toggle('open');
+            if (form.classList.contains('open')) {
+                var input = form.querySelector('input[name="issueNote"]');
+                if (input) input.focus();
+            }
+        }
+        function toggleReviewPicker(orderId) {
+            var panel = document.getElementById('reviewPicker-' + orderId);
+            if (!panel) return;
+            panel.classList.toggle('open');
+        }
         document.addEventListener('DOMContentLoaded', function () {
             var showOrderSkeleton = function () {
                 var list = document.querySelector('.shopee-orders-wrap') || document.querySelector('main.main-content .container');
