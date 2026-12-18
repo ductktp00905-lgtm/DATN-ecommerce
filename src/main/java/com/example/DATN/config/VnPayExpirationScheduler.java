@@ -22,7 +22,7 @@ public class VnPayExpirationScheduler {
     @Scheduled(fixedDelay = 15000)
     public void autoCancelExpiredVnPayOrders() {
         try {
-            orderService.cancelExpiredUnpaidVnPayOrders(abandonTimeoutMinutes);
+            orderService.cancelExpiredUnconfirmedOrders(abandonTimeoutMinutes);
         } catch (Exception ignored) {
         }
     }

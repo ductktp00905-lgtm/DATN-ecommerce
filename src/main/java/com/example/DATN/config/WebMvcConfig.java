@@ -25,6 +25,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
                     .addPathPatterns("/**")
                     .excludePathPatterns(
                             "/payment/**",
+                            "/orders/checkout",
+                            "/orders/checkout/**",
+                            "/orders/confirm/**",
+                            "/orders/address/**",
                             "/support/**",
                             "/cart/add-ajax",
                             "/orders/lookup-customer",

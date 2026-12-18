@@ -2,10 +2,13 @@ package com.example.DATN.controller;
 
 import com.example.DATN.config.VnPayAbandonedOrderInterceptor;
 import com.example.DATN.controller.admin.AdminOrderController;
+import com.example.DATN.dto.Cart;
+import com.example.DATN.dto.CartItem;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.User;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
@@ -222,5 +225,110 @@ class SecurityCartAndVnPayTest {
         assertEquals(1, count);
         assertEquals("CANCELLED", oldOrder.getStatus());
         assertEquals("PENDING_CONFIRMATION", freshOrder.getStatus());
+    }
+
+    @Test
+    void cancelAbandonedCheckoutOrder_cancelsUnconfirmedCodButProtectsConfirmedCod() {
+        Order unconfirmedCod = new Order();
+        unconfirmedCod.setOrderID(7001);
+        unconfirmedCod.setStatus("PENDING_CONFIRMATION");
+        unconfirmedCod.setCheckoutConfirmed(false);
+        unconfirmedCod.setOrderDetails(List.of());
+
+        Payment codPay = new Payment();
+        codPay.setOrder(unconfirmedCod);
+        codPay.setMethod("CASH");
+        codPay.setStatus("PENDING");
+
+        when(orderRepository.findById(7001)).thenReturn(Optional.of(unconfirmedCod));
+        when(paymentRepository.findByOrder_OrderID(7001)).thenReturn(codPay);
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertTrue(orderServiceImpl.cancelAbandonedCheckoutOrder(7001, "Khách tắt tab COD"));
+        assertEquals("CANCELLED", unconfirmedCod.getStatus());
+        assertEquals("CANCELLED", codPay.getStatus());
+
+        // Confirmed COD order must NEVER be auto-cancelled
+        Order confirmedCod = new Order();
+        confirmedCod.setOrderID(7002);
+        confirmedCod.setStatus("PENDING_CONFIRMATION");
+        confirmedCod.setCheckoutConfirmed(true);
+        when(orderRepository.findById(7002)).thenReturn(Optional.of(confirmedCod));
+        assertFalse(orderServiceImpl.cancelAbandonedCheckoutOrder(7002, "test"));
+        assertEquals("PENDING_CONFIRMATION", confirmedCod.getStatus());
+    }
+
+    @Test
+    void confirmCheckoutOrder_marksOrderConfirmed() {
+        User customer = new User();
+        customer.setUserID(5);
+        customer.setUsername("tungbach");
+        customer.setFullName("Tùng Bách");
+
+        Order codOrder = new Order();
+        codOrder.setOrderID(7003);
+        codOrder.setUser(customer);
+        codOrder.setStatus("PENDING_CONFIRMATION");
+        codOrder.setCheckoutConfirmed(false);
+
+        when(orderRepository.findById(7003)).thenReturn(Optional.of(codOrder));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Order confirmed = orderServiceImpl.confirmCheckoutOrder(7003, 5);
+        assertEquals(Boolean.TRUE, confirmed.getCheckoutConfirmed());
+        assertEquals("PENDING_CONFIRMATION", confirmed.getStatus());
+        verify(orderStatusHistoryRepository, times(1)).save(any(OrderStatusHistory.class));
+    }
+
+    @Test
+    void recordAbandonedDraftOrder_createsCancelledOrderWithoutReducingStock() {
+        User customer = new User();
+        customer.setUserID(5);
+        customer.setUsername("tungbach");
+
+        Product p = new Product();
+        p.setProductID(10);
+        p.setName("Tivi Samsung 4K");
+        p.setPrice(new BigDecimal("12000000"));
+        p.setStock(5);
+
+        Cart cart = new Cart();
+        cart.addItem(new CartItem(10, null, "Tivi Samsung 4K", "55 inch", new BigDecimal("12000000"), 1, null));
+
+        when(userRepository.findById(5)).thenReturn(Optional.of(customer));
+        when(productService.getById(10)).thenReturn(p);
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
+            Order o = inv.getArgument(0);
+            o.setOrderID(8001);
+            return o;
+        });
+
+        Order cancelled = orderServiceImpl.recordAbandonedDraftOrder(
+                5, cart, "Quận 7, TPHCM", "CASH", "Khách tắt tab khi đang thao tác đặt hàng");
+
+        assertNotNull(cancelled);
+        assertEquals("CANCELLED", cancelled.getStatus());
+        assertEquals(new BigDecimal("12000000"), cancelled.getTotalAmount());
+        verify(productService, never()).reduceStock(anyInt(), anyInt());
+        verify(paymentRepository, times(1)).save(any(Payment.class));
+        verify(orderStatusHistoryRepository, times(1)).save(any(OrderStatusHistory.class));
+    }
+
+    @Test
+    void interceptor_cancelsPendingCheckoutOrderForCodOnPageReturn() {
+        VnPayAbandonedOrderInterceptor interceptor = new VnPayAbandonedOrderInterceptor();
+        ReflectionTestUtils.setField(interceptor, "orderService", mockOrderService);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(OrderController.SESSION_PENDING_CHECKOUT_ORDER_ID, 7001);
+
+        MockHttpServletRequest pageReq = new MockHttpServletRequest("GET", "/products");
+        pageReq.setSession(session);
+        pageReq.addHeader("Accept", "text/html");
+
+        interceptor.preHandle(pageReq, new MockHttpServletResponse(), new Object());
+
+        verify(mockOrderService, times(1)).cancelAbandonedCheckoutOrder(eq(7001), anyString());
+        assertNull(session.getAttribute(OrderController.SESSION_PENDING_CHECKOUT_ORDER_ID));
     }
 }

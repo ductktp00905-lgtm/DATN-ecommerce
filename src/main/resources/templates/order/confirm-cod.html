@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Xác nhận hoàn tất đơn #' + ${order.orderID} + ' — FlareHub'">Xác nhận hoàn tất đặt hàng — FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026c')}">
+    <style>
+        body {
+            background: #F5F5FA;
+        }
+        .confirm-shell {
+            max-width: 780px;
+            margin: 28px auto 64px;
+            padding: 0 16px;
+        }
+        .confirm-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .confirm-banner {
+            background: linear-gradient(135deg, #D70018 0%, #B91C1C 100%);
+            color: #FFFFFF;
+            padding: 22px 24px;
+        }
+        .confirm-banner h1 {
+            margin: 0 0 6px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #FFFFFF;
+        }
+        .confirm-banner p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.92;
+        }
+        .confirm-body {
+            padding: 22px 24px;
+        }
+        .confirm-warning {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            border-left: 4px solid #F59E0B;
+            color: #92400E;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+        .confirm-info-box {
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+        .confirm-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px dashed #E5E7EB;
+        }
+        .confirm-item-row:last-child {
+            border-bottom: none;
+        }
+        .confirm-total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            margin-top: 12px;
+            border-top: 2px solid #F3F4F6;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .confirm-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #F3F4F6;
+        }
+        .btn-complete-cod {
+            background: #059669;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+        .btn-complete-cod:hover {
+            background: #047857;
+            transform: translateY(-1px);
+        }
+        .btn-cancel-cod {
+            background: #FFFFFF;
+            color: #DC2626;
+            border: 1.5px solid #FCA5A5;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 160ms ease;
+        }
+        .btn-cancel-cod:hover {
+            background: #FEF2F2;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="confirm-shell">
+            <div class="confirm-card">
+                <div class="confirm-banner">
+                    <h1>Bước cuối: Xác nhận hoàn tất đơn hàng #<span th:text="${order.orderID}">1001</span></h1>
+                    <p>Vui lòng kiểm tra lại thông tin giao hàng và bấm "Xác nhận hoàn tất đặt hàng" để gửi đơn tới cửa hàng.</p>
+                </div>
+
+                <div class="confirm-body">
+                    <div class="confirm-warning">
+                        <strong>⚠ Lưu ý quan trọng:</strong> Nếu bạn <strong>thoát khỏi trang này</strong> hoặc <strong>tắt tab trình duyệt</strong> trước khi bấm nút <em>"Xác nhận hoàn tất đặt hàng"</em>, hệ thống sẽ tự động chuyển đơn hàng #<span th:text="${order.orderID}"></span> sang trạng thái <strong>Đã hủy</strong> và hoàn lại tồn kho.
+                    </div>
+
+                    <div class="confirm-info-box">
+                        <div><strong>Địa chỉ nhận hàng:</strong> <span th:text="${order.shippingAddress}">Địa chỉ</span></div>
+                        <div>
+                            <strong>Phương thức thanh toán:</strong>
+                            <span style="color: #B45309; font-weight: 800;">Thanh toán tiền mặt khi nhận hàng (COD)</span>
+                        </div>
+                        <div th:if="${order.voucher != null}" style="color: #059669; font-weight: 700;">
+                            <strong>Voucher áp dụng:</strong> <span th:text="${order.voucher.code}"></span>
+                            (Giảm <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫)
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 10px; font-weight: 800; font-size: 14px; color: #111827;">
+                        Sản phẩm trong đơn hàng:
+                    </div>
+                    <div>
+                        <div th:each="d : ${order.orderDetails}" class="confirm-item-row">
+                            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                                <img th:if="${d.product != null and d.product.imageURL != null and d.product.imageURL != ''}"
+                                     th:src="${d.product.imageURL}"
+                                     th:alt="${d.product.name}"
+                                     style="width: 52px; height: 52px; object-fit: contain; border-radius: 8px; border: 1px solid #E5E7EB; background: #F9FAFB; padding: 3px; flex-shrink: 0;">
+                                <div style="min-width: 0;">
+                                    <div style="font-weight: 700; font-size: 13.5px; color: #111827;"
+                                         th:text="${d.product != null ? d.product.name : 'Sản phẩm'}">Tên sản phẩm</div>
+                                    <div th:if="${d.variantInfo != null and d.variantInfo != ''}"
+                                         style="font-size: 12px; color: #6B7280;">
+                                        Phân loại: <strong th:text="${d.variantInfo}"></strong>
+                                    </div>
+                                    <div style="font-size: 12px; color: #4B5563;" th:text="'Số lượng: x' + ${d.quantity}">x1</div>
+                                </div>
+                            </div>
+                            <div style="font-weight: 800; color: #111827; white-space: nowrap;">
+                                <span th:text="${#numbers.formatDecimal(d.price * d.quantity, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="confirm-total-row">
+                        <span>Tổng thanh toán:</span>
+                        <span style="font-size: 1.35rem; color: #D70018; font-weight: 900;">
+                            <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                        </span>
+                    </div>
+
+                    <div class="confirm-actions">
+                        <form id="fhCancelConfirmForm"
+                              th:action="@{/orders/confirm/{id}/cancel(id=${order.orderID})}"
+                              method="post"
+                              style="margin: 0;">
+                            <button type="submit" class="btn-cancel-cod">
+                                ✕ Hủy đặt hàng
+                            </button>
+                        </form>
+                        <form id="fhCompleteConfirmForm"
+                              th:action="@{/orders/confirm/{id}/complete(id=${order.orderID})}"
+                              method="post"
+                              style="margin: 0;">
+                            <button type="submit" class="btn-complete-cod">
+                                ✓ Xác nhận hoàn tất đặt hàng
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+    <script th:inline="javascript">
+        (function () {
+            var orderId = /*[[${order.orderID}]]*/ 0;
+            var actionTaken = false;
+            var abandonSent = false;
+
+            var completeForm = document.getElementById('fhCompleteConfirmForm');
+            var cancelForm = document.getElementById('fhCancelConfirmForm');
+
+            if (completeForm) {
+                completeForm.addEventListener('submit', function () {
+                    actionTaken = true;
+                });
+            }
+            if (cancelForm) {
+                cancelForm.addEventListener('submit', function () {
+                    actionTaken = true;
+                });
+            }
+
+            function sendAbandonOrderBeacon() {
+                if (actionTaken || abandonSent || !orderId) return;
+                abandonSent = true;
+
+                var params = new URLSearchParams();
+                var csrfEl = completeForm ? completeForm.querySelector('input[name="_csrf"]') : document.querySelector('input[name="_csrf"]');
+                if (csrfEl && csrfEl.value) {
+                    params.append('_csrf', csrfEl.value);
+                }
+
+                var url = '/orders/confirm/' + orderId + '/abandon';
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(url, params);
+                } else {
+                    fetch(url, {
+                        method: 'POST',
+                        body: params,
+                        keepalive: true,
+                        credentials: 'same-origin'
+                    }).catch(function () {});
+                }
+            }
+
+            window.addEventListener('pagehide', sendAbandonOrderBeacon);
+            window.addEventListener('beforeunload', sendAbandonOrderBeacon);
+        })();
+    </script>
+</body>
+</html>

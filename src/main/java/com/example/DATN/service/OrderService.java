@@ -25,6 +25,11 @@ public interface OrderService {
     long countByStatus(String status);
     void markPaymentSuccess(Integer orderId, String transactionCode);
     Order confirmDeliveryByCustomer(Integer orderId, Integer userId, boolean received, String issueNote);
+    Order confirmCheckoutOrder(Integer orderId, Integer userId);
+    boolean cancelAbandonedCheckoutOrder(Integer orderId, String reason);
+    int cancelAbandonedCheckoutOrdersForUser(Integer userId, String reason);
+    int cancelExpiredUnconfirmedOrders(int maxMinutes);
+    Order recordAbandonedDraftOrder(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String reason);
     boolean cancelAbandonedVnPayOrder(Integer orderId, String reason);
     int cancelAbandonedVnPayOrdersForUser(Integer userId, String reason);
     int cancelExpiredUnpaidVnPayOrders(int maxMinutes);

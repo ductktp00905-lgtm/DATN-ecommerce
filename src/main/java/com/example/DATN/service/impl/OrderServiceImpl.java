@@ -108,6 +108,7 @@ public class OrderServiceImpl implements OrderService {
         order.setBehalfRecipientInfo(behalfInfo);
         order.setShippingAddress(shippingAddress.trim());
         order.setStatus("PENDING_CONFIRMATION");
+        order.setCheckoutConfirmed(false);
         order.setOrderDate(LocalDateTime.now());
 
         List<OrderDetail> details = new ArrayList<>();
@@ -168,11 +169,7 @@ public class OrderServiceImpl implements OrderService {
 
         saveHistory(saved, null, "PENDING_CONFIRMATION", customerLabel, actionTitle, note);
 
-        // Chỉ xóa giỏ hàng ngay với thanh toán tiền mặt (COD);
-        // thanh toán online giữ nguyên giỏ hàng cho tới khi thanh toán thành công.
-        if ("CASH".equalsIgnoreCase(paymentMethod)) {
-            cart.clear();
-        }
+        // Giữ nguyên giỏ hàng cho tới khi khách hoàn tất xác nhận đặt hàng (COD) hoặc thanh toán thành công (VNPay)
         return saved;
     }
 
@@ -420,6 +417,212 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    public Order confirmCheckoutOrder(Integer orderId, Integer userId) {
+        Order order = getById(orderId);
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(userId);
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(userId);
+        if (!isOwner && !isOrderer) {
+            throw new IllegalStateException("Bạn không có quyền xác nhận đơn hàng #" + orderId);
+        }
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalStateException("Đơn hàng #" + orderId + " đã bị hủy do hết thời gian hoặc bạn đã thoát phiên đặt hàng. Vui lòng đặt lại!");
+        }
+        if (!"PENDING_CONFIRMATION".equalsIgnoreCase(order.getStatus())) {
+            return order;
+        }
+        if (!Boolean.TRUE.equals(order.getCheckoutConfirmed())) {
+            order.setCheckoutConfirmed(true);
+            order = orderRepository.save(order);
+            String customerLabel = displayName(order.getUser());
+            saveHistory(order, "PENDING_CONFIRMATION", "PENDING_CONFIRMATION", customerLabel,
+                    "Khách hàng xác nhận hoàn tất đặt hàng",
+                    "Khách hàng đã hoàn tất xác nhận thông tin đặt hàng cho đơn #" + orderId + ".");
+        }
+        return order;
+    }
+
+    @Override
+    @Transactional
+    public boolean cancelAbandonedCheckoutOrder(Integer orderId, String reason) {
+        if (orderId == null) {
+            return false;
+        }
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null || !"PENDING_CONFIRMATION".equalsIgnoreCase(order.getStatus())) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(order.getCheckoutConfirmed())) {
+            return false;
+        }
+        Payment payment = paymentRepository.findByOrder_OrderID(orderId);
+        if (payment != null && "SUCCESS".equalsIgnoreCase(payment.getStatus())) {
+            return false;
+        }
+        boolean isUnconfirmedCheckout = Boolean.FALSE.equals(order.getCheckoutConfirmed());
+        boolean isPendingVnPay = payment != null
+                && "VNPAY".equalsIgnoreCase(payment.getMethod())
+                && "PENDING".equalsIgnoreCase(payment.getStatus());
+        if (!isUnconfirmedCheckout && !isPendingVnPay) {
+            return false;
+        }
+
+        restoreOrderResources(order);
+        order.setStatus("CANCELLED");
+        Order saved = orderRepository.save(order);
+
+        String cleanNote = (reason != null && !reason.isBlank())
+                ? reason.trim()
+                : "Tự động hủy đơn do khách thoát hoặc tắt trang web khi chưa hoàn tất đặt hàng.";
+        saveHistory(saved, "PENDING_CONFIRMATION", "CANCELLED", "Hệ thống tự động",
+                "Tự động hủy đơn do thoát/tắt web khi đặt hàng", cleanNote);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public int cancelAbandonedCheckoutOrdersForUser(Integer userId, String reason) {
+        if (userId == null) {
+            return 0;
+        }
+        java.util.LinkedHashSet<Integer> candidateOrderIds = new java.util.LinkedHashSet<>();
+        List<Order> unconfirmed = orderRepository.findUnconfirmedCheckoutOrdersForUser(userId);
+        if (unconfirmed != null) {
+            for (Order o : unconfirmed) {
+                if (o.getOrderID() != null) {
+                    candidateOrderIds.add(o.getOrderID());
+                }
+            }
+        }
+        List<Payment> owned = paymentRepository.findByMethodAndStatusAndOrder_User_UserID("VNPAY", "PENDING", userId);
+        if (owned != null) {
+            for (Payment p : owned) {
+                if (p.getOrder() != null && p.getOrder().getOrderID() != null) {
+                    candidateOrderIds.add(p.getOrder().getOrderID());
+                }
+            }
+        }
+        List<Payment> behalf = paymentRepository.findByMethodAndStatusAndOrder_OrderedByUser_UserID("VNPAY", "PENDING", userId);
+        if (behalf != null) {
+            for (Payment p : behalf) {
+                if (p.getOrder() != null && p.getOrder().getOrderID() != null) {
+                    candidateOrderIds.add(p.getOrder().getOrderID());
+                }
+            }
+        }
+        int cancelled = 0;
+        for (Integer oid : candidateOrderIds) {
+            if (cancelAbandonedCheckoutOrder(oid, reason)) {
+                cancelled++;
+            }
+        }
+        return cancelled;
+    }
+
+    @Override
+    @Transactional
+    public int cancelExpiredUnconfirmedOrders(int maxMinutes) {
+        int safeMinutes = Math.max(1, maxMinutes);
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(safeMinutes);
+        java.util.LinkedHashSet<Integer> expiredOrderIds = new java.util.LinkedHashSet<>();
+
+        List<Order> unconfirmed = orderRepository.findUnconfirmedCheckoutOrders();
+        if (unconfirmed != null) {
+            for (Order o : unconfirmed) {
+                if (o.getOrderID() != null && o.getOrderDate() != null && o.getOrderDate().isBefore(cutoff)) {
+                    expiredOrderIds.add(o.getOrderID());
+                }
+            }
+        }
+        List<Payment> pendingPayments = paymentRepository.findByMethodAndStatus("VNPAY", "PENDING");
+        if (pendingPayments != null) {
+            for (Payment p : pendingPayments) {
+                Order o = p.getOrder();
+                if (o != null
+                        && o.getOrderID() != null
+                        && "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                        && o.getOrderDate() != null
+                        && o.getOrderDate().isBefore(cutoff)) {
+                    expiredOrderIds.add(o.getOrderID());
+                }
+            }
+        }
+
+        int cancelled = 0;
+        for (Integer oid : expiredOrderIds) {
+            if (cancelAbandonedCheckoutOrder(oid,
+                    "Tự động hủy đơn do quá " + safeMinutes + " phút chưa hoàn tất thao tác đặt hàng / thanh toán.")) {
+                cancelled++;
+            }
+        }
+        return cancelled;
+    }
+
+    @Override
+    @Transactional
+    public Order recordAbandonedDraftOrder(Integer userId, Cart cart, String shippingAddress,
+                                           String paymentMethod, String reason) {
+        if (userId == null || cart == null || cart.getItems() == null || cart.getItems().isEmpty()) {
+            return null;
+        }
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return null;
+        }
+
+        Order order = new Order();
+        order.setUser(user);
+        order.setShippingAddress(shippingAddress != null && !shippingAddress.trim().isEmpty()
+                ? shippingAddress.trim()
+                : "Chưa hoàn tất nhập địa chỉ (thoát giữa chừng)");
+        order.setStatus("CANCELLED");
+        order.setCheckoutConfirmed(false);
+        order.setOrderDate(LocalDateTime.now());
+
+        List<OrderDetail> details = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (CartItem item : cart.getItems().values()) {
+            Product product;
+            try {
+                product = productService.getById(item.getProductId());
+            } catch (Exception e) {
+                continue;
+            }
+            OrderDetail detail = new OrderDetail();
+            detail.setOrder(order);
+            detail.setProduct(product);
+            detail.setVariantID(item.getVariantId());
+            detail.setVariantInfo(item.getVariantName());
+            detail.setQuantity(item.getQuantity());
+            BigDecimal price = item.getPrice() != null ? item.getPrice() : product.getPrice();
+            detail.setPrice(price);
+            details.add(detail);
+            total = total.add(price.multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+        if (details.isEmpty()) {
+            return null;
+        }
+
+        order.setTotalAmount(total.max(BigDecimal.ZERO));
+        order.setOrderDetails(details);
+        Order saved = orderRepository.save(order);
+
+        String method = ("VNPAY".equalsIgnoreCase(paymentMethod)) ? "VNPAY" : "CASH";
+        Payment payment = new Payment();
+        payment.setOrder(saved);
+        payment.setMethod(method);
+        payment.setStatus("CANCELLED");
+        paymentRepository.save(payment);
+
+        String cleanNote = (reason != null && !reason.isBlank())
+                ? reason.trim()
+                : "Tự động hủy đơn do khách thoát hoặc đóng trang web khi đang thao tác đặt hàng.";
+        saveHistory(saved, null, "CANCELLED", "Hệ thống tự động",
+                "Tự động hủy đơn do thoát/tắt web khi đặt hàng", cleanNote);
+        return saved;
+    }
+
+    @Override
+    @Transactional
     public boolean cancelAbandonedVnPayOrder(Integer orderId, String reason) {
         if (orderId == null) {
             return false;
@@ -528,6 +731,8 @@ public class OrderServiceImpl implements OrderService {
             paymentRepository.save(payment);
 
             Order order = getById(orderId);
+            order.setCheckoutConfirmed(true);
+            orderRepository.save(order);
             saveHistory(order, order.getStatus(), order.getStatus(), "Cổng thanh toán",
                     "Xác nhận thanh toán thành công",
                     "Đã nhận đủ tiền qua cổng thanh toán / tiền mặt. Mã GD: " + transactionCode);

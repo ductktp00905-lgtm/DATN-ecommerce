@@ -36,4 +36,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
            "AND (o.deliveryConfirmationStatus IS NULL OR o.deliveryConfirmationStatus = 'PENDING_CONFIRM') " +
            "ORDER BY o.orderDate DESC")
     List<Order> findCompletedAwaitingCustomerConfirmation(@Param("userId") Integer userId);
+
+    @Query("SELECT o FROM Order o WHERE o.status = 'PENDING_CONFIRMATION' AND o.checkoutConfirmed = false")
+    List<Order> findUnconfirmedCheckoutOrders();
+
+    @Query("SELECT o FROM Order o WHERE (o.user.userID = :userId OR o.orderedByUser.userID = :userId) " +
+           "AND o.status = 'PENDING_CONFIRMATION' AND o.checkoutConfirmed = false")
+    List<Order> findUnconfirmedCheckoutOrdersForUser(@Param("userId") Integer userId);
 }
