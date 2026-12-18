@@ -67,7 +67,7 @@ class AdminProductControllerTest {
         when(variantImageColorizerService.isDistinctColor("#1e293b", "Đen Titan", "#1e293b", "Đen Titan")).thenReturn(false);
         when(variantImageColorizerService.isDistinctColor("#475569", "Xám Titan", "#1e293b", "Đen Titan")).thenReturn(true);
         when(variantImageColorizerService.generateTintedVariantImage("/uploads/products/tv-samsung-crystal.jpg", 1, "#475569", "Xám Titan"))
-                .thenReturn("/uploads/products/var-p1-tv-samsung-crystal-475569.jpg");
+                .thenReturn("/uploads/products/var2-p1-tv-samsung-crystal-475569.jpg");
 
         Product formProduct = new Product();
         formProduct.setName("Smart Tivi Samsung");
@@ -99,7 +99,7 @@ class AdminProductControllerTest {
         assertEquals("75 inch - Xám Titan", added.getVariantName());
         assertNotNull(added.getSku());
         assertFalse(added.getSku().isBlank());
-        assertEquals("/uploads/products/var-p1-tv-samsung-crystal-475569.jpg", added.getImageURL());
+        assertEquals("/uploads/products/var2-p1-tv-samsung-crystal-475569.jpg", added.getImageURL());
         // Total stock synced = 20 + 5 = 25
         assertEquals(25, existing.getStock());
         // Never calls deleteByProduct_ProductID (avoids Hibernate cascade / FK / unique crash)
@@ -129,7 +129,9 @@ class AdminProductControllerTest {
 
         String url = svc.generateTintedVariantImage("/uploads/products/fridge-lg-sidebyside.jpg", 4, "#ec4899", "Hồng");
         assertNotNull(url);
-        assertTrue(url.startsWith("/uploads/products/var-p4-"), "Should generate a distinct tinted studio JPG URL");
+        assertTrue(url.startsWith("/uploads/products/var2-p4-"), "Should generate a distinct tinted studio JPG URL");
+        assertTrue(svc.isLegacyV1Generated("/uploads/products/var-p7-old.jpg"));
+        assertFalse(svc.isLegacyV1Generated(url));
         java.nio.file.Path generatedFile = java.nio.file.Paths.get(url.substring(1));
         assertTrue(java.nio.file.Files.exists(generatedFile), "Generated JPG must exist on disk");
         assertTrue(java.nio.file.Files.size(generatedFile) > 5000, "Generated JPG must be a valid non-empty image");

@@ -162,9 +162,10 @@ public class ProductController {
         String defaultColor = defaultVariant.getAttributeColor();
 
         for (ProductVariant v : product.getVariants()) {
-            boolean sharesBase = v.getImageURL() == null || v.getImageURL().isBlank()
-                    || v.getImageURL().equals(product.getImageURL());
-            if (!sharesBase) continue;
+            boolean needsAutoTint = v.getImageURL() == null || v.getImageURL().isBlank()
+                    || v.getImageURL().equals(product.getImageURL())
+                    || variantImageColorizerService.isLegacyV1Generated(v.getImageURL());
+            if (!needsAutoTint) continue;
             if (!variantImageColorizerService.isDistinctColor(v.getColorHex(), v.getAttributeColor(), defaultHex, defaultColor)) {
                 continue;
             }
