@@ -60,4 +60,17 @@ public class Order {
 
     @Column(name = "behalf_recipient_info", columnDefinition = "NVARCHAR(255)")
     private String behalfRecipientInfo;
+
+    /**
+     * Trạng thái xác nhận nhận hàng từ khách sau khi đơn chuyển sang COMPLETED:
+     * null / PENDING_CONFIRM = chờ khách xác nhận, RECEIVED = khách xác nhận đã nhận hàng, NOT_RECEIVED = khách báo chưa nhận được hàng.
+     */
+    @Column(name = "delivery_confirmation_status", length = 30)
+    private String deliveryConfirmationStatus;
+
+    @Column(name = "delivery_confirmed_at")
+    private LocalDateTime deliveryConfirmedAt;
+
+    @Column(name = "delivery_issue_note", columnDefinition = "NVARCHAR(500)")
+    private String deliveryIssueNote;
 }

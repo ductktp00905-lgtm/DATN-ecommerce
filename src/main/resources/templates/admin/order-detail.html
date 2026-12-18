@@ -565,6 +565,33 @@
                                 </strong>
                                 <span>Trạng thái kết thúc đã được <strong>khóa cứng</strong> để bảo vệ dữ liệu kế toán và kho hàng.</span>
                             </div>
+
+                            <!-- Phản hồi nhận hàng từ khách hàng -->
+                            <div th:if="${order.deliveryConfirmationStatus == 'RECEIVED'}"
+                                 style="margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12.5px; line-height: 1.5;">
+                                <strong style="display: block; margin-bottom: 2px;">✓ Khách hàng đã xác nhận ĐÃ NHẬN ĐƯỢC HÀNG</strong>
+                                <span th:if="${order.deliveryConfirmedAt != null}"
+                                      th:text="'Thời điểm xác nhận: ' + ${#temporals.format(order.deliveryConfirmedAt, 'HH:mm - dd/MM/yyyy')}"></span>
+                            </div>
+
+                            <div th:if="${order.deliveryConfirmationStatus == 'NOT_RECEIVED'}"
+                                 style="margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; font-size: 12.5px; line-height: 1.5;">
+                                <strong style="display: block; margin-bottom: 4px;">⚠ KHÁCH HÀNG BÁO CHƯA NHẬN ĐƯỢC HÀNG</strong>
+                                <div th:if="${order.deliveryConfirmedAt != null}"
+                                     style="font-size: 11.5px; margin-bottom: 4px;"
+                                     th:text="'Thời điểm báo cáo: ' + ${#temporals.format(order.deliveryConfirmedAt, 'HH:mm - dd/MM/yyyy')}"></div>
+                                <div th:if="${order.deliveryIssueNote != null and !order.deliveryIssueNote.isEmpty()}"
+                                     style="background: #ffffff; border: 1px solid #fecaca; border-radius: 4px; padding: 6px 8px; margin-bottom: 4px; color: #7f1d1d;">
+                                    <strong>Ghi chú khách hàng:</strong> <span th:text="${order.deliveryIssueNote}"></span>
+                                </div>
+                                <div style="font-size: 11.5px;">Vui lòng kiểm tra lại với shipper và liên hệ CSKH hỗ trợ khách ngay.</div>
+                            </div>
+
+                            <div th:if="${order.deliveryConfirmationStatus == null or order.deliveryConfirmationStatus == 'PENDING_CONFIRM'}"
+                                 style="margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 12.5px; line-height: 1.5;">
+                                <strong style="display: block; margin-bottom: 2px;">⏳ Đang chờ khách hàng xác nhận nhận hàng</strong>
+                                <span>Hệ thống đã gửi thông báo mời khách xác nhận đã nhận / chưa nhận hàng và đánh giá sản phẩm.</span>
+                            </div>
                         </div>
 
                         <!-- 4. KHI ĐƠN ĐÃ HỦY (CANCELLED - TERMINAL STATE) -->

@@ -58,6 +58,49 @@
             background: #F3F4F6;
             border-color: #9CA3AF;
         }
+        .btn-review-detail {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F59E0B;
+            border: 1px solid #D97706;
+            color: #FFFFFF !important;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none !important;
+            transition: all 180ms ease;
+        }
+        .btn-review-detail:hover {
+            background: #D97706;
+        }
+        .btn-review-detail.reviewed {
+            background: #ECFDF5;
+            color: #047857 !important;
+            border-color: #A7F3D0;
+        }
+        .delivery-confirm-detail {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .delivery-confirm-detail.pending {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            color: #78350F;
+        }
+        .delivery-confirm-detail.received {
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+        }
+        .delivery-confirm-detail.not-received {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+        }
 
         /* Shopee Stepper Progress */
         .shopee-stepper-card {
@@ -323,6 +366,24 @@
                     </a>
 
                     <div class="invoice-btn-group">
+                        <a th:if="${order.status == 'COMPLETED' and order.orderDetails != null and #lists.size(order.orderDetails) == 1 and order.orderDetails[0].product != null}"
+                           th:href="@{/reviews(productId=${order.orderDetails[0].product.productID})}"
+                           class="btn-review-detail"
+                           th:classappend="${reviewedProductIds != null and reviewedProductIds.contains(order.orderDetails[0].product.productID)} ? ' reviewed' : ''">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            <span th:text="${reviewedProductIds != null and reviewedProductIds.contains(order.orderDetails[0].product.productID)} ? 'Xem đánh giá' : 'Đánh giá sản phẩm'">Đánh giá sản phẩm</span>
+                        </a>
+                        <a th:if="${order.status == 'COMPLETED' and order.orderDetails != null and #lists.size(order.orderDetails) > 1}"
+                           href="#invoiceProductList"
+                           class="btn-review-detail">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            <span>Đánh giá sản phẩm</span>
+                        </a>
+
                         <button type="button" class="btn-print" onclick="window.print()">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -350,6 +411,10 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- THÔNG BÁO FLASH (XÁC NHẬN NHẬN HÀNG / HỦY ĐƠN) -->
+                <div th:if="${successMessage}" class="alert alert-success no-print" style="margin-bottom: 16px;" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" class="alert alert-danger no-print" style="margin-bottom: 16px;" th:text="${errorMessage}"></div>
 
                 <!-- BƯỚC TIẾN TRÌNH ĐƠN HÀNG (SHOPEE STEPPER) -->
                 <div class="shopee-stepper-card">
@@ -426,6 +491,87 @@
                         <svg class="fh-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đơn hàng đã được xác nhận nên khách hàng không thể tự hủy. Nếu cần hỗ trợ hủy đơn, vui lòng liên hệ quản trị viên (Hotline: <strong>1800.2097</strong>).
                     </div>
 
+                    <!-- Xác nhận đã nhận / chưa nhận hàng cho đơn COMPLETED -->
+                    <th:block th:if="${order.status == 'COMPLETED'}">
+                        <div th:if="${order.deliveryConfirmationStatus == null or order.deliveryConfirmationStatus == 'PENDING_CONFIRM'}"
+                             class="delivery-confirm-detail pending no-print">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                                <div>
+                                    <div style="font-weight: 800; color: #92400E;">
+                                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                        Đơn hàng đã giao hoàn thành — Bạn đã nhận được hàng chưa?
+                                    </div>
+                                    <div style="font-size: 12px; margin-top: 2px;">
+                                        Hãy xác nhận để hoàn tất hoặc báo chưa nhận hàng để nhân viên CSKH hỗ trợ ngay.
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <form th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}" method="post" style="margin: 0;">
+                                        <input type="hidden" name="received" value="true">
+                                        <input type="hidden" name="redirectTo" value="detail">
+                                        <button type="submit"
+                                                style="background: #059669; color: #FFFFFF; border: 1px solid #047857; padding: 8px 14px; border-radius: 6px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                            ✓ Đã nhận được hàng
+                                        </button>
+                                    </form>
+                                    <button type="button"
+                                            onclick="var f=document.getElementById('detailNotReceivedForm'); if(f){f.style.display=f.style.display==='flex'?'none':'flex';}"
+                                            style="background: #FFFFFF; color: #B91C1C; border: 1px solid #FCA5A5; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 12.5px; cursor: pointer;">
+                                        ✕ Chưa nhận được hàng
+                                    </button>
+                                </div>
+                            </div>
+                            <form id="detailNotReceivedForm"
+                                  th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}"
+                                  method="post"
+                                  style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #FCD34D; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <input type="hidden" name="received" value="false">
+                                <input type="hidden" name="redirectTo" value="detail">
+                                <input type="text" name="issueNote" maxlength="450"
+                                       placeholder="Mô tả nhanh tình trạng (VD: Chưa thấy shipper giao, giao thiếu hàng)..."
+                                       style="flex: 1; min-width: 220px; padding: 7px 11px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 12.5px; background: #FFFFFF;">
+                                <button type="submit"
+                                        style="background: #DC2626; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                    Gửi báo chưa nhận hàng
+                                </button>
+                            </form>
+                        </div>
+
+                        <div th:if="${order.deliveryConfirmationStatus == 'RECEIVED'}"
+                             class="delivery-confirm-detail received no-print">
+                            <strong>✓ Bạn đã xác nhận ĐÃ NHẬN ĐƯỢC HÀNG</strong>
+                            <span th:if="${order.deliveryConfirmedAt != null}"
+                                  style="font-size: 12px; opacity: 0.85; margin-left: 6px;"
+                                  th:text="'(' + ${#temporals.format(order.deliveryConfirmedAt, 'dd/MM/yyyy HH:mm')} + ')'"></span>
+                            — Bạn có thể bấm nút <strong>Đánh giá sản phẩm</strong> ở danh sách bên dưới để chia sẻ cảm nhận!
+                        </div>
+
+                        <div th:if="${order.deliveryConfirmationStatus == 'NOT_RECEIVED'}"
+                             class="delivery-confirm-detail not-received no-print">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <strong>⚠ Bạn đã báo CHƯA NHẬN ĐƯỢC HÀNG</strong>
+                                    <span th:if="${order.deliveryConfirmedAt != null}"
+                                          style="font-size: 12px; opacity: 0.85; margin-left: 6px;"
+                                          th:text="'(' + ${#temporals.format(order.deliveryConfirmedAt, 'dd/MM/yyyy HH:mm')} + ')'"></span>
+                                    <div th:if="${order.deliveryIssueNote != null and !order.deliveryIssueNote.isEmpty()}"
+                                         style="font-size: 12px; margin-top: 3px;">
+                                        Ghi chú của bạn: <em th:text="${order.deliveryIssueNote}"></em>
+                                    </div>
+                                    <div style="font-size: 12px; margin-top: 2px;">Bộ phận CSKH đang kiểm tra và sẽ liên hệ hỗ trợ bạn sớm nhất.</div>
+                                </div>
+                                <form th:action="@{/orders/{id}/confirm-delivery(id=${order.orderID})}" method="post" style="margin: 0;">
+                                    <input type="hidden" name="received" value="true">
+                                    <input type="hidden" name="redirectTo" value="detail">
+                                    <button type="submit"
+                                            style="background: #059669; color: #FFFFFF; border: 1px solid #047857; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12.5px; cursor: pointer;">
+                                        ✓ Cập nhật: Đã nhận được hàng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </th:block>
+
                     <div th:if="${order.status == 'CANCELLED'}" class="alert alert-danger" style="margin: 10px 0 0 0;">
                         <strong><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Đơn hàng đã bị hủy.</strong> Nếu quý khách có nhu cầu mua lại, vui lòng bấm nút "Mua lại đơn này" ở phía trên.
                     </div>
@@ -501,7 +647,7 @@
                 </div>
 
                 <!-- CHI TIẾT SẢN PHẨM TRONG HÓA ĐƠN -->
-                <div class="invoice-card">
+                <div class="invoice-card" id="invoiceProductList">
                     <h3 style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span><svg class="fh-ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
                         <span>Danh sách sản phẩm hóa đơn</span>
@@ -537,6 +683,16 @@
                                             <div th:if="${detail.variantInfo != null and detail.variantInfo != ''}" 
                                                  style="font-size: 12px; color: #6B7280;">
                                                 Phân loại: <strong th:text="${detail.variantInfo}">Mặc định</strong>
+                                            </div>
+                                            <div th:if="${order.status == 'COMPLETED' and detail.product != null}"
+                                                 class="no-print"
+                                                 style="margin-top: 6px;">
+                                                <a th:href="@{/reviews(productId=${detail.product.productID})}"
+                                                   class="btn-review-detail"
+                                                   th:classappend="${reviewedProductIds != null and reviewedProductIds.contains(detail.product.productID)} ? ' reviewed' : ''"
+                                                   style="padding: 4px 10px; font-size: 11.5px;">
+                                                    <span th:text="${reviewedProductIds != null and reviewedProductIds.contains(detail.product.productID)} ? '✓ Xem đánh giá' : '★ Đánh giá sản phẩm này'">★ Đánh giá sản phẩm này</span>
+                                                </a>
                                             </div>
                                         </div>
                                     </div>

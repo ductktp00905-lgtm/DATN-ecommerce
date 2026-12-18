@@ -347,7 +347,10 @@ public class OrderServiceImpl implements OrderService {
         } else if ("COMPLETED".equals(status)) {
             actionTitle = "Giao hàng thành công & Hoàn tất đơn";
             if (note == null || note.isBlank()) {
-                note = "Khách hàng đã nhận máy, kiểm tra nguyên seal và hoàn tất đơn hàng.";
+                note = "Đơn hàng đã giao hoàn thành. Hệ thống đã gửi thông báo yêu cầu khách hàng xác nhận đã nhận hàng và đánh giá sản phẩm.";
+            }
+            if (!"RECEIVED".equalsIgnoreCase(order.getDeliveryConfirmationStatus())) {
+                order.setDeliveryConfirmationStatus("PENDING_CONFIRM");
             }
             Payment payment = paymentRepository.findByOrder_OrderID(orderId);
             if (payment != null && "PENDING".equals(payment.getStatus())) {
@@ -373,6 +376,46 @@ public class OrderServiceImpl implements OrderService {
 
         saveHistory(updated, old, status, updatedBy, actionTitle, note);
         return updated;
+    }
+
+    @Override
+    @Transactional
+    public Order confirmDeliveryByCustomer(Integer orderId, Integer userId, boolean received, String issueNote) {
+        Order order = getById(orderId);
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(userId);
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(userId);
+        if (!isOwner && !isOrderer) {
+            throw new IllegalStateException("Bạn không có quyền xác nhận đơn hàng #" + orderId);
+        }
+        if (!"COMPLETED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalStateException("Chỉ có thể xác nhận nhận hàng khi đơn hàng đã ở trạng thái Hoàn thành.");
+        }
+
+        String customerLabel = displayName(order.getUser());
+        order.setDeliveryConfirmedAt(LocalDateTime.now());
+        if (received) {
+            order.setDeliveryConfirmationStatus("RECEIVED");
+            order.setDeliveryIssueNote(null);
+            Order saved = orderRepository.save(order);
+            saveHistory(saved, "COMPLETED", "COMPLETED", customerLabel,
+                    "Khách hàng xác nhận đã nhận được hàng",
+                    "Khách hàng xác nhận đã nhận đủ hàng nguyên vẹn cho đơn #" + orderId + ".");
+            return saved;
+        } else {
+            String cleanNote = (issueNote != null && !issueNote.trim().isEmpty())
+                    ? issueNote.trim()
+                    : "Khách hàng phản hồi chưa nhận được hàng dù đơn đã báo giao hoàn thành.";
+            if (cleanNote.length() > 450) {
+                cleanNote = cleanNote.substring(0, 450);
+            }
+            order.setDeliveryConfirmationStatus("NOT_RECEIVED");
+            order.setDeliveryIssueNote(cleanNote);
+            Order saved = orderRepository.save(order);
+            saveHistory(saved, "COMPLETED", "COMPLETED", customerLabel,
+                    "Khách hàng báo CHƯA nhận được hàng",
+                    "Phản hồi từ khách hàng: " + cleanNote);
+            return saved;
+        }
     }
 
     @Override

@@ -1,8 +1,10 @@
 package com.example.DATN.config;
 
 import com.example.DATN.entity.Category;
+import com.example.DATN.entity.Order;
 import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.repository.CategoryRepository;
+import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.WishlistRepository;
@@ -47,6 +49,9 @@ public class GlobalControllerAdvice {
     @Autowired
     private WishlistRepository wishlistRepository;
 
+    @Autowired(required = false)
+    private OrderRepository orderRepository;
+
     /**
      * Nạp thông tin cửa hàng & URL Google Maps an toàn chỉ với 1 truy vấn DB mỗi request.
      */
@@ -77,6 +82,25 @@ public class GlobalControllerAdvice {
                     .orElse(0L);
         } catch (Exception e) {
             return 0L;
+        }
+    }
+
+    @ModelAttribute
+    public void populateDeliveryConfirmationNotifications(Authentication auth, Model model) {
+        if (orderRepository == null || auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            model.addAttribute("pendingDeliveryOrders", Collections.emptyList());
+            model.addAttribute("pendingDeliveryConfirmCount", 0);
+            return;
+        }
+        try {
+            List<Order> pending = userRepository.findByUsername(auth.getName())
+                    .map(u -> orderRepository.findCompletedAwaitingCustomerConfirmation(u.getUserID()))
+                    .orElse(Collections.emptyList());
+            model.addAttribute("pendingDeliveryOrders", pending);
+            model.addAttribute("pendingDeliveryConfirmCount", pending.size());
+        } catch (Exception e) {
+            model.addAttribute("pendingDeliveryOrders", Collections.emptyList());
+            model.addAttribute("pendingDeliveryConfirmCount", 0);
         }
     }
 
