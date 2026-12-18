@@ -99,8 +99,8 @@ public class SupportAiAssistantService {
     @Value("${app.support.ai.gemini.api-key:}")
     private String geminiApiKey = "";
 
-    @Value("${app.support.ai.gemini.model:gemini-2.5-flash}")
-    private String geminiModel = "gemini-2.5-flash";
+    @Value("${app.support.ai.gemini.model:gemini-3.5-flash-lite}")
+    private String geminiModel = "gemini-3.5-flash-lite";
 
     @Value("${app.support.ai.gemini.timeout-ms:20000}")
     private int geminiTimeoutMs = 20000;
@@ -177,7 +177,7 @@ public class SupportAiAssistantService {
     }
 
     public String getGeminiModel() {
-        return (geminiModel != null && !geminiModel.isBlank()) ? geminiModel.trim() : "gemini-2.5-flash";
+        return (geminiModel != null && !geminiModel.isBlank()) ? geminiModel.trim() : "gemini-3.5-flash-lite";
     }
 
     public boolean isAiEnabled() {
@@ -201,20 +201,18 @@ public class SupportAiAssistantService {
         if (!isGeminiConfigured()) {
             return "Chưa nhập Gemini API Key.";
         }
-        String selectedModel = getGeminiModel();
         try {
-            String resp = callGeminiSingleModel(
-                    selectedModel,
+            String resp = callGeminiChat(
                     "Bạn là trợ lý CSKH FlareHub. Trả lời cực ngắn trong 1 câu tiếng Việt.",
                     List.of(),
                     "Chào bạn, hãy xác nhận kết nối thành công."
             );
             if (resp != null && !resp.isBlank()) {
-                return "OK: [" + selectedModel + "] " + resp.trim();
+                return "OK: [" + getGeminiModel() + "] " + resp.trim();
             }
-            return "Không nhận được nội dung phản hồi từ Gemini (" + selectedModel + ").";
+            return "Không nhận được nội dung phản hồi từ Gemini (" + getGeminiModel() + ").";
         } catch (Exception ex) {
-            return "Lỗi kết nối Gemini (" + selectedModel + "): " + ex.getMessage();
+            return "Lỗi kết nối Gemini (" + getGeminiModel() + "): " + ex.getMessage();
         }
     }
 
@@ -1105,8 +1103,10 @@ public class SupportAiAssistantService {
     protected String callGeminiChat(String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
         List<String> modelsToTry = new ArrayList<>();
         String primary = getGeminiModel();
-        modelsToTry.add(primary);
-        for (String fallbackModel : List.of("gemini-2.5-flash", "gemini-2.5-flash-lite")) {
+        if (!"auto".equalsIgnoreCase(primary)) {
+            modelsToTry.add(primary);
+        }
+        for (String fallbackModel : List.of("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash-lite")) {
             if (modelsToTry.stream().noneMatch(m -> m.equalsIgnoreCase(fallbackModel))) {
                 modelsToTry.add(fallbackModel);
             }
@@ -1117,6 +1117,31 @@ public class SupportAiAssistantService {
             try {
                 String text = callGeminiSingleModel(model, systemInstruction, history, latestUserMessage);
                 if (text != null && !text.isBlank()) {
+                    if (!model.equalsIgnoreCase(this.geminiModel)) {
+                        this.geminiModel = model;
+                        persistLocalAiConfig();
+                    }
+                    return text;
+                }
+            } catch (Exception ex) {
+                lastError = ex;
+                if (ex.getMessage() != null && (ex.getMessage().contains("HTTP 429") || ex.getMessage().contains("HTTP 401") || ex.getMessage().contains("HTTP 403"))) {
+                    throw ex;
+                }
+            }
+        }
+
+        // Tự động truy vấn danh sách model còn hoạt động của chính API Key này từ Google AI Studio (/v1beta/models)
+        List<String> discovered = discoverAvailableGeminiModels();
+        for (String model : discovered) {
+            if (modelsToTry.stream().anyMatch(m -> m.equalsIgnoreCase(model))) {
+                continue;
+            }
+            try {
+                String text = callGeminiSingleModel(model, systemInstruction, history, latestUserMessage);
+                if (text != null && !text.isBlank()) {
+                    this.geminiModel = model;
+                    persistLocalAiConfig();
                     return text;
                 }
             } catch (Exception ex) {
@@ -1126,66 +1151,115 @@ public class SupportAiAssistantService {
                 }
             }
         }
+
         if (lastError != null) throw lastError;
         return null;
     }
 
     private String callGeminiSingleModel(String model, String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
         String key = geminiApiKey != null ? geminiApiKey.trim() : "";
-        boolean isAqKey = key.startsWith("AQ.");
-        List<String> endpointTemplates = isAqKey
-                ? List.of(
-                        "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent",
-                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
-                )
-                : List.of(
-                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent",
-                        "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent"
-                );
-
         int effectiveTimeoutMs = Math.max(15000, geminiTimeoutMs);
         String requestBody = buildGeminiJsonPayload(model, systemInstruction, history, latestUserMessage);
         HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(effectiveTimeoutMs))
                 .build();
 
-        Exception lastError = null;
-        for (String template : endpointTemplates) {
-            boolean isVertexExpress = template.contains("aiplatform.googleapis.com");
-            try {
-                String endpoint = String.format(template, model);
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(endpoint))
-                        .timeout(Duration.ofMillis(effectiveTimeoutMs))
-                        .header("Content-Type", "application/json; charset=UTF-8")
-                        .header("x-goog-api-key", key)
-                        .POST(HttpRequest.BodyPublishers.ofString(requestBody))
-                        .build();
+        // Luôn gọi thẳng Google AI Studio (generativelanguage.googleapis.com/v1beta) — hỗ trợ cả key AIza... lẫn AQ....
+        String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .timeout(Duration.ofMillis(effectiveTimeoutMs))
+                .header("Content-Type", "application/json; charset=UTF-8")
+                .header("x-goog-api-key", key)
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                .build();
 
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                    String text = extractGeminiText(response.body());
-                    if (text != null && !text.isBlank()) {
-                        return text;
-                    }
-                }
-                String errDetail = extractErrorMessage(response.body());
-                String hostLabel = isVertexExpress ? "Vertex Express" : "AI Studio";
-                lastError = new IllegalStateException("Gemini HTTP " + response.statusCode()
-                        + " (" + hostLabel + " / " + model + ")"
-                        + (errDetail != null ? ": " + errDetail : ""));
-                if (response.statusCode() == 429) {
-                    throw lastError;
-                }
-            } catch (Exception ex) {
-                lastError = ex;
-                if (ex.getMessage() != null && ex.getMessage().contains("HTTP 429")) {
-                    throw ex;
-                }
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 200 && response.statusCode() < 300) {
+            String text = extractGeminiText(response.body());
+            if (text != null && !text.isBlank()) {
+                return text;
             }
         }
-        if (lastError != null) throw lastError;
-        return null;
+        String errDetail = extractErrorMessage(response.body());
+        throw new IllegalStateException("Gemini HTTP " + response.statusCode()
+                + " (" + model + ")"
+                + (errDetail != null ? ": " + errDetail : ""));
+    }
+
+    /**
+     * Tự động đọc danh sách model generateContent hiện có của API key từ Google AI Studio
+     * để không bao giờ bị lỗi 404 khi Google ngừng hỗ trợ model cũ.
+     */
+    private List<String> discoverAvailableGeminiModels() {
+        String key = geminiApiKey != null ? geminiApiKey.trim() : "";
+        if (key.isEmpty()) return List.of();
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofMillis(10000))
+                    .build();
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models"))
+                    .timeout(Duration.ofMillis(10000))
+                    .header("x-goog-api-key", key)
+                    .GET()
+                    .build();
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+                return List.of();
+            }
+            return parseGenerateContentModels(resp.body());
+        } catch (Exception ex) {
+            return List.of();
+        }
+    }
+
+    static List<String> parseGenerateContentModels(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        List<String> flashLite = new ArrayList<>();
+        List<String> flash = new ArrayList<>();
+        List<String> others = new ArrayList<>();
+
+        Pattern p = Pattern.compile("\"name\"\\s*:\\s*\"models/([a-zA-Z0-9._-]+)\"");
+        Matcher m = p.matcher(json);
+        List<Integer> starts = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        while (m.find()) {
+            starts.add(m.start());
+            names.add(m.group(1));
+        }
+        for (int i = 0; i < names.size(); i++) {
+            int from = starts.get(i);
+            int to = (i + 1 < starts.size()) ? starts.get(i + 1) : json.length();
+            String block = json.substring(from, to);
+            if (!block.contains("generateContent")) continue;
+            String id = names.get(i);
+            String lower = id.toLowerCase(Locale.ROOT);
+            if (!lower.startsWith("gemini-")) continue;
+            if (lower.contains("embedding") || lower.contains("imagen") || lower.contains("veo")
+                    || lower.contains("tts") || lower.contains("audio") || lower.contains("robotics")
+                    || lower.contains("computer-use")) {
+                continue;
+            }
+            if (lower.contains("flash-lite")) {
+                flashLite.add(id);
+            } else if (lower.contains("flash")) {
+                flash.add(id);
+            } else {
+                others.add(id);
+            }
+        }
+        // Ưu tiên phiên bản mới nhất (sắp xếp giảm dần theo tên model để 3.5 -> 3.0 -> 2.5)
+        Comparator<String> newestFirst = Comparator.reverseOrder();
+        flashLite.sort(newestFirst);
+        flash.sort(newestFirst);
+        others.sort(newestFirst);
+
+        List<String> ordered = new ArrayList<>();
+        ordered.addAll(flashLite);
+        ordered.addAll(flash);
+        ordered.addAll(others);
+        return ordered;
     }
 
     private static String extractErrorMessage(String json) {
@@ -1238,15 +1312,7 @@ public class SupportAiAssistantService {
         if (wroteAny) sb.append(',');
         sb.append("{\"role\":\"user\",\"parts\":[{\"text\":").append(toJsonString(latestUserMessage)).append("}]}");
 
-        // Tối ưu tốc độ cho Gemini 2.5: tắt thinking trên flash/flash-lite (giảm độ trễ từ ~10s xuống ~1s, tránh timeout)
-        String lowerModel = model != null ? model.toLowerCase(Locale.ROOT) : "";
-        sb.append("],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":600");
-        if (lowerModel.contains("2.5-flash")) {
-            sb.append(",\"thinkingConfig\":{\"thinkingBudget\":0}");
-        } else if (lowerModel.contains("2.5-pro")) {
-            sb.append(",\"thinkingConfig\":{\"thinkingBudget\":128}");
-        }
-        sb.append("}}");
+        sb.append("],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":600}}");
         return sb.toString();
     }
 

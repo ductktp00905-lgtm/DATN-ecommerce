@@ -93,7 +93,7 @@ public class AdminSupportController {
         model.addAttribute("aiMode", aiAssistantService != null ? aiAssistantService.getActiveModeLabel() : "OFF");
         model.addAttribute("geminiConfigured", aiAssistantService != null && aiAssistantService.isGeminiConfigured());
         model.addAttribute("maskedGeminiKey", aiAssistantService != null ? aiAssistantService.getMaskedGeminiKey() : "");
-        model.addAttribute("geminiModel", aiAssistantService != null ? aiAssistantService.getGeminiModel() : "gemini-2.5-flash");
+        model.addAttribute("geminiModel", aiAssistantService != null ? aiAssistantService.getGeminiModel() : "gemini-3.5-flash-lite");
         return "admin/support-manage";
     }
 
@@ -147,7 +147,7 @@ public class AdminSupportController {
 
     @PostMapping("/ai-config")
     public String updateAiConfig(@RequestParam(required = false) String apiKey,
-                                 @RequestParam(required = false, defaultValue = "gemini-2.5-flash") String model,
+                                 @RequestParam(required = false, defaultValue = "gemini-3.5-flash-lite") String model,
                                  @RequestParam(required = false, defaultValue = "save") String action,
                                  Principal principal,
                                  RedirectAttributes ra) {
