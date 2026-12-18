@@ -329,25 +329,151 @@
     </div>
     </div>
 
-    <!-- Script điều khiển Dropdown Danh mục & Banner xác nhận giao hàng -->
-    <script sec:authorize="isAuthenticated()">
+    <!-- Script thông báo chéo toàn trang cho Khách hàng (báo ngay khi Admin/STAFF cập nhật đơn hàng, trả lời chat, hoặc cập nhật đánh giá) -->
+    <script>
         (function () {
-            // Đồng bộ tự động badge Đơn hàng & thanh thông báo giao hàng trên mọi trang khách hàng (trừ trang đơn hàng đã tự poll nhanh hơn)
-            if (window.location.pathname.indexOf('/orders/') === 0) return;
-            window.addEventListener('load', function () {
-                if (!window.fhLiveSync) return;
-                window.fhLiveSync({
-                    signatureUrl: '/orders/live-signature',
-                    targetIds: ['fhHeaderOrderBtn', 'fhDeliveryConfirmBannerSlot'],
-                    intervalMs: 4000,
-                    onAfterSwap: function (data, prevData) {
-                        var prevPending = prevData ? (prevData.pendingDeliveryConfirmCount || 0) : 0;
-                        var curPending = data ? (data.pendingDeliveryConfirmCount || 0) : 0;
-                        if (curPending > prevPending && window.fhToast) {
-                            window.fhToast('Đơn hàng của bạn đã được giao hoàn thành! Vui lòng xác nhận nhận hàng & đánh giá sản phẩm.', 'success');
+            if (window.__fhCustomerNotifyStarted) return;
+            window.__fhCustomerNotifyStarted = true;
+
+            var STORAGE_KEY = 'fh_cust_live_notify_v1';
+            var inFlight = false;
+
+            function readSnap() {
+                try {
+                    var raw = sessionStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) { return null; }
+            }
+            function saveSnap(d) {
+                try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {}
+            }
+
+            function refreshHeaderOrderWidgets() {
+                fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.text() : null; })
+                .then(function (html) {
+                    if (!html) return;
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    ['fhHeaderOrderBtn', 'fhDeliveryConfirmBannerSlot'].forEach(function (id) {
+                        var nextEl = doc.getElementById(id);
+                        var curEl = document.getElementById(id);
+                        if (nextEl && curEl) curEl.innerHTML = nextEl.innerHTML;
+                    });
+                })
+                .catch(function () {});
+            }
+
+            function pollCustomerNotifications() {
+                if (inFlight || document.hidden) return;
+                inFlight = true;
+                fetch('/api/customer/live-notifications', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (!d) return;
+                    var prev = readSnap();
+                    if (!prev) {
+                        saveSnap(d);
+                        return;
+                    }
+
+                    // 1. Kiểm tra thay đổi trạng thái đơn hàng từ Admin/STAFF
+                    var curOrders = d.orderStatuses || {};
+                    var prevOrders = prev.orderStatuses || {};
+                    var orderChanged = false;
+                    Object.keys(curOrders).forEach(function (oid) {
+                        var newSt = curOrders[oid];
+                        var oldSt = prevOrders[oid];
+                        if (oldSt && newSt && oldSt !== newSt) {
+                            orderChanged = true;
+                            if (window.fhToast) {
+                                if (newSt === 'PENDING') {
+                                    window.fhToast(
+                                        'Đơn hàng #' + oid + ' đã được cửa hàng xác nhận và đang chuẩn bị hàng!',
+                                        'success',
+                                        { title: '✅ Đơn hàng đã xác nhận', actionLabel: 'Xem đơn →', actionUrl: '/orders/' + oid }
+                                    );
+                                } else if (newSt === 'SHIPPING') {
+                                    window.fhToast(
+                                        'Đơn hàng #' + oid + ' đang được giao tới địa chỉ của bạn!',
+                                        'info',
+                                        { title: '🚚 Đơn hàng đang giao', actionLabel: 'Theo dõi đơn →', actionUrl: '/orders/' + oid }
+                                    );
+                                } else if (newSt === 'COMPLETED') {
+                                    window.fhToast(
+                                        'Đơn hàng #' + oid + ' đã giao hoàn thành! Hãy xác nhận nhận hàng và đánh giá sản phẩm nhé.',
+                                        'success',
+                                        { title: '🎉 Giao hàng thành công', actionLabel: 'Xác nhận & Đánh giá →', actionUrl: '/orders/history?status=COMPLETED', duration: 9000 }
+                                    );
+                                } else if (newSt === 'CANCELLED') {
+                                    window.fhToast(
+                                        'Đơn hàng #' + oid + ' đã chuyển sang trạng thái Đã hủy.',
+                                        'error',
+                                        { title: '❌ Đơn hàng đã hủy', actionLabel: 'Xem chi tiết →', actionUrl: '/orders/' + oid }
+                                    );
+                                }
+                            }
+                        }
+                    });
+
+                    if (orderChanged || (d.pendingDeliveryConfirmCount || 0) !== (prev.pendingDeliveryConfirmCount || 0)) {
+                        if (window.location.pathname.indexOf('/orders/') !== 0) {
+                            refreshHeaderOrderWidgets();
                         }
                     }
+
+                    // 2. Admin / Nhân viên vừa phản hồi tin nhắn hỗ trợ
+                    if ((d.latestStaffMsgId || 0) > (prev.latestStaffMsgId || 0)) {
+                        var chatBox = document.getElementById('fhChatBox');
+                        var isChatOpen = chatBox && chatBox.classList.contains('open');
+                        if (!isChatOpen && window.fhToast) {
+                            window.fhToast(
+                                '"' + (d.latestStaffMsgPreview || 'Bạn có tin nhắn mới từ hỗ trợ khách hàng') + '"',
+                                'info',
+                                {
+                                    title: '💬 Phản hồi từ ' + (d.latestStaffMsgSender || 'FlareHub'),
+                                    actionLabel: 'Mở khung chat →',
+                                    onAction: function () {
+                                        var btn = document.getElementById('fhChatToggleBtn');
+                                        if (btn) btn.click();
+                                    }
+                                }
+                            );
+                        }
+                    }
+
+                    // 3. Admin vừa gỡ/cập nhật đánh giá của khách hàng
+                    if (d.authenticated && prev.authenticated && (d.myReviewCount || 0) < (prev.myReviewCount || 0)) {
+                        if (window.fhToast) {
+                            window.fhToast(
+                                'Quản trị viên vừa cập nhật đánh giá sản phẩm của bạn.',
+                                'info',
+                                { title: '★ Cập nhật đánh giá', actionLabel: 'Xem đơn hàng →', actionUrl: '/orders/history?status=COMPLETED' }
+                            );
+                        }
+                    }
+
+                    saveSnap(d);
+                })
+                .catch(function () {})
+                .finally(function () { inFlight = false; });
+            }
+
+            window.addEventListener('load', function () {
+                pollCustomerNotifications();
+                setInterval(pollCustomerNotifications, 2500);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) pollCustomerNotifications();
                 });
+                window.addEventListener('focus', pollCustomerNotifications);
             });
         })();
     </script>

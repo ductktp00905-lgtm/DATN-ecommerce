@@ -2,6 +2,7 @@ package com.example.DATN.controller;
 
 import com.example.DATN.config.VnPayAbandonedOrderInterceptor;
 import com.example.DATN.controller.admin.AdminAccessDeniedController;
+import com.example.DATN.controller.admin.AdminLiveNotificationController;
 import com.example.DATN.controller.admin.AdminOrderController;
 import com.example.DATN.controller.admin.AdminSupportController;
 import com.example.DATN.dto.Cart;
@@ -10,6 +11,7 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductReview;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
@@ -19,6 +21,7 @@ import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
@@ -602,5 +605,96 @@ class SecurityCartAndVnPayTest {
         Map<String, Object> sig3 = orderController.customerOrdersLiveSignature(null, "MY", custAuth);
         assertNotEquals(sig2.get("signature"), sig3.get("signature"));
         assertEquals(1, sig3.get("pendingDeliveryConfirmCount"));
+    }
+
+    @Test
+    void crossPageLiveNotifications_reportsNewOrdersReviewsAndMessagesForBothAdminAndCustomer() {
+        ProductReviewRepository revRepo = mock(ProductReviewRepository.class);
+        SupportMessageRepository msgRepo = mock(SupportMessageRepository.class);
+        SupportTicketRepository ticketRepo = mock(SupportTicketRepository.class);
+
+        User customer = new User();
+        customer.setUserID(11);
+        customer.setUsername("tuananh");
+        customer.setFullName("Tuấn Anh");
+
+        User admin = new User();
+        admin.setUserID(1);
+        admin.setUsername("admin");
+        admin.setRole("ADMIN");
+
+        Order confirmedOrder = new Order();
+        confirmedOrder.setOrderID(4150);
+        confirmedOrder.setUser(customer);
+        confirmedOrder.setStatus("PENDING_CONFIRMATION");
+        confirmedOrder.setCheckoutConfirmed(true);
+
+        Product prod = new Product();
+        prod.setProductID(9);
+        prod.setName("Loa Soundbar Samsung");
+
+        ProductReview rev = new ProductReview();
+        rev.setReviewID(88);
+        rev.setUser(customer);
+        rev.setProduct(prod);
+        rev.setRating(5);
+
+        SupportTicket ticket = new SupportTicket();
+        ticket.setTicketID(1025);
+        ticket.setCustomer(customer);
+
+        SupportMessage custMsg = new SupportMessage();
+        custMsg.setMessageID(201);
+        custMsg.setTicket(ticket);
+        custMsg.setSenderType("CUSTOMER");
+        custMsg.setSenderName("Tuấn Anh");
+        custMsg.setContent("Shop tư vấn giúp em");
+
+        SupportMessage staffMsg = new SupportMessage();
+        staffMsg.setMessageID(202);
+        staffMsg.setTicket(ticket);
+        staffMsg.setSenderType("ADMIN");
+        staffMsg.setSenderName("Trịnh Khắc Đức (Admin)");
+        staffMsg.setContent("Dạ shop hỗ trợ bạn ngay ạ");
+
+        // 1. Admin cross-page notifications
+        AdminLiveNotificationController adminNotifyCtrl = new AdminLiveNotificationController();
+        ReflectionTestUtils.setField(adminNotifyCtrl, "orderService", mockOrderService);
+        ReflectionTestUtils.setField(adminNotifyCtrl, "reviewRepository", revRepo);
+        ReflectionTestUtils.setField(adminNotifyCtrl, "supportMessageRepository", msgRepo);
+        ReflectionTestUtils.setField(adminNotifyCtrl, "userRepository", userRepository);
+
+        when(mockOrderService.getAllPrioritized()).thenReturn(List.of(confirmedOrder));
+        when(revRepo.findAllByOrderByCreatedDateDesc()).thenReturn(List.of(rev));
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+        when(msgRepo.findFirstBySenderTypeOrderByMessageIDDesc("CUSTOMER")).thenReturn(Optional.of(custMsg));
+
+        Map<String, Object> adminRes = adminNotifyCtrl.pollNotifications(new UsernamePasswordAuthenticationToken("admin", "N/A"));
+        assertEquals(4150, adminRes.get("latestOrderId"));
+        assertEquals(88, adminRes.get("latestReviewId"));
+        assertEquals(201, adminRes.get("latestCustomerMsgId"));
+        assertEquals(1025, adminRes.get("latestCustomerMsgTicketId"));
+
+        // 2. Customer cross-page notifications
+        CustomerLiveNotificationController custNotifyCtrl = new CustomerLiveNotificationController();
+        ReflectionTestUtils.setField(custNotifyCtrl, "orderService", mockOrderService);
+        ReflectionTestUtils.setField(custNotifyCtrl, "userRepository", userRepository);
+        ReflectionTestUtils.setField(custNotifyCtrl, "supportTicketRepository", ticketRepo);
+        ReflectionTestUtils.setField(custNotifyCtrl, "supportMessageRepository", msgRepo);
+        ReflectionTestUtils.setField(custNotifyCtrl, "reviewRepository", revRepo);
+
+        when(userRepository.findByUsername("tuananh")).thenReturn(Optional.of(customer));
+        when(mockOrderService.getOrdersByUser(11)).thenReturn(List.of(confirmedOrder));
+        when(ticketRepo.findFirstByCustomer_UserIDOrderByUpdatedAtDesc(11)).thenReturn(Optional.of(ticket));
+        when(msgRepo.findFirstByTicket_TicketIDAndSenderTypeInOrderByMessageIDDesc(1025, List.of("ADMIN", "STAFF")))
+                .thenReturn(Optional.of(staffMsg));
+        when(revRepo.findAll()).thenReturn(List.of(rev));
+
+        var custAuth = new UsernamePasswordAuthenticationToken(
+                "tuananh", "N/A", List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
+        Map<String, Object> custRes = custNotifyCtrl.pollCustomerNotifications(custAuth, new MockHttpSession());
+        assertEquals(true, custRes.get("authenticated"));
+        assertEquals(202, custRes.get("latestStaffMsgId"));
+        assertEquals(1L, custRes.get("myReviewCount"));
     }
 }

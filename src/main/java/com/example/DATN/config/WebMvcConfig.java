@@ -34,6 +34,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "/admin/support/*/reply-ajax",
                             "/admin/orders/live-signature",
                             "/admin/reviews/live-signature",
+                            "/admin/live-notifications",
+                            "/api/customer/live-notifications",
                             "/orders/live-signature",
                             "/reviews/live-signature",
                             "/products/live-signature",

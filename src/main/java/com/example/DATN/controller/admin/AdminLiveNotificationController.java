@@ -1,0 +1,143 @@
+package com.example.DATN.controller.admin;
+
+import com.example.DATN.entity.Order;
+import com.example.DATN.entity.ProductReview;
+import com.example.DATN.entity.SupportMessage;
+import com.example.DATN.entity.User;
+import com.example.DATN.repository.ProductReviewRepository;
+import com.example.DATN.repository.SupportMessageRepository;
+import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.OrderService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.security.Principal;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Endpoint thông báo chéo toàn trang quản trị (Admin & STAFF).
+ * Hoạt động trên mọi chức năng quản trị để báo ngay khi khách đặt hàng, hủy đơn,
+ * xác nhận / báo chưa nhận hàng, gửi đánh giá mới hoặc nhắn tin hỗ trợ mới.
+ */
+@RestController
+@RequestMapping("/admin/live-notifications")
+public class AdminLiveNotificationController {
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private ProductReviewRepository reviewRepository;
+
+    @Autowired
+    private SupportMessageRepository supportMessageRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private String customerDisplay(Order o) {
+        if (o == null || o.getUser() == null) return "Khách hàng";
+        User u = o.getUser();
+        return (u.getFullName() != null && !u.getFullName().isBlank()) ? u.getFullName() : u.getUsername();
+    }
+
+    @GetMapping
+    public Map<String, Object> pollNotifications(Principal principal) {
+        Map<String, Object> res = new LinkedHashMap<>();
+
+        // 1. Đơn hàng (chỉ tính các đơn đã được khách xác nhận đặt hàng)
+        List<Order> visibleOrders = orderService.getAllPrioritized().stream()
+                .filter(Order::isVisibleInAdmin)
+                .toList();
+
+        Order latestOrder = visibleOrders.stream()
+                .filter(o -> o.getOrderID() != null)
+                .max(Comparator.comparingInt(Order::getOrderID))
+                .orElse(null);
+
+        long pendingConfirmCount = visibleOrders.stream()
+                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus()))
+                .count();
+
+        Order latestNotReceived = visibleOrders.stream()
+                .filter(o -> "NOT_RECEIVED".equalsIgnoreCase(o.getDeliveryConfirmationStatus()))
+                .max(Comparator.comparing(Order::getDeliveryConfirmedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparingInt(o -> o.getOrderID() != null ? o.getOrderID() : 0))
+                .orElse(null);
+
+        Order latestReceived = visibleOrders.stream()
+                .filter(o -> "RECEIVED".equalsIgnoreCase(o.getDeliveryConfirmationStatus()))
+                .max(Comparator.comparing(Order::getDeliveryConfirmedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparingInt(o -> o.getOrderID() != null ? o.getOrderID() : 0))
+                .orElse(null);
+
+        long cancelledCount = visibleOrders.stream()
+                .filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .count();
+        Order latestCancelled = visibleOrders.stream()
+                .filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus()) && o.getOrderID() != null)
+                .max(Comparator.comparingInt(Order::getOrderID))
+                .orElse(null);
+
+        res.put("pendingConfirmationCount", pendingConfirmCount);
+        res.put("latestOrderId", latestOrder != null ? latestOrder.getOrderID() : 0);
+        res.put("latestOrderCustomer", latestOrder != null ? customerDisplay(latestOrder) : "");
+        res.put("latestNotReceivedKey", latestNotReceived != null
+                ? latestNotReceived.getOrderID() + ":" + String.valueOf(latestNotReceived.getDeliveryConfirmedAt()) : "");
+        res.put("latestNotReceivedOrderId", latestNotReceived != null ? latestNotReceived.getOrderID() : 0);
+        res.put("latestNotReceivedCustomer", latestNotReceived != null ? customerDisplay(latestNotReceived) : "");
+        res.put("latestReceivedKey", latestReceived != null
+                ? latestReceived.getOrderID() + ":" + String.valueOf(latestReceived.getDeliveryConfirmedAt()) : "");
+        res.put("latestReceivedOrderId", latestReceived != null ? latestReceived.getOrderID() : 0);
+        res.put("latestReceivedCustomer", latestReceived != null ? customerDisplay(latestReceived) : "");
+        res.put("cancelledCount", cancelledCount);
+        res.put("latestCancelledOrderId", latestCancelled != null ? latestCancelled.getOrderID() : 0);
+        res.put("latestCancelledCustomer", latestCancelled != null ? customerDisplay(latestCancelled) : "");
+
+        // 2. Đánh giá sản phẩm mới nhất
+        List<ProductReview> reviews = reviewRepository.findAllByOrderByCreatedDateDesc();
+        ProductReview latestReview = reviews.isEmpty() ? null : reviews.get(0);
+        res.put("totalReviews", reviews.size());
+        res.put("latestReviewId", latestReview != null && latestReview.getReviewID() != null ? latestReview.getReviewID() : 0);
+        res.put("latestReviewRating", latestReview != null && latestReview.getRating() != null ? latestReview.getRating() : 0);
+        res.put("latestReviewUser", latestReview != null && latestReview.getUser() != null
+                ? (latestReview.getUser().getFullName() != null && !latestReview.getUser().getFullName().isBlank()
+                ? latestReview.getUser().getFullName() : latestReview.getUser().getUsername()) : "");
+        res.put("latestReviewProduct", latestReview != null && latestReview.getProduct() != null
+                ? latestReview.getProduct().getName() : "");
+
+        // 3. Tin nhắn hỗ trợ mới nhất từ khách hàng (STAFF chỉ nhận thông báo hội thoại được phân công)
+        User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        boolean isAdmin = actor != null && "ADMIN".equalsIgnoreCase(actor.getRole());
+        Optional<SupportMessage> latestCustMsg = isAdmin
+                ? supportMessageRepository.findFirstBySenderTypeOrderByMessageIDDesc("CUSTOMER")
+                : (actor != null
+                ? supportMessageRepository.findFirstBySenderTypeAndTicket_AssignedStaff_UserIDOrderByMessageIDDesc("CUSTOMER", actor.getUserID())
+                : Optional.empty());
+
+        if (latestCustMsg.isPresent()) {
+            SupportMessage m = latestCustMsg.get();
+            String preview = m.getContent() != null ? m.getContent().trim() : "";
+            if (preview.length() > 70) {
+                preview = preview.substring(0, 67) + "...";
+            }
+            res.put("latestCustomerMsgId", m.getMessageID() != null ? m.getMessageID() : 0);
+            res.put("latestCustomerMsgTicketId", m.getTicket() != null && m.getTicket().getTicketID() != null ? m.getTicket().getTicketID() : 0);
+            res.put("latestCustomerMsgSender", m.getSenderName() != null ? m.getSenderName() : "Khách hàng");
+            res.put("latestCustomerMsgPreview", preview);
+        } else {
+            res.put("latestCustomerMsgId", 0);
+            res.put("latestCustomerMsgTicketId", 0);
+            res.put("latestCustomerMsgSender", "");
+            res.put("latestCustomerMsgPreview", "");
+        }
+
+        return res;
+    }
+}

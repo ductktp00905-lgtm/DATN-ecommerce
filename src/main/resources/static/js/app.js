@@ -17,8 +17,9 @@
         return container;
     }
 
-    window.fhToast = function (message, type) {
+    window.fhToast = function (message, type, options) {
         if (!message) return;
+        var opts = options || {};
         var kind = type === 'error' ? 'error' : (type === 'info' ? 'info' : 'success');
         var iconChar = kind === 'error' ? '!' : (kind === 'info' ? 'i' : '✓');
         var container = getToastContainer();
@@ -29,7 +30,17 @@
             '<span class="fh-toast-icon">' + iconChar + '</span>' +
             '<div class="fh-toast-body"></div>' +
             '<button type="button" class="fh-toast-close" aria-label="Đóng">&times;</button>';
-        toast.querySelector('.fh-toast-body').textContent = message;
+
+        var bodyEl = toast.querySelector('.fh-toast-body');
+        if (opts.title) {
+            var titleDiv = document.createElement('div');
+            titleDiv.style.cssText = 'font-weight:800;font-size:12.5px;margin-bottom:2px;';
+            titleDiv.textContent = opts.title;
+            bodyEl.appendChild(titleDiv);
+        }
+        var msgDiv = document.createElement('div');
+        msgDiv.textContent = message;
+        bodyEl.appendChild(msgDiv);
 
         var removeToast = function () {
             if (toast.classList.contains('fh-toast-hide')) return;
@@ -40,6 +51,31 @@
             }, 320);
         };
 
+        if (opts.actionLabel && (opts.actionUrl || typeof opts.onAction === 'function')) {
+            var actionWrap = document.createElement('div');
+            actionWrap.style.marginTop = '7px';
+            var actionEl = opts.actionUrl ? document.createElement('a') : document.createElement('button');
+            if (opts.actionUrl) {
+                actionEl.href = opts.actionUrl;
+            } else {
+                actionEl.type = 'button';
+            }
+            actionEl.textContent = opts.actionLabel;
+            actionEl.style.cssText =
+                'display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;' +
+                'background:#D70018;color:#FFFFFF;font-size:11.5px;font-weight:800;text-decoration:none;' +
+                'border:none;cursor:pointer;';
+            actionEl.addEventListener('click', function (e) {
+                if (typeof opts.onAction === 'function') {
+                    e.preventDefault();
+                    opts.onAction();
+                }
+                removeToast();
+            });
+            actionWrap.appendChild(actionEl);
+            bodyEl.appendChild(actionWrap);
+        }
+
         toast.querySelector('.fh-toast-close').addEventListener('click', removeToast);
         container.appendChild(toast);
 
@@ -49,7 +85,8 @@
             });
         });
 
-        setTimeout(removeToast, 3600);
+        var ttl = opts.duration || (opts.actionLabel ? 7000 : 3600);
+        setTimeout(removeToast, ttl);
     };
 
     // ======================================================================
