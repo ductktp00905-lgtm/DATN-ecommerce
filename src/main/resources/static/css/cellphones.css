@@ -1746,7 +1746,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 7px 13px;
+    padding: 8px 18px 8px 13px;
+    min-height: 36px;
     background: #FFFFFF;
     border: 1.5px solid #CBD5E1;
     border-radius: 9px;
@@ -1755,7 +1756,16 @@ body {
     color: #1E293B;
     cursor: pointer;
     overflow: hidden;
+    white-space: nowrap;
     transition: all 160ms ease;
+}
+
+.fh-shopee-chip .color-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.22);
+    flex-shrink: 0;
 }
 
 .fh-shopee-chip:hover {
@@ -1780,10 +1790,10 @@ body {
     right: 0;
     background: #D70018;
     color: #FFFFFF;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 900;
-    width: 16px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     display: grid;
     place-items: center;
     border-top-left-radius: 6px;
