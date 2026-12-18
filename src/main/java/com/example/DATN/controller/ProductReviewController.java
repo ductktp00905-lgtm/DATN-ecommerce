@@ -73,6 +73,30 @@ public class ProductReviewController {
         return (c == null || c.isBlank()) ? null : c.trim();
     }
 
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public Map<String, Object> liveSignature(@RequestParam Integer productId, Authentication auth) {
+        List<ProductReview> reviews = reviewRepository.findByProduct_ProductIDOrderByCreatedDateDesc(productId);
+        User user = currentUser(auth);
+        boolean canReview = false;
+        if (user != null) {
+            boolean alreadyReviewed = reviewRepository.existsByUser_UserIDAndProduct_ProductID(user.getUserID(), productId);
+            boolean hasPurchased = orderDetailRepository.countPurchased(user.getUserID(), productId) > 0;
+            canReview = !alreadyReviewed && hasPurchased;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (ProductReview r : reviews) {
+            sb.append(r.getReviewID()).append(':').append(r.getRating()).append(':')
+                    .append(r.getComment() != null ? r.getComment().hashCode() : 0).append(';');
+        }
+        sb.append("|canReview:").append(canReview);
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("signature", reviews.size() + "-" + canReview + "-" + Integer.toHexString(sb.toString().hashCode()));
+        res.put("reviewCount", reviews.size());
+        res.put("canReview", canReview);
+        return res;
+    }
+
     // ---------- Xem đánh giá ----------
     @GetMapping
     public String list(@RequestParam(required = false) Integer productId,

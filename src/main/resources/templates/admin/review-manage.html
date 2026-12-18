@@ -12,10 +12,16 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('reviews')}"></aside>
         
-        <main class="content">
+        <main class="content" id="adminReviewsLiveMain">
             <div class="toolbar">
                 <div>
-                    <h1>Quản lý đánh giá sản phẩm</h1>
+                    <h1 style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span>Quản lý đánh giá sản phẩm</span>
+                        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 3px 9px; border-radius: 999px;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                            Tự động cập nhật
+                        </span>
+                    </h1>
                     <div class="sub">
                         Tổng: <strong th:text="${totalAllReviews}">0</strong> đánh giá ·
                         Trung bình: <strong style="color: #D97706;" th:text="${#numbers.formatDecimal(avgRating, 1, 1)} + ' ★'">0.0 ★</strong> ·
@@ -111,5 +117,23 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/reviews/live-signature',
+                targetId: 'adminReviewsLiveMain',
+                intervalMs: 2500,
+                onAfterSwap: function (data, prevData) {
+                    var prevCount = prevData ? (prevData.totalCount || 0) : 0;
+                    var curCount = data ? (data.totalCount || 0) : 0;
+                    if (curCount > prevCount && window.fhToast) {
+                        window.fhToast('Có đánh giá mới từ khách hàng vừa được gửi!', 'success');
+                    }
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>

@@ -801,6 +801,15 @@
                     }
                 }, { passive: true });
             }
+
+            // Tự động đồng bộ danh sách sản phẩm & danh mục khi Admin thêm/sửa sản phẩm hoặc biến thể
+            if (window.fhLiveSync) {
+                window.fhLiveSync({
+                    signatureUrl: '/products/live-signature',
+                    targetIds: ['productCatalog', 'cpsCategoryMenu'],
+                    intervalMs: 3500
+                });
+            }
         });
     </script>
 

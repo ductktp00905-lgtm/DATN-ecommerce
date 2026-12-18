@@ -553,15 +553,54 @@ class SecurityCartAndVnPayTest {
         pendingDraft.setCheckoutConfirmed(false);
 
         when(mockOrderService.getAllPrioritized()).thenReturn(List.of(pendingDraft));
-        Map<String, Object> beforeConfirm = controller.liveSignature();
+        Map<String, Object> beforeConfirm = controller.liveSignature(null);
         assertEquals(0, beforeConfirm.get("allCount"));
         assertEquals(0, beforeConfirm.get("latestOrderId"));
 
         pendingDraft.setCheckoutConfirmed(true);
-        Map<String, Object> afterConfirm = controller.liveSignature();
+        Map<String, Object> afterConfirm = controller.liveSignature(null);
         assertEquals(1, afterConfirm.get("allCount"));
         assertEquals(4145, afterConfirm.get("latestOrderId"));
         assertEquals(1L, afterConfirm.get("pendingConfirmationCount"));
         assertNotEquals(beforeConfirm.get("signature"), afterConfirm.get("signature"));
+    }
+
+    @Test
+    void customerOrdersLiveSignature_changesImmediatelyWhenAdminUpdatesStatus() {
+        OrderController orderController = new OrderController();
+        ReflectionTestUtils.setField(orderController, "orderService", mockOrderService);
+        ReflectionTestUtils.setField(orderController, "userRepository", userRepository);
+        ReflectionTestUtils.setField(orderController, "paymentRepository", paymentRepository);
+
+        User customer = new User();
+        customer.setUserID(11);
+        customer.setUsername("tuananh");
+
+        Order order = new Order();
+        order.setOrderID(4130);
+        order.setUser(customer);
+        order.setStatus("PENDING_CONFIRMATION");
+        order.setCheckoutConfirmed(true);
+
+        when(userRepository.findByUsername("tuananh")).thenReturn(Optional.of(customer));
+        when(mockOrderService.getOrdersByUser(11)).thenReturn(List.of(order));
+
+        var custAuth = new UsernamePasswordAuthenticationToken(
+                "tuananh", "N/A", List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
+
+        Map<String, Object> sig1 = orderController.customerOrdersLiveSignature(null, "MY", custAuth);
+        assertEquals(0, sig1.get("pendingDeliveryConfirmCount"));
+
+        // Admin confirms order -> customer live signature changes immediately
+        order.setStatus("PENDING");
+        Map<String, Object> sig2 = orderController.customerOrdersLiveSignature(null, "MY", custAuth);
+        assertNotEquals(sig1.get("signature"), sig2.get("signature"));
+
+        // Admin marks order COMPLETED -> customer pendingDeliveryConfirmCount increments to 1
+        order.setStatus("COMPLETED");
+        order.setDeliveryConfirmationStatus("PENDING_CONFIRM");
+        Map<String, Object> sig3 = orderController.customerOrdersLiveSignature(null, "MY", custAuth);
+        assertNotEquals(sig2.get("signature"), sig3.get("signature"));
+        assertEquals(1, sig3.get("pendingDeliveryConfirmCount"));
     }
 }

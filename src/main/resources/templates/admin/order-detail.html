@@ -269,7 +269,7 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('orders')}"></aside>
         
-        <main class="content">
+        <main class="content" id="adminOrderDetailLive">
             <!-- THANH ĐIỀU HƯỚNG VÀ HÀNH ĐỘNG TRÊN CÙNG -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                 <div>
@@ -757,7 +757,7 @@
     </div>
 </div>
 
-<script>
+<script th:inline="javascript">
 function confirmCancelOrder(form) {
     const reason = prompt('Vui lòng nhập lý do hủy đơn hàng (hoặc ấn OK để dùng lý do mặc định):', 'Khách hàng yêu cầu hủy đơn');
     if (reason === null) {
@@ -769,6 +769,22 @@ function confirmCancelOrder(form) {
     }
     return true;
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    var orderId = /*[[${order.orderID}]]*/ 0;
+    if (orderId && window.fhLiveSync) {
+        window.fhLiveSync({
+            signatureUrl: '/admin/orders/live-signature?orderId=' + encodeURIComponent(orderId),
+            targetId: 'adminOrderDetailLive',
+            intervalMs: 2000,
+            onAfterSwap: function () {
+                if (window.fhToast) {
+                    window.fhToast('Đơn hàng #' + orderId + ' vừa có cập nhật mới!', 'info');
+                }
+            }
+        });
+    }
+});
 </script>
 </body>
 </html>

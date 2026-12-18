@@ -204,7 +204,7 @@
             <!-- Các nút hành động bên phải -->
             <div class="cps-nav-actions">
                 <!-- Tra cứu đơn hàng — 3D Truck icon -->
-                <a th:href="@{/orders/history}" class="cps-action-btn" style="position: relative;">
+                <a id="fhHeaderOrderBtn" th:href="@{/orders/history}" class="cps-action-btn" style="position: relative;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="1" y="3" width="15" height="13"></rect>
                         <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
@@ -285,6 +285,7 @@
     </div>
 
     <!-- Thanh thông báo xác nhận nhận hàng khi có đơn COMPLETED chờ khách xác nhận -->
+    <div id="fhDeliveryConfirmBannerSlot">
     <div th:if="${pendingDeliveryConfirmCount != null and pendingDeliveryConfirmCount > 0}"
          id="fhDeliveryConfirmBanner"
          th:attr="data-banner-key=${pendingDeliveryConfirmCount + '-' + (pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty() ? pendingDeliveryOrders[0].orderID : 0)}"
@@ -326,8 +327,30 @@
             </div>
         </div>
     </div>
+    </div>
 
     <!-- Script điều khiển Dropdown Danh mục & Banner xác nhận giao hàng -->
+    <script sec:authorize="isAuthenticated()">
+        (function () {
+            // Đồng bộ tự động badge Đơn hàng & thanh thông báo giao hàng trên mọi trang khách hàng (trừ trang đơn hàng đã tự poll nhanh hơn)
+            if (window.location.pathname.indexOf('/orders/') === 0) return;
+            window.addEventListener('load', function () {
+                if (!window.fhLiveSync) return;
+                window.fhLiveSync({
+                    signatureUrl: '/orders/live-signature',
+                    targetIds: ['fhHeaderOrderBtn', 'fhDeliveryConfirmBannerSlot'],
+                    intervalMs: 4000,
+                    onAfterSwap: function (data, prevData) {
+                        var prevPending = prevData ? (prevData.pendingDeliveryConfirmCount || 0) : 0;
+                        var curPending = data ? (data.pendingDeliveryConfirmCount || 0) : 0;
+                        if (curPending > prevPending && window.fhToast) {
+                            window.fhToast('Đơn hàng của bạn đã được giao hoàn thành! Vui lòng xác nhận nhận hàng & đánh giá sản phẩm.', 'success');
+                        }
+                    }
+                });
+            });
+        })();
+    </script>
     <script>
         (function () {
             var banner = document.getElementById('fhDeliveryConfirmBanner');

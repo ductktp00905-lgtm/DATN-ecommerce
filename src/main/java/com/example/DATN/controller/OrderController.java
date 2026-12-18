@@ -439,6 +439,62 @@ public class OrderController {
         return res;
     }
 
+    /**
+     * Endpoint nhẹ để trang Lịch sử đơn hàng, Chi tiết hóa đơn & Header của khách hàng
+     * tự động cập nhật trạng thái ngay khi Admin/STAFF xác nhận, giao hàng, hoàn tất hoặc hủy đơn (không cần F5).
+     */
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public Map<String, Object> customerOrdersLiveSignature(@RequestParam(required = false) Integer orderId,
+                                                           @RequestParam(required = false, defaultValue = "MY") String scope,
+                                                           Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            res.put("signature", "anon");
+            res.put("pendingDeliveryConfirmCount", 0);
+            return res;
+        }
+        User user = getCurrentUser(authentication);
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
+
+        List<Order> orders = (isAdmin && "SYSTEM".equalsIgnoreCase(scope))
+                ? orderService.getAllPrioritized()
+                : orderService.getOrdersByUser(user.getUserID());
+
+        StringBuilder sig = new StringBuilder();
+        int pendingDeliveryConfirmCount = 0;
+        for (Order o : orders) {
+            if ("COMPLETED".equalsIgnoreCase(o.getStatus())
+                    && (o.getDeliveryConfirmationStatus() == null
+                    || "PENDING_CONFIRM".equalsIgnoreCase(o.getDeliveryConfirmationStatus()))) {
+                pendingDeliveryConfirmCount++;
+            }
+            sig.append(o.getOrderID())
+                    .append(':')
+                    .append(o.getStatus())
+                    .append(':')
+                    .append(o.getDeliveryConfirmationStatus() != null ? o.getDeliveryConfirmationStatus() : "")
+                    .append(':')
+                    .append(o.getDeliveryIssueNote() != null ? o.getDeliveryIssueNote().hashCode() : 0)
+                    .append(';');
+        }
+
+        if (orderId != null) {
+            Payment pay = paymentRepository.findByOrder_OrderID(orderId);
+            List<OrderStatusHistory> hist = orderService.getOrderHistories(orderId);
+            sig.append("|detail:")
+                    .append(pay != null ? pay.getStatus() : "")
+                    .append(':')
+                    .append(hist != null ? hist.size() : 0);
+        }
+
+        res.put("signature", orders.size() + "-" + pendingDeliveryConfirmCount + "-" + Integer.toHexString(sig.toString().hashCode()));
+        res.put("orderCount", orders.size());
+        res.put("pendingDeliveryConfirmCount", pendingDeliveryConfirmCount);
+        return res;
+    }
+
     @GetMapping("/history")
     public String history(@RequestParam(required = false, defaultValue = "ALL") String status,
                           @RequestParam(required = false) String keyword,
