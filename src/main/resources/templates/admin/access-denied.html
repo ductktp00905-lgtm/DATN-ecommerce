@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Không có quyền truy cập — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .denied-wrap {
+            max-width: 580px;
+            margin: 48px auto;
+            background: #FFFFFF;
+            border: 1px solid #FECACA;
+            border-radius: 14px;
+            padding: 36px 32px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(220, 38, 38, 0.08);
+        }
+        .denied-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #FEF2F2;
+            border: 2px solid #FECACA;
+            color: #DC2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .denied-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #991B1B;
+            margin: 0 0 10px;
+        }
+        .denied-desc {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.65;
+            margin: 0 0 22px;
+        }
+        .denied-feature-pill {
+            display: inline-block;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+        .denied-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar(${activeMenu != null ? activeMenu : 'overview'})}"></aside>
+
+        <main class="content">
+            <div class="denied-wrap">
+                <div class="denied-icon">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1 class="denied-title">Bạn không có quyền truy cập chức năng này</h1>
+                <p class="denied-desc">
+                    Tài khoản của bạn hiện đang đăng nhập với quyền <strong>Nhân viên (STAFF)</strong> nên không được phép sử dụng chức năng
+                    <span class="denied-feature-pill" th:text="${featureName}">Quản trị hệ thống</span>.
+                    <br>
+                    Chức năng này chỉ dành riêng cho <strong>Quản trị viên (ADMIN)</strong>.
+                </p>
+                <div class="denied-actions">
+                    <a th:href="@{/admin/dashboard}" class="btn" style="padding: 9px 18px; font-size: 13px;">
+                        &larr; Quay lại Tổng quan
+                    </a>
+                    <a th:href="@{/admin/orders}" class="btn btn-plain" style="padding: 9px 18px; font-size: 13px;">
+                        Quản lý Đơn hàng
+                    </a>
+                    <a th:href="@{/admin/support}" class="btn btn-plain" style="padding: 9px 18px; font-size: 13px;">
+                        Hỗ trợ khách hàng
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
