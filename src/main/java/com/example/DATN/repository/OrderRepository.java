@@ -17,7 +17,7 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     List<Order> findOrdersForCustomerOrBehalf(@Param("userId") Integer userId);
 
     @Query("SELECT o FROM Order o " +
-           "WHERE (o.status <> 'PENDING_CONFIRMATION' OR o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true) " +
+           "WHERE (o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true) " +
            "ORDER BY " +
            "CASE WHEN o.status = 'PENDING_CONFIRMATION' THEN 1 " +
            "     WHEN o.status = 'PENDING' THEN 2 " +
@@ -31,12 +31,12 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
 
     @Query("SELECT COUNT(o) FROM Order o " +
            "WHERE o.status = :status " +
-           "AND (o.status <> 'PENDING_CONFIRMATION' OR o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true)")
+           "AND (o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true)")
     long countByStatus(@Param("status") String status);
 
     @Query("SELECT COUNT(o) FROM Order o " +
            "WHERE o.assignedStaff.userID = :staffId AND o.status IN :statuses " +
-           "AND (o.status <> 'PENDING_CONFIRMATION' OR o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true)")
+           "AND (o.checkoutConfirmed IS NULL OR o.checkoutConfirmed = true)")
     long countByAssignedStaff_UserIDAndStatusIn(@Param("staffId") Integer staffId, @Param("statuses") List<String> statuses);
 
     @Query("SELECT o FROM Order o WHERE (o.user.userID = :userId OR o.orderedByUser.userID = :userId) " +

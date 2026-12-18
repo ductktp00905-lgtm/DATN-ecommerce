@@ -59,7 +59,7 @@ public class AdminOrderController {
                        Model model) {
         orderService.cancelExpiredUnconfirmedOrders(3);
         List<Order> allOrders = orderService.getAllPrioritized().stream()
-                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .filter(Order::isVisibleInAdmin)
                 .toList();
         List<Order> orders = allOrders;
 
@@ -184,9 +184,9 @@ public class AdminOrderController {
                          RedirectAttributes ra) {
         orderService.cancelExpiredUnconfirmedOrders(3);
         Order order = orderService.getById(id);
-        if (order.isAwaitingCustomerCheckoutConfirm()) {
+        if (!order.isVisibleInAdmin()) {
             ra.addFlashAttribute("errorMessage",
-                    "Đơn hàng #" + id + " chưa được khách hàng ấn xác nhận hoàn tất đặt hàng nên chưa tạo hóa đơn chính thức.");
+                    "Đơn hàng #" + id + " chưa từng được khách hàng xác nhận hoàn tất đặt hàng nên không hiển thị trong trang quản trị.");
             return "redirect:/admin/orders";
         }
         Payment payment = paymentRepository.findByOrder_OrderID(id);

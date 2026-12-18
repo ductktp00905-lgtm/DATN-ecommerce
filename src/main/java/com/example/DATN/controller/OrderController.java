@@ -401,18 +401,13 @@ public class OrderController {
                                              RedirectAttributes ra) {
         session.removeAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID);
         session.removeAttribute(SESSION_PENDING_VNPAY_ORDER_ID);
+        session.removeAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS);
         User user = getCurrentUser(authentication);
-        try {
-            Order order = orderService.getById(id);
-            boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
-            boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
-            if (isOwner || isOrderer) {
-                orderService.cancelAbandonedCheckoutOrder(id, "Khách hàng chọn hủy đơn tại bước xác nhận hoàn tất đặt hàng.");
-                ra.addFlashAttribute("errorMessage", "Đơn hàng #" + id + " đã được hủy và hoàn lại tồn kho.");
-            }
-        } catch (ResourceNotFoundException ignored) {
+        boolean discarded = orderService.discardUnconfirmedOrder(id, user.getUserID());
+        if (discarded) {
+            ra.addFlashAttribute("cartError", "Bạn đã hủy thao tác đặt hàng — các sản phẩm vẫn được giữ nguyên trong giỏ hàng.");
         }
-        return "redirect:/orders/history";
+        return "redirect:/cart";
     }
 
     @PostMapping("/confirm/{id}/abandon")

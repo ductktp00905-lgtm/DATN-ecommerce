@@ -10,4 +10,5 @@ import java.util.List;
 public interface OrderStatusHistoryRepository extends JpaRepository<OrderStatusHistory, Integer> {
     List<OrderStatusHistory> findByOrder_OrderIDOrderByCreatedAtAsc(Integer orderId);
     List<OrderStatusHistory> findByOrder_OrderIDOrderByCreatedAtDesc(Integer orderId);
+    void deleteByOrder_OrderID(Integer orderId);
 }
