@@ -366,7 +366,8 @@ public class AdminProductController {
                 // Tự động tạo ảnh studio chuyển đúng màu khi thêm biến thể màu mới hoặc đổi mã màu trong Admin
                 boolean colorChanged = !isNew && oldHex != null && !oldHex.equalsIgnoreCase(resolvedHex);
                 boolean sharesBaseImage = pv.getImageURL() == null || pv.getImageURL().isBlank()
-                        || pv.getImageURL().equals(existing.getImageURL());
+                        || pv.getImageURL().equals(existing.getImageURL())
+                        || (variantImageColorizerService != null && variantImageColorizerService.isLegacyV1Generated(pv.getImageURL()));
                 boolean distinctFromDefault = variantImageColorizerService != null
                         && variantImageColorizerService.isDistinctColor(resolvedHex, newColor, defaultHex, defaultColor);
                 if (variantImageColorizerService != null && ((isNew && distinctFromDefault) || colorChanged || (sharesBaseImage && distinctFromDefault))) {
