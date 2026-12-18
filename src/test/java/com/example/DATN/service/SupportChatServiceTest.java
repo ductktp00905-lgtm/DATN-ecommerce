@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -96,5 +97,48 @@ class SupportChatServiceTest {
         ArgumentCaptor<SupportMessage> captor = ArgumentCaptor.forClass(SupportMessage.class);
         verify(messageRepository).save(captor.capture());
         assertEquals("SYSTEM", captor.getValue().getSenderType());
+    }
+
+    @Test
+    void closedTicket_blocksStaffReplyButStillAcceptsCustomerMessagesUntilReopened() {
+        User customer = new User();
+        customer.setUserID(20);
+        customer.setUsername("dieulinh");
+        customer.setFullName("Nguyễn Diệu Linh");
+
+        User staff = new User();
+        staff.setUserID(12);
+        staff.setUsername("hoangbachtung");
+        staff.setFullName("Hoàng Bách Tùng");
+        staff.setRole("STAFF");
+
+        SupportTicket closedTicket = new SupportTicket();
+        closedTicket.setTicketID(1005);
+        closedTicket.setCustomer(customer);
+        closedTicket.setCustomerName("Nguyễn Diệu Linh");
+        closedTicket.setAssignedStaff(staff);
+        closedTicket.setStatus("CLOSED");
+
+        when(ticketRepository.findById(1005)).thenReturn(Optional.of(closedTicket));
+        when(ticketRepository.findFirstByCustomer_UserIDAndStatusOrderByUpdatedAtDesc(20, "OPEN"))
+                .thenReturn(Optional.empty());
+        when(ticketRepository.findFirstByCustomer_UserIDOrderByUpdatedAtDesc(20))
+                .thenReturn(Optional.of(closedTicket));
+        when(aiAssistantService.isAiEnabled()).thenReturn(false);
+
+        // 1. Admin/Staff KHÔNG được gửi tin nhắn khi phiên đang đóng
+        assertThrows(IllegalStateException.class,
+                () -> supportChatService.sendStaffReply(1005, staff, "Thử nhắn khi đóng", null));
+
+        // 2. Khách hàng vẫn nhắn tin bình thường vào chính hội thoại đó và phiên vẫn giữ CLOSED
+        SupportTicket updated = supportChatService.sendCustomerMessage("USER_20", customer, "Nguyễn Diệu Linh", "Shop ơi hỗ trợ em");
+        assertEquals(1005, updated.getTicketID());
+        assertEquals("CLOSED", updated.getStatus());
+
+        // 3. Sau khi Staff bấm Mở lại phiên thì nhắn tin lại bình thường
+        supportChatService.reopenTicket(1005, staff);
+        assertEquals("OPEN", closedTicket.getStatus());
+        supportChatService.sendStaffReply(1005, staff, "Dạ em đã mở lại phiên hỗ trợ ạ", null);
+        verify(messageRepository, times(3)).save(any(SupportMessage.class));
     }
 }

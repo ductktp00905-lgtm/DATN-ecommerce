@@ -248,7 +248,9 @@
                         </div>
                     </div>
 
-                    <form id="adminSupReplyForm"
+                    <!-- Khung nhập phản hồi CHỈ MỞ khi phiên đang OPEN -->
+                    <form th:if="${selectedTicket.status == 'OPEN'}"
+                          id="adminSupReplyForm"
                           data-ajax-form="true"
                           th:action="@{/admin/support/{id}/reply(id=${selectedTicket.ticketID})}"
                           method="post" style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
@@ -275,6 +277,30 @@
                             <button type="submit" class="btn">Gửi phản hồi</button>
                         </div>
                     </form>
+
+                    <!-- Khung khóa chat khi phiên đã đóng (vẫn tự động nhận & hiển thị tin nhắn mới từ khách) -->
+                    <div th:if="${selectedTicket.status != 'OPEN'}"
+                         id="adminSupClosedBox"
+                         style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                        <div style="min-width: 240px; flex: 1;">
+                            <div style="font-weight: 800; font-size: 13.5px; color: #991B1B; display: flex; align-items: center; gap: 6px;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>Phiên hỗ trợ này đang đóng — Khung chat đã tạm khóa</span>
+                            </div>
+                            <div style="font-size: 12.5px; color: #7F1D1D; margin-top: 3px; line-height: 1.5;">
+                                Admin và nhân viên phụ trách không thể nhắn tin khi phiên đang đóng. Tin nhắn mới từ khách hàng vẫn hiển thị trực tiếp ở khung trên — hãy bấm <strong>Mở lại phiên</strong> để tiếp tục trò chuyện.
+                            </div>
+                            <div id="adminSupClosedNewMsgAlert"
+                                 style="display: none; margin-top: 6px; padding: 5px 10px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 6px; color: #92400E; font-size: 12px; font-weight: 700;">
+                                🔔 Khách hàng vừa gửi tin nhắn mới trong phiên đã đóng! Bấm "Mở lại phiên" để trả lời ngay.
+                            </div>
+                        </div>
+                        <form th:action="@{/admin/support/{id}/reopen(id=${selectedTicket.ticketID})}" method="post" style="margin: 0;">
+                            <button type="submit" class="btn" style="padding: 9px 16px; font-size: 13px; white-space: nowrap;">
+                                Mở lại phiên
+                            </button>
+                        </form>
+                    </div>
                 </section>
 
                 <section class="panel" th:if="${selectedTicket == null}" style="text-align: center; padding: 48px;">
@@ -394,7 +420,7 @@
             ticketListEl.innerHTML = html;
         }
 
-        function renderMessages(messages, forceScroll) {
+        function renderMessages(messages, forceScroll, selectedStatus) {
             if (!thread || !Array.isArray(messages)) return;
             var sig = messages.length + ':' + (messages.length ? messages[messages.length - 1].messageId : 0);
             if (sig === lastMsgSig) return;
@@ -412,6 +438,18 @@
             if (forceScroll || wasNearBottom || !hadOlder) {
                 thread.scrollTop = thread.scrollHeight;
             }
+
+            // Nếu phiên đang đóng mà có tin nhắn mới từ khách hàng -> bật thông báo ngay trên hộp khóa chat
+            if (hadOlder && selectedStatus && selectedStatus !== 'OPEN' && messages.length > 0) {
+                var latestMsg = messages[messages.length - 1];
+                if (latestMsg && latestMsg.senderType === 'CUSTOMER') {
+                    var closedAlert = document.getElementById('adminSupClosedNewMsgAlert');
+                    if (closedAlert) closedAlert.style.display = 'block';
+                    if (window.fhToast) {
+                        window.fhToast('Khách hàng vừa gửi tin nhắn mới trong phiên đã đóng!', 'info');
+                    }
+                }
+            }
         }
 
         function applyPollData(data, forceScroll) {
@@ -422,7 +460,8 @@
                 return;
             }
             renderTickets(data.tickets);
-            renderMessages(data.messages, forceScroll);
+            var st = data.selectedTicket ? data.selectedTicket.status : null;
+            renderMessages(data.messages, forceScroll, st);
             initialized = true;
         }
 

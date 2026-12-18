@@ -172,10 +172,16 @@ public class AdminSupportController {
             res.put("message", "Vui lòng nhập nội dung phản hồi hoặc chọn sản phẩm");
             return res;
         }
-        supportChatService.sendStaffReply(id, actor, content, productId);
-        Map<String, Object> state = poll(id, filter, principal);
-        state.put("ok", true);
-        return state;
+        try {
+            supportChatService.sendStaffReply(id, actor, content, productId);
+            Map<String, Object> state = poll(id, filter, principal);
+            state.put("ok", true);
+            return state;
+        } catch (IllegalStateException e) {
+            res.put("ok", false);
+            res.put("message", e.getMessage());
+            return res;
+        }
     }
 
     @GetMapping
@@ -248,8 +254,12 @@ public class AdminSupportController {
             return "redirect:/admin/support";
         }
         if ((content != null && !content.trim().isEmpty()) || productId != null) {
-            supportChatService.sendStaffReply(id, actor, content, productId);
-            ra.addFlashAttribute("successMessage", "Đã gửi phản hồi tới khách hàng");
+            try {
+                supportChatService.sendStaffReply(id, actor, content, productId);
+                ra.addFlashAttribute("successMessage", "Đã gửi phản hồi tới khách hàng");
+            } catch (IllegalStateException e) {
+                ra.addFlashAttribute("errorMessage", e.getMessage());
+            }
         }
         return "redirect:/admin/support?ticketId=" + id;
     }
@@ -270,9 +280,10 @@ public class AdminSupportController {
     }
 
     @PostMapping("/{id}/close")
-    public String close(@PathVariable Integer id, RedirectAttributes ra) {
-        supportChatService.closeTicket(id);
-        ra.addFlashAttribute("successMessage", "Đã đóng phiên hỗ trợ #" + id);
+    public String close(@PathVariable Integer id, Principal principal, RedirectAttributes ra) {
+        User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        supportChatService.closeTicket(id, actor);
+        ra.addFlashAttribute("successMessage", "Đã đóng phiên hỗ trợ #" + id + " — khung chat nhân viên đã được khóa cho tới khi mở lại phiên.");
         return "redirect:/admin/support?ticketId=" + id;
     }
 
