@@ -102,8 +102,8 @@ public class SupportAiAssistantService {
     @Value("${app.support.ai.gemini.model:gemini-2.5-flash}")
     private String geminiModel = "gemini-2.5-flash";
 
-    @Value("${app.support.ai.gemini.timeout-ms:10000}")
-    private int geminiTimeoutMs = 10000;
+    @Value("${app.support.ai.gemini.timeout-ms:20000}")
+    private int geminiTimeoutMs = 20000;
 
     public record AiReplyResult(String replyText, List<Product> recommendedProducts, String senderName, boolean usedGemini) {}
 
@@ -201,18 +201,20 @@ public class SupportAiAssistantService {
         if (!isGeminiConfigured()) {
             return "Chưa nhập Gemini API Key.";
         }
+        String selectedModel = getGeminiModel();
         try {
-            String resp = callGeminiChat(
+            String resp = callGeminiSingleModel(
+                    selectedModel,
                     "Bạn là trợ lý CSKH FlareHub. Trả lời cực ngắn trong 1 câu tiếng Việt.",
                     List.of(),
                     "Chào bạn, hãy xác nhận kết nối thành công."
             );
             if (resp != null && !resp.isBlank()) {
-                return "OK: " + resp.trim();
+                return "OK: [" + selectedModel + "] " + resp.trim();
             }
-            return "Không nhận được nội dung phản hồi từ Gemini.";
+            return "Không nhận được nội dung phản hồi từ Gemini (" + selectedModel + ").";
         } catch (Exception ex) {
-            return "Lỗi kết nối Gemini: " + ex.getMessage();
+            return "Lỗi kết nối Gemini (" + selectedModel + "): " + ex.getMessage();
         }
     }
 
@@ -1101,19 +1103,35 @@ public class SupportAiAssistantService {
     }
 
     protected String callGeminiChat(String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
-        String key = geminiApiKey != null ? geminiApiKey.trim() : "";
         List<String> modelsToTry = new ArrayList<>();
         String primary = getGeminiModel();
         modelsToTry.add(primary);
-        for (String fallbackModel : List.of("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest")) {
+        for (String fallbackModel : List.of("gemini-2.5-flash", "gemini-2.5-flash-lite")) {
             if (modelsToTry.stream().noneMatch(m -> m.equalsIgnoreCase(fallbackModel))) {
                 modelsToTry.add(fallbackModel);
             }
         }
 
-        // Hỗ trợ cả 2 chuẩn key chính thức của Google AI Studio:
-        // - Key bắt đầu bằng "AQ." (Google AI / Vertex Express Mode) -> ưu tiên aiplatform.googleapis.com
-        // - Key bắt đầu bằng "AIza" (Generative Language API chuẩn) -> ưu tiên generativelanguage.googleapis.com
+        Exception lastError = null;
+        for (String model : modelsToTry) {
+            try {
+                String text = callGeminiSingleModel(model, systemInstruction, history, latestUserMessage);
+                if (text != null && !text.isBlank()) {
+                    return text;
+                }
+            } catch (Exception ex) {
+                lastError = ex;
+                if (ex.getMessage() != null && ex.getMessage().contains("HTTP 429")) {
+                    throw ex;
+                }
+            }
+        }
+        if (lastError != null) throw lastError;
+        return null;
+    }
+
+    private String callGeminiSingleModel(String model, String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
+        String key = geminiApiKey != null ? geminiApiKey.trim() : "";
         boolean isAqKey = key.startsWith("AQ.");
         List<String> endpointTemplates = isAqKey
                 ? List.of(
@@ -1125,49 +1143,44 @@ public class SupportAiAssistantService {
                         "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent"
                 );
 
-        String requestBody = buildGeminiJsonPayload(systemInstruction, history, latestUserMessage);
+        int effectiveTimeoutMs = Math.max(15000, geminiTimeoutMs);
+        String requestBody = buildGeminiJsonPayload(model, systemInstruction, history, latestUserMessage);
         HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(Math.max(2500, geminiTimeoutMs)))
+                .connectTimeout(Duration.ofMillis(effectiveTimeoutMs))
                 .build();
 
         Exception lastError = null;
         for (String template : endpointTemplates) {
             boolean isVertexExpress = template.contains("aiplatform.googleapis.com");
-            for (String model : modelsToTry) {
-                try {
-                    String endpoint = String.format(template, model);
-                    HttpRequest request = HttpRequest.newBuilder()
-                            .uri(URI.create(endpoint))
-                            .timeout(Duration.ofMillis(Math.max(2500, geminiTimeoutMs)))
-                            .header("Content-Type", "application/json; charset=UTF-8")
-                            .header("x-goog-api-key", key)
-                            .POST(HttpRequest.BodyPublishers.ofString(requestBody))
-                            .build();
+            try {
+                String endpoint = String.format(template, model);
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(endpoint))
+                        .timeout(Duration.ofMillis(effectiveTimeoutMs))
+                        .header("Content-Type", "application/json; charset=UTF-8")
+                        .header("x-goog-api-key", key)
+                        .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                        .build();
 
-                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                    if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                        String text = extractGeminiText(response.body());
-                        if (text != null && !text.isBlank()) {
-                            return text;
-                        }
+                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                    String text = extractGeminiText(response.body());
+                    if (text != null && !text.isBlank()) {
+                        return text;
                     }
-                    String errDetail = extractErrorMessage(response.body());
-                    String hostLabel = isVertexExpress ? "Vertex Express" : "AI Studio";
-                    lastError = new IllegalStateException("Gemini HTTP " + response.statusCode()
-                            + " (" + hostLabel + " / " + model + ")"
-                            + (errDetail != null ? ": " + errDetail : ""));
-                    // Nếu hết quota (429) thì dừng ngay; nếu 401/403/400 trên host này thì chuyển thử host kia
-                    if (response.statusCode() == 429) {
-                        throw lastError;
-                    }
-                    if (response.statusCode() == 400 || response.statusCode() == 401 || response.statusCode() == 403) {
-                        break;
-                    }
-                } catch (Exception ex) {
-                    lastError = ex;
-                    if (ex.getMessage() != null && ex.getMessage().contains("HTTP 429")) {
-                        throw ex;
-                    }
+                }
+                String errDetail = extractErrorMessage(response.body());
+                String hostLabel = isVertexExpress ? "Vertex Express" : "AI Studio";
+                lastError = new IllegalStateException("Gemini HTTP " + response.statusCode()
+                        + " (" + hostLabel + " / " + model + ")"
+                        + (errDetail != null ? ": " + errDetail : ""));
+                if (response.statusCode() == 429) {
+                    throw lastError;
+                }
+            } catch (Exception ex) {
+                lastError = ex;
+                if (ex.getMessage() != null && ex.getMessage().contains("HTTP 429")) {
+                    throw ex;
                 }
             }
         }
@@ -1189,7 +1202,7 @@ public class SupportAiAssistantService {
         return msg.isEmpty() ? null : msg;
     }
 
-    private String buildGeminiJsonPayload(String systemInstruction, List<SupportMessage> history, String latestUserMessage) {
+    private String buildGeminiJsonPayload(String model, String systemInstruction, List<SupportMessage> history, String latestUserMessage) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"systemInstruction\":{\"parts\":[{\"text\":").append(toJsonString(systemInstruction)).append("}]},");
         sb.append("\"contents\":[");
@@ -1224,7 +1237,16 @@ public class SupportAiAssistantService {
         }
         if (wroteAny) sb.append(',');
         sb.append("{\"role\":\"user\",\"parts\":[{\"text\":").append(toJsonString(latestUserMessage)).append("}]}");
-        sb.append("],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":450}}");
+
+        // Tối ưu tốc độ cho Gemini 2.5: tắt thinking trên flash/flash-lite (giảm độ trễ từ ~10s xuống ~1s, tránh timeout)
+        String lowerModel = model != null ? model.toLowerCase(Locale.ROOT) : "";
+        sb.append("],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":600");
+        if (lowerModel.contains("2.5-flash")) {
+            sb.append(",\"thinkingConfig\":{\"thinkingBudget\":0}");
+        } else if (lowerModel.contains("2.5-pro")) {
+            sb.append(",\"thinkingConfig\":{\"thinkingBudget\":128}");
+        }
+        sb.append("}}");
         return sb.toString();
     }
 
@@ -1232,48 +1254,66 @@ public class SupportAiAssistantService {
         if (json == null || json.isBlank()) return null;
         int candidatesIdx = json.indexOf("\"candidates\"");
         if (candidatesIdx < 0) return null;
-        int textKeyIdx = json.indexOf("\"text\"", candidatesIdx);
-        if (textKeyIdx < 0) return null;
-        int colonIdx = json.indexOf(':', textKeyIdx + 6);
-        if (colonIdx < 0) return null;
-        int firstQuote = json.indexOf('"', colonIdx + 1);
-        if (firstQuote < 0) return null;
 
-        StringBuilder out = new StringBuilder();
-        boolean escape = false;
-        for (int i = firstQuote + 1; i < json.length(); i++) {
-            char c = json.charAt(i);
-            if (escape) {
-                switch (c) {
-                    case 'n' -> out.append('\n');
-                    case 'r' -> out.append('\r');
-                    case 't' -> out.append('\t');
-                    case '"' -> out.append('"');
-                    case '\\' -> out.append('\\');
-                    case '/' -> out.append('/');
-                    case 'u' -> {
-                        if (i + 4 < json.length()) {
-                            String hex = json.substring(i + 1, i + 5);
-                            try {
-                                out.append((char) Integer.parseInt(hex, 16));
-                                i += 4;
-                            } catch (NumberFormatException ignored) {
-                                out.append("\\u");
+        // Lấy phần text cuối cùng không phải "thought": true (hỗ trợ cả Gemini 2.5 Pro có thinking tokens)
+        String lastAnswer = null;
+        int searchFrom = candidatesIdx;
+        while (true) {
+            int textKeyIdx = json.indexOf("\"text\"", searchFrom);
+            if (textKeyIdx < 0) break;
+            int colonIdx = json.indexOf(':', textKeyIdx + 6);
+            if (colonIdx < 0) break;
+            int firstQuote = json.indexOf('"', colonIdx + 1);
+            if (firstQuote < 0) break;
+
+            StringBuilder out = new StringBuilder();
+            boolean escape = false;
+            int endIdx = -1;
+            for (int i = firstQuote + 1; i < json.length(); i++) {
+                char c = json.charAt(i);
+                if (escape) {
+                    switch (c) {
+                        case 'n' -> out.append('\n');
+                        case 'r' -> out.append('\r');
+                        case 't' -> out.append('\t');
+                        case '"' -> out.append('"');
+                        case '\\' -> out.append('\\');
+                        case '/' -> out.append('/');
+                        case 'u' -> {
+                            if (i + 4 < json.length()) {
+                                String hex = json.substring(i + 1, i + 5);
+                                try {
+                                    out.append((char) Integer.parseInt(hex, 16));
+                                    i += 4;
+                                } catch (NumberFormatException ignored) {
+                                    out.append("\\u");
+                                }
                             }
                         }
+                        default -> out.append(c);
                     }
-                    default -> out.append(c);
+                    escape = false;
+                } else if (c == '\\') {
+                    escape = true;
+                } else if (c == '"') {
+                    endIdx = i;
+                    break;
+                } else {
+                    out.append(c);
                 }
-                escape = false;
-            } else if (c == '\\') {
-                escape = true;
-            } else if (c == '"') {
-                return out.toString();
-            } else {
-                out.append(c);
             }
+            if (endIdx < 0) break;
+
+            int objStart = json.lastIndexOf('{', textKeyIdx);
+            int objEnd = json.indexOf('}', endIdx);
+            String partSnippet = (objStart >= 0 && objEnd > objStart) ? json.substring(objStart, objEnd + 1) : "";
+            boolean isThoughtPart = partSnippet.contains("\"thought\":true") || partSnippet.contains("\"thought\": true");
+            if (!isThoughtPart) {
+                lastAnswer = out.toString();
+            }
+            searchFrom = endIdx + 1;
         }
-        return null;
+        return lastAnswer;
     }
 
     private static String toJsonString(String value) {
