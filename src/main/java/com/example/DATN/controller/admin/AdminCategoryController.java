@@ -25,13 +25,8 @@ public class AdminCategoryController {
     private CategoryRepository categoryRepository;
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "1") int page,
-                       @RequestParam(defaultValue = "10") int size,
-                       Model model) {
-        PaginationUtil.PageResult<Category> pageResult = PaginationUtil.paginate(categoryService.getAll(), page, size);
-        model.addAttribute("categories", pageResult.content());
-        model.addAttribute("pageResult", pageResult);
-        return "admin/category-manage";
+    public String list() {
+        return "redirect:/admin/products";
     }
 
     @GetMapping("/new")

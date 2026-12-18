@@ -308,6 +308,8 @@
                             <input type="hidden" name="productId" th:value="${product.productID}">
                             <input type="hidden" name="variantId" id="selectedVariantId"
                                    th:value="${product.variants != null and !product.variants.isEmpty()} ? ${product.variants[0].variantID} : ''">
+                            <input type="hidden" name="selectedVariantLabel" id="selectedVariantLabelInput" value="">
+                            <input type="hidden" name="selectedVariantImage" id="selectedVariantImageInput" value="">
 
                             <div id="buyActionsWrap">
                                 <div style="display: flex; gap: 12px; align-items: flex-end; margin-bottom: 12px;">
@@ -520,21 +522,26 @@
         }
     }
 
-    function selectVariant(button) {
+    function selectVariant(button, overrides) {
         document.querySelectorAll('.variant-pill-btn').forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
 
+        const ov = overrides || {};
         const variantId = button.getAttribute('data-id');
         const variantSku = button.getAttribute('data-sku') || '';
-        const variantName = button.getAttribute('data-name') || '';
-        const colorHex = button.getAttribute('data-color-hex') || '';
-        const price = parseFloat(button.getAttribute('data-price'));
-        const stock = parseInt(button.getAttribute('data-stock'), 10);
-        const image = button.getAttribute('data-image');
+        const variantName = (ov.variantName && ov.variantName.trim()) ? ov.variantName.trim() : (button.getAttribute('data-name') || '');
+        const colorHex = (ov.colorHex !== undefined && ov.colorHex !== null && ov.colorHex !== '') ? ov.colorHex : (button.getAttribute('data-color-hex') || '');
+        const price = (ov.price !== undefined && !isNaN(ov.price)) ? ov.price : parseFloat(button.getAttribute('data-price'));
+        const stock = (ov.stock !== undefined && !isNaN(ov.stock)) ? ov.stock : parseInt(button.getAttribute('data-stock'), 10);
+        const image = (ov.image && ov.image.trim() !== '') ? ov.image.trim() : (button.getAttribute('data-image') || '');
 
-        // Cập nhật input ẩn
+        // Cập nhật input ẩn gửi giỏ hàng
         const varInput = document.getElementById('selectedVariantId');
         if (varInput) varInput.value = variantId;
+        const varLabelInput = document.getElementById('selectedVariantLabelInput');
+        if (varLabelInput) varLabelInput.value = variantName;
+        const varImageInput = document.getElementById('selectedVariantImageInput');
+        if (varImageInput) varImageInput.value = image;
 
         // Cập nhật nhãn biến thể đang chọn
         const labelEl = document.getElementById('selectedVariantLabel');
@@ -640,17 +647,31 @@
         let selSize = (activeBtn.getAttribute('data-size') || '').trim() || uniqueSizes[0];
         let selColor = (activeBtn.getAttribute('data-color') || '').trim() || uniqueColors[0];
 
-        function findBestMatch(size, color, preferColor) {
-            if (preferColor) {
-                return variants.find(v => v.size === size && v.color === color)
-                    || variants.find(v => v.color === color)
-                    || variants.find(v => v.size === size)
-                    || variants[0];
+        // Áp dụng đúng cặp (kích thước/dung tích, màu sắc) khách chọn — KHÔNG tự nhảy mất màu hay mất dung tích
+        function applyMatrixSelection(size, color) {
+            const exact = variants.find(v => v.size === size && v.color === color);
+            if (exact) {
+                selectVariant(exact.btn);
+                return;
             }
-            return variants.find(v => v.size === size && v.color === color)
-                || variants.find(v => v.size === size)
-                || variants.find(v => v.color === color)
-                || variants[0];
+            // Nếu tổ hợp chưa có dòng riêng (ví dụ Admin mới thêm 500 Lít - Hồng, khách đang chọn Hồng rồi bấm sang 635 Lít):
+            // giữ nguyên MÀU & ẢNH của màu đang chọn, đồng thời lấy GIÁ & MÃ theo dung tích/kích thước khách vừa bấm!
+            const sizeMatch = variants.find(v => v.size === size);
+            const colorMatch = variants.find(v => v.color === color);
+            const base = sizeMatch || colorMatch || variants[0];
+            const combinedName = (size && color) ? (size + ' - ' + color) : (base.btn.getAttribute('data-name') || '');
+            const chosenImage = (colorMatch && colorMatch.image) ? colorMatch.image : base.image;
+            const chosenHex = (colorMatch && colorMatch.colorHex) ? colorMatch.colorHex : base.colorHex;
+            const chosenStock = (sizeMatch && sizeMatch.stock > 0)
+                ? sizeMatch.stock
+                : ((colorMatch && colorMatch.stock > 0) ? colorMatch.stock : base.stock);
+
+            selectVariant(base.btn, {
+                variantName: combinedName,
+                colorHex: chosenHex,
+                image: chosenImage,
+                stock: chosenStock
+            });
         }
 
         function renderMatrix() {
@@ -673,10 +694,7 @@
                 chip.textContent = sz;
                 chip.addEventListener('click', function() {
                     selSize = sz;
-                    const chosen = findBestMatch(selSize, selColor, false);
-                    selSize = chosen.size;
-                    selColor = chosen.color;
-                    selectVariant(chosen.btn);
+                    applyMatrixSelection(selSize, selColor);
                     renderMatrix();
                 });
                 opts1.appendChild(chip);
@@ -684,7 +702,7 @@
             row1.appendChild(lbl1);
             row1.appendChild(opts1);
 
-            // Hàng 2: Màu sắc / Gói tùy chọn (ô nhỏ gọn xếp ngang đồng bộ với hàng kích thước; bấm là đổi ảnh lớn bên trái)
+            // Hàng 2: Màu sắc / Gói tùy chọn (ô nhỏ gọn xếp ngang; bấm là đổi ảnh lớn bên trái & giữ nguyên kích thước)
             const row2 = document.createElement('div');
             row2.className = 'fh-shopee-row';
             const lbl2 = document.createElement('div');
@@ -710,10 +728,7 @@
 
                 chip.addEventListener('click', function() {
                     selColor = cl;
-                    const chosen = findBestMatch(selSize, selColor, true);
-                    selSize = chosen.size;
-                    selColor = chosen.color;
-                    selectVariant(chosen.btn);
+                    applyMatrixSelection(selSize, selColor);
                     renderMatrix();
                 });
                 opts2.appendChild(chip);

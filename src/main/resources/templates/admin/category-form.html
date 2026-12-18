@@ -10,7 +10,7 @@
 <div class="window">
     <div th:replace="~{layout/admin-shell :: titlebar}"></div>
     <div class="body">
-        <aside th:replace="~{layout/admin-shell :: sidebar('categories')}"></aside>
+        <aside th:replace="~{layout/admin-shell :: sidebar('products')}"></aside>
         
         <main class="content">
             <h1 th:text="${category.categoryID != null} ? 'Sửa thông tin danh mục' : 'Thêm danh mục mới'"></h1>
@@ -35,7 +35,7 @@
 
                 <div class="buttons">
                     <button type="submit" class="btn">Lưu danh mục</button>
-                    <a class="btn btn-plain" th:href="@{/admin/categories}">Hủy</a>
+                    <a class="btn btn-plain" th:href="@{/admin/products}">Hủy</a>
                 </div>
             </form>
         </main>
