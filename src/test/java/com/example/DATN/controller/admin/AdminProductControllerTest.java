@@ -100,4 +100,18 @@ class AdminProductControllerTest {
         verify(productVariantRepository, never()).deleteByProduct_ProductID(any());
         verify(productService).update(1, existing);
     }
+
+    @Test
+    void webMvcConfig_raisesTomcatMultipartPartLimitForMultiVariantForms() {
+        com.example.DATN.config.WebMvcConfig cfg = new com.example.DATN.config.WebMvcConfig();
+        org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory factory =
+                new org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory();
+        cfg.tomcatMultipartLimitCustomizer().customize(factory);
+
+        org.apache.catalina.connector.Connector connector = new org.apache.catalina.connector.Connector();
+        factory.getConnectorCustomizers().forEach(c -> c.customize(connector));
+
+        assertTrue(connector.getMaxPartCount() >= 1000, "Tomcat maxPartCount must allow 10+ variants in multipart/form-data");
+        assertTrue(connector.getMaxParameterCount() >= 2000);
+    }
 }
