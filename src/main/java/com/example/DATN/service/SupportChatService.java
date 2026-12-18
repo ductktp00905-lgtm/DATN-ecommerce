@@ -253,10 +253,11 @@ public class SupportChatService {
             return;
         }
 
+        User effectiveSender = (ticket.getAssignedStaff() != null) ? ticket.getAssignedStaff() : actor;
         SupportMessage msg = new SupportMessage();
         msg.setTicket(ticket);
-        msg.setSenderType("ADMIN".equals(actor.getRole()) ? "ADMIN" : "STAFF");
-        msg.setSenderName(displayName(actor));
+        msg.setSenderType("ADMIN".equals(effectiveSender.getRole()) ? "ADMIN" : "STAFF");
+        msg.setSenderName(displayName(effectiveSender));
         msg.setContent(text);
         msg.setProductId(productId);
         msg.setCreatedAt(LocalDateTime.now());
