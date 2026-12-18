@@ -10,12 +10,18 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.SupportMessage;
+import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
 import com.example.DATN.service.SupportAiAssistantService;
+import com.example.DATN.service.SupportChatService;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.SupportMessageRepository;
+import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.ProductService;
@@ -388,5 +394,56 @@ class SecurityCartAndVnPayTest {
         assertEquals("admin/access-denied", controller.accessDenied("/admin/system/reset", m3));
         assertEquals("Reset dữ liệu hệ thống", m3.getAttribute("featureName"));
         assertEquals("reset", m3.getAttribute("activeMenu"));
+    }
+
+    @Test
+    void adminSupportPollAndReplyAjax_returnLiveTicketsAndMessages() {
+        SupportTicketRepository ticketRepo = mock(SupportTicketRepository.class);
+        SupportMessageRepository msgRepo = mock(SupportMessageRepository.class);
+        ProductRepository prodRepo = mock(ProductRepository.class);
+        SupportChatService chatSvc = mock(SupportChatService.class);
+
+        AdminSupportController ctrl = new AdminSupportController();
+        ReflectionTestUtils.setField(ctrl, "ticketRepository", ticketRepo);
+        ReflectionTestUtils.setField(ctrl, "messageRepository", msgRepo);
+        ReflectionTestUtils.setField(ctrl, "productRepository", prodRepo);
+        ReflectionTestUtils.setField(ctrl, "userRepository", userRepository);
+        ReflectionTestUtils.setField(ctrl, "supportChatService", chatSvc);
+
+        User staff = new User();
+        staff.setUserID(2);
+        staff.setUsername("hoangbachtung");
+        staff.setFullName("Hoàng Bách Tùng");
+        staff.setRole("STAFF");
+
+        SupportTicket ticket = new SupportTicket();
+        ticket.setTicketID(1002);
+        ticket.setCustomerName("Tùng Bách");
+        ticket.setStatus("OPEN");
+        ticket.setAssignedStaff(staff);
+        ticket.setUpdatedAt(LocalDateTime.now());
+
+        SupportMessage msg = new SupportMessage();
+        msg.setMessageID(55);
+        msg.setTicket(ticket);
+        msg.setSenderType("CUSTOMER");
+        msg.setSenderName("Tùng Bách");
+        msg.setContent("shop đang có ưu đãi gì không");
+        msg.setCreatedAt(LocalDateTime.now());
+
+        when(userRepository.findByUsername("hoangbachtung")).thenReturn(Optional.of(staff));
+        when(ticketRepo.findByAssignedStaff_UserIDOrderByUpdatedAtDesc(2)).thenReturn(List.of(ticket));
+        when(ticketRepo.findById(1002)).thenReturn(Optional.of(ticket));
+        when(msgRepo.findByTicket_TicketIDOrderByCreatedAtAsc(1002)).thenReturn(List.of(msg));
+
+        var staffPrincipal = new UsernamePasswordAuthenticationToken("hoangbachtung", "N/A");
+        Map<String, Object> polled = ctrl.poll(1002, "ALL", staffPrincipal);
+        assertEquals(1, polled.get("ticketCount"));
+        List<?> messages = (List<?>) polled.get("messages");
+        assertEquals(1, messages.size());
+
+        Map<String, Object> replyRes = ctrl.replyAjax(1002, "Dạ hiện có mã GIAM10 ạ", null, "ALL", staffPrincipal);
+        assertEquals(Boolean.TRUE, replyRes.get("ok"));
+        verify(chatSvc, times(1)).sendStaffReply(1002, staff, "Dạ hiện có mã GIAM10 ạ", null);
     }
 }

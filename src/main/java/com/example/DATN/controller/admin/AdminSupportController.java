@@ -16,9 +16,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.security.Principal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -43,6 +50,133 @@ public class AdminSupportController {
 
     @Autowired
     private ProductRepository productRepository;
+
+    private static final DateTimeFormatter MSG_TIME_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM");
+
+    private String formatStaffName(User u) {
+        if (u == null) return "Chưa gán";
+        return (u.getFullName() != null && !u.getFullName().isBlank()) ? u.getFullName() : u.getUsername();
+    }
+
+    private String formatVnd(BigDecimal amount) {
+        if (amount == null) return "0 ₫";
+        DecimalFormatSymbols sym = new DecimalFormatSymbols(Locale.forLanguageTag("vi-VN"));
+        sym.setGroupingSeparator('.');
+        DecimalFormat df = new DecimalFormat("#,###", sym);
+        return df.format(amount) + " ₫";
+    }
+
+    private List<SupportTicket> loadTicketsForUser(User me, boolean isAdmin, String filter) {
+        if (!isAdmin && me != null) {
+            return ticketRepository.findByAssignedStaff_UserIDOrderByUpdatedAtDesc(me.getUserID());
+        } else if ("MINE".equalsIgnoreCase(filter) && me != null) {
+            return ticketRepository.findByAssignedStaff_UserIDOrderByUpdatedAtDesc(me.getUserID());
+        } else {
+            return ticketRepository.findAllByOrderByUpdatedAtDesc();
+        }
+    }
+
+    @GetMapping("/poll")
+    @ResponseBody
+    public Map<String, Object> poll(@RequestParam(required = false) Integer ticketId,
+                                    @RequestParam(required = false, defaultValue = "ALL") String filter,
+                                    Principal principal) {
+        User me = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        boolean isAdmin = me != null && "ADMIN".equals(me.getRole());
+
+        List<SupportTicket> tickets = loadTicketsForUser(me, isAdmin, filter);
+        SupportTicket selected = null;
+        if (ticketId != null) {
+            selected = ticketRepository.findById(ticketId).orElse(null);
+        } else if (!tickets.isEmpty()) {
+            selected = tickets.get(0);
+        }
+
+        List<Map<String, Object>> ticketDtos = new ArrayList<>();
+        for (SupportTicket t : tickets) {
+            Map<String, Object> td = new LinkedHashMap<>();
+            td.put("ticketId", t.getTicketID());
+            td.put("customerName", t.getCustomerName() != null ? t.getCustomerName() : "Khách vãng lai");
+            td.put("status", t.getStatus() != null ? t.getStatus() : "OPEN");
+            td.put("assignedStaffName", formatStaffName(t.getAssignedStaff()));
+            td.put("updatedAt", t.getUpdatedAt() != null ? t.getUpdatedAt().toString() : "");
+            ticketDtos.add(td);
+        }
+
+        List<Map<String, Object>> msgDtos = new ArrayList<>();
+        Map<String, Object> selectedDto = null;
+        if (selected != null) {
+            selectedDto = new LinkedHashMap<>();
+            selectedDto.put("ticketId", selected.getTicketID());
+            selectedDto.put("customerName", selected.getCustomerName() != null ? selected.getCustomerName() : "Khách vãng lai");
+            selectedDto.put("status", selected.getStatus() != null ? selected.getStatus() : "OPEN");
+            selectedDto.put("assignedStaffName", selected.getAssignedStaff() != null
+                    ? formatStaffName(selected.getAssignedStaff()) : "Chưa phân công");
+
+            List<SupportMessage> messages = messageRepository.findByTicket_TicketIDOrderByCreatedAtAsc(selected.getTicketID());
+            Map<Integer, Product> productMap = new HashMap<>();
+            List<Integer> msgProdIds = messages.stream()
+                    .map(SupportMessage::getProductId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+            if (!msgProdIds.isEmpty()) {
+                productRepository.findAllById(msgProdIds).forEach(p -> productMap.put(p.getProductID(), p));
+            }
+
+            for (SupportMessage m : messages) {
+                Map<String, Object> md = new LinkedHashMap<>();
+                md.put("messageId", m.getMessageID());
+                md.put("senderType", m.getSenderType() != null ? m.getSenderType() : "SYSTEM");
+                md.put("senderName", m.getSenderName() != null ? m.getSenderName() : "");
+                md.put("content", m.getContent() != null ? m.getContent() : "");
+                md.put("time", m.getCreatedAt() != null ? m.getCreatedAt().format(MSG_TIME_FMT) : "");
+                if (m.getProductId() != null && productMap.containsKey(m.getProductId())) {
+                    Product p = productMap.get(m.getProductId());
+                    Map<String, Object> pd = new LinkedHashMap<>();
+                    pd.put("productId", p.getProductID());
+                    pd.put("name", p.getName() != null ? p.getName() : "");
+                    pd.put("imageUrl", (p.getImageURL() != null && !p.getImageURL().isEmpty())
+                            ? p.getImageURL() : "/uploads/products/tv-samsung-crystal.jpg");
+                    pd.put("priceFormatted", formatVnd(p.getMinPrice()));
+                    md.put("product", pd);
+                }
+                msgDtos.add(md);
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("ticketCount", ticketDtos.size());
+        result.put("tickets", ticketDtos);
+        result.put("selectedTicket", selectedDto);
+        result.put("messages", msgDtos);
+        return result;
+    }
+
+    @PostMapping("/{id}/reply-ajax")
+    @ResponseBody
+    public Map<String, Object> replyAjax(@PathVariable Integer id,
+                                         @RequestParam(required = false) String content,
+                                         @RequestParam(required = false) Integer productId,
+                                         @RequestParam(required = false, defaultValue = "ALL") String filter,
+                                         Principal principal) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        if (actor == null) {
+            res.put("ok", false);
+            res.put("message", "Không xác định được tài khoản phản hồi");
+            return res;
+        }
+        if ((content == null || content.trim().isEmpty()) && productId == null) {
+            res.put("ok", false);
+            res.put("message", "Vui lòng nhập nội dung phản hồi hoặc chọn sản phẩm");
+            return res;
+        }
+        supportChatService.sendStaffReply(id, actor, content, productId);
+        Map<String, Object> state = poll(id, filter, principal);
+        state.put("ok", true);
+        return state;
+    }
 
     @GetMapping
     public String list(@RequestParam(required = false) Integer ticketId,
