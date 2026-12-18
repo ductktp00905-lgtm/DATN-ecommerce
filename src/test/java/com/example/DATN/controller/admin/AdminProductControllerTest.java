@@ -11,6 +11,7 @@ import com.example.DATN.repository.WishlistRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.FileUploadService;
 import com.example.DATN.service.ProductService;
+import com.example.DATN.service.VariantImageColorizerService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -36,6 +37,7 @@ class AdminProductControllerTest {
     @Mock private FileUploadService fileUploadService;
     @Mock private ProductVariantRepository productVariantRepository;
     @Mock private ProductImageRepository productImageRepository;
+    @Mock private VariantImageColorizerService variantImageColorizerService;
 
     @InjectMocks
     private AdminProductController controller;
@@ -62,6 +64,10 @@ class AdminProductControllerTest {
 
         when(productService.getById(1)).thenReturn(existing);
         when(categoryService.getById(1)).thenReturn(cat);
+        when(variantImageColorizerService.isDistinctColor("#1e293b", "Đen Titan", "#1e293b", "Đen Titan")).thenReturn(false);
+        when(variantImageColorizerService.isDistinctColor("#475569", "Xám Titan", "#1e293b", "Đen Titan")).thenReturn(true);
+        when(variantImageColorizerService.generateTintedVariantImage("/uploads/products/tv-samsung-crystal.jpg", 1, "#475569", "Xám Titan"))
+                .thenReturn("/uploads/products/var-p1-tv-samsung-crystal-475569.jpg");
 
         Product formProduct = new Product();
         formProduct.setName("Smart Tivi Samsung");
@@ -93,7 +99,7 @@ class AdminProductControllerTest {
         assertEquals("75 inch - Xám Titan", added.getVariantName());
         assertNotNull(added.getSku());
         assertFalse(added.getSku().isBlank());
-        assertEquals("/uploads/products/tv-samsung-crystal.jpg", added.getImageURL());
+        assertEquals("/uploads/products/var-p1-tv-samsung-crystal-475569.jpg", added.getImageURL());
         // Total stock synced = 20 + 5 = 25
         assertEquals(25, existing.getStock());
         // Never calls deleteByProduct_ProductID (avoids Hibernate cascade / FK / unique crash)
@@ -113,5 +119,20 @@ class AdminProductControllerTest {
 
         assertTrue(connector.getMaxPartCount() >= 1000, "Tomcat maxPartCount must allow 10+ variants in multipart/form-data");
         assertTrue(connector.getMaxParameterCount() >= 2000);
+    }
+
+    @Test
+    void colorizerService_generatesRealTintedJpgForAdminAddedPinkVariant() throws Exception {
+        VariantImageColorizerService svc = new VariantImageColorizerService();
+        assertTrue(svc.isDistinctColor("#ec4899", "Hồng", "#94a3b8", "Bạc Thép"));
+        assertFalse(svc.isDistinctColor("#94a3b8", "Bạc Thép", "#94a3b8", "Bạc Thép"));
+
+        String url = svc.generateTintedVariantImage("/uploads/products/fridge-lg-sidebyside.jpg", 4, "#ec4899", "Hồng");
+        assertNotNull(url);
+        assertTrue(url.startsWith("/uploads/products/var-p4-"), "Should generate a distinct tinted studio JPG URL");
+        java.nio.file.Path generatedFile = java.nio.file.Paths.get(url.substring(1));
+        assertTrue(java.nio.file.Files.exists(generatedFile), "Generated JPG must exist on disk");
+        assertTrue(java.nio.file.Files.size(generatedFile) > 5000, "Generated JPG must be a valid non-empty image");
+        java.nio.file.Files.deleteIfExists(generatedFile);
     }
 }
