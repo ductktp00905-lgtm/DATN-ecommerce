@@ -202,6 +202,18 @@ class SupportAiAssistantServiceTest {
         String sample = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Xin chào!\\nFlareHub hỗ trợ ngay.\"}]}}]}";
         assertEquals("Xin chào!\nFlareHub hỗ trợ ngay.", SupportAiAssistantService.extractGeminiText(sample));
 
+        String withThought = "{\"candidates\":[{\"content\":{\"parts\":[{\"thought\":true,\"text\":\"Suy luận ẩn...\"},{\"text\":\"Chào bạn, kết nối thành công!\"}]}}]}";
+        assertEquals("Chào bạn, kết nối thành công!", SupportAiAssistantService.extractGeminiText(withThought));
+
+        String modelsJson = "{\"models\":["
+                + "{\"name\":\"models/text-embedding-004\",\"supportedGenerationMethods\":[\"embedContent\"]},"
+                + "{\"name\":\"models/gemini-2.5-flash-lite\",\"supportedGenerationMethods\":[\"generateContent\"]},"
+                + "{\"name\":\"models/gemini-3.5-flash-lite\",\"supportedGenerationMethods\":[\"generateContent\"]},"
+                + "{\"name\":\"models/gemini-3.5-flash\",\"supportedGenerationMethods\":[\"generateContent\"]}"
+                + "]}";
+        var discovered = SupportAiAssistantService.parseGenerateContentModels(modelsJson);
+        assertEquals(List.of("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash"), discovered);
+
         SupportAiAssistantService failingGeminiService = spy(service);
         ReflectionTestUtils.setField(failingGeminiService, "geminiApiKey", "dummy-key");
         try {
