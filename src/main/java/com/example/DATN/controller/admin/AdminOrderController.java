@@ -48,6 +48,47 @@ public class AdminOrderController {
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
+    /**
+     * Endpoint nhẹ cho trang Quản lý đơn hàng & Tổng quan (Admin/STAFF) tự động phát hiện
+     * đơn mới vừa được khách xác nhận đặt hàng (hoặc thay đổi trạng thái) mà không cần tải lại trang.
+     */
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public Map<String, Object> liveSignature() {
+        orderService.cancelExpiredUnconfirmedOrders(3);
+        List<Order> visibleOrders = orderService.getAllPrioritized().stream()
+                .filter(Order::isVisibleInAdmin)
+                .toList();
+
+        int latestOrderId = 0;
+        long pendingConfirmCount = 0;
+        StringBuilder sigBuilder = new StringBuilder();
+        for (Order o : visibleOrders) {
+            int oid = o.getOrderID() != null ? o.getOrderID() : 0;
+            if (oid > latestOrderId) {
+                latestOrderId = oid;
+            }
+            if ("PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())) {
+                pendingConfirmCount++;
+            }
+            sigBuilder.append(oid)
+                    .append(':')
+                    .append(o.getStatus() != null ? o.getStatus() : "")
+                    .append(':')
+                    .append(o.getAssignedStaff() != null ? o.getAssignedStaff().getUserID() : 0)
+                    .append(':')
+                    .append(o.getDeliveryConfirmationStatus() != null ? o.getDeliveryConfirmationStatus() : "")
+                    .append(';');
+        }
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("signature", visibleOrders.size() + "-" + latestOrderId + "-" + Integer.toHexString(sigBuilder.toString().hashCode()));
+        res.put("latestOrderId", latestOrderId);
+        res.put("allCount", visibleOrders.size());
+        res.put("pendingConfirmationCount", pendingConfirmCount);
+        return res;
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false, defaultValue = "ALL") String status,
                        @RequestParam(required = false, defaultValue = "ALL") String staffFilter,
