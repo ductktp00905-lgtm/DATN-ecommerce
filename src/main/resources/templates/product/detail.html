@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.name} + ' — FlareHub Điện Máy'"></title>
     <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
-    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
     <style>
         .gallery-thumbs {
             display: flex;
@@ -260,7 +260,7 @@
                             <!-- NHÓM CHỌN BIẾN THỂ 2 HÀNG CHUẨN SHOPEE (KÍCH THƯỚC/PHIÊN BẢN x MÀU SẮC) -->
                             <div id="shopeeVariantGroups" class="fh-shopee-groups" style="display: none;"></div>
 
-                            <!-- DANH SÁCH CÁC THẺ BIẾN THỂ TRỰC QUAN (CÓ ẢNH THU NHỎ CHUẨN SHOPEE) -->
+                            <!-- DANH SÁCH CÁC Ô CHỌN BIẾN THỂ GỌN NHẸ -->
                             <div class="variant-pills" id="variantButtonsContainer">
                                 <button type="button"
                                         th:each="v, iterStat : ${product.variants}"
@@ -277,10 +277,6 @@
                                                  data-image=${v.imageURL},
                                                  data-default=${v.isDefault}"
                                         onclick="selectVariant(this)">
-                                    <img class="fh-variant-mini-thumb"
-                                         th:if="${v.imageURL != null and v.imageURL != ''}"
-                                         th:src="${v.imageURL}"
-                                         th:alt="${v.variantName}">
                                     <span class="color-dot"
                                           th:if="${v.colorHex != null and v.colorHex != ''}"
                                           th:style="'background-color: ' + ${v.colorHex}">
@@ -682,7 +678,7 @@
             row1.appendChild(lbl1);
             row1.appendChild(opts1);
 
-            // Hàng 2: Màu sắc / Gói tùy chọn (kèm ảnh thu nhỏ + chấm màu chuẩn Shopee)
+            // Hàng 2: Màu sắc / Gói tùy chọn (ô nhỏ gọn xếp ngang đồng bộ với hàng kích thước; bấm là đổi ảnh lớn bên trái)
             const row2 = document.createElement('div');
             row2.className = 'fh-shopee-row';
             const lbl2 = document.createElement('div');
@@ -696,19 +692,10 @@
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.className = 'fh-shopee-chip fh-shopee-color-chip' + (cl === selColor ? ' active' : '') + (!match || match.stock <= 0 ? ' is-oos' : '');
-                if (match && match.image) {
-                    const thumb = document.createElement('img');
-                    thumb.src = match.image;
-                    thumb.alt = cl;
-                    thumb.className = 'fh-variant-mini-thumb';
-                    chip.appendChild(thumb);
-                }
                 if (match && match.colorHex) {
                     const dot = document.createElement('span');
                     dot.className = 'color-dot';
                     dot.style.backgroundColor = match.colorHex;
-                    dot.style.width = '12px';
-                    dot.style.height = '12px';
                     chip.appendChild(dot);
                 }
                 const span = document.createElement('span');
