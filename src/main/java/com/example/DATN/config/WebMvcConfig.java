@@ -1,5 +1,8 @@
 package com.example.DATN.config;
 
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -17,5 +20,17 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:///" + uploadPath.replace("\\", "/") + "/", "classpath:/static/uploads/");
+    }
+
+    /**
+     * Tomcat 11 (Spring Boot 4.1) mặc định giới hạn số lượng part của form multipart rất thấp (FileCountLimitExceededException 413).
+     * Form quản trị sản phẩm với nhiều biến thể (8 trường/biến thể × 10+ biến thể) dễ vượt ngưỡng mặc định này.
+     */
+    @Bean
+    public WebServerFactoryCustomizer<TomcatServletWebServerFactory> tomcatMultipartLimitCustomizer() {
+        return factory -> factory.addConnectorCustomizers(connector -> {
+            connector.setMaxPartCount(1000);
+            connector.setMaxParameterCount(2000);
+        });
     }
 }
