@@ -67,4 +67,26 @@ class SupportChatServiceTest {
         assertEquals("Hoàng Bách Tùng", replyMsg.getSenderName());
         assertEquals("dạ mình cần em hỗ trợ gì không ạ", replyMsg.getContent());
     }
+
+    @Test
+    void reopenTicket_setsStatusOpenAndLogsSystemMessage() {
+        User admin = new User();
+        admin.setUserID(7);
+        admin.setFullName("Trịnh Khắc Đức");
+        admin.setRole("ADMIN");
+
+        SupportTicket ticket = new SupportTicket();
+        ticket.setTicketID(1005);
+        ticket.setStatus("CLOSED");
+
+        when(ticketRepository.findById(1005)).thenReturn(Optional.of(ticket));
+
+        supportChatService.reopenTicket(1005, admin);
+
+        assertEquals("OPEN", ticket.getStatus());
+        verify(ticketRepository).save(ticket);
+        ArgumentCaptor<SupportMessage> captor = ArgumentCaptor.forClass(SupportMessage.class);
+        verify(messageRepository).save(captor.capture());
+        assertEquals("SYSTEM", captor.getValue().getSenderType());
+    }
 }
