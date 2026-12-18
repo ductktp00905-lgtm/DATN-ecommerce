@@ -207,6 +207,11 @@
                                   method="post" style="margin: 0;">
                                 <button type="submit" class="btn btn-plain" style="padding: 6px 10px; font-size: 12px;">Đóng phiên</button>
                             </form>
+                            <form th:if="${selectedTicket.status != 'OPEN'}"
+                                  th:action="@{/admin/support/{id}/reopen(id=${selectedTicket.ticketID})}"
+                                  method="post" style="margin: 0;">
+                                <button type="submit" class="btn" style="padding: 6px 12px; font-size: 12px;">Mở lại phiên</button>
+                            </form>
                         </div>
                     </div>
 

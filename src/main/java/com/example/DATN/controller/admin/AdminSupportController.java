@@ -137,6 +137,14 @@ public class AdminSupportController {
         return "redirect:/admin/support?ticketId=" + id;
     }
 
+    @PostMapping("/{id}/reopen")
+    public String reopen(@PathVariable Integer id, Principal principal, RedirectAttributes ra) {
+        User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        supportChatService.reopenTicket(id, actor);
+        ra.addFlashAttribute("successMessage", "Đã mở lại phiên hỗ trợ #" + id);
+        return "redirect:/admin/support?ticketId=" + id;
+    }
+
     @PostMapping("/ai-config")
     public String updateAiConfig(@RequestParam(required = false) String apiKey,
                                  @RequestParam(required = false, defaultValue = "gemini-2.5-flash") String model,

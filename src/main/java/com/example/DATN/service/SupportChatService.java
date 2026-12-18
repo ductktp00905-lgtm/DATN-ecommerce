@@ -291,4 +291,21 @@ public class SupportChatService {
         ticket.setUpdatedAt(LocalDateTime.now());
         ticketRepository.save(ticket);
     }
+
+    @Transactional
+    public void reopenTicket(Integer ticketId, User actor) {
+        SupportTicket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hội thoại #" + ticketId));
+        ticket.setStatus("OPEN");
+        ticket.setUpdatedAt(LocalDateTime.now());
+        ticketRepository.save(ticket);
+
+        SupportMessage sys = new SupportMessage();
+        sys.setTicket(ticket);
+        sys.setSenderType("SYSTEM");
+        sys.setSenderName("Hệ thống FlareHub");
+        sys.setContent((actor != null ? displayName(actor) : "Nhân viên hỗ trợ") + " đã mở lại phiên hỗ trợ này.");
+        sys.setCreatedAt(LocalDateTime.now());
+        messageRepository.save(sys);
+    }
 }
