@@ -253,11 +253,16 @@ public class SupportChatService {
             return;
         }
 
-        User effectiveSender = (ticket.getAssignedStaff() != null) ? ticket.getAssignedStaff() : actor;
+        User effectiveSender = (actor != null) ? actor : ticket.getAssignedStaff();
+        boolean isAdminSender = effectiveSender != null && "ADMIN".equalsIgnoreCase(effectiveSender.getRole());
+        String senderLabel = displayName(effectiveSender);
+        if (isAdminSender && !senderLabel.toLowerCase().contains("admin")) {
+            senderLabel = senderLabel + " (Admin)";
+        }
         SupportMessage msg = new SupportMessage();
         msg.setTicket(ticket);
-        msg.setSenderType("ADMIN".equals(effectiveSender.getRole()) ? "ADMIN" : "STAFF");
-        msg.setSenderName(displayName(effectiveSender));
+        msg.setSenderType(isAdminSender ? "ADMIN" : "STAFF");
+        msg.setSenderName(senderLabel);
         msg.setContent(text);
         msg.setProductId(productId);
         msg.setCreatedAt(LocalDateTime.now());

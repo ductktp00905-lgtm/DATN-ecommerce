@@ -223,6 +223,10 @@ public class AdminSupportController {
         model.addAttribute("staffList", staffList);
         model.addAttribute("filter", filter);
         model.addAttribute("isAdmin", isAdmin);
+        String currentActorDisplay = me != null
+                ? formatStaffName(me) + (isAdmin ? " (Admin)" : "")
+                : "Quản trị viên";
+        model.addAttribute("currentActorDisplay", currentActorDisplay);
         model.addAttribute("aiEnabled", aiAssistantService != null && aiAssistantService.isAiEnabled());
         model.addAttribute("aiMode", aiAssistantService != null ? aiAssistantService.getActiveModeLabel() : "OFF");
         model.addAttribute("geminiConfigured", aiAssistantService != null && aiAssistantService.isGeminiConfigured());
