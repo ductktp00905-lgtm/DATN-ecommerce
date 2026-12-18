@@ -541,4 +541,27 @@ class SecurityCartAndVnPayTest {
         confirmedThenCancelled.setCheckoutConfirmed(true);
         assertTrue(confirmedThenCancelled.isVisibleInAdmin());
     }
+
+    @Test
+    void adminOrdersLiveSignature_changesImmediatelyWhenCustomerConfirmsNewOrder() {
+        AdminOrderController controller = new AdminOrderController();
+        ReflectionTestUtils.setField(controller, "orderService", mockOrderService);
+
+        Order pendingDraft = new Order();
+        pendingDraft.setOrderID(4145);
+        pendingDraft.setStatus("PENDING_CONFIRMATION");
+        pendingDraft.setCheckoutConfirmed(false);
+
+        when(mockOrderService.getAllPrioritized()).thenReturn(List.of(pendingDraft));
+        Map<String, Object> beforeConfirm = controller.liveSignature();
+        assertEquals(0, beforeConfirm.get("allCount"));
+        assertEquals(0, beforeConfirm.get("latestOrderId"));
+
+        pendingDraft.setCheckoutConfirmed(true);
+        Map<String, Object> afterConfirm = controller.liveSignature();
+        assertEquals(1, afterConfirm.get("allCount"));
+        assertEquals(4145, afterConfirm.get("latestOrderId"));
+        assertEquals(1L, afterConfirm.get("pendingConfirmationCount"));
+        assertNotEquals(beforeConfirm.get("signature"), afterConfirm.get("signature"));
+    }
 }

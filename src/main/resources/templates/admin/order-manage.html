@@ -84,6 +84,14 @@
         .order-item-line:last-child {
             border-bottom: none;
         }
+        @keyframes fhNewOrderFlash {
+            0% { background-color: #dcfce7; }
+            60% { background-color: #fef9c3; }
+            100% { background-color: #fffbeb; }
+        }
+        .fh-new-order-flash {
+            animation: fhNewOrderFlash 2.2s ease-out;
+        }
     </style>
 </head>
 <body>
@@ -92,10 +100,16 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('orders')}"></aside>
         
-        <main class="content">
+        <main class="content" id="adminOrdersLiveMain">
             <div class="toolbar">
                 <div>
-                    <h1>Quản lý đơn hàng</h1>
+                    <h1 style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span>Quản lý đơn hàng</span>
+                        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 3px 9px; border-radius: 999px;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                            Tự động cập nhật
+                        </span>
+                    </h1>
                     <div class="sub" th:text="${isAdmin} ? 'Theo dõi, chia đơn cho nhân viên và cập nhật trạng thái đơn hàng' : 'Theo dõi và cập nhật trạng thái đơn hàng'">Theo dõi và cập nhật trạng thái đơn hàng</div>
                 </div>
                 <div th:if="${isAdmin}" style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -347,18 +361,101 @@
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        var showAdminOrderSkeleton = function () {
-            var tbody = document.querySelector('section.panel table tbody');
-            if (!tbody) return;
-            var rows = '';
-            for (var i = 0; i < 6; i++) {
-                rows += '<tr><td colspan="9"><div class="fh-skeleton fh-skeleton-row" style="margin:4px 0;height:34px;"></div></td></tr>';
-            }
-            tbody.innerHTML = rows;
-        };
-        document.querySelectorAll('form[action*="/admin/orders"][method="get"], .tabs a, .fh-page-btn').forEach(function (el) {
-            el.addEventListener(el.tagName === 'FORM' ? 'submit' : 'click', showAdminOrderSkeleton);
+        function bindOrderSkeletons() {
+            var showAdminOrderSkeleton = function () {
+                var tbody = document.querySelector('section.panel table tbody');
+                if (!tbody) return;
+                var rows = '';
+                for (var i = 0; i < 6; i++) {
+                    rows += '<tr><td colspan="9"><div class="fh-skeleton fh-skeleton-row" style="margin:4px 0;height:34px;"></div></td></tr>';
+                }
+                tbody.innerHTML = rows;
+            };
+            document.querySelectorAll('form[action*="/admin/orders"][method="get"], .tabs a, .fh-page-btn').forEach(function (el) {
+                el.addEventListener(el.tagName === 'FORM' ? 'submit' : 'click', showAdminOrderSkeleton);
+            });
+        }
+        bindOrderSkeletons();
+
+        // Tự động đồng bộ đơn hàng mới realtime không cần load lại trang
+        var lastSignature = null;
+        var lastLatestOrderId = 0;
+        var checking = false;
+
+        function isUserInteractingWithForm() {
+            var active = document.activeElement;
+            if (!active) return false;
+            var tag = active.tagName;
+            return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+        }
+
+        function refreshOrdersLive(newLatestOrderId, isBrandNewOrder) {
+            fetch(window.location.href, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.text() : null; })
+            .then(function (html) {
+                if (!html) return;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var nextMain = doc.getElementById('adminOrdersLiveMain');
+                var curMain = document.getElementById('adminOrdersLiveMain');
+                if (!nextMain || !curMain) return;
+
+                curMain.innerHTML = nextMain.innerHTML;
+                bindOrderSkeletons();
+
+                if (isBrandNewOrder && newLatestOrderId > 0) {
+                    var firstRow = curMain.querySelector('section.panel table tbody tr');
+                    if (firstRow) {
+                        firstRow.classList.add('fh-new-order-flash');
+                    }
+                    if (window.fhToast) {
+                        window.fhToast('Có đơn hàng mới #' + newLatestOrderId + ' vừa được khách xác nhận đặt hàng!', 'success');
+                    }
+                }
+            })
+            .catch(function () {});
+        }
+
+        function pollOrdersSignature() {
+            if (checking || document.hidden) return;
+            checking = true;
+            fetch('/admin/orders/live-signature', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || !data.signature) return;
+                if (lastSignature === null) {
+                    lastSignature = data.signature;
+                    lastLatestOrderId = data.latestOrderId || 0;
+                    return;
+                }
+                if (data.signature !== lastSignature) {
+                    if (isUserInteractingWithForm()) {
+                        return;
+                    }
+                    var isBrandNew = (data.latestOrderId || 0) > lastLatestOrderId;
+                    lastSignature = data.signature;
+                    lastLatestOrderId = data.latestOrderId || 0;
+                    refreshOrdersLive(lastLatestOrderId, isBrandNew);
+                }
+            })
+            .catch(function () {})
+            .finally(function () { checking = false; });
+        }
+
+        pollOrdersSignature();
+        setInterval(pollOrdersSignature, 2000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) pollOrdersSignature();
         });
+        window.addEventListener('focus', pollOrdersSignature);
     });
 </script>
 </body>

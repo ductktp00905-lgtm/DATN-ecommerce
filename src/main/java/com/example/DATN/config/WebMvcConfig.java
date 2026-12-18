@@ -32,6 +32,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "/support/**",
                             "/admin/support/poll",
                             "/admin/support/*/reply-ajax",
+                            "/admin/orders/live-signature",
                             "/cart/add-ajax",
                             "/orders/lookup-customer",
                             "/orders/voucher/check",
