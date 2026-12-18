@@ -44,6 +44,7 @@
         <a th:href="@{/admin/orders}" title="Đơn hàng" th:classappend="${active == 'orders'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             <span class="t">Đơn hàng</span>
+            <span id="fhNavOrdersBadge" style="display:none;margin-left:auto;background:#D70018;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;">0</span>
         </a>
         <a th:href="@{/admin/products}" title="Sản phẩm &amp; Danh mục" th:classappend="${active == 'products' or active == 'categories'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -68,10 +69,12 @@
         <a th:href="@{/admin/reviews}" title="Đánh giá" th:classappend="${active == 'reviews'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span class="t">Đánh giá</span>
+            <span id="fhNavReviewsDot" style="display:none;margin-left:auto;background:#D70018;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;">Mới</span>
         </a>
         <a th:href="@{/admin/support}" title="Hỗ trợ khách hàng" th:classappend="${active == 'support'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span class="t">Hỗ trợ KH</span>
+            <span id="fhNavSupportDot" style="display:none;margin-left:auto;background:#D70018;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;">Mới</span>
         </a>
     </nav>
 
@@ -90,6 +93,186 @@
             <span class="t">Reset dữ liệu</span>
         </a>
     </nav>
+
+    <!-- Thông báo chéo toàn trang quản trị (Admin & STAFF): báo ngay đơn mới, đánh giá mới, tin nhắn hỗ trợ mới dù đang ở bất kỳ chức năng nào -->
+    <script>
+        (function () {
+            if (window.__fhAdminNotifyStarted) return;
+            window.__fhAdminNotifyStarted = true;
+
+            var STORAGE_KEY = 'fh_admin_live_notify_v1';
+            var inFlight = false;
+
+            function readSnap() {
+                try {
+                    var raw = sessionStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) { return null; }
+            }
+            function saveSnap(d) {
+                try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {}
+            }
+
+            function updateSidebarBadges(d, showReviewDot, showSupportDot) {
+                var ordBadge = document.getElementById('fhNavOrdersBadge');
+                if (ordBadge) {
+                    var pending = Number(d.pendingConfirmationCount || 0);
+                    if (pending > 0) {
+                        ordBadge.textContent = pending;
+                        ordBadge.style.display = 'inline-block';
+                    } else {
+                        ordBadge.style.display = 'none';
+                    }
+                }
+                var revDot = document.getElementById('fhNavReviewsDot');
+                if (revDot && showReviewDot && window.location.pathname.indexOf('/admin/reviews') !== 0) {
+                    revDot.style.display = 'inline-block';
+                }
+                var supDot = document.getElementById('fhNavSupportDot');
+                if (supDot && showSupportDot && window.location.pathname.indexOf('/admin/support') !== 0) {
+                    supDot.style.display = 'inline-block';
+                }
+            }
+
+            function pollAdminNotifications() {
+                if (inFlight || document.hidden) return;
+                inFlight = true;
+                fetch('/admin/live-notifications', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (!d) return;
+                    var prev = readSnap();
+                    if (!prev) {
+                        saveSnap(d);
+                        updateSidebarBadges(d, false, false);
+                        return;
+                    }
+
+                    var path = window.location.pathname || '';
+                    var newReview = false;
+                    var newSupport = false;
+
+                    // 1. Có đơn hàng mới vừa được khách xác nhận đặt hàng
+                    if ((d.latestOrderId || 0) > (prev.latestOrderId || 0)) {
+                        if (path !== '/admin/orders' && path !== '/admin/dashboard' && window.fhToast) {
+                            window.fhToast(
+                                'Đơn hàng #' + d.latestOrderId + ' từ ' + (d.latestOrderCustomer || 'khách hàng') + ' vừa được đặt!',
+                                'success',
+                                {
+                                    title: '🛒 Đơn hàng mới',
+                                    actionLabel: 'Xem đơn ngay →',
+                                    actionUrl: '/admin/orders/' + d.latestOrderId
+                                }
+                            );
+                        }
+                    }
+
+                    // 2. Khách báo CHƯA nhận được hàng
+                    if (d.latestNotReceivedKey && d.latestNotReceivedKey !== prev.latestNotReceivedKey && d.latestNotReceivedOrderId) {
+                        if (window.fhToast) {
+                            window.fhToast(
+                                'Khách ' + (d.latestNotReceivedCustomer || '') + ' vừa báo CHƯA nhận được hàng đơn #' + d.latestNotReceivedOrderId + '!',
+                                'error',
+                                {
+                                    title: '⚠ Cảnh báo giao hàng',
+                                    actionLabel: 'Kiểm tra ngay →',
+                                    actionUrl: '/admin/orders/' + d.latestNotReceivedOrderId,
+                                    duration: 9000
+                                }
+                            );
+                        }
+                    }
+
+                    // 3. Khách xác nhận ĐÃ nhận được hàng
+                    if (d.latestReceivedKey && d.latestReceivedKey !== prev.latestReceivedKey && d.latestReceivedOrderId) {
+                        if (window.fhToast) {
+                            window.fhToast(
+                                'Khách ' + (d.latestReceivedCustomer || '') + ' vừa xác nhận ĐÃ nhận đủ hàng đơn #' + d.latestReceivedOrderId + '.',
+                                'success',
+                                {
+                                    title: '✓ Khách đã nhận hàng',
+                                    actionLabel: 'Xem đơn →',
+                                    actionUrl: '/admin/orders/' + d.latestReceivedOrderId
+                                }
+                            );
+                        }
+                    }
+
+                    // 4. Khách hủy đơn hàng đã đặt
+                    if ((d.cancelledCount || 0) > (prev.cancelledCount || 0) && (d.latestCancelledOrderId || 0) > 0) {
+                        if (window.fhToast) {
+                            window.fhToast(
+                                'Đơn hàng #' + d.latestCancelledOrderId + ' (' + (d.latestCancelledCustomer || 'Khách hàng') + ') vừa chuyển sang Đã hủy.',
+                                'info',
+                                {
+                                    title: 'Đơn hàng bị hủy',
+                                    actionLabel: 'Xem đơn →',
+                                    actionUrl: '/admin/orders/' + d.latestCancelledOrderId
+                                }
+                            );
+                        }
+                    }
+
+                    // 5. Khách gửi đánh giá sản phẩm mới
+                    if ((d.latestReviewId || 0) > (prev.latestReviewId || 0)) {
+                        newReview = true;
+                        if (path.indexOf('/admin/reviews') !== 0 && window.fhToast) {
+                            window.fhToast(
+                                (d.latestReviewUser || 'Khách hàng') + ' vừa đánh giá ' + (d.latestReviewRating || 5) + '★ cho "' + (d.latestReviewProduct || 'sản phẩm') + '".',
+                                'success',
+                                {
+                                    title: '★ Đánh giá mới từ khách hàng',
+                                    actionLabel: 'Xem đánh giá →',
+                                    actionUrl: '/admin/reviews'
+                                }
+                            );
+                        }
+                    }
+
+                    // 6. Khách nhắn tin hỗ trợ mới
+                    if ((d.latestCustomerMsgId || 0) > (prev.latestCustomerMsgId || 0) && (d.latestCustomerMsgTicketId || 0) > 0) {
+                        var currentTicketParam = new URLSearchParams(window.location.search).get('ticketId');
+                        var viewingSameTicket = (path.indexOf('/admin/support') === 0)
+                            && currentTicketParam && String(currentTicketParam) === String(d.latestCustomerMsgTicketId);
+                        if (!viewingSameTicket) {
+                            newSupport = true;
+                            if (window.fhToast) {
+                                window.fhToast(
+                                    (d.latestCustomerMsgSender || 'Khách hàng') + ' (#' + d.latestCustomerMsgTicketId + '): "' + (d.latestCustomerMsgPreview || '') + '"',
+                                    'info',
+                                    {
+                                        title: '💬 Tin nhắn hỗ trợ mới',
+                                        actionLabel: 'Mở chat ngay →',
+                                        actionUrl: '/admin/support?ticketId=' + d.latestCustomerMsgTicketId
+                                    }
+                                );
+                            }
+                        }
+                    }
+
+                    saveSnap(d);
+                    updateSidebarBadges(d, newReview, newSupport);
+                })
+                .catch(function () {})
+                .finally(function () { inFlight = false; });
+            }
+
+            window.addEventListener('load', function () {
+                pollAdminNotifications();
+                setInterval(pollAdminNotifications, 2500);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) pollAdminNotifications();
+                });
+                window.addEventListener('focus', pollAdminNotifications);
+            });
+        })();
+    </script>
 </aside>
 
 </body>
