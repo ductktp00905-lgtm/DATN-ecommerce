@@ -44,6 +44,8 @@ import java.util.Map;
 @RequestMapping("/orders")
 public class OrderController {
 
+    public static final String SESSION_PENDING_VNPAY_ORDER_ID = "pendingVnPayOrderId";
+
     @Autowired
     private OrderService orderService;
 
@@ -180,6 +182,7 @@ public class OrderController {
                     user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
             if ("VNPAY".equals(paymentMethod)) {
+                session.setAttribute(SESSION_PENDING_VNPAY_ORDER_ID, order.getOrderID());
                 return "redirect:" + vnPayService.createPaymentUrl(order, request.getRemoteAddr());
             }
             return "redirect:/orders/history";
@@ -255,6 +258,8 @@ public class OrderController {
                           @RequestParam(defaultValue = "10") int size,
                           Authentication authentication, Model model) {
         User user = getCurrentUser(authentication);
+        orderService.cancelAbandonedVnPayOrdersForUser(user.getUserID(),
+                "Tự động hủy do khách đóng hoặc rời khỏi trang thanh toán VNPay trước khi hoàn tất.");
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
 
@@ -393,6 +398,8 @@ public class OrderController {
                               Model model,
                               RedirectAttributes ra) {
         User user = getCurrentUser(authentication);
+        orderService.cancelAbandonedVnPayOrdersForUser(user.getUserID(),
+                "Tự động hủy do khách đóng hoặc rời khỏi trang thanh toán VNPay trước khi hoàn tất.");
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 

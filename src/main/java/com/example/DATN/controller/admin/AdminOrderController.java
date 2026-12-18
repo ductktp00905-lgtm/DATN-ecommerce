@@ -11,6 +11,7 @@ import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -42,14 +43,21 @@ public class AdminOrderController {
     @Autowired
     private OrderRepository orderRepository;
 
+    private boolean isAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false, defaultValue = "ALL") String status,
                        @RequestParam(required = false, defaultValue = "ALL") String staffFilter,
                        @RequestParam(required = false) String keyword,
                        @RequestParam(defaultValue = "1") int page,
                        @RequestParam(defaultValue = "10") int size,
+                       Authentication authentication,
                        Principal principal,
                        Model model) {
+        orderService.cancelExpiredUnpaidVnPayOrders(3);
         List<Order> allOrders = orderService.getAllPrioritized();
         List<Order> orders = allOrders;
 
@@ -118,12 +126,17 @@ public class AdminOrderController {
         model.addAttribute("staffList", staffList);
         model.addAttribute("staffWorkloads", staffWorkloads);
         model.addAttribute("unassignedActiveCount", unassignedActiveCount);
+        model.addAttribute("isAdmin", isAdmin(authentication));
 
         return "admin/order-manage";
     }
 
     @PostMapping("/distribute")
-    public String distributeOrders(Principal principal, RedirectAttributes ra) {
+    public String distributeOrders(Authentication authentication, Principal principal, RedirectAttributes ra) {
+        if (!isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền chia đều đơn hàng.");
+            return "redirect:/admin/orders";
+        }
         String adminUser = principal != null ? principal.getName() : "admin";
         try {
             int count = orderService.distributeUnassignedOrders(adminUser);
@@ -142,8 +155,13 @@ public class AdminOrderController {
     public String assignOrder(@PathVariable Integer id,
                               @RequestParam(required = false) Integer staffId,
                               @RequestParam(required = false, defaultValue = "LIST") String redirectTo,
+                              Authentication authentication,
                               Principal principal,
                               RedirectAttributes ra) {
+        if (!isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền phân công/chia đơn hàng.");
+            return "DETAIL".equalsIgnoreCase(redirectTo) ? "redirect:/admin/orders/" + id : "redirect:/admin/orders";
+        }
         String adminUser = principal != null ? principal.getName() : "admin";
         try {
             orderService.assignOrder(id, staffId, adminUser);
@@ -158,7 +176,8 @@ public class AdminOrderController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Integer id, Model model) {
+    public String detail(@PathVariable Integer id, Authentication authentication, Model model) {
+        orderService.cancelExpiredUnpaidVnPayOrders(3);
         Order order = orderService.getById(id);
         Payment payment = paymentRepository.findByOrder_OrderID(id);
         List<OrderStatusHistory> histories = orderService.getOrderHistories(id);
@@ -178,6 +197,7 @@ public class AdminOrderController {
         model.addAttribute("histories", histories);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("staffList", staffList);
+        model.addAttribute("isAdmin", isAdmin(authentication));
 
         return "admin/order-detail";
     }

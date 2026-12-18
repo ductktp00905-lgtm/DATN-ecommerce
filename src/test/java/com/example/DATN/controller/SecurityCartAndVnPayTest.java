@@ -1,0 +1,226 @@
+package com.example.DATN.controller;
+
+import com.example.DATN.config.VnPayAbandonedOrderInterceptor;
+import com.example.DATN.controller.admin.AdminOrderController;
+import com.example.DATN.entity.Order;
+import com.example.DATN.entity.OrderStatusHistory;
+import com.example.DATN.entity.Payment;
+import com.example.DATN.entity.Product;
+import com.example.DATN.repository.OrderRepository;
+import com.example.DATN.repository.OrderStatusHistoryRepository;
+import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.OrderService;
+import com.example.DATN.service.ProductService;
+import com.example.DATN.service.impl.OrderServiceImpl;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class SecurityCartAndVnPayTest {
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @Mock
+    private PaymentRepository paymentRepository;
+
+    @Mock
+    private OrderStatusHistoryRepository orderStatusHistoryRepository;
+
+    @Mock
+    private ProductService productService;
+
+    @Mock
+    private ProductVariantRepository productVariantRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private OrderService mockOrderService;
+
+    @InjectMocks
+    private OrderServiceImpl orderServiceImpl;
+
+    @Test
+    void staffCannotDistributeOrAssignOrders_adminCan() {
+        AdminOrderController controller = new AdminOrderController();
+        ReflectionTestUtils.setField(controller, "orderService", mockOrderService);
+        ReflectionTestUtils.setField(controller, "paymentRepository", paymentRepository);
+        ReflectionTestUtils.setField(controller, "userRepository", userRepository);
+        ReflectionTestUtils.setField(controller, "orderRepository", orderRepository);
+
+        var staffAuth = new UsernamePasswordAuthenticationToken(
+                "hoangbachtung", "N/A", List.of(new SimpleGrantedAuthority("ROLE_STAFF")));
+        var adminAuth = new UsernamePasswordAuthenticationToken(
+                "admin", "N/A", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+
+        RedirectAttributesModelMap staffRa = new RedirectAttributesModelMap();
+        controller.distributeOrders(staffAuth, staffAuth, staffRa);
+        assertTrue(staffRa.getFlashAttributes().containsKey("errorMessage"));
+        verify(mockOrderService, never()).distributeUnassignedOrders(any());
+
+        RedirectAttributesModelMap staffAssignRa = new RedirectAttributesModelMap();
+        controller.assignOrder(4122, 2, "LIST", staffAuth, staffAuth, staffAssignRa);
+        assertTrue(staffAssignRa.getFlashAttributes().containsKey("errorMessage"));
+        verify(mockOrderService, never()).assignOrder(anyInt(), any(), any());
+
+        when(mockOrderService.distributeUnassignedOrders("admin")).thenReturn(3);
+        RedirectAttributesModelMap adminRa = new RedirectAttributesModelMap();
+        controller.distributeOrders(adminAuth, adminAuth, adminRa);
+        assertTrue(adminRa.getFlashAttributes().containsKey("successMessage"));
+        verify(mockOrderService, times(1)).distributeUnassignedOrders("admin");
+
+        when(mockOrderService.getAllPrioritized()).thenReturn(List.of());
+        when(userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(anyList())).thenReturn(List.of());
+        Model staffModel = new ExtendedModelMap();
+        controller.list("ALL", "ALL", null, 1, 10, staffAuth, staffAuth, staffModel);
+        assertEquals(false, staffModel.getAttribute("isAdmin"));
+    }
+
+    @Test
+    void addToCartAjax_returnsUpdatedTotalItemsImmediately() {
+        CartController cartController = new CartController();
+        ReflectionTestUtils.setField(cartController, "productService", productService);
+        ReflectionTestUtils.setField(cartController, "variantRepository", productVariantRepository);
+
+        Product p = new Product();
+        p.setProductID(10);
+        p.setName("Điều hòa LG Inverter");
+        p.setPrice(new BigDecimal("10990000"));
+        p.setStock(15);
+        p.setIsActive(true);
+        when(productService.getById(10)).thenReturn(p);
+
+        MockHttpSession session = new MockHttpSession();
+        ResponseEntity<Map<String, Object>> r1 = cartController.addToCartAjax(10, null, 1, null, null, session);
+        assertEquals(200, r1.getStatusCode().value());
+        assertEquals(1, r1.getBody().get("cartCount"));
+
+        ResponseEntity<Map<String, Object>> r2 = cartController.addToCartAjax(10, null, 2, null, null, session);
+        assertEquals(200, r2.getStatusCode().value());
+        assertEquals(3, r2.getBody().get("cartCount"));
+    }
+
+    @Test
+    void cancelAbandonedVnPayOrder_cancelsPendingVnPayAndSkipsCodOrPaid() {
+        Order vnpayOrder = new Order();
+        vnpayOrder.setOrderID(5001);
+        vnpayOrder.setStatus("PENDING_CONFIRMATION");
+        vnpayOrder.setOrderDetails(List.of());
+
+        Payment pendingVnpay = new Payment();
+        pendingVnpay.setOrder(vnpayOrder);
+        pendingVnpay.setMethod("VNPAY");
+        pendingVnpay.setStatus("PENDING");
+
+        when(orderRepository.findById(5001)).thenReturn(Optional.of(vnpayOrder));
+        when(paymentRepository.findByOrder_OrderID(5001)).thenReturn(pendingVnpay);
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        boolean cancelled = orderServiceImpl.cancelAbandonedVnPayOrder(5001, "Khách tắt tab VNPay");
+        assertTrue(cancelled);
+        assertEquals("CANCELLED", vnpayOrder.getStatus());
+        assertEquals("CANCELLED", pendingVnpay.getStatus());
+        verify(orderStatusHistoryRepository, times(1)).save(any(OrderStatusHistory.class));
+
+        // COD order must NEVER be cancelled by VNPay abandonment logic
+        Order codOrder = new Order();
+        codOrder.setOrderID(5002);
+        codOrder.setStatus("PENDING_CONFIRMATION");
+        Payment codPayment = new Payment();
+        codPayment.setOrder(codOrder);
+        codPayment.setMethod("CASH");
+        codPayment.setStatus("PENDING");
+
+        when(orderRepository.findById(5002)).thenReturn(Optional.of(codOrder));
+        when(paymentRepository.findByOrder_OrderID(5002)).thenReturn(codPayment);
+        assertFalse(orderServiceImpl.cancelAbandonedVnPayOrder(5002, "test"));
+        assertEquals("PENDING_CONFIRMATION", codOrder.getStatus());
+    }
+
+    @Test
+    void vnPayAbandonedInterceptor_cancelsOnPageReturnButIgnoresAjaxPolling() {
+        VnPayAbandonedOrderInterceptor interceptor = new VnPayAbandonedOrderInterceptor();
+        ReflectionTestUtils.setField(interceptor, "orderService", mockOrderService);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(OrderController.SESSION_PENDING_VNPAY_ORDER_ID, 5001);
+
+        // 1. Background AJAX poll must NOT cancel
+        MockHttpServletRequest ajaxReq = new MockHttpServletRequest("GET", "/support/chat/poll");
+        ajaxReq.setSession(session);
+        ajaxReq.addHeader("X-Requested-With", "XMLHttpRequest");
+        interceptor.preHandle(ajaxReq, new MockHttpServletResponse(), new Object());
+        verify(mockOrderService, never()).cancelAbandonedVnPayOrder(anyInt(), anyString());
+        assertEquals(5001, session.getAttribute(OrderController.SESSION_PENDING_VNPAY_ORDER_ID));
+
+        // 2. Real browser navigation back to FlareHub MUST cancel immediately
+        MockHttpServletRequest pageReq = new MockHttpServletRequest("GET", "/orders/history");
+        pageReq.setSession(session);
+        pageReq.addHeader("Accept", "text/html,application/xhtml+xml");
+        interceptor.preHandle(pageReq, new MockHttpServletResponse(), new Object());
+        verify(mockOrderService, times(1)).cancelAbandonedVnPayOrder(eq(5001), anyString());
+        assertNull(session.getAttribute(OrderController.SESSION_PENDING_VNPAY_ORDER_ID));
+    }
+
+    @Test
+    void cancelExpiredUnpaidVnPayOrders_cancelsOnlyOrdersOlderThanTimeout() {
+        Order oldOrder = new Order();
+        oldOrder.setOrderID(6001);
+        oldOrder.setStatus("PENDING_CONFIRMATION");
+        oldOrder.setOrderDate(LocalDateTime.now().minusMinutes(5));
+        oldOrder.setOrderDetails(List.of());
+
+        Payment oldPay = new Payment();
+        oldPay.setOrder(oldOrder);
+        oldPay.setMethod("VNPAY");
+        oldPay.setStatus("PENDING");
+
+        Order freshOrder = new Order();
+        freshOrder.setOrderID(6002);
+        freshOrder.setStatus("PENDING_CONFIRMATION");
+        freshOrder.setOrderDate(LocalDateTime.now().minusSeconds(20));
+        freshOrder.setOrderDetails(List.of());
+
+        Payment freshPay = new Payment();
+        freshPay.setOrder(freshOrder);
+        freshPay.setMethod("VNPAY");
+        freshPay.setStatus("PENDING");
+
+        when(paymentRepository.findByMethodAndStatus("VNPAY", "PENDING")).thenReturn(List.of(oldPay, freshPay));
+        when(orderRepository.findById(6001)).thenReturn(Optional.of(oldOrder));
+        when(paymentRepository.findByOrder_OrderID(6001)).thenReturn(oldPay);
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        int count = orderServiceImpl.cancelExpiredUnpaidVnPayOrders(3);
+        assertEquals(1, count);
+        assertEquals("CANCELLED", oldOrder.getStatus());
+        assertEquals("PENDING_CONFIRMATION", freshOrder.getStatus());
+    }
+}

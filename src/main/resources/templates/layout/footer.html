@@ -538,7 +538,7 @@
 
             function updateHeaderCartBadge(count) {
                 if (count === undefined || count === null) return;
-                document.querySelectorAll('.cps-cart-badge').forEach(function (el) {
+                document.querySelectorAll('#fhCartBadge, .cps-cart-btn .cps-cart-badge').forEach(function (el) {
                     el.textContent = count;
                 });
             }

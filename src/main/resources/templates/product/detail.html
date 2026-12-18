@@ -790,8 +790,23 @@
 
                     // 1. Hiệu ứng bay vòng cung từ nút Thêm vào giỏ hàng vào nút Giỏ hàng (chậm rãi, mượt mà ~950ms)
                     const cartLink = document.querySelector('.cps-cart-btn');
-                    const badge = document.querySelector('.cps-cart-badge');
+                    const cartBadges = document.querySelectorAll('#fhCartBadge, .cps-cart-btn .cps-cart-badge');
                     const mainImg = document.getElementById('mainProductImg');
+
+                    // Cập nhật số lượng trên badge Giỏ hàng NGAY LẬP TỨC không cần tải lại trang
+                    if (data.cartCount !== undefined && data.cartCount !== null) {
+                        cartBadges.forEach(function (el) {
+                            el.textContent = data.cartCount;
+                            el.classList.remove('fh-cart-bump');
+                            void el.offsetWidth;
+                            el.classList.add('fh-cart-bump');
+                        });
+                    }
+                    if (cartLink) {
+                        cartLink.classList.remove('fh-cart-bump');
+                        void cartLink.offsetWidth;
+                        cartLink.classList.add('fh-cart-bump');
+                    }
 
                     if (cartLink) {
                         const fromRect = addBtn.getBoundingClientRect();
@@ -888,14 +903,16 @@
                     addBtn.innerHTML = '<span>✓ ĐÃ THÊM VÀO GIỎ HÀNG</span>';
                     addBtn.disabled = false;
 
-                    // 3. Cập nhật số lượng & hiệu ứng nảy trên icon giỏ hàng ở header khi vật phẩm bay tới
+                    // 3. Hiệu ứng nảy nhẹ trên icon giỏ hàng ở header khi vật phẩm bay tới
                     setTimeout(function () {
-                        if (badge) {
-                            badge.textContent = data.cartCount;
-                            badge.classList.remove('fh-cart-bump');
-                            void badge.offsetWidth;
-                            badge.classList.add('fh-cart-bump');
-                        }
+                        cartBadges.forEach(function (el) {
+                            if (data.cartCount !== undefined && data.cartCount !== null) {
+                                el.textContent = data.cartCount;
+                            }
+                            el.classList.remove('fh-cart-bump');
+                            void el.offsetWidth;
+                            el.classList.add('fh-cart-bump');
+                        });
                         if (cartLink) {
                             cartLink.classList.remove('fh-cart-bump');
                             void cartLink.offsetWidth;

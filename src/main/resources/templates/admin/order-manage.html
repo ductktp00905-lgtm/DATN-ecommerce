@@ -96,9 +96,9 @@
             <div class="toolbar">
                 <div>
                     <h1>Quản lý đơn hàng</h1>
-                    <div class="sub">Theo dõi, chia đơn cho nhân viên và cập nhật trạng thái đơn hàng</div>
+                    <div class="sub" th:text="${isAdmin} ? 'Theo dõi, chia đơn cho nhân viên và cập nhật trạng thái đơn hàng' : 'Theo dõi và cập nhật trạng thái đơn hàng'">Theo dõi và cập nhật trạng thái đơn hàng</div>
                 </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <div th:if="${isAdmin}" style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <form th:action="@{/admin/orders/distribute}" method="post" style="margin: 0;">
                         <button type="submit" class="btn btn-plain"
                                 style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 700;">
@@ -250,7 +250,7 @@
                                     <span th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                                 </td>
                                 <td>
-                                    <form th:action="@{/admin/orders/{id}/assign(id=${o.orderID})}" method="post" style="margin: 0;">
+                                    <form th:if="${isAdmin}" th:action="@{/admin/orders/{id}/assign(id=${o.orderID})}" method="post" style="margin: 0;">
                                         <select name="staffId" onchange="this.form.submit()"
                                                 style="padding: 4px 6px; font-size: 11.5px; border: 1px solid #cbd5e1; border-radius: 5px; max-width: 140px;">
                                             <option value="">-- Chưa chia --</option>
@@ -259,6 +259,12 @@
                                                     th:selected="${o.assignedStaff != null and o.assignedStaff.userID == s.userID}"></option>
                                         </select>
                                     </form>
+                                    <div th:unless="${isAdmin}" style="font-size: 12px; font-weight: 600; color: #334155;">
+                                        <span th:if="${o.assignedStaff != null}"
+                                              style="display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 3px 8px; border-radius: 5px;"
+                                              th:text="${o.assignedStaff.fullName != null and o.assignedStaff.fullName != '' ? o.assignedStaff.fullName : o.assignedStaff.username}">NV</span>
+                                        <span th:unless="${o.assignedStaff != null}" style="color: #94a3b8; font-weight: 500;">Chưa phân công</span>
+                                    </div>
                                 </td>
                                 <td>
                                     <span class="badge"
