@@ -152,9 +152,9 @@ public class AdminSupportController {
                                  @RequestParam(required = false, defaultValue = "save") String action,
                                  Principal principal,
                                  RedirectAttributes ra) {
-        User admin = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
-        if (admin == null || !"ADMIN".equals(admin.getRole())) {
-            ra.addFlashAttribute("errorMessage", "Chỉ quản trị viên mới có quyền cấu hình Gemini AI");
+        User actor = principal != null ? userRepository.findByUsername(principal.getName()).orElse(null) : null;
+        if (actor == null || (!"ADMIN".equals(actor.getRole()) && !"STAFF".equals(actor.getRole()))) {
+            ra.addFlashAttribute("errorMessage", "Chỉ quản trị viên hoặc nhân viên hỗ trợ mới có quyền cấu hình Gemini AI");
             return "redirect:/admin/support";
         }
         if ("clear".equalsIgnoreCase(action)) {

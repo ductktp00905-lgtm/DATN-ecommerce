@@ -1,0 +1,38 @@
+package com.example.DATN.controller.admin;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/admin")
+public class AdminAccessDeniedController {
+
+    @GetMapping("/access-denied")
+    public String accessDenied(@RequestParam(required = false) String from, Model model) {
+        String featureName = "chức năng quản trị hệ thống này";
+        String activeMenu = "overview";
+
+        if (from != null) {
+            if (from.contains("/admin/users")) {
+                featureName = "Quản lý Người dùng";
+                activeMenu = "users";
+            } else if (from.contains("/admin/store-settings")) {
+                featureName = "Cửa hàng & Map";
+                activeMenu = "store";
+            } else if (from.contains("/admin/system")) {
+                featureName = "Reset dữ liệu hệ thống";
+                activeMenu = "reset";
+            } else if (from.contains("/admin/orders/distribute") || from.contains("/assign")) {
+                featureName = "Chia đơn / Phân công nhân viên xử lý đơn hàng";
+                activeMenu = "orders";
+            }
+        }
+
+        model.addAttribute("featureName", featureName);
+        model.addAttribute("activeMenu", activeMenu);
+        return "admin/access-denied";
+    }
+}

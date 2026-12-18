@@ -15,9 +15,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.web.SecurityFilterChain;
 import com.example.DATN.repository.UserRepository;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Configuration
 @EnableWebSecurity
@@ -73,6 +78,20 @@ public class SecurityConfig {
                 .logoutUrl("/auth/logout")
                 .logoutSuccessUrl("/home")
                 .permitAll()
+            )
+            .exceptionHandling(ex -> ex
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                    boolean isStaffOrAdmin = auth != null && auth.getAuthorities().stream()
+                            .anyMatch(a -> "ROLE_STAFF".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+                    String uri = request.getRequestURI();
+                    if (isStaffOrAdmin && uri != null && uri.startsWith(request.getContextPath() + "/admin")) {
+                        String encodedUri = URLEncoder.encode(uri, StandardCharsets.UTF_8);
+                        response.sendRedirect(request.getContextPath() + "/admin/access-denied?from=" + encodedUri);
+                    } else {
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền truy cập chức năng này.");
+                    }
+                })
             );
 
         return http.build();

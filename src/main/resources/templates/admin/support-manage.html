@@ -115,8 +115,8 @@
             <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-            <!-- CẤU HÌNH GEMINI AI (CHỈ ADMIN) ĐỂ TRỢ LÝ TRẢ LỜI TỰ NHIÊN MỌI CÂU HỎI TỰ DO -->
-            <details th:if="${isAdmin}" class="panel" style="margin-bottom: 16px; padding: 12px 16px;">
+            <!-- CẤU HÌNH GEMINI AI (ADMIN & STAFF) ĐỂ TRỢ LÝ TRẢ LỜI TỰ NHIÊN MỌI CÂU HỎI TỰ DO -->
+            <details class="panel" style="margin-bottom: 16px; padding: 12px 16px;">
                 <summary style="cursor: pointer; font-weight: 800; font-size: 13.5px; color: #1E1B4B; display: flex; align-items: center; justify-content: space-between; list-style: none;">
                     <span>
                         ⚙ Cấu hình Trợ lý AI tạo sinh (Gemini API) —

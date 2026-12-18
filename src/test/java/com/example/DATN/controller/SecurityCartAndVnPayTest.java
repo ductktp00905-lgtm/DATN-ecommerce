@@ -1,7 +1,9 @@
 package com.example.DATN.controller;
 
 import com.example.DATN.config.VnPayAbandonedOrderInterceptor;
+import com.example.DATN.controller.admin.AdminAccessDeniedController;
 import com.example.DATN.controller.admin.AdminOrderController;
+import com.example.DATN.controller.admin.AdminSupportController;
 import com.example.DATN.dto.Cart;
 import com.example.DATN.dto.CartItem;
 import com.example.DATN.entity.Order;
@@ -9,6 +11,7 @@ import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.User;
+import com.example.DATN.service.SupportAiAssistantService;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
@@ -330,5 +333,60 @@ class SecurityCartAndVnPayTest {
 
         verify(mockOrderService, times(1)).cancelAbandonedCheckoutOrder(eq(7001), anyString());
         assertNull(session.getAttribute(OrderController.SESSION_PENDING_CHECKOUT_ORDER_ID));
+    }
+
+    @Test
+    void staffCanSwitchGeminiModel_customerCannot() {
+        SupportAiAssistantService aiService = mock(SupportAiAssistantService.class);
+        AdminSupportController supportController = new AdminSupportController();
+        ReflectionTestUtils.setField(supportController, "userRepository", userRepository);
+        ReflectionTestUtils.setField(supportController, "aiAssistantService", aiService);
+
+        User staff = new User();
+        staff.setUserID(2);
+        staff.setUsername("hoangbachtung");
+        staff.setRole("STAFF");
+
+        when(userRepository.findByUsername("hoangbachtung")).thenReturn(Optional.of(staff));
+        when(aiService.isGeminiConfigured()).thenReturn(true);
+        when(aiService.testGeminiConnection()).thenReturn("OK:Xin chào");
+
+        var staffPrincipal = new UsernamePasswordAuthenticationToken("hoangbachtung", "N/A");
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        String view = supportController.updateAiConfig(null, "gemini-2.5-flash-lite", "save", staffPrincipal, ra);
+
+        assertEquals("redirect:/admin/support", view);
+        verify(aiService, times(1)).updateGeminiConfig(null, "gemini-2.5-flash-lite");
+        assertTrue(ra.getFlashAttributes().containsKey("successMessage"));
+
+        User customer = new User();
+        customer.setUserID(9);
+        customer.setUsername("khach");
+        customer.setRole("CUSTOMER");
+        when(userRepository.findByUsername("khach")).thenReturn(Optional.of(customer));
+        RedirectAttributesModelMap custRa = new RedirectAttributesModelMap();
+        supportController.updateAiConfig(null, "auto", "save",
+                new UsernamePasswordAuthenticationToken("khach", "N/A"), custRa);
+        assertTrue(custRa.getFlashAttributes().containsKey("errorMessage"));
+    }
+
+    @Test
+    void adminAccessDeniedController_resolvesFeatureNamesAndActiveSidebarMenu() {
+        AdminAccessDeniedController controller = new AdminAccessDeniedController();
+
+        Model m1 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/store-settings", m1));
+        assertEquals("Cửa hàng & Map", m1.getAttribute("featureName"));
+        assertEquals("store", m1.getAttribute("activeMenu"));
+
+        Model m2 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/users", m2));
+        assertEquals("Quản lý Người dùng", m2.getAttribute("featureName"));
+        assertEquals("users", m2.getAttribute("activeMenu"));
+
+        Model m3 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/system/reset", m3));
+        assertEquals("Reset dữ liệu hệ thống", m3.getAttribute("featureName"));
+        assertEquals("reset", m3.getAttribute("activeMenu"));
     }
 }
