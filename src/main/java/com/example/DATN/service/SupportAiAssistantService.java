@@ -1101,12 +1101,29 @@ public class SupportAiAssistantService {
     }
 
     protected String callGeminiChat(String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
+        String key = geminiApiKey != null ? geminiApiKey.trim() : "";
         List<String> modelsToTry = new ArrayList<>();
         String primary = getGeminiModel();
         modelsToTry.add(primary);
-        if (!"gemini-2.0-flash".equalsIgnoreCase(primary)) {
-            modelsToTry.add("gemini-2.0-flash");
+        for (String fallbackModel : List.of("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest")) {
+            if (modelsToTry.stream().noneMatch(m -> m.equalsIgnoreCase(fallbackModel))) {
+                modelsToTry.add(fallbackModel);
+            }
         }
+
+        // Hỗ trợ cả 2 chuẩn key chính thức của Google AI Studio:
+        // - Key bắt đầu bằng "AQ." (Google AI / Vertex Express Mode) -> ưu tiên aiplatform.googleapis.com
+        // - Key bắt đầu bằng "AIza" (Generative Language API chuẩn) -> ưu tiên generativelanguage.googleapis.com
+        boolean isAqKey = key.startsWith("AQ.");
+        List<String> endpointTemplates = isAqKey
+                ? List.of(
+                        "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent",
+                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+                )
+                : List.of(
+                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent",
+                        "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent"
+                );
 
         String requestBody = buildGeminiJsonPayload(systemInstruction, history, latestUserMessage);
         HttpClient client = HttpClient.newBuilder()
@@ -1114,40 +1131,67 @@ public class SupportAiAssistantService {
                 .build();
 
         Exception lastError = null;
-        for (String model : modelsToTry) {
-            try {
-                String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(endpoint))
-                        .timeout(Duration.ofMillis(Math.max(2500, geminiTimeoutMs)))
-                        .header("Content-Type", "application/json; charset=UTF-8")
-                        .header("x-goog-api-key", geminiApiKey.trim())
-                        .POST(HttpRequest.BodyPublishers.ofString(requestBody))
-                        .build();
+        for (String template : endpointTemplates) {
+            boolean isVertexExpress = template.contains("aiplatform.googleapis.com");
+            for (String model : modelsToTry) {
+                try {
+                    String endpoint = String.format(template, model);
+                    HttpRequest request = HttpRequest.newBuilder()
+                            .uri(URI.create(endpoint))
+                            .timeout(Duration.ofMillis(Math.max(2500, geminiTimeoutMs)))
+                            .header("Content-Type", "application/json; charset=UTF-8")
+                            .header("x-goog-api-key", key)
+                            .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                            .build();
 
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                    String text = extractGeminiText(response.body());
-                    if (text != null && !text.isBlank()) {
-                        return text;
+                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                    if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                        String text = extractGeminiText(response.body());
+                        if (text != null && !text.isBlank()) {
+                            return text;
+                        }
+                    }
+                    String errDetail = extractErrorMessage(response.body());
+                    String hostLabel = isVertexExpress ? "Vertex Express" : "AI Studio";
+                    lastError = new IllegalStateException("Gemini HTTP " + response.statusCode()
+                            + " (" + hostLabel + " / " + model + ")"
+                            + (errDetail != null ? ": " + errDetail : ""));
+                    // Nếu hết quota (429) thì dừng ngay; nếu 401/403/400 trên host này thì chuyển thử host kia
+                    if (response.statusCode() == 429) {
+                        throw lastError;
+                    }
+                    if (response.statusCode() == 400 || response.statusCode() == 401 || response.statusCode() == 403) {
+                        break;
+                    }
+                } catch (Exception ex) {
+                    lastError = ex;
+                    if (ex.getMessage() != null && ex.getMessage().contains("HTTP 429")) {
+                        throw ex;
                     }
                 }
-                lastError = new IllegalStateException("Gemini HTTP " + response.statusCode() + " (" + model + ")");
-                // Nếu lỗi key (401/403) hoặc hết quota (429) thì không retry sang model khác
-                if (response.statusCode() == 400 || response.statusCode() == 401 || response.statusCode() == 403 || response.statusCode() == 429) {
-                    break;
-                }
-            } catch (Exception ex) {
-                lastError = ex;
             }
         }
         if (lastError != null) throw lastError;
         return null;
     }
 
+    private static String extractErrorMessage(String json) {
+        if (json == null || json.isBlank()) return null;
+        int idx = json.indexOf("\"message\"");
+        if (idx < 0) return null;
+        int colon = json.indexOf(':', idx + 9);
+        if (colon < 0) return null;
+        int q1 = json.indexOf('"', colon + 1);
+        if (q1 < 0) return null;
+        int q2 = json.indexOf('"', q1 + 1);
+        if (q2 <= q1) return null;
+        String msg = json.substring(q1 + 1, Math.min(q2, q1 + 140)).trim();
+        return msg.isEmpty() ? null : msg;
+    }
+
     private String buildGeminiJsonPayload(String systemInstruction, List<SupportMessage> history, String latestUserMessage) {
         StringBuilder sb = new StringBuilder();
-        sb.append("{\"system_instruction\":{\"parts\":[{\"text\":").append(toJsonString(systemInstruction)).append("}]},");
+        sb.append("{\"systemInstruction\":{\"parts\":[{\"text\":").append(toJsonString(systemInstruction)).append("}]},");
         sb.append("\"contents\":[");
 
         boolean wroteAny = false;
