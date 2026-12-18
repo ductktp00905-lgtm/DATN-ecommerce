@@ -32,7 +32,7 @@ class SupportChatServiceTest {
     private SupportChatService supportChatService;
 
     @Test
-    void sendStaffReply_afterReassign_usesAssignedStaffDisplayNameAndRole() {
+    void sendStaffReply_afterReassign_usesLoggedInAccountNameNotAssignedStaff() {
         User admin = new User();
         admin.setUserID(7);
         admin.setUsername("admin");
@@ -54,18 +54,26 @@ class SupportChatServiceTest {
         when(userRepository.findById(12)).thenReturn(Optional.of(newStaff));
 
         supportChatService.reassignTicket(5, 12, admin);
-        supportChatService.sendStaffReply(5, admin, "dạ mình cần em hỗ trợ gì không ạ", null);
+        // Admin nhắn khi đang đăng nhập tài khoản admin -> vẫn hiện tên Admin
+        supportChatService.sendStaffReply(5, admin, "Admin hỗ trợ nhanh giúp bạn", null);
+        // Nhân viên Hoàng Bách Tùng đăng nhập đúng tài khoản và nhắn -> hiện tên Hoàng Bách Tùng
+        supportChatService.sendStaffReply(5, newStaff, "Dạ em Tùng hỗ trợ tiếp ạ", null);
 
         ArgumentCaptor<SupportMessage> captor = ArgumentCaptor.forClass(SupportMessage.class);
-        verify(messageRepository, times(2)).save(captor.capture());
+        verify(messageRepository, times(3)).save(captor.capture());
 
         SupportMessage systemMsg = captor.getAllValues().get(0);
         assertEquals("SYSTEM", systemMsg.getSenderType());
 
-        SupportMessage replyMsg = captor.getAllValues().get(1);
-        assertEquals("STAFF", replyMsg.getSenderType());
-        assertEquals("Hoàng Bách Tùng", replyMsg.getSenderName());
-        assertEquals("dạ mình cần em hỗ trợ gì không ạ", replyMsg.getContent());
+        SupportMessage adminReply = captor.getAllValues().get(1);
+        assertEquals("ADMIN", adminReply.getSenderType());
+        assertEquals("Trịnh Khắc Đức (Admin)", adminReply.getSenderName());
+        assertEquals("Admin hỗ trợ nhanh giúp bạn", adminReply.getContent());
+
+        SupportMessage staffReply = captor.getAllValues().get(2);
+        assertEquals("STAFF", staffReply.getSenderType());
+        assertEquals("Hoàng Bách Tùng", staffReply.getSenderName());
+        assertEquals("Dạ em Tùng hỗ trợ tiếp ạ", staffReply.getContent());
     }
 
     @Test
