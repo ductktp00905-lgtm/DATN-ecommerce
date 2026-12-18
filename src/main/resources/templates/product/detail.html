@@ -944,6 +944,17 @@
                 });
             });
         }
+
+        // Tự động đồng bộ nếu Admin vừa cập nhật giá, tồn kho hoặc thêm biến thể mới cho sản phẩm này
+        var prodIdInput = document.querySelector('#addToCartForm input[name="productId"]');
+        var currentProductId = prodIdInput ? prodIdInput.value : null;
+        if (currentProductId && window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/products/live-signature?productId=' + encodeURIComponent(currentProductId),
+                intervalMs: 3000,
+                reloadPage: true
+            });
+        }
     });
     </script>
 </body>

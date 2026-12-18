@@ -60,6 +60,54 @@ public class ProductController {
     @Value("${app.review.recommend-min-reviews:1}")
     private long recommendMinReviews;
 
+    /**
+     * Endpoint nhẹ giúp trang Sản phẩm & Chi tiết sản phẩm tự đồng bộ khi Admin thêm/sửa sản phẩm, biến thể, giá hoặc tồn kho.
+     */
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public Map<String, Object> liveCatalogSignature(@RequestParam(required = false) Integer productId) {
+        Map<String, Object> res = new HashMap<>();
+        StringBuilder sb = new StringBuilder();
+        if (productId != null) {
+            try {
+                Product p = productService.getById(productId);
+                sb.append(p.getProductID()).append('|')
+                        .append(p.getName()).append('|')
+                        .append(p.getPrice()).append('|')
+                        .append(p.getStock()).append('|')
+                        .append(p.getIsActive()).append('|')
+                        .append(p.getImageURL()).append('|');
+                if (p.getVariants() != null) {
+                    for (ProductVariant v : p.getVariants()) {
+                        sb.append(v.getVariantID()).append(':')
+                                .append(v.getVariantName()).append(':')
+                                .append(v.getPrice()).append(':')
+                                .append(v.getStock()).append(':')
+                                .append(v.getColorHex()).append(':')
+                                .append(v.getImageURL()).append(';');
+                    }
+                }
+            } catch (Exception e) {
+                sb.append("missing:").append(productId);
+            }
+        } else {
+            List<Product> active = productService.getAll().stream()
+                    .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                    .toList();
+            int catCount = categoryService.getAll().size();
+            sb.append("cats:").append(catCount).append("|n:").append(active.size()).append('|');
+            for (Product p : active) {
+                sb.append(p.getProductID()).append(':')
+                        .append(p.getPrice()).append(':')
+                        .append(p.getStock()).append(':')
+                        .append(p.getName() != null ? p.getName().hashCode() : 0).append(':')
+                        .append(p.getImageURL() != null ? p.getImageURL().hashCode() : 0).append(';');
+            }
+        }
+        res.put("signature", Integer.toHexString(sb.toString().hashCode()) + "-" + sb.length());
+        return res;
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false) String keyword,
                         @RequestParam(required = false) Integer categoryId,

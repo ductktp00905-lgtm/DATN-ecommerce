@@ -61,7 +61,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/error", "/error/**").permitAll()
                 .requestMatchers("/", "/home", "/products/**", "/info/**", "/auth/**", "/support/**", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/reviews").permitAll()
+                .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/live-signature").permitAll()
                 .requestMatchers("/admin/users/**", "/admin/system/**", "/admin/store-settings/**", "/admin/orders/distribute", "/admin/orders/*/assign").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/cart/**", "/orders/**").hasAnyRole("CUSTOMER", "ADMIN", "STAFF")

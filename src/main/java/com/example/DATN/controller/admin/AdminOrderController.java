@@ -54,7 +54,7 @@ public class AdminOrderController {
      */
     @GetMapping("/live-signature")
     @ResponseBody
-    public Map<String, Object> liveSignature() {
+    public Map<String, Object> liveSignature(@RequestParam(required = false) Integer orderId) {
         orderService.cancelExpiredUnconfirmedOrders(3);
         List<Order> visibleOrders = orderService.getAllPrioritized().stream()
                 .filter(Order::isVisibleInAdmin)
@@ -78,7 +78,18 @@ public class AdminOrderController {
                     .append(o.getAssignedStaff() != null ? o.getAssignedStaff().getUserID() : 0)
                     .append(':')
                     .append(o.getDeliveryConfirmationStatus() != null ? o.getDeliveryConfirmationStatus() : "")
+                    .append(':')
+                    .append(o.getDeliveryIssueNote() != null ? o.getDeliveryIssueNote().hashCode() : 0)
                     .append(';');
+        }
+
+        if (orderId != null) {
+            Payment pay = paymentRepository != null ? paymentRepository.findByOrder_OrderID(orderId) : null;
+            List<OrderStatusHistory> hist = orderService.getOrderHistories(orderId);
+            sigBuilder.append("|detail:")
+                    .append(pay != null ? pay.getStatus() : "")
+                    .append(':')
+                    .append(hist != null ? hist.size() : 0);
         }
 
         Map<String, Object> res = new LinkedHashMap<>();

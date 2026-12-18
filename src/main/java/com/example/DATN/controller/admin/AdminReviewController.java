@@ -36,6 +36,25 @@ public class AdminReviewController {
         this.adminActionLogRepository = adminActionLogRepository;
     }
 
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public java.util.Map<String, Object> liveSignature() {
+        List<ProductReview> allReviews = reviewRepository.findAllByOrderByCreatedDateDesc();
+        StringBuilder sb = new StringBuilder();
+        int latestId = 0;
+        for (ProductReview r : allReviews) {
+            int rid = r.getReviewID() != null ? r.getReviewID() : 0;
+            if (rid > latestId) latestId = rid;
+            sb.append(rid).append(':').append(r.getRating()).append(':')
+                    .append(r.getComment() != null ? r.getComment().hashCode() : 0).append(';');
+        }
+        java.util.Map<String, Object> res = new java.util.LinkedHashMap<>();
+        res.put("signature", allReviews.size() + "-" + latestId + "-" + Integer.toHexString(sb.toString().hashCode()));
+        res.put("totalCount", allReviews.size());
+        res.put("latestReviewId", latestId);
+        return res;
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false) Integer maxRating,
                        @RequestParam(required = false) Integer exactRating,

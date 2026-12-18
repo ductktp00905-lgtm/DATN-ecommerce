@@ -267,4 +267,126 @@
         window.fhRefreshReveal();
         window.fhAnimateNumbers();
     });
+
+    // ======================================================================
+    // 6. REALTIME LIVE SYNC HELPER (Đồng bộ 2 chiều Quản trị <-> Khách hàng không cần F5)
+    // ======================================================================
+    window.fhLiveSync = function (opts) {
+        if (!opts || !opts.signatureUrl) return null;
+        var intervalMs = opts.intervalMs || 2200;
+        var targetIds = Array.isArray(opts.targetIds)
+            ? opts.targetIds
+            : (opts.targetId ? [opts.targetId] : []);
+        var reloadPage = Boolean(opts.reloadPage);
+        var lastSig = null;
+        var lastData = null;
+        var inFlight = false;
+        var pendingSwapData = null;
+
+        function isTypingInRegion() {
+            var active = document.activeElement;
+            if (!active) return false;
+            var tag = active.tagName;
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return false;
+            if (!targetIds.length) return true;
+            return targetIds.some(function (id) {
+                var container = document.getElementById(id);
+                return container && container.contains(active);
+            });
+        }
+
+        function performUpdate(data, prevData) {
+            if (reloadPage) {
+                if (typeof opts.onBeforeReload === 'function') {
+                    opts.onBeforeReload(data, prevData);
+                }
+                window.location.reload();
+                return;
+            }
+            if (!targetIds.length) {
+                if (typeof opts.onChange === 'function') {
+                    opts.onChange(data, prevData);
+                }
+                return;
+            }
+
+            fetch(window.location.href, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.text() : null; })
+            .then(function (html) {
+                if (!html) return;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var swappedAny = false;
+                targetIds.forEach(function (id) {
+                    var nextEl = doc.getElementById(id);
+                    var curEl = document.getElementById(id);
+                    if (nextEl && curEl) {
+                        curEl.innerHTML = nextEl.innerHTML;
+                        swappedAny = true;
+                    }
+                });
+                if (swappedAny) {
+                    if (window.fhRefreshReveal) window.fhRefreshReveal();
+                    if (typeof opts.onAfterSwap === 'function') {
+                        opts.onAfterSwap(data, prevData);
+                    }
+                }
+            })
+            .catch(function () {});
+        }
+
+        function poll() {
+            if (inFlight || document.hidden) return;
+            inFlight = true;
+            fetch(opts.signatureUrl, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || !data.signature) return;
+                if (lastSig === null) {
+                    lastSig = data.signature;
+                    lastData = data;
+                    return;
+                }
+                if (data.signature !== lastSig) {
+                    var prev = lastData;
+                    if (isTypingInRegion()) {
+                        pendingSwapData = { data: data, prev: prev };
+                        return;
+                    }
+                    lastSig = data.signature;
+                    lastData = data;
+                    pendingSwapData = null;
+                    performUpdate(data, prev);
+                }
+            })
+            .catch(function () {})
+            .finally(function () { inFlight = false; });
+        }
+
+        document.addEventListener('focusout', function () {
+            if (pendingSwapData && !isTypingInRegion()) {
+                var snap = pendingSwapData;
+                pendingSwapData = null;
+                lastSig = snap.data.signature;
+                lastData = snap.data;
+                performUpdate(snap.data, snap.prev);
+            }
+        });
+
+        poll();
+        var timer = setInterval(poll, intervalMs);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) poll();
+        });
+        window.addEventListener('focus', poll);
+        return { stop: function () { clearInterval(timer); }, pollNow: poll };
+    };
 })();
