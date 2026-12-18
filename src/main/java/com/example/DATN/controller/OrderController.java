@@ -49,6 +49,8 @@ public class OrderController {
     public static final String SESSION_CHECKOUT_TOKEN = "activeCheckoutToken";
     public static final String SESSION_CHECKOUT_ADDRESS = "activeCheckoutAddress";
     public static final String SESSION_CHECKOUT_METHOD = "activeCheckoutMethod";
+    public static final String SESSION_SELECTED_CART_KEYS = "selectedCheckoutCartKeys";
+    public static final String SESSION_PENDING_ORDER_SELECTED_KEYS = "pendingOrderSelectedCartKeys";
 
     @Autowired
     private OrderService orderService;
@@ -89,13 +91,55 @@ public class OrderController {
         model.addAttribute("selectedAddress", selectedAddress);
     }
 
+    @SuppressWarnings("unchecked")
+    private Cart resolveCheckoutCart(HttpSession session) {
+        Cart fullCart = (Cart) session.getAttribute("cart");
+        if (fullCart == null || fullCart.getItems().isEmpty()) {
+            return new Cart();
+        }
+        Object rawKeys = session.getAttribute(SESSION_SELECTED_CART_KEYS);
+        if (rawKeys instanceof List<?> list && !list.isEmpty()) {
+            List<String> keys = list.stream().map(Object::toString).toList();
+            return fullCart.createSubCart(keys);
+        }
+        return fullCart.createSubCart(null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void removePurchasedItemsFromCart(HttpSession session) {
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart != null) {
+            Object rawPurchased = session.getAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS);
+            if (rawPurchased instanceof List<?> list && !list.isEmpty()) {
+                List<String> keys = list.stream().map(Object::toString).toList();
+                cart.removeItemsByKeys(keys);
+            } else {
+                cart.clear();
+            }
+        }
+        session.removeAttribute(SESSION_SELECTED_CART_KEYS);
+        session.removeAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS);
+    }
+
     @GetMapping("/checkout")
     public String checkoutPage(@RequestParam(required = false) String from,
+                               @RequestParam(required = false) List<String> selectedKeys,
                                HttpSession session,
                                Authentication authentication,
-                               Model model) {
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null || cart.getItems().isEmpty()) {
+                               Model model,
+                               RedirectAttributes ra) {
+        Cart fullCart = (Cart) session.getAttribute("cart");
+        if (fullCart == null || fullCart.getItems().isEmpty()) {
+            return "redirect:/cart";
+        }
+        if (selectedKeys != null && !selectedKeys.isEmpty()) {
+            session.setAttribute(SESSION_SELECTED_CART_KEYS, new java.util.ArrayList<>(selectedKeys));
+        } else if ("chat".equalsIgnoreCase(from)) {
+            session.removeAttribute(SESSION_SELECTED_CART_KEYS);
+        }
+        Cart checkoutCart = resolveCheckoutCart(session);
+        if (checkoutCart.getItems().isEmpty()) {
+            ra.addFlashAttribute("cartError", "Vui lòng tích chọn ít nhất 1 sản phẩm trong giỏ hàng để đặt hàng.");
             return "redirect:/cart";
         }
         if ("chat".equalsIgnoreCase(from)) {
@@ -109,7 +153,7 @@ public class OrderController {
         session.setAttribute(SESSION_CHECKOUT_ADDRESS, defaultAddr != null ? defaultAddr.getFullDisplay() : "");
         session.setAttribute(SESSION_CHECKOUT_METHOD, "CASH");
         model.addAttribute("checkoutToken", checkoutToken);
-        model.addAttribute("cart", cart);
+        model.addAttribute("cart", checkoutCart);
         model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
         return "order/checkout";
     }
@@ -131,14 +175,14 @@ public class OrderController {
         session.removeAttribute(SESSION_CHECKOUT_ADDRESS);
         session.removeAttribute(SESSION_CHECKOUT_METHOD);
 
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null || cart.getItems().isEmpty() || authentication == null) {
+        Cart checkoutCart = resolveCheckoutCart(session);
+        if (checkoutCart.getItems().isEmpty() || authentication == null) {
             res.put("cancelled", false);
             return res;
         }
         User user = getCurrentUser(authentication);
         Order cancelled = orderService.recordAbandonedDraftOrder(
-                user.getUserID(), cart, shippingAddress, paymentMethod,
+                user.getUserID(), checkoutCart, shippingAddress, paymentMethod,
                 "Tự động hủy đơn do khách thoát trang hoặc tắt trình duyệt khi đang thao tác đặt hàng.");
         res.put("cancelled", cancelled != null);
         if (cancelled != null) {
@@ -196,8 +240,8 @@ public class OrderController {
                              @RequestParam(required = false) String behalfRecipientPhone,
                              HttpServletRequest request,
                              HttpSession session, Authentication authentication, Model model) {
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null || cart.getItems().isEmpty()) {
+        Cart cart = resolveCheckoutCart(session);
+        if (cart.getItems().isEmpty()) {
             return "redirect:/cart";
         }
         User user = getCurrentUser(authentication);
@@ -229,6 +273,7 @@ public class OrderController {
                     user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
             session.setAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID, order.getOrderID());
+            session.setAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS, new java.util.ArrayList<>(cart.getItems().keySet()));
             if ("VNPAY".equals(paymentMethod)) {
                 session.setAttribute(SESSION_PENDING_VNPAY_ORDER_ID, order.getOrderID());
                 return "redirect:" + vnPayService.createPaymentUrl(order, request.getRemoteAddr());
@@ -277,8 +322,8 @@ public class OrderController {
     @ResponseBody
     public Map<String, Object> checkVoucher(@RequestParam String code, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null || cart.getItems().isEmpty()) {
+        Cart cart = resolveCheckoutCart(session);
+        if (cart.getItems().isEmpty()) {
             result.put("valid", false);
             result.put("message", "Giỏ hàng đang trống");
             return result;
@@ -340,10 +385,7 @@ public class OrderController {
         User user = getCurrentUser(authentication);
         try {
             orderService.confirmCheckoutOrder(id, user.getUserID());
-            Cart cart = (Cart) session.getAttribute("cart");
-            if (cart != null) {
-                cart.clear();
-            }
+            removePurchasedItemsFromCart(session);
             ra.addFlashAttribute("successMessage",
                     "Đặt hàng thành công đơn #" + id + "! Đơn hàng đã chuyển sang trạng thái Chờ xác nhận.");
         } catch (IllegalStateException | ResourceNotFoundException e) {

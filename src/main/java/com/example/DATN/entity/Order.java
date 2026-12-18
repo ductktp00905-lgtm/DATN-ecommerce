@@ -80,4 +80,13 @@ public class Order {
      */
     @Column(name = "checkout_confirmed")
     private Boolean checkoutConfirmed;
+
+    /**
+     * Trả về true nếu đơn mới tạo ở bước xác nhận/thanh toán và khách CHƯA ấn hoàn tất đặt hàng.
+     * Các đơn này không được hiển thị ở trang Admin/Staff cho tới khi khách xác nhận hoàn tất (hoặc bị hủy).
+     */
+    public boolean isAwaitingCustomerCheckoutConfirm() {
+        return "PENDING_CONFIRMATION".equalsIgnoreCase(this.status)
+                && Boolean.FALSE.equals(this.checkoutConfirmed);
+    }
 }

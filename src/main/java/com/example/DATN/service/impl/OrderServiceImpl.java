@@ -141,11 +141,7 @@ public class OrderServiceImpl implements OrderService {
         order.setTotalAmount(total.max(BigDecimal.ZERO));
         order.setOrderDetails(details);
 
-        User autoStaff = pickLeastBusyStaff();
-        if (autoStaff != null) {
-            order.setAssignedStaff(autoStaff);
-        }
-
+        // Chưa phân công nhân viên khi khách chưa ấn xác nhận hoàn tất đặt hàng (tránh tạo đơn sớm ở Admin/Staff)
         Order saved = orderRepository.save(order);
 
         Payment payment = new Payment();
@@ -156,16 +152,13 @@ public class OrderServiceImpl implements OrderService {
 
         String customerLabel = displayName(placingUser);
         String actionTitle = orderBehalf
-                ? "Khách hàng đặt hàng hộ (Chờ xác nhận)"
-                : "Khách đặt hàng thành công (Chờ xác nhận)";
+                ? "Khởi tạo đơn đặt hộ (Chờ khách xác nhận hoàn tất)"
+                : "Khởi tạo đơn hàng (Chờ khách xác nhận hoàn tất)";
         String note = (orderBehalf
-                ? "Khách hàng " + customerLabel + " đã đặt hàng hộ cho: " + behalfInfo + ". "
-                : "Đơn hàng được khởi tạo qua website. ")
+                ? "Khách hàng " + customerLabel + " đã khởi tạo đơn đặt hộ cho: " + behalfInfo + ". "
+                : "Đơn hàng đang ở bước chờ khách xác nhận hoàn tất. ")
                 + "Hình thức thanh toán: "
                 + ("CASH".equalsIgnoreCase(paymentMethod) ? "Tiền mặt khi nhận hàng (COD)" : "Chuyển khoản online");
-        if (autoStaff != null) {
-            note += " · Hệ thống tự động phân công cho: " + displayName(autoStaff) + ".";
-        }
 
         saveHistory(saved, null, "PENDING_CONFIRMATION", customerLabel, actionTitle, note);
 
@@ -247,7 +240,9 @@ public class OrderServiceImpl implements OrderService {
         }
 
         List<Order> unassigned = orderRepository.findAllPrioritized().stream()
-                .filter(o -> o.getAssignedStaff() == null && ACTIVE_STATUSES.contains(o.getStatus()))
+                .filter(o -> o.getAssignedStaff() == null
+                        && ACTIVE_STATUSES.contains(o.getStatus())
+                        && !o.isAwaitingCustomerCheckoutConfirm())
                 .toList();
 
         if (unassigned.isEmpty()) {
@@ -313,6 +308,9 @@ public class OrderServiceImpl implements OrderService {
         }
         if ("COMPLETED".equals(old)) {
             throw new IllegalStateException("Đơn hàng #" + orderId + " đã hoàn thành thành công, không thể thay đổi trạng thái!");
+        }
+        if (order.isAwaitingCustomerCheckoutConfirm() && !"CANCELLED".equals(status)) {
+            throw new IllegalStateException("Đơn hàng #" + orderId + " chưa được khách hàng ấn xác nhận hoàn tất đặt hàng!");
         }
 
         // State machine
@@ -432,11 +430,20 @@ public class OrderServiceImpl implements OrderService {
         }
         if (!Boolean.TRUE.equals(order.getCheckoutConfirmed())) {
             order.setCheckoutConfirmed(true);
+            if (order.getAssignedStaff() == null) {
+                User autoStaff = pickLeastBusyStaff();
+                if (autoStaff != null) {
+                    order.setAssignedStaff(autoStaff);
+                }
+            }
             order = orderRepository.save(order);
             String customerLabel = displayName(order.getUser());
+            String confirmNote = "Khách hàng đã hoàn tất xác nhận thông tin đặt hàng cho đơn #" + orderId + ".";
+            if (order.getAssignedStaff() != null) {
+                confirmNote += " · Tự động phân công cho: " + displayName(order.getAssignedStaff()) + ".";
+            }
             saveHistory(order, "PENDING_CONFIRMATION", "PENDING_CONFIRMATION", customerLabel,
-                    "Khách hàng xác nhận hoàn tất đặt hàng",
-                    "Khách hàng đã hoàn tất xác nhận thông tin đặt hàng cho đơn #" + orderId + ".");
+                    "Khách hàng xác nhận hoàn tất đặt hàng", confirmNote);
         }
         return order;
     }
@@ -732,6 +739,12 @@ public class OrderServiceImpl implements OrderService {
 
             Order order = getById(orderId);
             order.setCheckoutConfirmed(true);
+            if (order.getAssignedStaff() == null) {
+                User autoStaff = pickLeastBusyStaff();
+                if (autoStaff != null) {
+                    order.setAssignedStaff(autoStaff);
+                }
+            }
             orderRepository.save(order);
             saveHistory(order, order.getStatus(), order.getStatus(), "Cổng thanh toán",
                     "Xác nhận thanh toán thành công",

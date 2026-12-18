@@ -89,10 +89,7 @@ public class PaymentController {
         }
 
         if (paid) {
-            Cart cart = (Cart) session.getAttribute("cart");
-            if (cart != null) {
-                cart.clear();
-            }
+            OrderController.removePurchasedItemsFromCart(session);
         }
 
         return result(model, paid,
