@@ -155,10 +155,14 @@
             <div class="sup-grid">
                 <!-- DANH SÁCH HỘI THOẠI -->
                 <section class="panel" style="padding: 0; overflow: hidden;">
-                    <div style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 800;">
-                        Danh sách hội thoại (<span th:text="${#lists.size(tickets)}">0</span>)
+                    <div style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 800; display: flex; align-items: center; justify-content: space-between;">
+                        <span>Danh sách hội thoại (<span id="adminSupTicketCount" th:text="${#lists.size(tickets)}">0</span>)</span>
+                        <span id="adminSupLiveIndicator" style="font-size: 11px; font-weight: 700; color: #16a34a; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                            Trực tiếp
+                        </span>
                     </div>
-                    <div style="max-height: 540px; overflow-y: auto;">
+                    <div id="adminSupTicketList" style="max-height: 540px; overflow-y: auto;">
                         <a th:each="t : ${tickets}"
                            th:href="@{/admin/support(ticketId=${t.ticketID}, filter=${filter})}"
                            class="sup-ticket-item"
@@ -244,7 +248,9 @@
                         </div>
                     </div>
 
-                    <form th:action="@{/admin/support/{id}/reply(id=${selectedTicket.ticketID})}"
+                    <form id="adminSupReplyForm"
+                          data-ajax-form="true"
+                          th:action="@{/admin/support/{id}/reply(id=${selectedTicket.ticketID})}"
                           method="post" style="display: flex; flex-direction: column; gap: 8px; margin: 0;">
                         <div th:if="${selectedTicket.assignedStaff != null}"
                              style="font-size: 12px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px;">
@@ -276,10 +282,223 @@
         </main>
     </div>
 </div>
-<script>
+<script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', function () {
         var thread = document.getElementById('adminSupThread');
-        if (thread) thread.scrollTop = thread.scrollHeight;
+        var ticketListEl = document.getElementById('adminSupTicketList');
+        var ticketCountEl = document.getElementById('adminSupTicketCount');
+        var replyForm = document.getElementById('adminSupReplyForm');
+
+        var selectedTicketId = /*[[${selectedTicket != null ? selectedTicket.ticketID : null}]]*/ null;
+        var currentFilter = /*[[${filter != null ? filter : 'ALL'}]]*/ 'ALL';
+
+        if (thread) {
+            thread.scrollTop = thread.scrollHeight;
+        }
+
+        function escHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        var lastMsgSig = '';
+        var lastTicketSig = '';
+        var knownUpdatedMap = {};
+        var unreadTicketIds = {};
+        var initialized = false;
+
+        function buildMessageBubbleHtml(m) {
+            var typeCls = m.senderType === 'CUSTOMER'
+                ? 'sup-bubble-customer'
+                : (m.senderType === 'SYSTEM'
+                    ? 'sup-bubble-system'
+                    : (m.senderType === 'BOT' ? 'sup-bubble-bot' : 'sup-bubble-staff'));
+
+            var botBadge = m.senderType === 'BOT'
+                ? '<span style="background:#4F46E5;color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-right:4px;">AI tự động</span>'
+                : '';
+
+            var prodHtml = '';
+            if (m.product) {
+                prodHtml =
+                    '<div style="margin-top: 8px; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; display: flex; gap: 8px; align-items: center;">' +
+                    '  <img src="' + escHtml(m.product.imageUrl) + '" alt="SP" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb;">' +
+                    '  <div style="min-width: 0;">' +
+                    '    <div style="font-weight: 700; font-size: 12.5px;">' + escHtml(m.product.name) + '</div>' +
+                    '    <div style="font-size: 12px; font-weight: 700; color: #D70018;">' + escHtml(m.product.priceFormatted) + '</div>' +
+                    '  </div>' +
+                    '</div>';
+            }
+
+            return '<div class="sup-bubble ' + typeCls + '">' +
+                '  <div style="font-size: 11px; font-weight: 700; opacity: 0.8; margin-bottom: 3px;">' +
+                botBadge +
+                '    <span>' + escHtml(m.senderName + ' · ' + m.time) + '</span>' +
+                '  </div>' +
+                '  <div>' + escHtml(m.content) + '</div>' +
+                prodHtml +
+                '</div>';
+        }
+
+        function renderTickets(tickets) {
+            if (!ticketListEl || !Array.isArray(tickets)) return;
+            if (ticketCountEl) ticketCountEl.textContent = tickets.length;
+
+            tickets.forEach(function (t) {
+                var prevUpdated = knownUpdatedMap[t.ticketId];
+                if (initialized && prevUpdated !== undefined && prevUpdated !== t.updatedAt && t.ticketId !== selectedTicketId) {
+                    unreadTicketIds[t.ticketId] = true;
+                }
+                if (initialized && prevUpdated === undefined && t.ticketId !== selectedTicketId) {
+                    unreadTicketIds[t.ticketId] = true;
+                }
+                knownUpdatedMap[t.ticketId] = t.updatedAt;
+            });
+
+            var sig = tickets.map(function (t) {
+                return t.ticketId + '|' + t.status + '|' + t.assignedStaffName + '|' + t.updatedAt + '|' + (unreadTicketIds[t.ticketId] ? '1' : '0');
+            }).join(';');
+            if (sig === lastTicketSig) return;
+            lastTicketSig = sig;
+
+            if (!tickets.length) {
+                ticketListEl.innerHTML = '<div class="empty" style="padding: 28px; text-align: center;">Chưa có hội thoại hỗ trợ nào</div>';
+                return;
+            }
+
+            var html = '';
+            tickets.forEach(function (t) {
+                var isActive = selectedTicketId !== null && t.ticketId === selectedTicketId;
+                var isOpen = t.status === 'OPEN';
+                var newDot = (!isActive && unreadTicketIds[t.ticketId])
+                    ? '<span style="background:#D70018;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:6px;">Mới</span>'
+                    : '';
+                html +=
+                    '<a href="/admin/support?ticketId=' + encodeURIComponent(t.ticketId) + '&filter=' + encodeURIComponent(currentFilter) + '"' +
+                    '   class="sup-ticket-item' + (isActive ? ' active' : '') + '">' +
+                    '  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">' +
+                    '    <strong>#' + escHtml(t.ticketId) + ' · ' + escHtml(t.customerName) + newDot + '</strong>' +
+                    '    <span class="badge ' + (isOpen ? 'badge-completed' : 'badge-cancelled') + '">' + (isOpen ? 'Đang mở' : 'Đã đóng') + '</span>' +
+                    '  </div>' +
+                    '  <div style="font-size: 12px; color: #6b7280;">' +
+                    '    Phụ trách: <strong style="color: #111827;">' + escHtml(t.assignedStaffName) + '</strong>' +
+                    '  </div>' +
+                    '</a>';
+            });
+            ticketListEl.innerHTML = html;
+        }
+
+        function renderMessages(messages, forceScroll) {
+            if (!thread || !Array.isArray(messages)) return;
+            var sig = messages.length + ':' + (messages.length ? messages[messages.length - 1].messageId : 0);
+            if (sig === lastMsgSig) return;
+
+            var wasNearBottom = (thread.scrollHeight - thread.scrollTop - thread.clientHeight) < 120;
+            var hadOlder = lastMsgSig !== '';
+            lastMsgSig = sig;
+
+            var html = '';
+            messages.forEach(function (m) {
+                html += buildMessageBubbleHtml(m);
+            });
+            thread.innerHTML = html;
+
+            if (forceScroll || wasNearBottom || !hadOlder) {
+                thread.scrollTop = thread.scrollHeight;
+            }
+        }
+
+        function applyPollData(data, forceScroll) {
+            if (!data) return;
+            if (selectedTicketId === null && data.selectedTicket && data.selectedTicket.ticketId) {
+                // Nếu ban đầu chưa có hội thoại nào mà giờ có khách mới nhắn, tải lại để hiện khung trả lời
+                window.location.href = '/admin/support?ticketId=' + encodeURIComponent(data.selectedTicket.ticketId) + '&filter=' + encodeURIComponent(currentFilter);
+                return;
+            }
+            renderTickets(data.tickets);
+            renderMessages(data.messages, forceScroll);
+            initialized = true;
+        }
+
+        var pollInFlight = false;
+        function pollSupport() {
+            if (pollInFlight || document.hidden) return;
+            pollInFlight = true;
+            var url = '/admin/support/poll?filter=' + encodeURIComponent(currentFilter);
+            if (selectedTicketId !== null) {
+                url += '&ticketId=' + encodeURIComponent(selectedTicketId);
+            }
+            fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) { applyPollData(data, false); })
+            .catch(function () {})
+            .finally(function () { pollInFlight = false; });
+        }
+
+        // Gửi phản hồi ngay bằng AJAX để không reload cả trang
+        if (replyForm && selectedTicketId !== null) {
+            replyForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var contentInput = replyForm.querySelector('input[name="content"]');
+                var productSelect = replyForm.querySelector('select[name="productId"]');
+                var submitBtn = replyForm.querySelector('button[type="submit"]');
+                var csrfEl = replyForm.querySelector('input[name="_csrf"]');
+
+                var contentVal = contentInput ? contentInput.value.trim() : '';
+                var prodVal = productSelect ? productSelect.value : '';
+                if (!contentVal && !prodVal) return;
+
+                var params = new URLSearchParams();
+                if (contentVal) params.append('content', contentVal);
+                if (prodVal) params.append('productId', prodVal);
+                params.append('filter', currentFilter);
+                if (csrfEl && csrfEl.value) params.append('_csrf', csrfEl.value);
+
+                if (submitBtn) submitBtn.disabled = true;
+                fetch('/admin/support/' + encodeURIComponent(selectedTicketId) + '/reply-ajax', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: params.toString(),
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (data && data.ok) {
+                        if (contentInput) contentInput.value = '';
+                        if (productSelect) productSelect.value = '';
+                        applyPollData(data, true);
+                    } else {
+                        replyForm.submit();
+                    }
+                })
+                .catch(function () { replyForm.submit(); })
+                .finally(function () {
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (contentInput) contentInput.focus();
+                });
+            });
+        }
+
+        // Chạy poll ngay lần đầu để đồng bộ chữ ký và lặp lại mỗi 1.8 giây
+        pollSupport();
+        setInterval(pollSupport, 1800);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) pollSupport();
+        });
     });
 </script>
 </body>
