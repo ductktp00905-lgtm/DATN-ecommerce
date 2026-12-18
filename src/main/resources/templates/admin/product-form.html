@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.productID != null} ? 'Sửa thông tin sản phẩm — FlareHub Admin' : 'Thêm sản phẩm mới — FlareHub Admin'"></title>
-    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026')}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
     <style>
         .pf-layout {
             display: grid;
@@ -244,7 +244,7 @@
                                 </div>
                                 <div class="pf-field">
                                     <label for="p-price">Giá cơ bản (₫) *</label>
-                                    <input type="number" id="p-price" step="1000" name="price" th:value="${product.price}" required
+                                    <input type="number" id="p-price" step="any" min="0" name="price" th:value="${product.price}" required
                                            placeholder="VD: 8490000" oninput="syncPreview()">
                                     <small style="color: #64748b; font-size: 11px;">Nếu có biến thể, cửa hàng sẽ hiển thị giá theo biến thể</small>
                                 </div>
@@ -300,13 +300,16 @@
                                     </thead>
                                     <tbody id="variantTableBody">
                                         <tr th:each="v : ${product.variants}">
-                                            <td><input type="text" name="variantNames" th:value="${v.variantName}" required placeholder="VD: 55 inch - Đen Titan"></td>
+                                            <td>
+                                                <input type="hidden" name="variantIds" th:value="${v.variantID}">
+                                                <input type="text" name="variantNames" th:value="${v.variantName}" required placeholder="VD: 55 inch - Đen Titan">
+                                            </td>
                                             <td><input type="text" name="attributeSizes" th:value="${v.attributeSize}" placeholder="VD: 55 inch"></td>
                                             <td><input type="text" name="attributeColors" th:value="${v.attributeColor}" placeholder="VD: Đen Titan"></td>
                                             <td style="text-align: center;">
                                                 <input type="color" name="colorHexes" th:value="${v.colorHex != null ? v.colorHex : '#1e293b'}">
                                             </td>
-                                            <td><input type="number" name="variantPrices" th:value="${v.price}" step="1000" required placeholder="11990000"></td>
+                                            <td><input type="number" name="variantPrices" th:value="${v.price}" step="any" min="0" required placeholder="11990000"></td>
                                             <td><input type="number" name="variantStocks" th:value="${v.stock}" min="0" required placeholder="15" oninput="syncPreview()"></td>
                                             <td><input type="text" name="variantSkus" th:value="${v.sku}" placeholder="SAM-TV-55"></td>
                                             <td style="text-align: center;">
@@ -482,13 +485,16 @@ function addVariantRow() {
     const tbody = document.getElementById('variantTableBody');
     const tr = document.createElement('tr');
     tr.innerHTML = `
-        <td><input type="text" name="variantNames" required placeholder="VD: 55 inch - Đen Titan"></td>
+        <td>
+            <input type="hidden" name="variantIds" value="">
+            <input type="text" name="variantNames" required placeholder="VD: 55 inch - Đen Titan">
+        </td>
         <td><input type="text" name="attributeSizes" placeholder="VD: 55 inch / 1.5 HP"></td>
         <td><input type="text" name="attributeColors" placeholder="VD: Đen Titan / Trắng Sứ"></td>
         <td style="text-align: center;"><input type="color" name="colorHexes" value="#1e293b"></td>
-        <td><input type="number" name="variantPrices" step="1000" required placeholder="Giá bán"></td>
+        <td><input type="number" name="variantPrices" step="any" min="0" required placeholder="Giá bán"></td>
         <td><input type="number" name="variantStocks" min="0" required placeholder="10" oninput="syncPreview()"></td>
-        <td><input type="text" name="variantSkus" placeholder="Mã SKU"></td>
+        <td><input type="text" name="variantSkus" placeholder="Mã SKU (tự tạo nếu trống)"></td>
         <td style="text-align: center;">
             <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
         </td>

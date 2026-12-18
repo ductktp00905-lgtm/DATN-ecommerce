@@ -21,7 +21,12 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Controller
 @RequestMapping("/admin/products")
@@ -198,8 +203,9 @@ public class AdminProductController {
                     pv.setPrice(p);
                     Integer s = (variantStocks != null && i < variantStocks.size() && variantStocks.get(i) != null)
                             ? variantStocks.get(i) : 0;
-                    pv.setStock(s);
-                    pv.setSku(variantSkus != null && i < variantSkus.size() ? variantSkus.get(i) : null);
+                    pv.setStock(Math.max(0, s));
+                    String rawSku = (variantSkus != null && i < variantSkus.size()) ? variantSkus.get(i) : null;
+                    pv.setSku(resolveNonBlankSku(rawSku, savedProduct.getProductID(), i + 1));
                     pv.setImageURL(savedProduct.getImageURL());
                     pv.setIsDefault(i == 0);
                     productVariantRepository.save(pv);
@@ -226,6 +232,7 @@ public class AdminProductController {
                          @RequestParam Integer categoryId,
                          @RequestParam(value = "mainImageFile", required = false) MultipartFile mainImageFile,
                          @RequestParam(value = "imageFiles", required = false) List<MultipartFile> imageFiles,
+                         @RequestParam(value = "variantIds", required = false) List<String> variantIds,
                          @RequestParam(value = "variantNames", required = false) List<String> variantNames,
                          @RequestParam(value = "attributeSizes", required = false) List<String> attributeSizes,
                          @RequestParam(value = "attributeColors", required = false) List<String> attributeColors,
@@ -249,14 +256,17 @@ public class AdminProductController {
         }
 
         // Tự động tính toán giá & tồn kho nếu sản phẩm có các biến thể
-        if (variantPrices != null && !variantPrices.isEmpty() && variantPrices.get(0) != null) {
-            BigDecimal minP = variantPrices.stream().filter(p -> p != null).min(BigDecimal::compareTo).orElse(product.getPrice());
+        if (variantPrices != null && !variantPrices.isEmpty()) {
+            BigDecimal minP = variantPrices.stream()
+                    .filter(p -> p != null && p.compareTo(BigDecimal.ZERO) >= 0)
+                    .min(BigDecimal::compareTo)
+                    .orElse(product.getPrice());
             if (minP != null) {
                 product.setPrice(minP);
             }
         }
         if (variantStocks != null && !variantStocks.isEmpty()) {
-            int totalS = variantStocks.stream().filter(s -> s != null).mapToInt(Integer::intValue).sum();
+            int totalS = variantStocks.stream().filter(s -> s != null && s >= 0).mapToInt(Integer::intValue).sum();
             if (totalS > 0 || (product.getStock() == null || product.getStock() <= 0)) {
                 product.setStock(totalS);
             }
@@ -276,6 +286,66 @@ public class AdminProductController {
         existing.setPrice(product.getPrice());
         existing.setStock(product.getStock());
         existing.setCategory(categoryService.getById(categoryId));
+
+        // Cập nhật biến thể tại chỗ (giữ nguyên variantID & ảnh biến thể cũ, tránh xung đột Hibernate cascade / SKU NOT NULL)
+        List<ProductVariant> managedVariants = existing.getVariants();
+        if (managedVariants == null) {
+            managedVariants = new ArrayList<>();
+            existing.setVariants(managedVariants);
+        }
+        Map<Integer, ProductVariant> existingById = new HashMap<>();
+        for (ProductVariant v : managedVariants) {
+            if (v.getVariantID() != null) {
+                existingById.put(v.getVariantID(), v);
+            }
+        }
+
+        Set<Integer> keptIds = new HashSet<>();
+        List<ProductVariant> newlyAdded = new ArrayList<>();
+        if (variantNames != null && !variantNames.isEmpty()) {
+            int validIdx = 0;
+            for (int i = 0; i < variantNames.size(); i++) {
+                String vName = variantNames.get(i);
+                if (vName == null || vName.trim().isEmpty()) {
+                    continue;
+                }
+                Integer vId = parseOptionalInt(variantIds, i);
+                ProductVariant pv = (vId != null) ? existingById.get(vId) : null;
+                boolean isNew = (pv == null);
+                if (isNew) {
+                    pv = new ProductVariant();
+                    pv.setProduct(existing);
+                    pv.setImageURL(existing.getImageURL());
+                } else {
+                    keptIds.add(vId);
+                }
+
+                pv.setVariantName(trimToNull(vName, 100));
+                pv.setAttributeSize(trimToNull(getAt(attributeSizes, i), 50));
+                pv.setAttributeColor(trimToNull(getAt(attributeColors, i), 50));
+                String hex = trimToNull(getAt(colorHexes, i), 20);
+                pv.setColorHex(hex != null ? hex : "#1e293b");
+                BigDecimal p = (variantPrices != null && i < variantPrices.size() && variantPrices.get(i) != null
+                        && variantPrices.get(i).compareTo(BigDecimal.ZERO) >= 0)
+                        ? variantPrices.get(i) : existing.getPrice();
+                pv.setPrice(p);
+                Integer s = (variantStocks != null && i < variantStocks.size() && variantStocks.get(i) != null)
+                        ? variantStocks.get(i) : 0;
+                pv.setStock(Math.max(0, s));
+                pv.setSku(resolveNonBlankSku(getAt(variantSkus, i), id, validIdx + 1));
+                pv.setIsDefault(validIdx == 0);
+                validIdx++;
+
+                if (isNew) {
+                    newlyAdded.add(pv);
+                }
+            }
+            managedVariants.removeIf(v -> v.getVariantID() != null && !keptIds.contains(v.getVariantID()));
+            managedVariants.addAll(newlyAdded);
+        } else {
+            managedVariants.clear();
+        }
+
         productService.update(id, existing);
 
         // Upload thêm ảnh gallery chi tiết
@@ -294,34 +364,39 @@ public class AdminProductController {
             }
         }
 
-        // Cập nhật danh sách biến thể nếu có nhập liệu
-        if (variantNames != null && !variantNames.isEmpty()) {
-            productVariantRepository.deleteByProduct_ProductID(id);
-            for (int i = 0; i < variantNames.size(); i++) {
-                String vName = variantNames.get(i);
-                if (vName != null && !vName.trim().isEmpty()) {
-                    ProductVariant pv = new ProductVariant();
-                    pv.setProduct(existing);
-                    pv.setVariantName(vName.trim());
-                    pv.setAttributeSize(attributeSizes != null && i < attributeSizes.size() ? attributeSizes.get(i) : null);
-                    pv.setAttributeColor(attributeColors != null && i < attributeColors.size() ? attributeColors.get(i) : null);
-                    pv.setColorHex(colorHexes != null && i < colorHexes.size() ? colorHexes.get(i) : null);
-                    BigDecimal p = (variantPrices != null && i < variantPrices.size() && variantPrices.get(i) != null)
-                            ? variantPrices.get(i) : existing.getPrice();
-                    pv.setPrice(p);
-                    Integer s = (variantStocks != null && i < variantStocks.size() && variantStocks.get(i) != null)
-                            ? variantStocks.get(i) : 0;
-                    pv.setStock(s);
-                    pv.setSku(variantSkus != null && i < variantSkus.size() ? variantSkus.get(i) : null);
-                    pv.setImageURL(existing.getImageURL());
-                    pv.setIsDefault(i == 0);
-                    productVariantRepository.save(pv);
-                }
-            }
-        }
-
         ra.addFlashAttribute("successMessage", "Cập nhật sản phẩm thành công!");
         return "redirect:/admin/products";
+    }
+
+    private String getAt(List<String> list, int index) {
+        return (list != null && index >= 0 && index < list.size()) ? list.get(index) : null;
+    }
+
+    private Integer parseOptionalInt(List<String> list, int index) {
+        String raw = getAt(list, index);
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return Integer.valueOf(raw.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private String trimToNull(String value, int maxLen) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) return null;
+        return trimmed.length() > maxLen ? trimmed.substring(0, maxLen) : trimmed;
+    }
+
+    private String resolveNonBlankSku(String rawSku, Integer productId, int seq) {
+        if (rawSku != null && !rawSku.trim().isEmpty()) {
+            String clean = rawSku.trim();
+            return clean.length() > 100 ? clean.substring(0, 100) : clean;
+        }
+        String pid = (productId != null) ? String.valueOf(productId) : "NEW";
+        long suffix = System.currentTimeMillis() % 100000L;
+        return "SP" + pid + "-V" + seq + "-" + suffix;
     }
 
     @PostMapping("/delete/{id}")

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý người dùng</title>
-    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026')}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
     <style>
         .notice { display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:14px; border-radius:10px;
                   background:rgba(234,88,12,.14); color:#B45309; font-size:13px; font-weight:500; }
@@ -74,6 +74,7 @@
                 <select name="role">
                     <option value="">Mọi vai trò</option>
                     <option value="CUSTOMER" th:selected="${role == 'CUSTOMER'}">CUSTOMER</option>
+                    <option value="STAFF" th:selected="${role == 'STAFF'}">STAFF</option>
                     <option value="ADMIN" th:selected="${role == 'ADMIN'}">ADMIN</option>
                 </select>
                 <select name="status">

@@ -1390,216 +1390,42 @@ body {
 }
 
 /* ==========================================================================
-   FLAREHUB 2026 MIDNIGHT & CRIMSON FLAGSHIP REDESIGN (SITE-WIDE)
-   Phong cách Showroom Điện Máy & Smart Home cao cấp
+   FLAREHUB 2026 FLAGSHIP UI POLISH (SITE-WIDE ENHANCEMENTS)
    ========================================================================== */
 
 body {
-    background-color: #F1F5F9;
-    color: #1E293B;
+    background-color: #F3F5F8;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* 1. TOPBAR & MIDNIGHT OBSIDIAN HEADER */
 .cps-topbar {
-    background: linear-gradient(90deg, #991B1B 0%, #D70018 50%, #EA580C 100%) !important;
-    color: #FFFFFF;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 5px 0;
+    background: linear-gradient(90deg, #8F0010 0%, #A90013 50%, #8F0010 100%);
     letter-spacing: 0.01em;
 }
 
 .cps-header {
-    background: linear-gradient(135deg, #0B1120 0%, #111827 55%, #1E293B 100%) !important;
-    border-bottom: 2px solid #D70018;
-    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.32) !important;
-}
-
-.cps-brand-badge {
-    background: linear-gradient(135deg, #FF1E38 0%, #D70018 100%) !important;
-    box-shadow: 0 4px 14px rgba(215, 0, 24, 0.55) !important;
-    border-radius: 11px !important;
-}
-
-.cps-brand-badge svg {
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}
-
-.cps-brand-name {
-    letter-spacing: -0.02em;
-}
-
-.cps-brand-name span {
-    color: #FF4D6A !important;
-}
-
-.cps-category-btn {
-    background: rgba(255, 255, 255, 0.09) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    backdrop-filter: blur(8px);
-}
-
-.cps-category-btn:hover,
-.cps-category-dropdown.open .cps-category-btn {
-    background: rgba(215, 0, 24, 0.85) !important;
-    border-color: #FF4D6A !important;
+    background: linear-gradient(135deg, #D70018 0%, #C20016 55%, #A90013 100%);
+    box-shadow: 0 4px 18px rgba(185, 0, 20, 0.28);
 }
 
 .cps-search-input {
-    background: #FFFFFF !important;
-    border: 2px solid transparent !important;
-    border-radius: 999px !important;
-    padding-left: 18px !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    transition: box-shadow 180ms ease, border-color 180ms ease;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    transition: box-shadow 180ms ease, transform 180ms ease;
 }
 
 .cps-search-input:focus {
-    border-color: #D70018 !important;
-    box-shadow: 0 0 0 3px rgba(215, 0, 24, 0.28), 0 6px 18px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), 0 4px 12px rgba(0, 0, 0, 0.14);
 }
 
-.cps-search-btn {
-    background: #D70018 !important;
-    color: #FFFFFF !important;
-    border-radius: 999px !important;
-}
-
-.cps-action-btn,
-.cps-user-btn {
-    background: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 10px !important;
-    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.cps-action-btn:hover,
-.cps-user-btn:hover {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(255, 255, 255, 0.28) !important;
-    transform: translateY(-1px);
-}
-
-.cps-cart-btn {
-    background: linear-gradient(135deg, #E11D48 0%, #D70018 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 14px rgba(215, 0, 24, 0.42);
-}
-
-.cps-cart-btn:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-}
-
-/* 2. HERO SHOWROOM & FLASH SALE BANNER */
-.cps-sidebar-menu {
-    background: #FFFFFF !important;
-    border-radius: 16px !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
-    padding: 8px 0 !important;
-}
-
-.cps-menu-item {
-    margin: 2px 8px;
-    border-radius: 10px;
-    padding: 9px 12px !important;
-}
-
-.cps-menu-item:hover,
-.cps-menu-item.active {
-    background: #FEF2F2 !important;
-    color: #D70018 !important;
-}
-
-.cps-slider-box {
-    border-radius: 16px !important;
-    overflow: hidden;
-    border: 1px solid #CBD5E1;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
-    background: #0F172A;
-}
-
-.cps-slider-screen {
-    background: radial-gradient(circle at 55% 38%, #FFFFFF 0%, #E2E8F0 65%, #CBD5E1 100%) !important;
-}
-
-.cps-slider-overlay {
-    background: linear-gradient(180deg, rgba(11, 17, 32, 0.0) 0%, rgba(11, 17, 32, 0.55) 48%, rgba(11, 17, 32, 0.94) 100%) !important;
-}
-
-.cps-slider-tabs {
-    background: #0F172A !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.cps-slider-tab {
-    color: #CBD5E1 !important;
-    border-top: 3px solid transparent !important;
-}
-
-.cps-slider-tab.active {
-    background: rgba(255, 255, 255, 0.07) !important;
-    color: #FFFFFF !important;
-    border-top-color: #D70018 !important;
-}
-
-.cps-side-promo {
-    border-radius: 16px !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-    transition: transform 200ms ease, box-shadow 200ms ease;
-}
-
-.cps-side-promo:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
-}
-
-/* Best Sellers Dark-to-Crimson Showcase Header */
-.cps-flash-sale {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 18px !important;
-    overflow: hidden;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07) !important;
-    padding: 0 0 20px 0 !important;
-}
-
-.cps-flash-sale .cps-fs-header {
-    background: linear-gradient(135deg, #0B1120 0%, #1E293B 55%, #991B1B 100%);
-    color: #FFFFFF !important;
-    padding: 16px 22px !important;
-    margin-bottom: 18px !important;
-    border-bottom: 2px solid #D70018;
-}
-
-.cps-flash-sale .cps-fs-title {
-    color: #FFFFFF !important;
-}
-
-.cps-flash-sale .cps-fs-title svg {
-    stroke: #FDE047;
-}
-
-.cps-flash-sale .cps-fs-header > div:last-child {
-    color: #E2E8F0 !important;
-}
-
-.cps-flash-sale .cps-product-grid {
-    padding: 0 18px;
-}
-
-/* 3. ELEVATED STUDIO PRODUCT CARDS */
+/* Elevated Product Cards across Homepage, Catalog, Related & Wishlist */
 .cps-product-card,
 .product-card {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    background: #FFFFFF;
+    border: 1px solid #E5E9F0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 220ms ease,
                 border-color 220ms ease !important;
@@ -1607,98 +1433,93 @@ body {
 
 .cps-product-card:hover,
 .product-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(215, 0, 24, 0.38) !important;
-    box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(215, 0, 24, 0.08) !important;
+    transform: translateY(-4px);
+    border-color: rgba(215, 0, 24, 0.32) !important;
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(215, 0, 24, 0.08) !important;
 }
 
 .cps-card-img-wrap {
-    background: #F4F6F9 !important;
-    border-radius: 12px !important;
-    padding: 8px !important;
-    height: 205px !important;
+    background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1F5F9 100%);
+    border-radius: 10px;
+    padding: 10px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .cps-card-img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
-    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cps-product-card:hover .cps-card-img-wrap img {
-    transform: scale(1.05);
+    transform: scale(1.04);
 }
 
-.cps-badge-discount {
-    background: linear-gradient(135deg, #0F172A 0%, #334155 100%) !important;
-    color: #FFFFFF !important;
-    border-radius: 999px !important;
-    padding: 3px 9px !important;
-    font-size: 10px !important;
-    letter-spacing: 0.02em;
-}
-
+/* Color Swatches Preview on Product Cards */
 .fh-card-swatches {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-left: 4px;
+    margin-left: 6px;
     vertical-align: middle;
 }
 
 .fh-card-dot {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    border: 1.5px solid rgba(15, 23, 42, 0.24);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    border: 1.5px solid rgba(15, 23, 42, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
     display: inline-block;
 }
 
-.catalog-section-header {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-    border-left: 5px solid #D70018 !important;
+/* Hero Slider Studio Framing */
+.cps-slider-box {
     border-radius: 14px !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
 }
 
-.catalog-section-title {
-    color: #FFFFFF !important;
+.cps-slider-screen {
+    background: radial-gradient(circle at 50% 38%, #1E293B 0%, #090D16 100%);
 }
 
-.catalog-badge-count {
-    background: rgba(255, 255, 255, 0.14) !important;
-    color: #FDE047 !important;
+.cps-slider-overlay {
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.04) 0%, rgba(2, 6, 23, 0.65) 55%, rgba(2, 6, 23, 0.92) 100%) !important;
 }
 
-.btn-scroll-top-cat {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #F8FAFC !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+/* Sidebar Menu & Side Promos Polish */
+.cps-sidebar-menu {
+    border-radius: 14px !important;
+    border: 1px solid #E5E9F0 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
-/* 4. PDP STUDIO GALLERY STAGE & VARIANT SHOWCASE */
+.cps-side-promo {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.cps-side-promo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+}
+
+/* PDP Studio Gallery Stage & Variant Showcase */
 .cps-pdp-container {
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 20px !important;
-    padding: 28px !important;
-    box-shadow: 0 10px 34px rgba(15, 23, 42, 0.07) !important;
+    background: #FFFFFF;
+    border: 1px solid #E5E9F0;
+    border-radius: 16px !important;
+    padding: 26px !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
 }
 
 .fh-pdp-stage {
     position: relative;
-    background: #F4F6F9;
+    background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1F5F9 100%);
     border: 1px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 16px;
-    height: 430px;
+    border-radius: 14px;
+    padding: 18px;
+    height: 410px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1708,58 +1529,57 @@ body {
 }
 
 .fh-pdp-stage:hover {
-    border-color: #94A3B8;
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    border-color: #CBD5E1;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
 }
 
 .fh-pdp-stage img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    border-radius: 10px;
     transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fh-pdp-stage img.is-switching {
-    opacity: 0.12;
-    transform: scale(0.95);
+    opacity: 0.15;
+    transform: scale(0.96);
 }
 
 .fh-variant-stage-badge {
     position: absolute;
-    top: 14px;
-    left: 14px;
+    top: 12px;
+    left: 12px;
     z-index: 3;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(15, 23, 42, 0.86);
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(203, 213, 225, 0.9);
     border-radius: 999px;
-    padding: 6px 14px;
+    padding: 5px 12px;
     font-size: 11.5px;
     font-weight: 700;
-    color: #FFFFFF;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    color: #0F172A;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     pointer-events: none;
 }
 
 .fh-zoom-hint {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
+    right: 12px;
+    bottom: 12px;
     z-index: 3;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(15, 23, 42, 0.78);
+    background: rgba(15, 23, 42, 0.72);
     color: #FFFFFF;
     border-radius: 999px;
-    padding: 6px 12px;
+    padding: 5px 10px;
     font-size: 11px;
     font-weight: 600;
-    opacity: 0.85;
+    opacity: 0.82;
     transition: opacity 180ms ease;
     pointer-events: none;
 }
@@ -1768,12 +1588,13 @@ body {
     opacity: 1;
 }
 
+/* Lightbox Zoom Modal */
 .fh-lightbox {
     position: fixed;
     inset: 0;
     z-index: 10050;
-    background: rgba(2, 6, 23, 0.88);
-    backdrop-filter: blur(8px);
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1786,12 +1607,12 @@ body {
 
 .fh-lightbox-inner {
     position: relative;
-    max-width: 860px;
+    max-width: 880px;
     width: 100%;
     background: #FFFFFF;
-    border-radius: 20px;
-    padding: 22px;
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     text-align: center;
 }
 
@@ -1799,15 +1620,15 @@ body {
     max-width: 100%;
     max-height: 75vh;
     object-fit: contain;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .fh-lightbox-close {
     position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 38px;
-    height: 38px;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: none;
     background: #0F172A;
@@ -1819,47 +1640,31 @@ body {
     place-items: center;
 }
 
+/* Upgraded PDP Price Box & Variant Pills */
 .cps-pdp-price-box {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-    border: 1px solid #334155 !important;
-    border-radius: 14px !important;
-    padding: 18px 20px !important;
-    color: #FFFFFF !important;
-}
-
-.cps-pdp-price-box .cps-pdp-price {
-    color: #FF4D6A !important;
-    text-shadow: 0 2px 10px rgba(255, 77, 106, 0.25);
-}
-
-.cps-pdp-price-box span {
-    color: #CBD5E1;
+    background: linear-gradient(135deg, #FFF5F5 0%, #FFFBEB 100%) !important;
+    border: 1px solid #FECDD3 !important;
+    border-radius: 12px !important;
+    padding: 16px 18px !important;
 }
 
 .fh-installment-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(56, 189, 248, 0.16);
-    color: #7DD3FC !important;
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
     border-radius: 999px;
-    padding: 4px 11px;
+    padding: 3px 10px;
     font-size: 11.5px;
     font-weight: 700;
+    margin-top: 6px;
 }
 
 .variant-pill-btn {
     position: relative;
     overflow: hidden;
-    border-radius: 11px !important;
-    padding: 10px 14px !important;
-}
-
-.variant-pill-btn.active {
-    background: #FFF1F2 !important;
-    border-color: #D70018 !important;
-    box-shadow: 0 4px 12px rgba(215, 0, 24, 0.15) !important;
 }
 
 .variant-pill-btn.active::after {
@@ -1867,32 +1672,40 @@ body {
     position: absolute;
     top: 0;
     right: 0;
-    background: #D70018;
+    background: var(--cps-red);
     color: #FFFFFF;
     font-size: 9px;
     font-weight: 900;
-    width: 18px;
-    height: 16px;
+    width: 17px;
+    height: 15px;
     display: grid;
     place-items: center;
     border-bottom-left-radius: 6px;
 }
 
 .variant-pill-btn.is-oos {
-    opacity: 0.55;
+    opacity: 0.58;
     border-style: dashed;
 }
 
-/* Shopee-style 2-Row Variant Selector & Mini Thumbnails */
-.fh-variant-mini-thumb {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    object-fit: cover;
-    border: 1px solid #E2E8F0;
-    background: #F8FAFC;
-    flex-shrink: 0;
+/* Footer Polish */
+.cps-footer-props {
+    background: #FFFFFF;
+    border-top: 1px solid #E5E9F0;
+    border-bottom: 1px solid #E5E9F0;
 }
+
+.cps-prop-card {
+    border-radius: 12px;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.cps-prop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+
 
 .fh-shopee-groups {
     display: flex;
