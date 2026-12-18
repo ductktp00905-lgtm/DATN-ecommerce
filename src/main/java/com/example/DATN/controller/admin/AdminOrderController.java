@@ -58,7 +58,9 @@ public class AdminOrderController {
                        Principal principal,
                        Model model) {
         orderService.cancelExpiredUnconfirmedOrders(3);
-        List<Order> allOrders = orderService.getAllPrioritized();
+        List<Order> allOrders = orderService.getAllPrioritized().stream()
+                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .toList();
         List<Order> orders = allOrders;
 
         if (status != null && !status.equalsIgnoreCase("ALL") && !status.trim().isEmpty()) {
@@ -117,11 +119,11 @@ public class AdminOrderController {
         model.addAttribute("staffFilter", staffFilter != null ? staffFilter : "ALL");
         model.addAttribute("keyword", keyword != null ? keyword : "");
 
-        model.addAttribute("pendingConfirmationCount", orderService.countByStatus("PENDING_CONFIRMATION"));
-        model.addAttribute("pendingCount", orderService.countByStatus("PENDING"));
-        model.addAttribute("shippingCount", orderService.countByStatus("SHIPPING"));
-        model.addAttribute("completedCount", orderService.countByStatus("COMPLETED"));
-        model.addAttribute("cancelledCount", orderService.countByStatus("CANCELLED"));
+        model.addAttribute("pendingConfirmationCount", allOrders.stream().filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())).count());
+        model.addAttribute("pendingCount", allOrders.stream().filter(o -> "PENDING".equalsIgnoreCase(o.getStatus())).count());
+        model.addAttribute("shippingCount", allOrders.stream().filter(o -> "SHIPPING".equalsIgnoreCase(o.getStatus())).count());
+        model.addAttribute("completedCount", allOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count());
+        model.addAttribute("cancelledCount", allOrders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count());
         model.addAttribute("allCount", allOrders.size());
         model.addAttribute("staffList", staffList);
         model.addAttribute("staffWorkloads", staffWorkloads);
@@ -176,9 +178,17 @@ public class AdminOrderController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Integer id, Authentication authentication, Model model) {
+    public String detail(@PathVariable Integer id,
+                         Authentication authentication,
+                         Model model,
+                         RedirectAttributes ra) {
         orderService.cancelExpiredUnconfirmedOrders(3);
         Order order = orderService.getById(id);
+        if (order.isAwaitingCustomerCheckoutConfirm()) {
+            ra.addFlashAttribute("errorMessage",
+                    "Đơn hàng #" + id + " chưa được khách hàng ấn xác nhận hoàn tất đặt hàng nên chưa tạo hóa đơn chính thức.");
+            return "redirect:/admin/orders";
+        }
         Payment payment = paymentRepository.findByOrder_OrderID(id);
         List<OrderStatusHistory> histories = orderService.getOrderHistories(id);
         List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));

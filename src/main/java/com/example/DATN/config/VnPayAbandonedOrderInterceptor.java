@@ -81,16 +81,22 @@ public class VnPayAbandonedOrderInterceptor implements HandlerInterceptor {
             session.removeAttribute(OrderController.SESSION_CHECKOUT_ADDRESS);
             session.removeAttribute(OrderController.SESSION_CHECKOUT_METHOD);
 
-            Cart cart = (Cart) session.getAttribute("cart");
+            Cart fullCart = (Cart) session.getAttribute("cart");
+            Object rawKeys = session.getAttribute(OrderController.SESSION_SELECTED_CART_KEYS);
+            Cart cart = fullCart;
+            if (fullCart != null && rawKeys instanceof java.util.List<?> list && !list.isEmpty()) {
+                cart = fullCart.createSubCart(list.stream().map(Object::toString).toList());
+            }
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (userRepository != null
                     && cart != null && cart.getItems() != null && !cart.getItems().isEmpty()
                     && auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+                final Cart draftCart = cart;
                 try {
                     userRepository.findByUsername(auth.getName()).ifPresent(user ->
                             orderService.recordAbandonedDraftOrder(
                                     user.getUserID(),
-                                    cart,
+                                    draftCart,
                                     savedAddr,
                                     savedMethod != null ? savedMethod : "CASH",
                                     "Tự động hủy đơn do khách thoát khỏi trang đặt hàng trước khi hoàn tất."));

@@ -446,4 +446,59 @@ class SecurityCartAndVnPayTest {
         assertEquals(Boolean.TRUE, replyRes.get("ok"));
         verify(chatSvc, times(1)).sendStaffReply(1002, staff, "Dạ hiện có mã GIAM10 ạ", null);
     }
+
+    @Test
+    void cartSelectiveCheckout_keepsUnselectedItemsInCart() {
+        Cart cart = new Cart();
+        cart.addItem(new CartItem(16, 35, "Camera Ezviz", "128GB", new BigDecimal("1850000"), 1, null));
+        cart.addItem(new CartItem(8, 18, "Điều Hòa Daikin", "1.0 HP", new BigDecimal("9290000"), 1, null));
+
+        Cart selectedSubCart = cart.createSubCart(List.of("16_35"));
+        assertEquals(1, selectedSubCart.getItems().size());
+        assertEquals(new BigDecimal("1850000"), selectedSubCart.getTotalAmount());
+
+        cart.removeItemsByKeys(List.of("16_35"));
+        assertEquals(1, cart.getItems().size());
+        assertTrue(cart.getItems().containsKey("8_18"));
+        assertFalse(cart.getItems().containsKey("16_35"));
+        assertEquals(new BigDecimal("9290000"), cart.getTotalAmount());
+    }
+
+    @Test
+    void adminOrders_hidesUnconfirmedOrdersUntilCustomerConfirms() {
+        AdminOrderController controller = new AdminOrderController();
+        ReflectionTestUtils.setField(controller, "orderService", mockOrderService);
+        ReflectionTestUtils.setField(controller, "paymentRepository", paymentRepository);
+        ReflectionTestUtils.setField(controller, "userRepository", userRepository);
+        ReflectionTestUtils.setField(controller, "orderRepository", orderRepository);
+
+        Order unconfirmed = new Order();
+        unconfirmed.setOrderID(4132);
+        unconfirmed.setStatus("PENDING_CONFIRMATION");
+        unconfirmed.setCheckoutConfirmed(false);
+
+        Order confirmed = new Order();
+        confirmed.setOrderID(4133);
+        confirmed.setStatus("PENDING_CONFIRMATION");
+        confirmed.setCheckoutConfirmed(true);
+
+        when(mockOrderService.getAllPrioritized()).thenReturn(List.of(unconfirmed, confirmed));
+        when(userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(anyList())).thenReturn(List.of());
+
+        var adminAuth = new UsernamePasswordAuthenticationToken(
+                "admin", "N/A", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+        Model model = new ExtendedModelMap();
+        controller.list("ALL", "ALL", null, 1, 10, adminAuth, adminAuth, model);
+
+        List<?> visibleOrders = (List<?>) model.getAttribute("orders");
+        assertEquals(1, visibleOrders.size());
+        assertEquals(4133, ((Order) visibleOrders.get(0)).getOrderID());
+        assertEquals(1L, model.getAttribute("pendingConfirmationCount"));
+
+        when(mockOrderService.getById(4132)).thenReturn(unconfirmed);
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        String detailView = controller.detail(4132, adminAuth, new ExtendedModelMap(), ra);
+        assertEquals("redirect:/admin/orders", detailView);
+        assertTrue(ra.getFlashAttributes().containsKey("errorMessage"));
+    }
 }

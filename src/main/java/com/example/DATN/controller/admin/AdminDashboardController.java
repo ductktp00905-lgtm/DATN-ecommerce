@@ -83,7 +83,9 @@ public class AdminDashboardController {
         final LocalDate filterTo = toDate;
         boolean isFiltered = (filterFrom != null || filterTo != null);
 
-        List<Order> allOrders = orderRepository.findAll();
+        List<Order> allOrders = orderRepository.findAll().stream()
+                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .toList();
         List<Order> orders = isFiltered
                 ? filterOrdersByDate(allOrders, filterFrom, filterTo)
                 : allOrders;
@@ -288,7 +290,9 @@ public class AdminDashboardController {
         }
 
         boolean isFiltered = (fromDate != null || toDate != null);
-        List<Order> allOrders = orderRepository.findAll();
+        List<Order> allOrders = orderRepository.findAll().stream()
+                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .toList();
         List<Order> orders = isFiltered ? filterOrdersByDate(allOrders, fromDate, toDate) : allOrders;
         Map<Integer, Payment> paymentMap = buildPaymentMap();
 
