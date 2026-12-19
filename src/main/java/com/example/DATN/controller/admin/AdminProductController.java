@@ -14,6 +14,8 @@ import com.example.DATN.service.ProductService;
 import com.example.DATN.service.VariantImageColorizerService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -100,6 +102,10 @@ public class AdminProductController {
         model.addAttribute("pagedCategories", catPageResult.content());
         model.addAttribute("catPageResult", catPageResult);
         model.addAttribute("categories", allCategories);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("keyword", keyword != null ? keyword : "");
         model.addAttribute("categoryId", categoryId);
         return "admin/product-manage";

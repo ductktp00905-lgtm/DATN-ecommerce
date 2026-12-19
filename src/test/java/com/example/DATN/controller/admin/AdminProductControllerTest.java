@@ -137,4 +137,34 @@ class AdminProductControllerTest {
         assertTrue(java.nio.file.Files.size(generatedFile) > 5000, "Generated JPG must be a valid non-empty image");
         java.nio.file.Files.deleteIfExists(generatedFile);
     }
+
+    @Test
+    void list_setsIsAdminTrueForAdminAndFalseForStaff() {
+        when(productService.getAll()).thenReturn(List.of());
+        when(categoryService.getAll()).thenReturn(List.of());
+
+        try {
+            org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                            "hoangbachtung", "N/A",
+                            List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_STAFF"))
+                    )
+            );
+            org.springframework.ui.Model staffModel = new org.springframework.ui.ExtendedModelMap();
+            assertEquals("admin/product-manage", controller.list(null, null, 1, 10, 1, 5, staffModel));
+            assertEquals(Boolean.FALSE, staffModel.getAttribute("isAdmin"));
+
+            org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                            "admin", "N/A",
+                            List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))
+                    )
+            );
+            org.springframework.ui.Model adminModel = new org.springframework.ui.ExtendedModelMap();
+            assertEquals("admin/product-manage", controller.list(null, null, 1, 10, 1, 5, adminModel));
+            assertEquals(Boolean.TRUE, adminModel.getAttribute("isAdmin"));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
 }

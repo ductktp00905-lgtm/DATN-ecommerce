@@ -28,6 +28,9 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/orders/distribute") || from.contains("/assign")) {
                 featureName = "Chia đơn / Phân công nhân viên xử lý đơn hàng";
                 activeMenu = "orders";
+            } else if (from.contains("/admin/products") || from.contains("/admin/categories")) {
+                featureName = "Thêm / Sửa / Xóa Sản phẩm & Danh mục";
+                activeMenu = "products";
             }
         }
 

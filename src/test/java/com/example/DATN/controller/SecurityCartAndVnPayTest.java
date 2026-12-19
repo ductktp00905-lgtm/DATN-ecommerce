@@ -397,6 +397,16 @@ class SecurityCartAndVnPayTest {
         assertEquals("admin/access-denied", controller.accessDenied("/admin/system/reset", m3));
         assertEquals("Reset dữ liệu hệ thống", m3.getAttribute("featureName"));
         assertEquals("reset", m3.getAttribute("activeMenu"));
+
+        Model m4 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/products/new", m4));
+        assertEquals("Thêm / Sửa / Xóa Sản phẩm & Danh mục", m4.getAttribute("featureName"));
+        assertEquals("products", m4.getAttribute("activeMenu"));
+
+        Model m5 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/categories/edit/1", m5));
+        assertEquals("Thêm / Sửa / Xóa Sản phẩm & Danh mục", m5.getAttribute("featureName"));
+        assertEquals("products", m5.getAttribute("activeMenu"));
     }
 
     @Test

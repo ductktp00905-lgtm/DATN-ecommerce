@@ -284,11 +284,20 @@
             align-items: center;
             gap: 8px;
         }
-        .payment-options-grid {
+        .payment-summary-layout {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
+            grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .payment-methods-col {
+            min-width: 0;
+        }
+        .payment-options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 0;
         }
         .payment-option-card {
             border: 2px solid #E5E7EB;
@@ -327,25 +336,27 @@
             line-height: 1.4;
         }
 
-        /* 4. KHỐI TỔNG KẾT & NÚT ĐẶT HÀNG (FOOTER SUMMARY) */
+        /* 4. KHỐI TỔNG KẾT & NÚT ĐẶT HÀNG (CỘT PHẢI SONG SONG PHƯƠNG THỨC THANH TOÁN) */
         .order-summary-box {
             background: #FAFAFA;
-            border-top: 1px dashed #E5E7EB;
-            padding-top: 20px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 18px 20px;
             display: flex;
             flex-direction: column;
-            align-items: flex-end;
+            align-items: stretch;
             gap: 10px;
         }
         .summary-line {
             display: flex;
             justify-content: space-between;
-            width: 320px;
+            align-items: center;
+            width: 100%;
             font-size: 13.5px;
-            color: #6B7280;
+            color: #4B5563;
         }
         .summary-line.total-line {
-            border-top: 1px solid #E5E7EB;
+            border-top: 1px dashed #D1D5DB;
             padding-top: 12px;
             margin-top: 4px;
             align-items: baseline;
@@ -356,28 +367,28 @@
             color: #111827;
         }
         .final-price-text {
-            font-size: 1.8rem;
+            font-size: 1.65rem;
             font-weight: 900;
             color: #D70018;
             line-height: 1;
         }
         .btn-shopee-checkout {
-            width: 220px;
-            height: 48px;
+            width: 100%;
+            height: 46px;
             background: #D70018;
             color: #FFFFFF;
             font-size: 15px;
             font-weight: 800;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.3);
+            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.28);
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-top: 12px;
+            margin-top: 6px;
         }
         .btn-shopee-checkout:hover {
             background: #B30013;
@@ -444,6 +455,12 @@
             justify-content: space-between;
             align-items: center;
             background: #FAFAFA;
+        }
+
+        @media (max-width: 860px) {
+            .payment-summary-layout {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 768px) {
@@ -659,62 +676,66 @@
                         <small id="voucherMessage" style="display: block; margin-top: 6px; font-size: 12px; font-weight: 600;"></small>
                     </div>
 
-                    <!-- MỤC PHƯƠNG THỨC THANH TOÁN -->
-                    <h3 class="section-subheading">
-                        <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Phương Thức Thanh Toán</span>
-                    </h3>
-                    <div class="payment-options-grid">
-                        <!-- COD (Tiền mặt) -->
-                        <label class="payment-option-card selected" id="optCardCash">
-                            <input type="radio" id="cash" name="paymentMethod" value="CASH" checked
-                                   onchange="updatePaymentSelect('CASH')">
-                            <div>
-                                <div class="pay-opt-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg> Thanh toán khi nhận hàng (COD)</div>
-                                <div class="pay-opt-desc">Kiểm tra thiết bị nguyên seal, đồng kiểm phụ kiện trước khi trả tiền mặt cho shipper.</div>
-                            </div>
-                        </label>
+                    <!-- MỤC PHƯƠNG THỨC THANH TOÁN (TRÁI) & TỔNG THANH TOÁN (PHẢI) -->
+                    <div class="payment-summary-layout">
+                        <div class="payment-methods-col">
+                            <h3 class="section-subheading" style="margin-top: 0;">
+                                <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Phương Thức Thanh Toán</span>
+                            </h3>
+                            <div class="payment-options-grid">
+                                <!-- COD (Tiền mặt) -->
+                                <label class="payment-option-card selected" id="optCardCash">
+                                    <input type="radio" id="cash" name="paymentMethod" value="CASH" checked
+                                           onchange="updatePaymentSelect('CASH')">
+                                    <div>
+                                        <div class="pay-opt-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg> Thanh toán khi nhận hàng (COD)</div>
+                                        <div class="pay-opt-desc">Kiểm tra thiết bị nguyên seal, đồng kiểm phụ kiện trước khi trả tiền mặt cho shipper.</div>
+                                    </div>
+                                </label>
 
-                        <!-- VNPay / VietQR -->
-                        <label class="payment-option-card" id="optCardVnPay">
-                            <input type="radio" id="vnpay" name="paymentMethod" value="VNPAY"
-                                   onchange="updatePaymentSelect('VNPAY')">
-                            <div>
-                                <div class="pay-opt-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Chuyển khoản Online VNPay / VietQR</div>
-                                <div class="pay-opt-desc">Quét mã QR VietQR tiện lợi từ mọi ứng dụng ngân hàng hoặc thẻ ATM/Visa/MasterCard.</div>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- 4. FOOTER TỔNG KẾT & NÚT ĐẶT HÀNG -->
-                    <div class="order-summary-box">
-                        <div class="summary-line">
-                            <span>Tổng tiền hàng:</span>
-                            <strong style="color: #111827;">
-                                <span th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
-                            </strong>
-                        </div>
-                        <div class="summary-line">
-                            <span>Phí vận chuyển:</span>
-                            <strong style="color: #16A34A;">0 ₫ (Miễn phí)</strong>
-                        </div>
-                        <div class="summary-line" id="discountRow" style="display: none; color: #16A34A; font-weight: 700;">
-                            <span>Voucher giảm giá:</span>
-                            <span>- <span id="discountValue">0</span> ₫</span>
-                        </div>
-                        <div class="summary-line total-line">
-                            <span>Tổng thanh toán:</span>
-                            <div class="final-price-text">
-                                <span id="finalTotal" th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                                <!-- VNPay / VietQR (xếp ngay bên dưới COD) -->
+                                <label class="payment-option-card" id="optCardVnPay">
+                                    <input type="radio" id="vnpay" name="paymentMethod" value="VNPAY"
+                                           onchange="updatePaymentSelect('VNPAY')">
+                                    <div>
+                                        <div class="pay-opt-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Chuyển khoản Online VNPay / VietQR</div>
+                                        <div class="pay-opt-desc">Quét mã QR VietQR tiện lợi từ mọi ứng dụng ngân hàng hoặc thẻ ATM/Visa/MasterCard.</div>
+                                    </div>
+                                </label>
                             </div>
                         </div>
 
-                        <div style="font-size: 11.5px; color: #6B7280; margin-top: 4px; text-align: right;">
-                            Nhấn "Đặt hàng" đồng nghĩa với việc bạn đồng ý tuân theo <a href="#" style="color: #2563EB;">Điều khoản FlareHub</a>
-                        </div>
+                        <!-- 4. KHỐI TỔNG KẾT & NÚT ĐẶT HÀNG -->
+                        <div class="order-summary-box">
+                            <div class="summary-line">
+                                <span>Tổng tiền hàng:</span>
+                                <strong style="color: #111827;">
+                                    <span th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                                </strong>
+                            </div>
+                            <div class="summary-line">
+                                <span>Phí vận chuyển:</span>
+                                <strong style="color: #16A34A;">0 ₫ (Miễn phí)</strong>
+                            </div>
+                            <div class="summary-line" id="discountRow" style="display: none; color: #16A34A; font-weight: 700;">
+                                <span>Voucher giảm giá:</span>
+                                <span>- <span id="discountValue">0</span> ₫</span>
+                            </div>
+                            <div class="summary-line total-line">
+                                <span>Tổng thanh toán:</span>
+                                <div class="final-price-text">
+                                    <span id="finalTotal" th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                                </div>
+                            </div>
 
-                        <button type="submit" class="btn-shopee-checkout">
-                            <span>ĐẶT HÀNG NGAY </span>
-                        </button>
+                            <div style="font-size: 11.5px; color: #6B7280; margin-top: 2px; text-align: left; line-height: 1.45;">
+                                Nhấn "Đặt hàng" đồng nghĩa với việc bạn đồng ý tuân theo <a href="#" style="color: #2563EB;">Điều khoản FlareHub</a>
+                            </div>
+
+                            <button type="submit" class="btn-shopee-checkout">
+                                <span>ĐẶT HÀNG NGAY </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 

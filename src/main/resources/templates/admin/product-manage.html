@@ -18,9 +18,13 @@
                     <h1>Quản lý sản phẩm &amp; danh mục</h1>
                     <div class="sub">Quản lý nhóm danh mục và danh sách thiết bị điện máy, gia dụng thông minh</div>
                 </div>
-                <div style="display: flex; gap: 10px;">
+                <div th:if="${isAdmin}" style="display: flex; gap: 10px;">
                     <a class="btn btn-plain" th:href="@{/admin/categories/new}">+ Thêm danh mục</a>
                     <a class="btn" th:href="@{/admin/products/new}">+ Thêm sản phẩm mới</a>
+                </div>
+                <div th:unless="${isAdmin}" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 12.5px; font-weight: 700;">
+                    <svg class="fh-ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Chế độ chỉ xem (Nhân viên)</span>
                 </div>
             </div>
 
@@ -31,7 +35,7 @@
             <section class="panel" style="margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <h2 style="margin: 0; padding: 0; border: 0;">Danh mục sản phẩm</h2>
-                    <a class="btn btn-plain" th:href="@{/admin/categories/new}" style="font-size: 12px; padding: 6px 12px;">+ Thêm danh mục mới</a>
+                    <a th:if="${isAdmin}" class="btn btn-plain" th:href="@{/admin/categories/new}" style="font-size: 12px; padding: 6px 12px;">+ Thêm danh mục mới</a>
                 </div>
                 <div style="overflow-x: auto;">
                     <table>
@@ -39,14 +43,14 @@
                             <tr>
                                 <th style="width: 80px;">ID</th>
                                 <th>Tên danh mục</th>
-                                <th style="text-align: center; width: 160px;">Hành động</th>
+                                <th th:if="${isAdmin}" style="text-align: center; width: 160px;">Hành động</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="c : ${pagedCategories}">
                                 <td th:text="'#' + ${c.categoryID}">#1</td>
                                 <td><strong style="color: var(--text-heading);" th:text="${c.categoryName}">Danh mục</strong></td>
-                                <td style="text-align: center;">
+                                <td th:if="${isAdmin}" style="text-align: center;">
                                     <div class="actions" style="justify-content: center;">
                                         <a class="link" th:href="@{/admin/categories/edit/{id}(id=${c.categoryID})}"><svg class="fh-ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Sửa</a>
                                         <form th:action="@{/admin/categories/delete/{id}(id=${c.categoryID})}" method="post"
@@ -58,7 +62,7 @@
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(pagedCategories)}">
-                                <td colspan="3" class="empty">Chưa có danh mục nào trong hệ thống</td>
+                                <td th:colspan="${isAdmin} ? 3 : 2" class="empty">Chưa có danh mục nào trong hệ thống</td>
                             </tr>
                         </tbody>
                     </table>
@@ -94,7 +98,7 @@
                                 <th>Danh mục</th>
                                 <th>Khoảng giá</th>
                                 <th>Tồn kho</th>
-                                <th style="text-align: center; width: 140px;">Hành động</th>
+                                <th th:if="${isAdmin}" style="text-align: center; width: 140px;">Hành động</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -141,7 +145,7 @@
                                         <span th:if="${totalStock <= 0}" class="badge badge-cancelled">Hết hàng</span>
                                     </span>
                                 </td>
-                                <td style="text-align: center;">
+                                <td th:if="${isAdmin}" style="text-align: center;">
                                     <div class="actions" style="justify-content: center;">
                                         <a class="link" th:href="@{/admin/products/edit/{id}(id=${p.productID})}">Sửa</a>
                                         <form th:if="${p.isActive == null or p.isActive}"
@@ -160,7 +164,7 @@
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(products)}">
-                                <td colspan="7" class="empty">Chưa có sản phẩm nào trong hệ thống</td>
+                                <td th:colspan="${isAdmin} ? 7 : 6" class="empty">Chưa có sản phẩm nào trong hệ thống</td>
                             </tr>
                         </tbody>
                     </table>

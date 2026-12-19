@@ -1804,22 +1804,23 @@ body {
     border-style: dashed;
 }
 
-/* 5. DARK MIDNIGHT FLAGSHIP FOOTER */
+/* 5. BRIGHT CLEAN FLAGSHIP FOOTER */
 .cps-footer {
-    background: #0B1120 !important;
-    color: #CBD5E1 !important;
+    background: #FFFFFF !important;
+    color: #374151 !important;
     border-top: 3px solid #D70018;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
 }
 
 .cps-footer-props {
-    background: #FFFFFF !important;
+    background: #F8FAFC !important;
     border-bottom: 1px solid #E2E8F0 !important;
 }
 
 .cps-prop-card {
     border-radius: 14px !important;
     border: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    background: #FFFFFF;
     transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -1829,27 +1830,35 @@ body {
 }
 
 .cps-footer .cps-footer-col h4 {
-    color: #FFFFFF !important;
+    color: #111827 !important;
+    font-weight: 800;
 }
 
 .cps-footer .cps-footer-col a {
-    color: #CBD5E1 !important;
+    color: #374151;
 }
 
 .cps-footer .cps-footer-col a:hover {
-    color: #FF4D6A !important;
+    color: #D70018 !important;
 }
 
 .cps-footer .cps-footer-col p,
-.cps-footer .cps-footer-col strong,
 .cps-footer .cps-footer-col div {
-    color: #CBD5E1;
+    color: #374151;
+}
+
+.cps-footer .cps-footer-col strong {
+    color: #111827;
 }
 
 .cps-footer-bottom {
-    background: #020617 !important;
-    color: #94A3B8 !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #F8FAFC !important;
+    color: #4B5563 !important;
+    border-top: 1px solid #E2E8F0 !important;
+}
+
+.cps-footer-bottom strong {
+    color: #111827;
 }
 
 
