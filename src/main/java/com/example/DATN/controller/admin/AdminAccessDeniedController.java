@@ -28,6 +28,27 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/orders/distribute") || from.contains("/assign")) {
                 featureName = "Chia đơn / Phân công nhân viên xử lý đơn hàng";
                 activeMenu = "orders";
+            } else if (from.contains("/admin/categories/new")) {
+                featureName = "Thêm danh mục sản phẩm";
+                activeMenu = "products";
+            } else if (from.contains("/admin/categories/edit")) {
+                featureName = "Sửa danh mục sản phẩm";
+                activeMenu = "products";
+            } else if (from.contains("/admin/categories/delete")) {
+                featureName = "Xóa danh mục sản phẩm";
+                activeMenu = "products";
+            } else if (from.contains("/admin/products/new")) {
+                featureName = "Thêm sản phẩm mới";
+                activeMenu = "products";
+            } else if (from.contains("/admin/products/edit")) {
+                featureName = "Sửa thông tin sản phẩm";
+                activeMenu = "products";
+            } else if (from.contains("/admin/products/delete")) {
+                featureName = "Ẩn / Xóa sản phẩm";
+                activeMenu = "products";
+            } else if (from.contains("/admin/products/restore")) {
+                featureName = "Hiển thị lại sản phẩm";
+                activeMenu = "products";
             } else if (from.contains("/admin/products") || from.contains("/admin/categories")) {
                 featureName = "Thêm / Sửa / Xóa Sản phẩm & Danh mục";
                 activeMenu = "products";

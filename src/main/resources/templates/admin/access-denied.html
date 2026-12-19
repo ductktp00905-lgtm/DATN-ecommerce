@@ -80,7 +80,10 @@
                     Chức năng này chỉ dành riêng cho <strong>Quản trị viên (ADMIN)</strong>.
                 </p>
                 <div class="denied-actions">
-                    <a th:href="@{/admin/dashboard}" class="btn" style="padding: 9px 18px; font-size: 13px;">
+                    <a th:if="${activeMenu == 'products'}" th:href="@{/admin/products}" class="btn" style="padding: 9px 18px; font-size: 13px;">
+                        &larr; Quay lại Sản phẩm
+                    </a>
+                    <a th:unless="${activeMenu == 'products'}" th:href="@{/admin/dashboard}" class="btn" style="padding: 9px 18px; font-size: 13px;">
                         &larr; Quay lại Tổng quan
                     </a>
                     <a th:href="@{/admin/orders}" class="btn btn-plain" style="padding: 9px 18px; font-size: 13px;">
