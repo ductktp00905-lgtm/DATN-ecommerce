@@ -210,10 +210,10 @@ public class AdminInventoryController {
         long restockOutCount = restockItems.stream().filter(r -> r.currentStock() <= 0).count();
         long restockLowCount = restockItems.stream().filter(r -> r.currentStock() > 0).count();
 
-        // Bảng tồn kho chi tiết (lọc theo loại + trạng thái + từ khóa)
+        // Bảng tồn kho chi tiết (lọc theo loại + trạng thái + từ khóa không phân biệt dấu)
         // Nếu vừa nhập kho / sửa tồn 1 sản phẩm (highlightId), luôn ghim sản phẩm đó lên đầu bảng để dễ kiểm tra ngay
-        String kw = keyword != null ? keyword.trim().toLowerCase() : "";
-        String cleanId = kw.startsWith("#") ? kw.substring(1).trim() : kw;
+        String normKw = normalizeText(keyword);
+        String cleanId = normKw.startsWith("#") ? normKw.substring(1).trim() : normKw;
         List<Product> filtered = new ArrayList<>(productRepository.findForInventory(categoryId).stream()
                 .filter(p -> {
                     if (highlightId != null && highlightId.equals(p.getProductID())) {
@@ -224,10 +224,16 @@ public class AdminInventoryController {
                     if ("low".equals(status)) return s > 0 && s <= safeThreshold;
                     return true;
                 })
-                .filter(p -> kw.isEmpty()
-                        || (highlightId != null && highlightId.equals(p.getProductID()))
-                        || String.valueOf(p.getProductID()).equals(cleanId)
-                        || (p.getName() != null && p.getName().toLowerCase().contains(kw)))
+                .filter(p -> {
+                    if (normKw.isEmpty() || (highlightId != null && highlightId.equals(p.getProductID()))) return true;
+                    String pid = String.valueOf(p.getProductID());
+                    if (!cleanId.isEmpty() && cleanId.equals(pid)) return true;
+                    String hay = "#" + pid + " " + pid + " " + normalizeText(p.getName());
+                    for (String tok : normKw.split(" ")) {
+                        if (!tok.isEmpty() && !hay.contains(tok)) return false;
+                    }
+                    return true;
+                })
                 .sorted(Comparator.comparingInt(this::effectiveStock))
                 .toList());
 
