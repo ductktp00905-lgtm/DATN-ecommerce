@@ -1,0 +1,153 @@
+package com.example.DATN.controller.admin;
+
+import com.example.DATN.entity.Category;
+import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.service.CategoryService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AdminInventoryControllerTest {
+
+    @Mock private ProductRepository productRepository;
+    @Mock private ProductVariantRepository productVariantRepository;
+    @Mock private CategoryService categoryService;
+
+    @InjectMocks
+    private AdminInventoryController controller;
+
+    @Test
+    void inventory_autoFiltersLowStockAndOutOfStockProductsAndVariants() {
+        Category tvCat = new Category(1, "Tivi");
+
+        Product tv = new Product();
+        tv.setProductID(1);
+        tv.setName("Smart Tivi Samsung");
+        tv.setCategory(tvCat);
+        tv.setPrice(new BigDecimal("10000000"));
+        tv.setIsActive(true);
+
+        ProductVariant okVar = new ProductVariant();
+        okVar.setVariantID(11);
+        okVar.setProduct(tv);
+        okVar.setVariantName("55 inch - Đen");
+        okVar.setPrice(new BigDecimal("10000000"));
+        okVar.setStock(20);
+
+        ProductVariant lowVar = new ProductVariant();
+        lowVar.setVariantID(12);
+        lowVar.setProduct(tv);
+        lowVar.setVariantName("65 inch - Bạc");
+        lowVar.setPrice(new BigDecimal("14000000"));
+        lowVar.setStock(3);
+
+        tv.setVariants(new ArrayList<>(List.of(okVar, lowVar)));
+        tv.setStock(23);
+
+        Product outProduct = new Product();
+        outProduct.setProductID(2);
+        outProduct.setName("Loa Soundbar");
+        outProduct.setCategory(tvCat);
+        outProduct.setPrice(new BigDecimal("4000000"));
+        outProduct.setStock(0);
+        outProduct.setIsActive(true);
+
+        when(productRepository.findAll()).thenReturn(List.of(tv, outProduct));
+        when(productRepository.findForInventory(null)).thenReturn(List.of(outProduct, tv));
+        when(productRepository.findAllBestSellerStock()).thenReturn(List.of());
+        when(categoryService.getAll()).thenReturn(List.of(tvCat));
+
+        Model model = new ExtendedModelMap();
+        String view = controller.inventory(null, "all", 5, null, 1, 10, 1, 5, model);
+
+        assertEquals("admin/inventory", view);
+        assertEquals(2, model.getAttribute("restockCount"));
+        assertEquals(1L, model.getAttribute("restockOutCount"));
+        assertEquals(1L, model.getAttribute("restockLowCount"));
+
+        @SuppressWarnings("unchecked")
+        List<AdminInventoryController.RestockItem> restockItems =
+                (List<AdminInventoryController.RestockItem>) model.getAttribute("restockItems");
+        assertNotNull(restockItems);
+        assertEquals(2, restockItems.size());
+        // Out of stock (0) sorted first
+        assertEquals(2, restockItems.get(0).productId());
+        assertEquals(0, restockItems.get(0).currentStock());
+        // Low stock variant (3) sorted second
+        assertEquals(1, restockItems.get(1).productId());
+        assertEquals(12, restockItems.get(1).variantId());
+        assertEquals(3, restockItems.get(1).currentStock());
+    }
+
+    @Test
+    void restock_increasesVariantStockAndSyncsProductTotal() {
+        Product tv = new Product();
+        tv.setProductID(1);
+        tv.setName("Smart Tivi Samsung");
+        tv.setStock(23);
+
+        ProductVariant okVar = new ProductVariant();
+        okVar.setVariantID(11);
+        okVar.setVariantName("55 inch - Đen");
+        okVar.setStock(20);
+
+        ProductVariant lowVar = new ProductVariant();
+        lowVar.setVariantID(12);
+        lowVar.setVariantName("65 inch - Bạc");
+        lowVar.setStock(3);
+
+        tv.setVariants(new ArrayList<>(List.of(okVar, lowVar)));
+
+        when(productRepository.findById(1)).thenReturn(Optional.of(tv));
+        when(productVariantRepository.save(any(ProductVariant.class))).thenAnswer(i -> i.getArgument(0));
+        when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        String view = controller.restock(1, 12, 15, null, 5, ra);
+
+        assertEquals("redirect:/admin/inventory?threshold=5", view);
+        assertEquals(18, lowVar.getStock());
+        assertEquals(38, tv.getStock());
+        assertTrue(ra.getFlashAttributes().containsKey("successMessage"));
+        verify(productVariantRepository).save(lowVar);
+        verify(productRepository).save(tv);
+    }
+
+    @Test
+    void adjustStock_setsExactStockAndRejectsNegative() {
+        Product p = new Product();
+        p.setProductID(2);
+        p.setName("Loa Soundbar");
+        p.setStock(10);
+
+        when(productRepository.findById(2)).thenReturn(Optional.of(p));
+        when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+
+        RedirectAttributesModelMap raOk = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/inventory?threshold=5", controller.adjustStock(2, null, 4, null, 5, raOk));
+        assertEquals(4, p.getStock());
+        assertTrue(raOk.getFlashAttributes().containsKey("successMessage"));
+
+        RedirectAttributesModelMap raBad = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/inventory?threshold=5", controller.adjustStock(2, null, -1, null, 5, raBad));
+        assertTrue(raBad.getFlashAttributes().containsKey("errorMessage"));
+    }
+}

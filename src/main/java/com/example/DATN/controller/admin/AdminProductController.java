@@ -285,26 +285,18 @@ public class AdminProductController {
                 product.setPrice(minP);
             }
         }
-        if (variantStocks != null && !variantStocks.isEmpty()) {
-            int totalS = variantStocks.stream().filter(s -> s != null && s >= 0).mapToInt(Integer::intValue).sum();
-            if (totalS > 0 || (product.getStock() == null || product.getStock() <= 0)) {
-                product.setStock(totalS);
-            }
-        }
+        // Giữ nguyên tồn kho hiện tại khi sửa sản phẩm (mọi thay đổi tồn kho thực hiện qua trang /admin/inventory)
+        Integer preservedStock = existing.getStock() != null ? existing.getStock() : 0;
 
         if (product.getPrice() == null || product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
             ra.addFlashAttribute("errorMessage", "Giá sản phẩm không hợp lệ (không được để trống hoặc âm)");
-            return "redirect:/admin/products/edit/" + id;
-        }
-        if (product.getStock() == null || product.getStock() < 0) {
-            ra.addFlashAttribute("errorMessage", "Số lượng tồn kho không hợp lệ (không được để trống hoặc âm)");
             return "redirect:/admin/products/edit/" + id;
         }
 
         existing.setName(product.getName().trim());
         existing.setDescription(product.getDescription());
         existing.setPrice(product.getPrice());
-        existing.setStock(product.getStock());
+        existing.setStock(preservedStock);
         existing.setCategory(categoryService.getById(categoryId));
 
         // Cập nhật biến thể tại chỗ (giữ nguyên variantID & ảnh biến thể cũ, tránh xung đột Hibernate cascade / SKU NOT NULL)
@@ -363,9 +355,15 @@ public class AdminProductController {
                         && variantPrices.get(i).compareTo(BigDecimal.ZERO) >= 0)
                         ? variantPrices.get(i) : existing.getPrice();
                 pv.setPrice(p);
-                Integer s = (variantStocks != null && i < variantStocks.size() && variantStocks.get(i) != null)
-                        ? variantStocks.get(i) : 0;
-                pv.setStock(Math.max(0, s));
+                // Biến thể đã tồn tại: giữ nguyên tồn kho DB (chỉ được nhập/điều chỉnh tại mục Tồn kho).
+                // Biến thể vừa thêm mới: nhận số tồn kho khởi tạo.
+                if (isNew) {
+                    Integer s = (variantStocks != null && i < variantStocks.size() && variantStocks.get(i) != null)
+                            ? variantStocks.get(i) : 0;
+                    pv.setStock(Math.max(0, s));
+                } else if (pv.getStock() == null) {
+                    pv.setStock(0);
+                }
                 pv.setSku(resolveNonBlankSku(getAt(variantSkus, i), id, validIdx + 1));
                 pv.setIsDefault(validIdx == 0);
 
@@ -391,6 +389,7 @@ public class AdminProductController {
             }
             managedVariants.removeIf(v -> v.getVariantID() != null && !keptIds.contains(v.getVariantID()));
             managedVariants.addAll(newlyAdded);
+            existing.setStock(existing.getTotalVariantStock());
         } else {
             managedVariants.clear();
         }

@@ -86,7 +86,10 @@
                     <a th:if="${activeMenu == 'vouchers'}" th:href="@{/admin/vouchers}" class="btn" style="padding: 9px 18px; font-size: 13px;">
                         &larr; Quay lại Voucher
                     </a>
-                    <a th:if="${activeMenu != 'products' and activeMenu != 'vouchers'}" th:href="@{/admin/dashboard}" class="btn" style="padding: 9px 18px; font-size: 13px;">
+                    <a th:if="${activeMenu == 'inventory'}" th:href="@{/admin/inventory}" class="btn" style="padding: 9px 18px; font-size: 13px;">
+                        &larr; Quay lại Tồn kho
+                    </a>
+                    <a th:if="${activeMenu != 'products' and activeMenu != 'vouchers' and activeMenu != 'inventory'}" th:href="@{/admin/dashboard}" class="btn" style="padding: 9px 18px; font-size: 13px;">
                         &larr; Quay lại Tổng quan
                     </a>
                     <a th:href="@{/admin/orders}" class="btn btn-plain" style="padding: 9px 18px; font-size: 13px;">

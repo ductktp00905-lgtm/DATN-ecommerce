@@ -64,6 +64,15 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/vouchers")) {
                 featureName = "Quản lý Mã khuyến mãi (Voucher)";
                 activeMenu = "vouchers";
+            } else if (from.contains("/admin/inventory/restock")) {
+                featureName = "Nhập kho hàng hóa";
+                activeMenu = "inventory";
+            } else if (from.contains("/admin/inventory/adjust")) {
+                featureName = "Điều chỉnh số lượng tồn kho";
+                activeMenu = "inventory";
+            } else if (from.contains("/admin/inventory")) {
+                featureName = "Quản lý Nhập / Xuất Tồn kho";
+                activeMenu = "inventory";
             }
         }
 

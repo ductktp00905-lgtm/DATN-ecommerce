@@ -252,10 +252,30 @@
 
                             <div class="pf-grid-2">
                                 <div class="pf-field">
-                                    <label for="p-stock">Tổng số lượng tồn kho *</label>
-                                    <input type="number" id="p-stock" name="stock" th:value="${product.stock}" required
-                                           placeholder="VD: 45" oninput="syncPreview()">
-                                    <small style="color: #64748b; font-size: 11px;">Tự động đồng bộ với tổng tồn kho các biến thể</small>
+                                    <label for="p-stock">
+                                        Tổng số lượng tồn kho
+                                        <span th:if="${product.productID != null}" style="font-size: 11px; font-weight: 700; color: #64748b; margin-left: 4px;">(Chỉ hiển thị)</span>
+                                        <span th:unless="${product.productID != null}">*</span>
+                                    </label>
+                                    <th:block th:if="${product.productID != null}">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f1f5f9; color: #0f172a; font-size: 14px; font-weight: 800; cursor: not-allowed;">
+                                            <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                                <svg class="fh-ico" style="color: #64748b;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                                <span id="p-stock-display" th:text="${product.totalVariantStock}">0</span> chiếc
+                                            </span>
+                                            <a th:href="@{/admin/inventory(keyword=${product.productID})}"
+                                               style="font-size: 12px; font-weight: 700; color: #D70018; text-decoration: none; white-space: nowrap;">
+                                                Vào Tồn kho để nhập / sửa &rarr;
+                                            </a>
+                                        </div>
+                                        <input type="hidden" id="p-stock" name="stock" th:value="${product.totalVariantStock}">
+                                        <small style="color: #64748b; font-size: 11px;">Không thể tự sửa số lượng tại đây — mọi thay đổi tồn kho thực hiện ở mục Tồn kho (chỉ Admin).</small>
+                                    </th:block>
+                                    <th:block th:unless="${product.productID != null}">
+                                        <input type="number" id="p-stock" name="stock" th:value="${product.stock}" min="0" required
+                                               placeholder="VD: 45" oninput="syncPreview()">
+                                        <small style="color: #64748b; font-size: 11px;">Tự động đồng bộ với tổng tồn kho các biến thể khi tạo mới</small>
+                                    </th:block>
                                 </div>
                                 <div class="pf-field">
                                     <label>Trạng thái hiện tại</label>
@@ -310,7 +330,14 @@
                                                 <input type="color" name="colorHexes" th:value="${v.colorHex != null ? v.colorHex : '#1e293b'}">
                                             </td>
                                             <td><input type="number" name="variantPrices" th:value="${v.price}" step="any" min="0" required placeholder="11990000"></td>
-                                            <td><input type="number" name="variantStocks" th:value="${v.stock}" min="0" required placeholder="15" oninput="syncPreview()"></td>
+                                            <td>
+                                                <input type="number" name="variantStocks" th:value="${v.stock}" min="0" required placeholder="15"
+                                                       th:readonly="${v.variantID != null}"
+                                                       th:tabindex="${v.variantID != null} ? -1 : null"
+                                                       th:style="${v.variantID != null} ? 'background: #f1f5f9; color: #475569; cursor: not-allowed;' : ''"
+                                                       th:title="${v.variantID != null} ? 'Chỉ hiển thị — vào mục Tồn kho để nhập thêm hoặc điều chỉnh số lượng' : ''"
+                                                       oninput="syncPreview()">
+                                            </td>
                                             <td><input type="text" name="variantSkus" th:value="${v.sku}" placeholder="SAM-TV-55"></td>
                                             <td style="text-align: center;">
                                                 <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
@@ -466,6 +493,8 @@ function syncPreview() {
         totalStock = sum;
     }
     if (liveStock) liveStock.textContent = totalStock;
+    const stockDisplay = document.getElementById('p-stock-display');
+    if (stockDisplay) stockDisplay.textContent = totalStock;
 
     if (badge) {
         if (totalStock <= 0) {

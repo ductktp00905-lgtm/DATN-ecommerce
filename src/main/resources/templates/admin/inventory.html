@@ -3,22 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Báo cáo tồn kho — FlareHub Admin</title>
+    <title>Báo cáo tồn kho &amp; Nhập kho — FlareHub Admin</title>
     <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .inv-alert-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1px solid;
+        }
+        .inv-alert-banner.warn {
+            background: linear-gradient(135deg, #FFF7ED 0%, #FEF2F2 100%);
+            border-color: #FDBA74;
+            color: #9A3412;
+        }
+        .inv-alert-banner.ok {
+            background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+            border-color: #86EFAC;
+            color: #166534;
+        }
+        .inv-restock-panel {
+            border: 1.5px solid #FED7AA;
+            background: #FFFFFF;
+        }
+        .inv-restock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .inv-inline-form {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+        .inv-qty-input {
+            width: 72px;
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 13px;
+        }
+        .inv-var-select {
+            max-width: 210px;
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #fff;
+        }
+        .inv-btn-restock {
+            background: #D70018;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .inv-btn-restock:hover {
+            background: #B30013;
+        }
+        .inv-btn-adjust {
+            background: #F1F5F9;
+            color: #1E293B;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .inv-btn-adjust:hover {
+            background: #E2E8F0;
+        }
+    </style>
 </head>
 <body>
 <div class="window">
     <div th:replace="~{layout/admin-shell :: titlebar}"></div>
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('inventory')}"></aside>
-        
+
         <main class="content">
             <div class="toolbar">
                 <div>
-                    <h1>Báo cáo kho hàng thiết bị</h1>
-                    <div class="sub">Quản lý định mức tồn, cảnh báo hết hàng và giá trị lưu kho</div>
+                    <h1>Báo cáo kho hàng &amp; Nhập kho</h1>
+                    <div class="sub">Theo dõi tình hình tồn kho, tự động cảnh báo hàng sắp hết và nhập kho trực tiếp (chỉ Admin)</div>
                 </div>
             </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="alert alert-success"
+                 style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 11px 15px; border-radius: 8px; margin-bottom: 16px; font-weight: 600;"
+                 th:text="${successMessage}"></div>
 
             <!-- 4 THẺ CHỈ SỐ KHO HÀNG -->
             <div class="stats">
@@ -31,20 +123,61 @@
                     <div class="num" th:text="${totalUnits}">0</div>
                 </div>
                 <div class="stat">
-                    <div class="top"><span class="name">Cảnh báo sắp hết</span><span class="ico"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
-                    <div class="num" style="color: #EA580C;" th:text="${lowCount}">0</div>
+                    <div class="top"><span class="name">Cảnh báo sắp hết (&le; <span th:text="${threshold}">5</span>)</span><span class="ico"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
+                    <div class="num" style="color: #EA580C;" th:text="${restockLowCount}">0</div>
                 </div>
                 <div class="stat">
-                    <div class="top"><span class="name">Đã hết hàng</span><span class="ico"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span></div>
-                    <div class="num" style="color: #DC2626;" th:text="${outCount}">0</div>
+                    <div class="top"><span class="name">Đã hết hàng (0 chiếc)</span><span class="ico"><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span></div>
+                    <div class="num" style="color: #DC2626;" th:text="${restockOutCount}">0</div>
                 </div>
             </div>
 
-            <div class="panel" style="margin-bottom: 20px; padding: 16px 20px;">
+            <!-- THÔNG BÁO TÌNH HÌNH TỒN KHO -->
+            <div th:if="${restockCount > 0}" class="inv-alert-banner warn">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="width: 36px; height: 36px; border-radius: 10px; background: #FEE2E2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                    <div>
+                        <div style="font-size: 14.5px; font-weight: 800; color: #991B1B;">
+                            Cảnh báo tình hình tồn kho: Có <span th:text="${restockCount}">0</span> mặt hàng / biến thể cần nhập kho!
+                        </div>
+                        <div style="font-size: 12.5px; margin-top: 3px; color: #9A3412;">
+                            Gồm <strong th:text="${restockOutCount}">0</strong> mục <strong>đã hết hàng (0 chiếc)</strong> và
+                            <strong th:text="${restockLowCount}">0</strong> mục <strong>sắp hết hàng (&le; <span th:text="${threshold}">5</span> chiếc)</strong>.
+                            Hệ thống đã tự động lọc vào bảng Nhập kho bên dưới để bạn nhập bổ sung ngay.
+                        </div>
+                    </div>
+                </div>
+                <a href="#restockSection" class="inv-btn-restock" style="text-decoration: none; padding: 8px 14px;">
+                    &darr; Xem bảng Nhập kho (<span th:text="${restockCount}">0</span>)
+                </a>
+            </div>
+
+            <div th:if="${restockCount == 0}" class="inv-alert-banner ok">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="width: 34px; height: 34px; border-radius: 10px; background: #DCFCE7; color: #15803D; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg class="fh-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                    <div>
+                        <div style="font-size: 14px; font-weight: 800; color: #166534;">
+                            Tình hình tồn kho ổn định — Chưa có sản phẩm hay biến thể nào sắp hết hàng (&le; <span th:text="${threshold}">5</span> chiếc)
+                        </div>
+                        <div style="font-size: 12.5px; margin-top: 2px; color: #15803D;">
+                            Bạn có thể tăng ngưỡng cảnh báo ở thanh lọc hoặc nhập bổ sung / điều chỉnh số lượng trực tiếp tại bảng Chi tiết sản phẩm lưu kho bên dưới.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom: 20px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div style="font-size: 15px; font-weight: 600;">
                     Tổng giá trị hàng tồn kho ước tính:
                     <strong style="color: var(--accent); font-size: 18px;" th:text="${#numbers.formatDecimal(totalValue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
                 </div>
+                <span style="font-size: 12px; color: #64748b;">
+                    Thao tác nhập kho &amp; điều chỉnh số lượng chỉ áp dụng tại trang Tồn kho (quyền Quản trị viên).
+                </span>
             </div>
 
             <!-- BỘ LỌC TỒN KHO -->
@@ -66,14 +199,87 @@
                     </select>
 
                     <label style="margin: 0; font-size: 13px; font-weight: 600;">Ngưỡng cảnh báo (&lt;=):</label>
-                    <input type="number" name="threshold" th:value="${threshold}" min="1" max="100" style="width: 70px; padding: 6px 8px; text-align: center;">
+                    <input type="number" name="threshold" th:value="${threshold}" min="1" max="500" style="width: 72px; padding: 6px 8px; text-align: center;">
 
                     <button type="submit" class="btn">Lọc kho</button>
                     <a th:href="@{/admin/inventory}" class="btn btn-plain">Đặt lại</a>
                 </form>
             </section>
 
-            <!-- THEO DÕI TỒN KHO SẢN PHẨM BÁN CHẠY -->
+            <!-- BẢNG 1: NHẬP KHO TỰ ĐỘNG (LỌC SẢN PHẨM & BIẾN THỂ SẮP HẾT / HẾT HÀNG) -->
+            <section id="restockSection" class="panel inv-restock-panel" style="margin-bottom: 20px;">
+                <div class="inv-restock-header">
+                    <div>
+                        <h2 style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px;">
+                            <svg class="fh-ico" style="color: #D70018;" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                            <span>Bảng nhập kho (Tự động lọc hàng sắp hết &amp; hết hàng &le; <span th:text="${threshold}">5</span>)</span>
+                        </h2>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+                            Hệ thống tự kiểm tra toàn bộ sản phẩm và biến thể có tồn kho thấp để bạn nhập hàng về ngay tại đây.
+                        </div>
+                    </div>
+                    <span th:if="${restockCount > 0}" class="badge badge-cancelled" style="font-size: 12px; padding: 5px 12px;"
+                          th:text="${restockCount} + ' mục cần nhập'">0 mục cần nhập</span>
+                    <span th:if="${restockCount == 0}" class="badge badge-completed" style="font-size: 12px; padding: 5px 12px;">
+                        ✓ Kho đủ hàng
+                    </span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 65px;">Mã SP</th>
+                                <th>Sản phẩm &amp; Biến thể cần nhập</th>
+                                <th>Danh mục</th>
+                                <th style="width: 115px;">Tồn hiện tại</th>
+                                <th style="width: 140px;">Tình trạng</th>
+                                <th style="min-width: 220px;">Nhập số lượng về kho</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${restockItems}">
+                                <td><strong th:text="'#' + ${item.productId}">#1</strong></td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-heading);" th:text="${item.productName}">Tên sản phẩm</div>
+                                    <div th:if="${item.variantName != null}" style="margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                                        <span class="badge" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; font-size: 11px;"
+                                              th:text="'Biến thể: ' + ${item.variantName}">Biến thể</span>
+                                        <small th:if="${item.sku != null and !item.sku.isEmpty()}" style="color: #64748b;" th:text="'SKU: ' + ${item.sku}"></small>
+                                    </div>
+                                </td>
+                                <td th:text="${item.categoryName}">Danh mục</td>
+                                <td>
+                                    <strong style="font-size: 15px;"
+                                            th:styleappend="${item.currentStock <= 0} ? 'color: #DC2626;' : 'color: #EA580C;'"
+                                            th:text="${item.currentStock}">0</strong> chiếc
+                                </td>
+                                <td>
+                                    <span th:if="${item.currentStock <= 0}" class="badge badge-cancelled">Hết hàng - Nhập gấp</span>
+                                    <span th:if="${item.currentStock > 0}" class="badge badge-pending">Sắp hết hàng</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/inventory/restock}" method="post" class="inv-inline-form">
+                                        <input type="hidden" name="productId" th:value="${item.productId}">
+                                        <input th:if="${item.variantId != null}" type="hidden" name="variantId" th:value="${item.variantId}">
+                                        <input type="hidden" name="threshold" th:value="${threshold}">
+                                        <input type="number" name="addQuantity" th:value="${item.suggestedQty}" min="1" max="100000" required
+                                               class="inv-qty-input" title="Số lượng hàng nhập thêm về kho">
+                                        <button type="submit" class="inv-btn-restock">+ Nhập kho</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(restockItems)}">
+                                <td colspan="6" style="text-align: center; padding: 22px; color: #15803D; background: #F0FDF4; font-weight: 600;">
+                                    ✓ Hiện không có sản phẩm hoặc biến thể nào ở mức sắp hết / hết hàng (&le; <span th:text="${threshold}">5</span> chiếc).
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BẢNG 2: THEO DÕI TỒN KHO SẢN PHẨM BÁN CHẠY -->
             <section class="panel" style="margin-bottom: 20px;">
                 <h2>Theo dõi tồn kho sản phẩm bán chạy</h2>
                 <div style="overflow-x: auto;">
@@ -103,36 +309,49 @@
                 <div th:replace="~{layout/pagination :: paginationFull(${bestSellerPageResult}, 'bestPage', true)}"></div>
             </section>
 
-            <!-- BẢNG CHI TIẾT TỒN KHO -->
+            <!-- BẢNG 3: CHI TIẾT TỒN KHO & NHẬP / ĐIỀU CHỈNH SỐ LƯỢNG TRỰC TIẾP -->
             <section class="panel">
-                <h2>Chi tiết sản phẩm lưu kho</h2>
+                <h2>Chi tiết sản phẩm lưu kho &amp; Điều chỉnh số lượng</h2>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
                             <tr>
-                                <th style="width: 60px;">ID</th>
+                                <th style="width: 58px;">ID</th>
                                 <th>Tên sản phẩm</th>
                                 <th>Danh mục</th>
                                 <th>Đơn giá</th>
-                                <th>Số lượng tồn</th>
-                                <th>Trạng thái kho</th>
-                                <th style="text-align: center; width: 100px;">Thao tác</th>
+                                <th style="width: 110px;">Tổng tồn</th>
+                                <th style="width: 120px;">Trạng thái</th>
+                                <th style="min-width: 340px;">Nhập kho / Điều chỉnh số lượng</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="p : ${products}">
+                            <tr th:each="p : ${products}" th:with="effStock=${p.totalVariantStock}">
                                 <td th:text="'#' + ${p.productID}">#1</td>
                                 <td><strong style="color: var(--text-heading);" th:text="${p.name}">Tên SP</strong></td>
-                                <td th:text="${p.category.categoryName}">Danh mục</td>
+                                <td th:text="${p.category != null ? p.category.categoryName : 'Chưa phân loại'}">Danh mục</td>
                                 <td class="nowrap" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
-                                <td><strong style="font-size: 15px;" th:text="${p.stock}">0</strong> chiếc</td>
+                                <td><strong style="font-size: 15px;" th:text="${effStock}">0</strong> chiếc</td>
                                 <td>
-                                    <span th:if="${p.stock <= 0}" class="badge badge-cancelled">Hết hàng</span>
-                                    <span th:if="${p.stock > 0 and p.stock <= threshold}" class="badge badge-pending">Sắp hết hàng</span>
-                                    <span th:if="${p.stock > threshold}" class="badge badge-completed">Đủ hàng</span>
+                                    <span th:if="${effStock <= 0}" class="badge badge-cancelled">Hết hàng</span>
+                                    <span th:if="${effStock > 0 and effStock <= threshold}" class="badge badge-pending">Sắp hết hàng</span>
+                                    <span th:if="${effStock > threshold}" class="badge badge-completed">Đủ hàng</span>
                                 </td>
-                                <td style="text-align: center;">
-                                    <a class="link" th:href="@{/admin/products/edit/{id}(id=${p.productID})}">Nhập thêm</a>
+                                <td>
+                                    <form method="post" th:action="@{/admin/inventory/restock}" class="inv-inline-form">
+                                        <input type="hidden" name="productId" th:value="${p.productID}">
+                                        <input type="hidden" name="threshold" th:value="${threshold}">
+                                        <select th:if="${p.variants != null and !p.variants.isEmpty()}" name="variantId" class="inv-var-select">
+                                            <option th:each="v : ${p.variants}" th:value="${v.variantID}"
+                                                    th:text="${v.variantName} + ' (tồn ' + ${v.stock != null ? v.stock : 0} + ')'"></option>
+                                        </select>
+                                        <input type="number" name="quantity" value="10" min="0" max="100000" required
+                                               class="inv-qty-input" title="Nhập số lượng cần cộng thêm (+ Nhập) hoặc số tồn mới (Đặt SL)">
+                                        <button type="submit" th:formaction="@{/admin/inventory/restock}" class="inv-btn-restock"
+                                                title="Cộng thêm số lượng này vào kho">+ Nhập</button>
+                                        <button type="submit" th:formaction="@{/admin/inventory/adjust}" class="inv-btn-adjust"
+                                                title="Cập nhật tồn kho thành đúng số lượng này">Đặt SL</button>
+                                    </form>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(products)}">

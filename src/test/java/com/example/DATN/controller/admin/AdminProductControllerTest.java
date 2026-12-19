@@ -167,4 +167,50 @@ class AdminProductControllerTest {
             org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }
     }
+
+    @Test
+    void update_preservesExistingStockWhenEditingProduct() {
+        Category cat = new Category(1, "Tivi");
+        Product existing = new Product();
+        existing.setProductID(1);
+        existing.setName("Smart Tivi");
+        existing.setPrice(new BigDecimal("10000000"));
+        existing.setStock(20);
+        existing.setImageURL("/uploads/products/tv.jpg");
+
+        ProductVariant v1 = new ProductVariant();
+        v1.setVariantID(10);
+        v1.setProduct(existing);
+        v1.setSku("TV-10");
+        v1.setVariantName("55 inch");
+        v1.setPrice(new BigDecimal("10000000"));
+        v1.setStock(20);
+        existing.setVariants(new ArrayList<>(List.of(v1)));
+
+        when(productService.getById(1)).thenReturn(existing);
+        when(categoryService.getById(1)).thenReturn(cat);
+
+        Product formProduct = new Product();
+        formProduct.setName("Smart Tivi Pro");
+        formProduct.setPrice(new BigDecimal("10000000"));
+        formProduct.setStock(999); // Attempt to tamper stock from product edit page
+
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        String view = controller.update(
+                1, formProduct, 1, null, null,
+                List.of("10"),
+                List.of("55 inch"),
+                List.of("55 inch"),
+                List.of("Đen"),
+                List.of("#1e293b"),
+                List.of(new BigDecimal("10000000")),
+                List.of(999), // Attempt to tamper existing variant stock
+                List.of("TV-10"),
+                ra
+        );
+
+        assertEquals("redirect:/admin/products", view);
+        assertEquals(20, existing.getVariants().get(0).getStock(), "Existing variant stock must remain unchanged from product edit");
+        assertEquals(20, existing.getStock(), "Total product stock must remain unchanged from product edit");
+    }
 }

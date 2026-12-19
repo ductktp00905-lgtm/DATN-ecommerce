@@ -1,9 +1,12 @@
 package com.example.DATN.controller.admin;
 
 import com.example.DATN.entity.Order;
+import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductReview;
+import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.User;
+import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.UserRepository;
@@ -40,6 +43,9 @@ public class AdminLiveNotificationController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired(required = false)
+    private ProductRepository productRepository;
 
     private String customerDisplay(Order o) {
         if (o == null || o.getUser() == null) return "Khách hàng";
@@ -137,6 +143,36 @@ public class AdminLiveNotificationController {
             res.put("latestCustomerMsgSender", "");
             res.put("latestCustomerMsgPreview", "");
         }
+
+        // 4. Cảnh báo tồn kho (sản phẩm / biến thể sắp hết <= 5 hoặc hết hàng)
+        long lowStockAlertCount = 0;
+        long outOfStockAlertCount = 0;
+        if (productRepository != null) {
+            for (Product p : productRepository.findAll()) {
+                if (Boolean.FALSE.equals(p.getIsActive())) continue;
+                if (p.getVariants() != null && !p.getVariants().isEmpty()) {
+                    for (ProductVariant v : p.getVariants()) {
+                        int s = v.getStock() != null ? v.getStock() : 0;
+                        if (s <= 0) {
+                            outOfStockAlertCount++;
+                            lowStockAlertCount++;
+                        } else if (s <= 5) {
+                            lowStockAlertCount++;
+                        }
+                    }
+                } else {
+                    int s = p.getStock() != null ? p.getStock() : 0;
+                    if (s <= 0) {
+                        outOfStockAlertCount++;
+                        lowStockAlertCount++;
+                    } else if (s <= 5) {
+                        lowStockAlertCount++;
+                    }
+                }
+            }
+        }
+        res.put("lowStockAlertCount", lowStockAlertCount);
+        res.put("outOfStockAlertCount", outOfStockAlertCount);
 
         return res;
     }
