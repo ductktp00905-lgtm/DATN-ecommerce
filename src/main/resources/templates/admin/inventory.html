@@ -253,7 +253,7 @@
 
             <!-- BỘ LỌC TỒN KHO -->
             <section class="panel" style="padding: 14px 18px; margin-bottom: 20px;">
-                <form method="get" th:action="@{/admin/inventory} + '#inventoryDetailSection'" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <form method="get" th:action="@{/admin/inventory}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                     <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm tên SP hoặc #ID..."
                            style="width: 190px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
                     <label style="margin: 0; font-size: 13px; font-weight: 600;">Danh mục:</label>
@@ -771,12 +771,13 @@
             }
         });
 
-        // Tự động cuộn thẳng xuống bảng kết quả khi vừa bấm Lọc kho hoặc tìm sản phẩm
+        // Chỉ tự cuộn xuống bảng Chi tiết sản phẩm lưu kho khi người dùng tìm theo tên/#ID, chọn danh mục hoặc tình trạng kho.
+        // Nếu chỉ đổi Ngưỡng cảnh báo (<=) thì giữ nguyên vị trí phía trên để xem ngay thẻ cảnh báo & Bảng nhập kho!
         var sp = new URLSearchParams(window.location.search);
         var hasProductFilter = (sp.get('keyword') && sp.get('keyword').trim() !== '')
             || (sp.get('categoryId') && sp.get('categoryId').trim() !== '')
             || (sp.get('status') && sp.get('status') !== 'all');
-        if (window.location.hash === '#inventoryDetailSection' || (hasProductFilter && !window.location.hash)) {
+        if (hasProductFilter && !window.location.hash) {
             var detailSec = document.getElementById('inventoryDetailSection');
             if (detailSec) {
                 setTimeout(function () {
