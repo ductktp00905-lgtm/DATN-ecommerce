@@ -76,7 +76,7 @@ class AdminInventoryControllerTest {
         when(categoryService.getAll()).thenReturn(List.of(tvCat));
 
         Model model = new ExtendedModelMap();
-        String view = controller.inventory(null, "all", 5, null, 1, 10, 1, 5, model);
+        String view = controller.inventory(null, "all", 5, null, null, 1, 10, 1, 5, model);
 
         assertEquals("admin/inventory", view);
         assertEquals(2, model.getAttribute("restockCount"));
@@ -123,10 +123,12 @@ class AdminInventoryControllerTest {
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
         String view = controller.restock(1, 12, 15, null, 5, ra);
 
-        assertEquals("redirect:/admin/inventory?threshold=5", view);
+        assertEquals("redirect:/admin/inventory?threshold=5&highlightId=1", view);
         assertEquals(18, lowVar.getStock());
         assertEquals(38, tv.getStock());
-        assertTrue(ra.getFlashAttributes().containsKey("successMessage"));
+        String msg = String.valueOf(ra.getFlashAttributes().get("successMessage"));
+        assertTrue(msg.contains("#1"), "Success message should include product ID #1");
+        assertTrue(ra.getFlashAttributes().containsKey("updatedSummary"));
         verify(productVariantRepository).save(lowVar);
         verify(productRepository).save(tv);
     }
@@ -142,12 +144,43 @@ class AdminInventoryControllerTest {
         when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
 
         RedirectAttributesModelMap raOk = new RedirectAttributesModelMap();
-        assertEquals("redirect:/admin/inventory?threshold=5", controller.adjustStock(2, null, 4, null, 5, raOk));
+        assertEquals("redirect:/admin/inventory?threshold=5&highlightId=2", controller.adjustStock(2, null, 4, null, 5, raOk));
         assertEquals(4, p.getStock());
-        assertTrue(raOk.getFlashAttributes().containsKey("successMessage"));
+        assertTrue(String.valueOf(raOk.getFlashAttributes().get("successMessage")).contains("#2"));
 
         RedirectAttributesModelMap raBad = new RedirectAttributesModelMap();
         assertEquals("redirect:/admin/inventory?threshold=5", controller.adjustStock(2, null, -1, null, 5, raBad));
         assertTrue(raBad.getFlashAttributes().containsKey("errorMessage"));
+    }
+
+    @Test
+    void inventory_pinsHighlightedProductToTopOfDetailTable() {
+        Category cat = new Category(1, "Tivi");
+        Product lowP = new Product();
+        lowP.setProductID(1);
+        lowP.setName("SP Tồn Thấp");
+        lowP.setCategory(cat);
+        lowP.setPrice(new BigDecimal("1000000"));
+        lowP.setStock(2);
+
+        Product highP = new Product();
+        highP.setProductID(41);
+        highP.setName("Máy Rửa Bát Bosch");
+        highP.setCategory(cat);
+        highP.setPrice(new BigDecimal("23990000"));
+        highP.setStock(42);
+
+        when(productRepository.findAll()).thenReturn(List.of(lowP, highP));
+        when(productRepository.findForInventory(null)).thenReturn(List.of(lowP, highP));
+        when(productRepository.findAllBestSellerStock()).thenReturn(List.of());
+        when(categoryService.getAll()).thenReturn(List.of(cat));
+
+        Model model = new ExtendedModelMap();
+        controller.inventory(null, "all", 5, null, 41, 1, 10, 1, 5, model);
+
+        @SuppressWarnings("unchecked")
+        List<Product> displayed = (List<Product>) model.getAttribute("products");
+        assertNotNull(displayed);
+        assertEquals(41, displayed.get(0).getProductID(), "Updated product #41 must jump to row #1");
     }
 }

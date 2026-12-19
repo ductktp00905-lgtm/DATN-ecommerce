@@ -118,6 +118,7 @@ public class AdminInventoryController {
                             @RequestParam(defaultValue = "all") String status,
                             @RequestParam(defaultValue = "5") Integer threshold,
                             @RequestParam(required = false) String keyword,
+                            @RequestParam(required = false) Integer highlightId,
                             @RequestParam(defaultValue = "1") int page,
                             @RequestParam(defaultValue = "10") int size,
                             @RequestParam(defaultValue = "1") int bestPage,
@@ -142,20 +143,44 @@ public class AdminInventoryController {
         long restockLowCount = restockItems.stream().filter(r -> r.currentStock() > 0).count();
 
         // Bảng tồn kho chi tiết (lọc theo loại + trạng thái + từ khóa)
+        // Nếu vừa nhập kho / sửa tồn 1 sản phẩm (highlightId), luôn ghim sản phẩm đó lên đầu bảng để dễ kiểm tra ngay
         String kw = keyword != null ? keyword.trim().toLowerCase() : "";
         String cleanId = kw.startsWith("#") ? kw.substring(1).trim() : kw;
-        List<Product> filtered = productRepository.findForInventory(categoryId).stream()
+        List<Product> filtered = new ArrayList<>(productRepository.findForInventory(categoryId).stream()
                 .filter(p -> {
+                    if (highlightId != null && highlightId.equals(p.getProductID())) {
+                        return true;
+                    }
                     int s = effectiveStock(p);
                     if ("out".equals(status)) return s <= 0;
                     if ("low".equals(status)) return s > 0 && s <= safeThreshold;
                     return true;
                 })
                 .filter(p -> kw.isEmpty()
+                        || (highlightId != null && highlightId.equals(p.getProductID()))
                         || String.valueOf(p.getProductID()).equals(cleanId)
                         || (p.getName() != null && p.getName().toLowerCase().contains(kw)))
                 .sorted(Comparator.comparingInt(this::effectiveStock))
-                .toList();
+                .toList());
+
+        if (highlightId != null) {
+            Product highlighted = null;
+            for (int i = 0; i < filtered.size(); i++) {
+                if (highlightId.equals(filtered.get(i).getProductID())) {
+                    highlighted = filtered.remove(i);
+                    break;
+                }
+            }
+            if (highlighted == null) {
+                highlighted = all.stream()
+                        .filter(p -> highlightId.equals(p.getProductID()))
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (highlighted != null) {
+                filtered.add(0, highlighted);
+            }
+        }
 
         PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(filtered, page, size);
         PaginationUtil.PageResult<BestSellerStockDTO> bestSellerPageResult = PaginationUtil.paginate(
@@ -166,6 +191,7 @@ public class AdminInventoryController {
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
 
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("highlightId", highlightId);
         model.addAttribute("productCount", all.size());
         model.addAttribute("outCount", outCount);
         model.addAttribute("lowCount", lowCount);
@@ -221,25 +247,32 @@ public class AdminInventoryController {
                         .orElse(product.getVariants().get(0));
             }
             int current = target.getStock() != null ? target.getStock() : 0;
-            target.setStock(current + addQuantity);
+            int updatedVarStock = current + addQuantity;
+            target.setStock(updatedVarStock);
             productVariantRepository.save(target);
             product.setStock(product.getTotalVariantStock());
             productRepository.save(product);
 
             ra.addFlashAttribute("successMessage",
-                    "Đã nhập kho +" + addQuantity + " chiếc cho \"" + product.getName()
-                            + "\" (" + target.getVariantName() + "). Tồn biến thể mới: " + target.getStock()
-                            + " | Tổng tồn SP: " + product.getStock() + ".");
+                    "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
+                            + " — \"" + product.getName() + "\" (" + target.getVariantName() + "): "
+                            + current + " → " + updatedVarStock + " chiếc (Tổng tồn SP #"
+                            + product.getProductID() + ": " + product.getStock() + " chiếc).");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa nhập thêm +" + addQuantity + " (" + target.getVariantName() + ": " + current + " → " + updatedVarStock + ")");
         } else {
             int current = product.getStock() != null ? product.getStock() : 0;
-            product.setStock(current + addQuantity);
+            int updatedStock = current + addQuantity;
+            product.setStock(updatedStock);
             productRepository.save(product);
 
             ra.addFlashAttribute("successMessage",
-                    "Đã nhập kho +" + addQuantity + " chiếc cho \"" + product.getName()
-                            + "\". Tổng tồn kho mới: " + product.getStock() + " chiếc.");
+                    "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
+                            + " — \"" + product.getName() + "\": " + current + " → " + updatedStock + " chiếc.");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa nhập thêm +" + addQuantity + " (" + current + " → " + updatedStock + " chiếc)");
         }
-        return "redirect:/admin/inventory?threshold=" + threshold;
+        return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
     }
 
     @PostMapping("/adjust")
@@ -273,21 +306,29 @@ public class AdminInventoryController {
             if (target == null) {
                 target = product.getVariants().get(0);
             }
+            int oldStock = target.getStock() != null ? target.getStock() : 0;
             target.setStock(newQuantity);
             productVariantRepository.save(target);
             product.setStock(product.getTotalVariantStock());
             productRepository.save(product);
 
             ra.addFlashAttribute("successMessage",
-                    "Đã cập nhật tồn kho \"" + product.getName() + "\" (" + target.getVariantName()
-                            + ") thành " + target.getStock() + " chiếc (Tổng tồn SP: " + product.getStock() + ").");
+                    "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
+                            + "\" (" + target.getVariantName() + "): " + oldStock + " → " + target.getStock()
+                            + " chiếc (Tổng tồn SP #" + product.getProductID() + ": " + product.getStock() + " chiếc).");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa sửa tồn (" + target.getVariantName() + ": " + oldStock + " → " + target.getStock() + ")");
         } else {
+            int oldStock = product.getStock() != null ? product.getStock() : 0;
             product.setStock(newQuantity);
             productRepository.save(product);
 
             ra.addFlashAttribute("successMessage",
-                    "Đã cập nhật tồn kho \"" + product.getName() + "\" thành " + product.getStock() + " chiếc.");
+                    "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
+                            + "\": " + oldStock + " → " + product.getStock() + " chiếc.");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa sửa tồn (" + oldStock + " → " + product.getStock() + " chiếc)");
         }
-        return "redirect:/admin/inventory?threshold=" + threshold;
+        return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
     }
 }

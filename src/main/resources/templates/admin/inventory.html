@@ -91,6 +91,24 @@
         .inv-btn-adjust:hover {
             background: #E2E8F0;
         }
+        .inv-row-highlight {
+            background: #ECFDF5 !important;
+            outline: 2px solid #34D399;
+            outline-offset: -2px;
+        }
+        .inv-updated-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #DCFCE7;
+            border: 1px solid #86EFAC;
+            color: #166534;
+            font-size: 11px;
+            font-weight: 800;
+        }
     </style>
 </head>
 <body>
@@ -109,8 +127,13 @@
 
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
             <div th:if="${successMessage}" class="alert alert-success"
-                 style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 11px 15px; border-radius: 8px; margin-bottom: 16px; font-weight: 600;"
-                 th:text="${successMessage}"></div>
+                 style="background: #ecfdf5; color: #065f46; border: 1.5px solid #6ee7b7; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <span th:text="${successMessage}"></span>
+                <a th:if="${highlightId != null}" href="#inventoryDetailSection"
+                   style="font-size: 12px; font-weight: 800; color: #047857; background: #ffffff; border: 1px solid #a7f3d0; padding: 5px 11px; border-radius: 6px; text-decoration: none; white-space: nowrap;">
+                    &darr; Xem dòng SP #<span th:text="${highlightId}">1</span> ở đầu bảng
+                </a>
+            </div>
 
             <!-- 4 THẺ CHỈ SỐ KHO HÀNG -->
             <div class="stats">
@@ -310,8 +333,14 @@
             </section>
 
             <!-- BẢNG 3: CHI TIẾT TỒN KHO & NHẬP / ĐIỀU CHỈNH SỐ LƯỢNG TRỰC TIẾP -->
-            <section class="panel">
-                <h2>Chi tiết sản phẩm lưu kho &amp; Điều chỉnh số lượng</h2>
+            <section id="inventoryDetailSection" class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                    <h2 style="margin: 0; padding: 0; border: 0;">Chi tiết sản phẩm lưu kho &amp; Nhập / Sửa tồn</h2>
+                    <span style="font-size: 12px; color: #64748b;">
+                        <strong style="color: #D70018;">+ Nhập thêm</strong>: cộng dồn hàng mới về &nbsp;|&nbsp;
+                        <strong style="color: #1E293B;">Sửa lại tồn</strong>: đổi thẳng sang số tồn mới
+                    </span>
+                </div>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -322,13 +351,25 @@
                                 <th>Đơn giá</th>
                                 <th style="width: 110px;">Tổng tồn</th>
                                 <th style="width: 120px;">Trạng thái</th>
-                                <th style="min-width: 340px;">Nhập kho / Điều chỉnh số lượng</th>
+                                <th style="min-width: 360px;">Nhập thêm / Sửa lại tồn</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="p : ${products}" th:with="effStock=${p.totalVariantStock}">
-                                <td th:text="'#' + ${p.productID}">#1</td>
-                                <td><strong style="color: var(--text-heading);" th:text="${p.name}">Tên SP</strong></td>
+                            <tr th:each="p : ${products}"
+                                th:with="effStock=${p.totalVariantStock}, isHighlighted=${highlightId != null and highlightId == p.productID}"
+                                th:classappend="${isHighlighted} ? 'inv-row-highlight' : ''">
+                                <td>
+                                    <strong th:text="'#' + ${p.productID}">#1</strong>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-heading);" th:text="${p.name}">Tên SP</div>
+                                    <div th:if="${isHighlighted}">
+                                        <span class="inv-updated-pill"
+                                              th:text="${updatedSummary != null and !updatedSummary.isEmpty()} ? ('✓ ' + ${updatedSummary}) : '✓ Vừa cập nhật tồn kho'">
+                                            ✓ Vừa cập nhật
+                                        </span>
+                                    </div>
+                                </td>
                                 <td th:text="${p.category != null ? p.category.categoryName : 'Chưa phân loại'}">Danh mục</td>
                                 <td class="nowrap" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                                 <td><strong style="font-size: 15px;" th:text="${effStock}">0</strong> chiếc</td>
@@ -346,11 +387,11 @@
                                                     th:text="${v.variantName} + ' (tồn ' + ${v.stock != null ? v.stock : 0} + ')'"></option>
                                         </select>
                                         <input type="number" name="quantity" value="10" min="0" max="100000" required
-                                               class="inv-qty-input" title="Nhập số lượng cần cộng thêm (+ Nhập) hoặc số tồn mới (Đặt SL)">
+                                               class="inv-qty-input" title="Gõ số lượng: bấm '+ Nhập thêm' để cộng thêm, hoặc 'Sửa lại tồn' để đặt đúng số này">
                                         <button type="submit" th:formaction="@{/admin/inventory/restock}" class="inv-btn-restock"
-                                                title="Cộng thêm số lượng này vào kho">+ Nhập</button>
+                                                title="Cộng thêm số lượng này vào tồn kho hiện tại">+ Nhập thêm</button>
                                         <button type="submit" th:formaction="@{/admin/inventory/adjust}" class="inv-btn-adjust"
-                                                title="Cập nhật tồn kho thành đúng số lượng này">Đặt SL</button>
+                                                title="Sửa lại số tồn kho thành đúng con số vừa gõ">Sửa lại tồn</button>
                                     </form>
                                 </td>
                             </tr>
