@@ -475,13 +475,23 @@
                       style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
                     <input type="hidden" name="threshold" th:value="${threshold}">
                     <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Sản phẩm:</label>
-                    <select name="historyProductId" style="max-width: 240px; padding: 6px 9px; font-size: 12.5px;">
-                        <option value="">-- Tất cả sản phẩm --</option>
-                        <option th:each="ap : ${allProductsForFilter}"
-                                th:value="${ap.productID}"
-                                th:text="'#' + ${ap.productID} + ' - ' + ${ap.name}"
-                                th:selected="${ap.productID == historyProductId}"></option>
-                    </select>
+                    <div id="invHistSearchWrap" style="position: relative; min-width: 260px; flex: 1 1 260px; max-width: 340px;">
+                        <input type="hidden" name="historyProductId" id="invHistProdId" th:value="${historyProductId}">
+                        <input type="text"
+                               name="historyKeyword"
+                               id="invHistProdInput"
+                               th:value="${historyKeyword}"
+                               autocomplete="off"
+                               placeholder="🔍 Gõ mã #ID hoặc tên sản phẩm..."
+                               style="width: 100%; padding: 6px 28px 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; background: #fff; box-sizing: border-box;">
+                        <button type="button" id="invHistProdClear"
+                                th:style="${historyKeyword != null and !historyKeyword.isEmpty()} ? 'display:block;' : 'display:none;'"
+                                style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 13px; font-weight: 700;"
+                                title="Xóa bộ lọc sản phẩm">✕</button>
+                        <div id="invHistProdDropdown"
+                             style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 240px; overflow-y: auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16); z-index: 80;">
+                        </div>
+                    </div>
 
                     <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Loại:</label>
                     <select name="historyAction" style="width: 155px; padding: 6px 9px; font-size: 12.5px;">
@@ -664,6 +674,103 @@
         var modal = document.getElementById('invHistoryModal');
         if (modal) modal.style.display = 'none';
     }
+</script>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var allOpts = /*[[${historyProductOptions}]]*/ [];
+        var wrap = document.getElementById('invHistSearchWrap');
+        var input = document.getElementById('invHistProdInput');
+        var hiddenId = document.getElementById('invHistProdId');
+        var clearBtn = document.getElementById('invHistProdClear');
+        var dropdown = document.getElementById('invHistProdDropdown');
+        if (!input || !dropdown) return;
+
+        function normVn(s) {
+            return String(s || '')
+                .toLowerCase()
+                .replace(/đ/g, 'd')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        var indexed = (allOpts || []).map(function (p) {
+            return {
+                id: p.id,
+                name: p.name || '',
+                stock: p.stock || 0,
+                hay: '#' + p.id + ' ' + p.id + ' ' + normVn(p.name)
+            };
+        });
+
+        function renderSuggestions(rawQuery) {
+            var q = normVn(rawQuery);
+            var cleanId = q.indexOf('#') === 0 ? q.slice(1).trim() : q;
+            var tokens = q ? q.split(' ').filter(Boolean) : [];
+
+            var matched = indexed.filter(function (item) {
+                if (!tokens.length) return true;
+                if (cleanId && String(item.id) === cleanId) return true;
+                for (var i = 0; i < tokens.length; i++) {
+                    if (item.hay.indexOf(tokens[i]) === -1) return false;
+                }
+                return true;
+            }).slice(0, 12);
+
+            if (!matched.length) {
+                dropdown.innerHTML = '<div style="padding: 10px 12px; font-size: 12px; color: #64748b; text-align: center;">Không tìm thấy sản phẩm khớp từ khóa</div>';
+                dropdown.style.display = 'block';
+                return;
+            }
+
+            dropdown.innerHTML = '';
+            matched.forEach(function (item) {
+                var row = document.createElement('div');
+                row.style.cssText = 'padding: 8px 11px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;';
+                row.innerHTML =
+                    '<div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+                    '  <strong style="color:#D70018;">#' + escInvHtml(item.id) + '</strong> ' +
+                    '  <span style="color:#0f172a; font-weight:600;">' + escInvHtml(item.name) + '</span>' +
+                    '</div>' +
+                    '<span style="font-size:11px; color:#64748b; white-space:nowrap;">Tồn: ' + escInvHtml(item.stock) + '</span>';
+                row.addEventListener('mouseenter', function () { row.style.background = '#FFF5F5'; });
+                row.addEventListener('mouseleave', function () { row.style.background = '#FFFFFF'; });
+                row.addEventListener('click', function () {
+                    if (hiddenId) hiddenId.value = item.id;
+                    input.value = '#' + item.id + ' - ' + item.name;
+                    if (clearBtn) clearBtn.style.display = 'block';
+                    dropdown.style.display = 'none';
+                });
+                dropdown.appendChild(row);
+            });
+            dropdown.style.display = 'block';
+        }
+
+        input.addEventListener('focus', function () {
+            renderSuggestions(input.value);
+        });
+        input.addEventListener('input', function () {
+            if (hiddenId) hiddenId.value = '';
+            if (clearBtn) clearBtn.style.display = input.value ? 'block' : 'none';
+            renderSuggestions(input.value);
+        });
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                if (hiddenId) hiddenId.value = '';
+                clearBtn.style.display = 'none';
+                input.focus();
+                renderSuggestions('');
+            });
+        }
+        document.addEventListener('click', function (ev) {
+            if (wrap && !wrap.contains(ev.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+    });
 </script>
 </body>
 </html>

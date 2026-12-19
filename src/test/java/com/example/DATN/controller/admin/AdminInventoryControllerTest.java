@@ -83,7 +83,7 @@ class AdminInventoryControllerTest {
         when(categoryService.getAll()).thenReturn(List.of(tvCat));
 
         Model model = new ExtendedModelMap();
-        String view = controller.inventory(null, "all", 5, null, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
+        String view = controller.inventory(null, "all", 5, null, null, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
 
         assertEquals("admin/inventory", view);
         assertEquals(2, model.getAttribute("restockCount"));
@@ -191,7 +191,7 @@ class AdminInventoryControllerTest {
         when(categoryService.getAll()).thenReturn(List.of(cat));
 
         Model model = new ExtendedModelMap();
-        controller.inventory(null, "all", 5, null, 41, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
+        controller.inventory(null, "all", 5, null, 41, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
 
         @SuppressWarnings("unchecked")
         List<Product> displayed = (List<Product>) model.getAttribute("products");

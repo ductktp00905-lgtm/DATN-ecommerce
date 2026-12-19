@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -64,6 +66,16 @@ public class AdminInventoryController {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    private String normalizeText(String raw) {
+        if (raw == null) return "";
+        String lower = raw.trim().toLowerCase(Locale.ROOT)
+                .replace('đ', 'd')
+                .replace('Đ', 'd');
+        String decomposed = Normalizer.normalize(lower, Normalizer.Form.NFD);
+        return decomposed.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replaceAll("\\s+", " ");
+    }
 
     private String currentActorName() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -169,6 +181,7 @@ public class AdminInventoryController {
                             @RequestParam(required = false) String keyword,
                             @RequestParam(required = false) Integer highlightId,
                             @RequestParam(required = false) Integer historyProductId,
+                            @RequestParam(required = false) String historyKeyword,
                             @RequestParam(required = false, defaultValue = "ALL") String historyAction,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate historyFrom,
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate historyTo,
@@ -241,14 +254,29 @@ public class AdminInventoryController {
         PaginationUtil.PageResult<BestSellerStockDTO> bestSellerPageResult = PaginationUtil.paginate(
                 productRepository.findAllBestSellerStock(), bestPage, bestSize);
 
-        // Lịch sử nhập hàng & thay đổi tồn kho (có lọc theo sản phẩm, loại thao tác, từ ngày - đến ngày)
+        // Lịch sử nhập hàng & thay đổi tồn kho (có lọc theo mã/tên sản phẩm, loại thao tác, từ ngày - đến ngày)
         List<StockHistory> rawHistory = List.of();
         if (stockHistoryRepository != null) {
             rawHistory = (historyProductId != null)
                     ? stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(historyProductId)
                     : stockHistoryRepository.findAllByOrderByCreatedAtDesc();
         }
+        String normHistKw = normalizeText(historyKeyword);
+        String cleanHistId = normHistKw.startsWith("#") ? normHistKw.substring(1).trim() : normHistKw;
         List<StockHistory> filteredHistory = rawHistory.stream()
+                .filter(h -> {
+                    if (historyProductId != null || normHistKw.isEmpty()) return true;
+                    Product hp = h.getProduct();
+                    String pid = (hp != null && hp.getProductID() != null) ? String.valueOf(hp.getProductID()) : "";
+                    if (!cleanHistId.isEmpty() && cleanHistId.equals(pid)) return true;
+                    String hay = "#" + pid + " " + pid + " "
+                            + normalizeText(hp != null ? hp.getName() : "") + " "
+                            + normalizeText(h.getVariantName());
+                    for (String tok : normHistKw.split(" ")) {
+                        if (!tok.isEmpty() && !hay.contains(tok)) return false;
+                    }
+                    return true;
+                })
                 .filter(h -> historyAction == null || "ALL".equalsIgnoreCase(historyAction)
                         || historyAction.equalsIgnoreCase(h.getActionType()))
                 .filter(h -> historyFrom == null
@@ -258,16 +286,37 @@ public class AdminInventoryController {
                 .toList();
         PaginationUtil.PageResult<StockHistory> historyPageResult = PaginationUtil.paginate(filteredHistory, historyPage, historySize);
 
+        String historySearchDisplay = historyKeyword != null ? historyKeyword.trim() : "";
+        if (historyProductId != null && historySearchDisplay.isEmpty()) {
+            historySearchDisplay = all.stream()
+                    .filter(p -> historyProductId.equals(p.getProductID()))
+                    .findFirst()
+                    .map(p -> "#" + p.getProductID() + " - " + p.getName())
+                    .orElse("#" + historyProductId);
+        }
+
+        List<Map<String, Object>> historyProductOptions = all.stream()
+                .sorted(Comparator.comparing(Product::getProductID, Comparator.nullsLast(Integer::compareTo)))
+                .map(p -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", p.getProductID());
+                    m.put("name", p.getName() != null ? p.getName() : "");
+                    m.put("stock", effectiveStock(p));
+                    return m;
+                })
+                .toList();
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
 
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("highlightId", highlightId);
-        model.addAttribute("allProductsForFilter", all);
+        model.addAttribute("historyProductOptions", historyProductOptions);
         model.addAttribute("stockHistories", historyPageResult.content());
         model.addAttribute("historyPageResult", historyPageResult);
         model.addAttribute("historyProductId", historyProductId);
+        model.addAttribute("historyKeyword", historySearchDisplay);
         model.addAttribute("historyAction", historyAction != null ? historyAction : "ALL");
         model.addAttribute("historyFrom", historyFrom);
         model.addAttribute("historyTo", historyTo);
