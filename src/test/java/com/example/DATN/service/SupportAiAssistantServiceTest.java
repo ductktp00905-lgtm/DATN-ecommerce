@@ -285,4 +285,68 @@ class SupportAiAssistantServiceTest {
         assertTrue(complaint.replyText().contains("xin lỗi"));
         assertTrue(complaint.recommendedProducts().isEmpty());
     }
+
+    @Test
+    void generateReply_strictlyRecommendsOnlyRequestedProductTypeAndBrand() {
+        Category kitchenCat = new Category();
+        kitchenCat.setCategoryName("Gia dụng nhà bếp");
+
+        Product riceCooker = new Product();
+        riceCooker.setProductID(17);
+        riceCooker.setName("Nồi Cơm Điện Cao Tần IH Cuckoo 1.8 Lít CRP-LHTR1010F");
+        riceCooker.setIsActive(true);
+        riceCooker.setCategory(kitchenCat);
+        riceCooker.setPrice(new BigDecimal("6490000"));
+        riceCooker.setStock(10);
+
+        Product airFryer = new Product();
+        airFryer.setProductID(13);
+        airFryer.setName("Nồi Chiên Không Dầu Điện Tử Philips 7.2 Lít");
+        airFryer.setIsActive(true);
+        airFryer.setCategory(kitchenCat);
+        airFryer.setPrice(new BigDecimal("2790000"));
+        airFryer.setStock(12);
+
+        Product cooktop = new Product();
+        cooktop.setProductID(16);
+        cooktop.setName("Bếp Từ Đôi Cao Cấp Bosch Series 8 PPI82560MS");
+        cooktop.setIsActive(true);
+        cooktop.setCategory(kitchenCat);
+        cooktop.setPrice(new BigDecimal("12490000"));
+        cooktop.setStock(8);
+
+        Category tvCat = tvProduct.getCategory();
+        Product soundbar = new Product();
+        soundbar.setProductID(3);
+        soundbar.setName("Loa Thanh Soundbar Samsung Chuẩn 3.1.2 Kênh");
+        soundbar.setIsActive(true);
+        soundbar.setCategory(tvCat);
+        soundbar.setPrice(new BigDecimal("4890000"));
+        soundbar.setStock(15);
+
+        Product sonyTv = new Product();
+        sonyTv.setProductID(20);
+        sonyTv.setName("Google Tivi Sony 4K Bravia X75K");
+        sonyTv.setIsActive(true);
+        sonyTv.setCategory(tvCat);
+        sonyTv.setPrice(new BigDecimal("10990000"));
+        sonyTv.setStock(10);
+
+        when(productRepository.findAll()).thenReturn(List.of(tvProduct, sonyTv, soundbar, riceCooker, airFryer, cooktop));
+
+        // 1. Asking for rice cooker must NEVER recommend air fryer or induction cooktop
+        var riceRes = service.generateReply(ticket, null, "tư vấn mua nồi cơm điện cao tần");
+        assertEquals(1, riceRes.recommendedProducts().size());
+        assertEquals(17, riceRes.recommendedProducts().get(0).getProductID());
+
+        // 2. Asking for TV must NEVER recommend Soundbar even though same category
+        var tvRes = service.generateReply(ticket, null, "tư vấn tivi giúp mình");
+        assertTrue(tvRes.recommendedProducts().stream().allMatch(p -> p.getName().toLowerCase().contains("tivi")));
+        assertTrue(tvRes.recommendedProducts().stream().noneMatch(p -> p.getProductID().equals(3)));
+
+        // 3. Asking specifically for Samsung TV returns ONLY Samsung TV (not Sony TV or Samsung Soundbar)
+        var samsungTvRes = service.generateReply(ticket, null, "cho mình tham khảo tivi samsung");
+        assertEquals(1, samsungTvRes.recommendedProducts().size());
+        assertEquals(1, samsungTvRes.recommendedProducts().get(0).getProductID());
+    }
 }

@@ -852,6 +852,71 @@ public class SupportAiAssistantService {
         return sb.toString();
     }
 
+    private Set<String> detectRequestedProductTypes(String padded) {
+        Set<String> types = new LinkedHashSet<>();
+        if (hasAnyPhrase(padded, "tivi", "tv", "oled", "qled", "smart tv")) types.add("TIVI");
+        if (hasAnyPhrase(padded, "loa", "soundbar", "loa thanh", "am thanh")) types.add("LOA");
+        if (hasAnyPhrase(padded, "tu lanh", "tu dong", "ngan dong", "side by side")) types.add("TU_LANH");
+        if (hasAnyPhrase(padded, "may giat", "giat say")) types.add("MAY_GIAT");
+        if (hasAnyPhrase(padded, "may say", "say quan ao", "giat say")) types.add("MAY_SAY");
+        if (hasAnyPhrase(padded, "dieu hoa", "may lanh", "btu", "hp")) types.add("DIEU_HOA");
+        if (hasAnyPhrase(padded, "quat", "khong canh", "quat dung", "quat tran")) types.add("QUAT");
+        if (hasAnyPhrase(padded, "robot", "lau nha")) types.add("ROBOT_HUT_BUI");
+        else if (hasAnyPhrase(padded, "hut bui")) types.add("HUT_BUI");
+        if (hasAnyPhrase(padded, "loc khong khi", "loc khi", "bui min", "purifier")) types.add("LOC_KHONG_KHI");
+        if (hasAnyPhrase(padded, "hut am", "nom am")) types.add("HUT_AM");
+        if (hasAnyPhrase(padded, "noi com", "cao tan", "com dien")) types.add("NOI_COM");
+        if (hasAnyPhrase(padded, "noi chien", "chien khong dau", "air fryer")) types.add("NOI_CHIEN");
+        if (hasAnyPhrase(padded, "bep tu", "bep dien", "bep doi", "bep hong ngoai")) types.add("BEP_TU");
+        if (hasAnyPhrase(padded, "may rua bat", "rua bat", "rua chen")) types.add("MAY_RUA_BAT");
+        if (hasAnyPhrase(padded, "lo vi song", "vi song")) types.add("LO_VI_SONG");
+        if (hasAnyPhrase(padded, "lo nuong", "nuong am tu")) types.add("LO_NUONG");
+        if (hasAnyPhrase(padded, "ca phe", "pha ca phe", "espresso", "latte")) types.add("CA_PHE");
+        if (hasAnyPhrase(padded, "loc nuoc", "may loc nuoc", "ro")) types.add("LOC_NUOC");
+        if (hasAnyPhrase(padded, "tam nuoc", "rang mieng")) types.add("TAM_NUOC");
+        if (hasAnyPhrase(padded, "khoa cua", "khoa van tay", "smart lock", "face id")) types.add("KHOA_CUA");
+        if (hasAnyPhrase(padded, "camera", "giam sat")) types.add("CAMERA");
+        if (hasAnyPhrase(padded, "chuong cua", "chuong man hinh")) types.add("CHUONG_CUA");
+        if (hasAnyPhrase(padded, "cong tac", "cam bien", "hub")) types.add("CONG_TAC_HUB");
+        if (hasAnyPhrase(padded, "may chieu", "projector")) types.add("MAY_CHIEU");
+        if (hasAnyPhrase(padded, "am sieu toc", "binh dun")) types.add("AM_SIEU_TOC");
+        if (hasAnyPhrase(padded, "may xay", "sinh to", "ep cham", "may ep")) types.add("MAY_XAY");
+        return types;
+    }
+
+    private boolean productMatchesType(String namePadded, String type) {
+        return switch (type) {
+            case "TIVI" -> hasAnyPhrase(namePadded, "tivi", "tv");
+            case "LOA" -> hasAnyPhrase(namePadded, "loa", "soundbar");
+            case "TU_LANH" -> hasAnyPhrase(namePadded, "tu lanh", "tu dong");
+            case "MAY_GIAT" -> hasAnyPhrase(namePadded, "may giat", "giat say");
+            case "MAY_SAY" -> hasAnyPhrase(namePadded, "may say", "giat say");
+            case "DIEU_HOA" -> hasAnyPhrase(namePadded, "dieu hoa", "may lanh");
+            case "QUAT" -> hasAnyPhrase(namePadded, "quat");
+            case "ROBOT_HUT_BUI" -> hasAnyPhrase(namePadded, "robot");
+            case "HUT_BUI" -> hasAnyPhrase(namePadded, "hut bui");
+            case "LOC_KHONG_KHI" -> hasAnyPhrase(namePadded, "loc khong khi", "loc khi", "purifier");
+            case "HUT_AM" -> hasAnyPhrase(namePadded, "hut am");
+            case "NOI_COM" -> hasAnyPhrase(namePadded, "noi com");
+            case "NOI_CHIEN" -> hasAnyPhrase(namePadded, "noi chien");
+            case "BEP_TU" -> hasAnyPhrase(namePadded, "bep tu", "bep dien");
+            case "MAY_RUA_BAT" -> hasAnyPhrase(namePadded, "rua bat", "rua chen");
+            case "LO_VI_SONG" -> hasAnyPhrase(namePadded, "vi song");
+            case "LO_NUONG" -> hasAnyPhrase(namePadded, "lo nuong");
+            case "CA_PHE" -> hasAnyPhrase(namePadded, "ca phe");
+            case "LOC_NUOC" -> hasAnyPhrase(namePadded, "loc nuoc");
+            case "TAM_NUOC" -> hasAnyPhrase(namePadded, "tam nuoc");
+            case "KHOA_CUA" -> hasAnyPhrase(namePadded, "khoa");
+            case "CAMERA" -> hasAnyPhrase(namePadded, "camera");
+            case "CHUONG_CUA" -> hasAnyPhrase(namePadded, "chuong cua");
+            case "CONG_TAC_HUB" -> hasAnyPhrase(namePadded, "cong tac", "cam bien", "hub");
+            case "MAY_CHIEU" -> hasAnyPhrase(namePadded, "may chieu");
+            case "AM_SIEU_TOC" -> hasAnyPhrase(namePadded, "am sieu toc", "binh dun");
+            case "MAY_XAY" -> hasAnyPhrase(namePadded, "may xay", "may ep", "ep cham");
+            default -> false;
+        };
+    }
+
     List<Product> matchProducts(List<Product> activeProducts, String normalized, String padded, BudgetFilter budget) {
         if (activeProducts == null || activeProducts.isEmpty()) return List.of();
 
@@ -863,6 +928,13 @@ public class SupportAiAssistantService {
         }
 
         List<String> queryTokens = extractMeaningfulTokens(normalized);
+        Set<String> requestedTypes = detectRequestedProductTypes(padded);
+        Set<String> requestedBrands = new LinkedHashSet<>();
+        for (String t : queryTokens) {
+            if (BRAND_TOKENS.contains(t)) requestedBrands.add(t);
+        }
+        boolean isCompareQuery = hasAnyPhrase(padded, "so sanh", "khac nhau", "chon cai nao");
+
         List<AbstractMap.SimpleEntry<Product, Integer>> scored = new ArrayList<>();
 
         for (Product p : activeProducts) {
@@ -876,6 +948,22 @@ public class SupportAiAssistantService {
             String catPadded = padWords(catNorm);
             Set<String> catWords = toWordSet(catNorm);
 
+            // LỌC CỨNG THEO LOẠI SẢN PHẨM KHÁCH HỎI:
+            // Nếu khách đã nêu rõ loại thiết bị (VD: nồi cơm điện, tivi, bếp từ, máy giặt...)
+            // thì TUYỆT ĐỐI chỉ giữ lại đúng sản phẩm thuộc loại đó, không bao giờ gợi ý chéo loại khác!
+            if (!requestedTypes.isEmpty()) {
+                boolean matchesRequestedType = false;
+                for (String type : requestedTypes) {
+                    if (productMatchesType(namePadded, type)) {
+                        matchesRequestedType = true;
+                        break;
+                    }
+                }
+                if (!matchesRequestedType) {
+                    continue;
+                }
+            }
+
             StringBuilder variantBlob = new StringBuilder();
             if (p.getVariants() != null) {
                 for (ProductVariant v : p.getVariants()) {
@@ -887,47 +975,49 @@ public class SupportAiAssistantService {
             Set<String> variantWords = toWordSet(variantBlob.toString());
 
             int score = 0;
-            if (hasAnyPhrase(padded, "tivi", "tv", "oled", "qled") && hasAnyPhrase(namePadded + catPadded, "tivi", "tv", "oled", "qled")) score += 10;
-            if (hasAnyPhrase(padded, "tu lanh", "tu dong", "ngan dong", "side by side") && hasAnyPhrase(namePadded + catPadded, "tu lanh", "tu dong", "side by side")) score += 10;
-            if (hasAnyPhrase(padded, "may giat", "may say", "giat say") && hasAnyPhrase(namePadded + catPadded, "may giat", "may say")) score += 10;
-            if (hasAnyPhrase(padded, "dieu hoa", "may lanh", "btu", "hp") && hasAnyPhrase(namePadded + catPadded, "dieu hoa")) score += 10;
-            if (hasAnyPhrase(padded, "robot", "hut bui", "lau nha") && hasAnyPhrase(namePadded + catPadded, "robot", "hut bui")) score += 10;
-            if (hasAnyPhrase(padded, "loa", "soundbar", "loa thanh", "am thanh") && hasAnyPhrase(namePadded, "loa", "soundbar")) score += 10;
-            if (hasAnyPhrase(padded, "loc khong khi", "loc khi", "bui min") && hasAnyPhrase(namePadded + catPadded, "loc khong khi", "loc khi")) score += 10;
-            if (hasAnyPhrase(padded, "noi chien", "chien khong dau") && hasAnyPhrase(namePadded, "noi chien")) score += 10;
-            if (hasAnyPhrase(padded, "bep tu", "bep dien", "bep doi") && hasAnyPhrase(namePadded, "bep tu")) score += 10;
-            if (hasAnyPhrase(padded, "noi com", "cao tan") && hasAnyPhrase(namePadded, "noi com")) score += 10;
-            if (hasAnyPhrase(padded, "may rua bat", "rua bat", "rua chen") && hasAnyPhrase(namePadded, "rua bat")) score += 10;
-            if (hasAnyPhrase(padded, "lo vi song", "vi song") && hasAnyPhrase(namePadded, "lo vi song")) score += 10;
-            if (hasAnyPhrase(padded, "lo nuong", "nuong am tu") && hasAnyPhrase(namePadded, "lo nuong")) score += 10;
-            if (hasAnyPhrase(padded, "ca phe", "pha ca phe", "espresso", "latte") && hasAnyPhrase(namePadded, "ca phe")) score += 10;
-            if (hasAnyPhrase(padded, "quat", "khong canh", "quat dung") && hasAnyPhrase(namePadded, "quat")) score += 10;
-            if (hasAnyPhrase(padded, "loc nuoc", "may loc nuoc", "nong lanh") && hasAnyPhrase(namePadded, "loc nuoc")) score += 10;
-            if (hasAnyPhrase(padded, "tam nuoc", "rang mieng") && hasAnyPhrase(namePadded, "tam nuoc")) score += 10;
-            if (hasAnyPhrase(padded, "hut am", "nom am") && hasAnyPhrase(namePadded, "hut am")) score += 10;
-            if (hasAnyPhrase(padded, "chuong cua", "chuong man hinh") && hasAnyPhrase(namePadded, "chuong cua")) score += 10;
-            if (hasAnyPhrase(padded, "cong tac", "cam bien", "hub") && hasAnyPhrase(namePadded, "hub", "cam bien")) score += 10;
-            if (hasAnyPhrase(padded, "khoa cua", "khoa van tay", "smart lock", "face id") && hasAnyPhrase(namePadded, "khoa")) score += 10;
-            if (hasAnyPhrase(padded, "camera", "giam sat", "an ninh") && hasAnyPhrase(namePadded + catPadded, "camera", "an ninh")) score += 10;
-            if (hasAnyPhrase(padded, "nha bep", "gia dung bep") && hasAnyPhrase(catPadded, "nha bep")) score += 9;
+            if (!requestedTypes.isEmpty()) {
+                score += 14;
+            }
+            if (requestedTypes.isEmpty() && hasAnyPhrase(padded, "nha bep", "gia dung bep") && hasAnyPhrase(catPadded, "nha bep")) {
+                score += 9;
+            }
 
             for (String t : queryTokens) {
                 if (BRAND_TOKENS.contains(t) && nameWords.contains(t)) {
-                    score += 10;
+                    score += 12;
                 } else if (COLOR_TOKENS.contains(t) && variantWords.contains(t)) {
                     score += 4;
                 } else if (t.length() >= 3) {
                     if (nameWords.contains(t)) score += 4;
-                    else if (catWords.contains(t)) score += 3;
+                    else if (requestedTypes.isEmpty() && catWords.contains(t)) score += 3;
                     else if (variantWords.contains(t)) score += 2;
                 } else if (t.matches("\\d{2}")) {
-                    if (variantWords.contains(t) || nameWords.contains(t)) score += 3;
+                    if (variantWords.contains(t) || nameWords.contains(t)) score += 4;
                 }
             }
 
-            int minThreshold = (budget.isPresent() || hasAnyPhrase(padded, "mau", "phien ban", "bien the")) ? 4 : 6;
+            int minThreshold = !requestedTypes.isEmpty()
+                    ? 10
+                    : ((budget.isPresent() || hasAnyPhrase(padded, "mau", "phien ban", "bien the")) ? 4 : 6);
             if (score >= minThreshold) {
                 scored.add(new AbstractMap.SimpleEntry<>(p, score));
+            }
+        }
+
+        // Nếu khách nêu rõ hãng (VD: "tivi Samsung", "điều hòa Daikin") và không phải câu hỏi so sánh nhiều hãng,
+        // ưu tiên lọc chặt đúng hãng đó nếu có sản phẩm khớp.
+        if (!requestedBrands.isEmpty() && !isCompareQuery && !scored.isEmpty()) {
+            List<AbstractMap.SimpleEntry<Product, Integer>> brandMatched = scored.stream()
+                    .filter(e -> {
+                        Set<String> nw = toWordSet(normalize(e.getKey().getName()));
+                        for (String b : requestedBrands) {
+                            if (nw.contains(b)) return true;
+                        }
+                        return false;
+                    })
+                    .toList();
+            if (!brandMatched.isEmpty()) {
+                scored = new ArrayList<>(brandMatched);
             }
         }
 
@@ -941,11 +1031,21 @@ public class SupportAiAssistantService {
                 if (preferPremium) return safePrice(b.getKey().getMaxPrice()).compareTo(safePrice(a.getKey().getMaxPrice()));
                 return Integer.compare(b.getKey().getTotalVariantStock(), a.getKey().getTotalVariantStock());
             });
-            return scored.stream().limit(3).map(AbstractMap.SimpleEntry::getKey).toList();
+
+            // Cắt bỏ các kết quả điểm quá thấp so với sản phẩm khớp nhất (tránh gợi ý lạc đề)
+            int maxScore = scored.get(0).getValue();
+            int cutoff = (!requestedTypes.isEmpty()) ? Math.max(10, (int) Math.floor(maxScore * 0.65)) : Math.max(6, (int) Math.floor(maxScore * 0.6));
+            return scored.stream()
+                    .filter(e -> e.getValue() >= cutoff)
+                    .limit(3)
+                    .map(AbstractMap.SimpleEntry::getKey)
+                    .toList();
         }
 
-        if (budget.isPresent() || hasAnyPhrase(padded, "goi y san pham", "goi y sp", "san pham noi bat",
-                "san pham ban chay", "ban chay nhat", "re nhat", "dat nhat", "tu van mua")) {
+        // Chỉ gợi ý sản phẩm chung theo ngân sách/nổi bật khi khách KHÔNG chỉ định loại thiết bị cụ thể
+        if (requestedTypes.isEmpty() && requestedBrands.isEmpty()
+                && (budget.isPresent() || hasAnyPhrase(padded, "goi y san pham", "goi y sp", "san pham noi bat",
+                "san pham ban chay", "ban chay nhat", "re nhat", "dat nhat", "tu van mua"))) {
             List<Product> filtered = activeProducts.stream()
                     .filter(p -> matchesBudget(p, budget))
                     .toList();
@@ -1060,6 +1160,7 @@ public class SupportAiAssistantService {
         sb.append("Nguyên tắc bắt buộc:\n");
         sb.append("- Luôn trả lời ĐÚNG TRỌNG TÂM, linh hoạt, tự nhiên như một tư vấn viên người thật bằng tiếng Việt lịch sự (xưng 'mình' - 'bạn' hoặc 'dạ').\n");
         sb.append("- Nếu khách trò chuyện bình thường (VD: bảo đợi xem sản phẩm, chào hỏi, cảm ơn, hỏi bạn là AI à) thì đáp lại tự nhiên ngắn gọn đúng ý đó — TUYỆT ĐỐI KHÔNG xả danh sách sản phẩm hay thực đơn mẫu cứng nhắc khi khách không hỏi.\n");
+        sb.append("- TUYỆT ĐỐI chỉ tư vấn đúng loại sản phẩm khách đang hỏi (VD: khách hỏi nồi cơm điện thì CHỈ tư vấn nồi cơm điện, không giới thiệu thêm nồi chiên hay bếp từ không liên quan).\n");
         sb.append("- Chỉ nêu giá, tồn kho, biến thể, mã giảm giá và trạng thái đơn hàng dựa trên DỮ LIỆU THẬT bên dưới; không bao giờ bịa đặt.\n");
         sb.append("- Trả lời súc tích (tối đa 140 từ), chỉ dùng gạch đầu dòng • khi cần liệt kê, không dùng dấu ** markdown.\n\n");
 
@@ -1436,6 +1537,13 @@ public class SupportAiAssistantService {
     }
 
     private boolean isWaitingOrBrowsingIntent(String padded) {
+        // Nếu khách đang hỏi rõ loại sản phẩm cụ thể (VD: "cho mình tham khảo tivi samsung") thì KHÔNG phải câu bảo đợi!
+        if (!detectRequestedProductTypes(padded).isEmpty()) {
+            return false;
+        }
+        if (hasAnyPhrase(padded, "cho minh xem", "cho minh tham khao", "cho minh hoi", "cho minh tu van", "cho minh mua", "cho minh kiem tra")) {
+            return false;
+        }
         return hasAnyPhrase(padded,
                 "doi minh", "doi toi", "doi chut", "doi ti", "cho minh", "cho chut", "cho ti",
                 "de minh xem", "de toi xem", "xem xong", "xem them da", "dang xem", "luot xem",
@@ -1532,7 +1640,10 @@ public class SupportAiAssistantService {
                  "thi", "la", "va", "hoac", "nhung", "cac", "mot", "nhieu", "gia", "trieu", "tr",
                  "ai", "ha", "a", "vay", "the", "sao", "gi", "day", "roi", "chua", "phai",
                  "tro", "ly", "bot", "em", "anh", "chi", "ad", "oi", "luon", "nua", "chut",
-                 "doi", "xong", "nho", "tiep", "se", "san", "pham" -> true;
+                 "doi", "xong", "nho", "tiep", "se", "san", "pham",
+                 "tu", "van", "mua", "tham", "khao", "tim", "dien", "may", "noi", "cao", "cap",
+                 "thong", "dung", "tot", "nhat", "dep", "moi", "loai", "hang", "chinh",
+                 "phien", "bien", "mau" -> true;
             default -> false;
         };
     }
