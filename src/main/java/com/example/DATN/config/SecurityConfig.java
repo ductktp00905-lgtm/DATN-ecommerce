@@ -74,7 +74,10 @@ public class SecurityConfig {
                         "/admin/products/restore/**",
                         "/admin/categories/new",
                         "/admin/categories/edit/**",
-                        "/admin/categories/delete/**"
+                        "/admin/categories/delete/**",
+                        "/admin/vouchers/new",
+                        "/admin/vouchers/edit/**",
+                        "/admin/vouchers/toggle/**"
                 ).hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/cart/**", "/orders/**").hasAnyRole("CUSTOMER", "ADMIN", "STAFF")

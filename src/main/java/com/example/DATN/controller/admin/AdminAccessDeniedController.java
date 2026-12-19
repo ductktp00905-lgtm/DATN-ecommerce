@@ -52,6 +52,18 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/products") || from.contains("/admin/categories")) {
                 featureName = "Thêm / Sửa / Xóa Sản phẩm & Danh mục";
                 activeMenu = "products";
+            } else if (from.contains("/admin/vouchers/new")) {
+                featureName = "Thêm voucher mới";
+                activeMenu = "vouchers";
+            } else if (from.contains("/admin/vouchers/edit")) {
+                featureName = "Sửa mã khuyến mãi (Voucher)";
+                activeMenu = "vouchers";
+            } else if (from.contains("/admin/vouchers/toggle")) {
+                featureName = "Bật / Tắt mã khuyến mãi (Voucher)";
+                activeMenu = "vouchers";
+            } else if (from.contains("/admin/vouchers")) {
+                featureName = "Quản lý Mã khuyến mãi (Voucher)";
+                activeMenu = "vouchers";
             }
         }
 

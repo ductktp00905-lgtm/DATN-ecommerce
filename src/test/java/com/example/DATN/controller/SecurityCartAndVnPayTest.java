@@ -417,6 +417,21 @@ class SecurityCartAndVnPayTest {
         assertEquals("admin/access-denied", controller.accessDenied("/admin/products/delete/5", m7));
         assertEquals("Ẩn / Xóa sản phẩm", m7.getAttribute("featureName"));
         assertEquals("products", m7.getAttribute("activeMenu"));
+
+        Model m8 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/vouchers/new", m8));
+        assertEquals("Thêm voucher mới", m8.getAttribute("featureName"));
+        assertEquals("vouchers", m8.getAttribute("activeMenu"));
+
+        Model m9 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/vouchers/edit/2", m9));
+        assertEquals("Sửa mã khuyến mãi (Voucher)", m9.getAttribute("featureName"));
+        assertEquals("vouchers", m9.getAttribute("activeMenu"));
+
+        Model m10 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/vouchers/toggle/2", m10));
+        assertEquals("Bật / Tắt mã khuyến mãi (Voucher)", m10.getAttribute("featureName"));
+        assertEquals("vouchers", m10.getAttribute("activeMenu"));
     }
 
     @Test
