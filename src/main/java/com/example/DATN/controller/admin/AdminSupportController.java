@@ -1,6 +1,7 @@
 package com.example.DATN.controller.admin;
 
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
@@ -20,8 +21,10 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,6 +67,106 @@ public class AdminSupportController {
         sym.setGroupingSeparator('.');
         DecimalFormat df = new DecimalFormat("#,###", sym);
         return df.format(amount) + " ₫";
+    }
+
+    private String normalizeSearch(String raw) {
+        if (raw == null) return "";
+        String lower = raw.trim().toLowerCase(Locale.ROOT)
+                .replace('đ', 'd')
+                .replace('Đ', 'd');
+        String decomposed = Normalizer.normalize(lower, Normalizer.Form.NFD);
+        return decomposed.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replaceAll("\\s+", " ");
+    }
+
+    @GetMapping("/products/search")
+    @ResponseBody
+    public List<Map<String, Object>> searchProductsForSupport(@RequestParam(required = false, defaultValue = "") String q) {
+        String normQ = normalizeSearch(q);
+        String cleanId = normQ.startsWith("#") ? normQ.substring(1).trim() : normQ;
+        String[] tokens = normQ.isEmpty() ? new String[0] : normQ.split(" ");
+
+        List<Product> activeProducts = productRepository.findAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .toList();
+
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Product p : activeProducts) {
+            String catName = p.getCategory() != null && p.getCategory().getCategoryName() != null
+                    ? p.getCategory().getCategoryName() : "";
+            StringBuilder fullText = new StringBuilder();
+            fullText.append('#').append(p.getProductID()).append(' ')
+                    .append(p.getProductID()).append(' ')
+                    .append(normalizeSearch(p.getName())).append(' ')
+                    .append(normalizeSearch(catName));
+
+            List<ProductVariant> variants = p.getVariants() != null ? p.getVariants() : List.of();
+            for (ProductVariant v : variants) {
+                fullText.append(' ')
+                        .append(normalizeSearch(v.getVariantName())).append(' ')
+                        .append(normalizeSearch(v.getAttributeSize())).append(' ')
+                        .append(normalizeSearch(v.getAttributeColor())).append(' ')
+                        .append(normalizeSearch(v.getSku()));
+            }
+            String haystack = fullText.toString();
+
+            boolean matchesAll = true;
+            if (tokens.length > 0) {
+                if (!cleanId.isEmpty() && cleanId.equals(String.valueOf(p.getProductID()))) {
+                    matchesAll = true;
+                } else {
+                    for (String tok : tokens) {
+                        if (!tok.isEmpty() && !haystack.contains(tok)) {
+                            matchesAll = false;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!matchesAll) continue;
+
+            List<Map<String, Object>> variantDtos = new ArrayList<>();
+            for (ProductVariant v : variants) {
+                String vText = normalizeSearch(v.getVariantName()) + " "
+                        + normalizeSearch(v.getAttributeSize()) + " "
+                        + normalizeSearch(v.getAttributeColor()) + " "
+                        + normalizeSearch(v.getSku());
+                boolean vMatched = false;
+                if (tokens.length > 0) {
+                    for (String tok : tokens) {
+                        if (tok.length() >= 2 && vText.contains(tok)) {
+                            vMatched = true;
+                            break;
+                        }
+                    }
+                }
+                Map<String, Object> vd = new LinkedHashMap<>();
+                vd.put("variantId", v.getVariantID());
+                vd.put("variantName", v.getVariantName() != null ? v.getVariantName() : "");
+                vd.put("size", v.getAttributeSize() != null ? v.getAttributeSize() : "");
+                vd.put("color", v.getAttributeColor() != null ? v.getAttributeColor() : "");
+                vd.put("priceFormatted", formatVnd(v.getPrice() != null ? v.getPrice() : p.getMinPrice()));
+                vd.put("stock", v.getStock() != null ? v.getStock() : 0);
+                vd.put("sku", v.getSku() != null ? v.getSku() : "");
+                vd.put("matched", vMatched);
+                variantDtos.add(vd);
+            }
+            variantDtos.sort(Comparator.comparing((Map<String, Object> m) -> !Boolean.TRUE.equals(m.get("matched"))));
+
+            Map<String, Object> pd = new LinkedHashMap<>();
+            pd.put("productId", p.getProductID());
+            pd.put("name", p.getName() != null ? p.getName() : "");
+            pd.put("categoryName", catName);
+            pd.put("imageUrl", (p.getImageURL() != null && !p.getImageURL().isEmpty())
+                    ? p.getImageURL() : "/uploads/products/tv-samsung-crystal.jpg");
+            pd.put("minPriceFormatted", formatVnd(p.getMinPrice()));
+            pd.put("totalStock", p.getTotalVariantStock());
+            pd.put("variants", variantDtos);
+            results.add(pd);
+
+            if (results.size() >= 20) break;
+        }
+        return results;
     }
 
     private List<SupportTicket> loadTicketsForUser(User me, boolean isAdmin, String filter) {

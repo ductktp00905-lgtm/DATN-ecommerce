@@ -3,26 +3,36 @@ package com.example.DATN.controller.admin;
 import com.example.DATN.dto.BestSellerStockDTO;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.entity.StockHistory;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.StockHistoryRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/inventory")
@@ -46,8 +56,47 @@ public class AdminInventoryController {
     @Autowired
     private ProductVariantRepository productVariantRepository;
 
+    @Autowired(required = false)
+    private StockHistoryRepository stockHistoryRepository;
+
     @Autowired
     private CategoryService categoryService;
+
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    private String currentActorName() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getName() != null && !auth.getName().isBlank()) {
+            return auth.getName();
+        }
+        return "admin";
+    }
+
+    private void recordHistory(Product product,
+                               ProductVariant variant,
+                               String actionType,
+                               int qtyChange,
+                               int beforeStock,
+                               int afterStock,
+                               String note) {
+        if (stockHistoryRepository == null || product == null) return;
+        StockHistory h = new StockHistory();
+        h.setProduct(product);
+        if (variant != null) {
+            h.setVariantId(variant.getVariantID());
+            h.setVariantName(variant.getVariantName());
+        }
+        h.setActionType(actionType);
+        h.setQuantityChange(qtyChange);
+        h.setBeforeStock(beforeStock);
+        h.setAfterStock(afterStock);
+        h.setTotalProductStockAfter(product.getTotalVariantStock());
+        h.setPerformedBy(currentActorName());
+        h.setNote(note);
+        h.setCreatedAt(LocalDateTime.now());
+        stockHistoryRepository.save(h);
+    }
 
     private int effectiveStock(Product p) {
         if (p == null) return 0;
@@ -119,6 +168,12 @@ public class AdminInventoryController {
                             @RequestParam(defaultValue = "5") Integer threshold,
                             @RequestParam(required = false) String keyword,
                             @RequestParam(required = false) Integer highlightId,
+                            @RequestParam(required = false) Integer historyProductId,
+                            @RequestParam(required = false, defaultValue = "ALL") String historyAction,
+                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate historyFrom,
+                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate historyTo,
+                            @RequestParam(defaultValue = "1") int historyPage,
+                            @RequestParam(defaultValue = "10") int historySize,
                             @RequestParam(defaultValue = "1") int page,
                             @RequestParam(defaultValue = "10") int size,
                             @RequestParam(defaultValue = "1") int bestPage,
@@ -186,12 +241,36 @@ public class AdminInventoryController {
         PaginationUtil.PageResult<BestSellerStockDTO> bestSellerPageResult = PaginationUtil.paginate(
                 productRepository.findAllBestSellerStock(), bestPage, bestSize);
 
+        // Lịch sử nhập hàng & thay đổi tồn kho (có lọc theo sản phẩm, loại thao tác, từ ngày - đến ngày)
+        List<StockHistory> rawHistory = List.of();
+        if (stockHistoryRepository != null) {
+            rawHistory = (historyProductId != null)
+                    ? stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(historyProductId)
+                    : stockHistoryRepository.findAllByOrderByCreatedAtDesc();
+        }
+        List<StockHistory> filteredHistory = rawHistory.stream()
+                .filter(h -> historyAction == null || "ALL".equalsIgnoreCase(historyAction)
+                        || historyAction.equalsIgnoreCase(h.getActionType()))
+                .filter(h -> historyFrom == null
+                        || (h.getCreatedAt() != null && !h.getCreatedAt().toLocalDate().isBefore(historyFrom)))
+                .filter(h -> historyTo == null
+                        || (h.getCreatedAt() != null && !h.getCreatedAt().toLocalDate().isAfter(historyTo)))
+                .toList();
+        PaginationUtil.PageResult<StockHistory> historyPageResult = PaginationUtil.paginate(filteredHistory, historyPage, historySize);
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
 
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("highlightId", highlightId);
+        model.addAttribute("allProductsForFilter", all);
+        model.addAttribute("stockHistories", historyPageResult.content());
+        model.addAttribute("historyPageResult", historyPageResult);
+        model.addAttribute("historyProductId", historyProductId);
+        model.addAttribute("historyAction", historyAction != null ? historyAction : "ALL");
+        model.addAttribute("historyFrom", historyFrom);
+        model.addAttribute("historyTo", historyTo);
         model.addAttribute("productCount", all.size());
         model.addAttribute("outCount", outCount);
         model.addAttribute("lowCount", lowCount);
@@ -253,6 +332,9 @@ public class AdminInventoryController {
             product.setStock(product.getTotalVariantStock());
             productRepository.save(product);
 
+            recordHistory(product, target, "RESTOCK", addQuantity, current, updatedVarStock,
+                    "Nhập thêm +" + addQuantity + " chiếc cho biến thể " + target.getVariantName());
+
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
                             + " — \"" + product.getName() + "\" (" + target.getVariantName() + "): "
@@ -265,6 +347,9 @@ public class AdminInventoryController {
             int updatedStock = current + addQuantity;
             product.setStock(updatedStock);
             productRepository.save(product);
+
+            recordHistory(product, null, "RESTOCK", addQuantity, current, updatedStock,
+                    "Nhập thêm +" + addQuantity + " chiếc vào kho");
 
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
@@ -312,6 +397,9 @@ public class AdminInventoryController {
             product.setStock(product.getTotalVariantStock());
             productRepository.save(product);
 
+            recordHistory(product, target, "ADJUST", newQuantity - oldStock, oldStock, newQuantity,
+                    "Sửa lại tồn kho biến thể " + target.getVariantName() + " (" + oldStock + " → " + newQuantity + ")");
+
             ra.addFlashAttribute("successMessage",
                     "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
                             + "\" (" + target.getVariantName() + "): " + oldStock + " → " + target.getStock()
@@ -323,6 +411,9 @@ public class AdminInventoryController {
             product.setStock(newQuantity);
             productRepository.save(product);
 
+            recordHistory(product, null, "ADJUST", newQuantity - oldStock, oldStock, newQuantity,
+                    "Sửa lại tồn kho sản phẩm (" + oldStock + " → " + newQuantity + ")");
+
             ra.addFlashAttribute("successMessage",
                     "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
                             + "\": " + oldStock + " → " + product.getStock() + " chiếc.");
@@ -330,5 +421,45 @@ public class AdminInventoryController {
                     "Vừa sửa tồn (" + oldStock + " → " + product.getStock() + " chiếc)");
         }
         return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
+    }
+
+    @GetMapping("/history/{productId}")
+    @ResponseBody
+    public Map<String, Object> getProductStockHistory(@PathVariable Integer productId) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        Product product = productRepository.findById(productId).orElse(null);
+        if (product == null) {
+            res.put("ok", false);
+            res.put("message", "Không tìm thấy sản phẩm #" + productId);
+            return res;
+        }
+        List<StockHistory> list = stockHistoryRepository != null
+                ? stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(productId)
+                : List.of();
+
+        List<Map<String, Object>> entries = new ArrayList<>();
+        for (StockHistory h : list) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("historyId", h.getHistoryID());
+            row.put("date", h.getCreatedAt() != null ? h.getCreatedAt().format(DATE_FMT) : "");
+            row.put("time", h.getCreatedAt() != null ? h.getCreatedAt().format(TIME_FMT) : "");
+            row.put("variantName", h.getVariantName() != null ? h.getVariantName() : "Sản phẩm chính");
+            row.put("actionType", h.getActionType());
+            row.put("actionLabel", h.getActionLabel());
+            row.put("quantityChange", h.getQuantityChange());
+            row.put("beforeStock", h.getBeforeStock());
+            row.put("afterStock", h.getAfterStock());
+            row.put("totalProductStockAfter", h.getTotalProductStockAfter());
+            row.put("performedBy", h.getPerformedBy() != null ? h.getPerformedBy() : "Hệ thống");
+            row.put("note", h.getNote() != null ? h.getNote() : "");
+            entries.add(row);
+        }
+
+        res.put("ok", true);
+        res.put("productId", product.getProductID());
+        res.put("productName", product.getName());
+        res.put("totalStock", product.getTotalVariantStock());
+        res.put("entries", entries);
+        return res;
     }
 }

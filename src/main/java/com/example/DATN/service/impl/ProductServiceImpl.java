@@ -6,8 +6,10 @@
 package com.example.DATN.service.impl;
 
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.StockHistory;
 import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.StockHistoryRepository;
 import com.example.DATN.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     private com.example.DATN.repository.ProductVariantRepository variantRepository;
+
+    @Autowired(required = false)
+    private StockHistoryRepository stockHistoryRepository;
 
     @Override
     public List<Product> getAll() {
@@ -104,14 +109,20 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void reduceStock(Integer productId, Integer variantId, Integer quantity) {
         Product product = getById(productId);
+        com.example.DATN.entity.ProductVariant targetVariant = null;
+        int beforeTarget = product.getStock() != null ? product.getStock() : 0;
+        int afterTarget = beforeTarget - quantity;
+
         if (variantId != null) {
-            com.example.DATN.entity.ProductVariant variant = variantRepository.findById(variantId).orElse(null);
-            if (variant != null) {
-                if (variant.getStock() < quantity) {
-                    throw new IllegalStateException("Phiên bản '" + variant.getVariantName() + "' không đủ số lượng tồn kho");
+            targetVariant = variantRepository.findById(variantId).orElse(null);
+            if (targetVariant != null) {
+                if (targetVariant.getStock() < quantity) {
+                    throw new IllegalStateException("Phiên bản '" + targetVariant.getVariantName() + "' không đủ số lượng tồn kho");
                 }
-                variant.setStock(variant.getStock() - quantity);
-                variantRepository.save(variant);
+                beforeTarget = targetVariant.getStock();
+                afterTarget = beforeTarget - quantity;
+                targetVariant.setStock(afterTarget);
+                variantRepository.save(targetVariant);
             }
         }
         if (product.getStock() < quantity) {
@@ -119,6 +130,9 @@ public class ProductServiceImpl implements ProductService {
         }
         product.setStock(product.getStock() - quantity);
         productRepository.save(product);
+
+        logStockChange(product, targetVariant, "ORDER_DEDUCT", -quantity, beforeTarget, afterTarget,
+                "Khách đặt mua hàng (trừ tự động)");
     }
 
     @Override
@@ -140,14 +154,51 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void restoreStock(Integer productId, Integer variantId, Integer quantity) {
         Product product = getById(productId);
+        com.example.DATN.entity.ProductVariant targetVariant = null;
+        int beforeTarget = product.getStock() != null ? product.getStock() : 0;
+        int afterTarget = beforeTarget + quantity;
+
         if (variantId != null) {
-            com.example.DATN.entity.ProductVariant variant = variantRepository.findById(variantId).orElse(null);
-            if (variant != null) {
-                variant.setStock(variant.getStock() + quantity);
-                variantRepository.save(variant);
+            targetVariant = variantRepository.findById(variantId).orElse(null);
+            if (targetVariant != null) {
+                beforeTarget = targetVariant.getStock();
+                afterTarget = beforeTarget + quantity;
+                targetVariant.setStock(afterTarget);
+                variantRepository.save(targetVariant);
             }
         }
         product.setStock(product.getStock() + quantity);
         productRepository.save(product);
+
+        logStockChange(product, targetVariant, "ORDER_RESTORE", quantity, beforeTarget, afterTarget,
+                "Hoàn kho tự động do hủy đơn hàng");
+    }
+
+    private void logStockChange(Product product,
+                                com.example.DATN.entity.ProductVariant variant,
+                                String actionType,
+                                int qtyChange,
+                                int beforeStock,
+                                int afterStock,
+                                String note) {
+        if (stockHistoryRepository == null || product == null) return;
+        try {
+            StockHistory h = new StockHistory();
+            h.setProduct(product);
+            if (variant != null) {
+                h.setVariantId(variant.getVariantID());
+                h.setVariantName(variant.getVariantName());
+            }
+            h.setActionType(actionType);
+            h.setQuantityChange(qtyChange);
+            h.setBeforeStock(beforeStock);
+            h.setAfterStock(afterStock);
+            h.setTotalProductStockAfter(product.getTotalVariantStock());
+            h.setPerformedBy("Hệ thống (Đơn hàng)");
+            h.setNote(note);
+            h.setCreatedAt(LocalDateTime.now());
+            stockHistoryRepository.save(h);
+        } catch (Exception ignored) {
+        }
     }
 }

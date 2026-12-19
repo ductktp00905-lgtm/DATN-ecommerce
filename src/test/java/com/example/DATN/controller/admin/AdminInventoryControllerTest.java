@@ -3,11 +3,14 @@ package com.example.DATN.controller.admin;
 import com.example.DATN.entity.Category;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.entity.StockHistory;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.StockHistoryRepository;
 import com.example.DATN.service.CategoryService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -16,8 +19,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,6 +34,7 @@ class AdminInventoryControllerTest {
 
     @Mock private ProductRepository productRepository;
     @Mock private ProductVariantRepository productVariantRepository;
+    @Mock private StockHistoryRepository stockHistoryRepository;
     @Mock private CategoryService categoryService;
 
     @InjectMocks
@@ -73,10 +79,11 @@ class AdminInventoryControllerTest {
         when(productRepository.findAll()).thenReturn(List.of(tv, outProduct));
         when(productRepository.findForInventory(null)).thenReturn(List.of(outProduct, tv));
         when(productRepository.findAllBestSellerStock()).thenReturn(List.of());
+        when(stockHistoryRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of());
         when(categoryService.getAll()).thenReturn(List.of(tvCat));
 
         Model model = new ExtendedModelMap();
-        String view = controller.inventory(null, "all", 5, null, null, 1, 10, 1, 5, model);
+        String view = controller.inventory(null, "all", 5, null, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
 
         assertEquals("admin/inventory", view);
         assertEquals(2, model.getAttribute("restockCount"));
@@ -131,6 +138,13 @@ class AdminInventoryControllerTest {
         assertTrue(ra.getFlashAttributes().containsKey("updatedSummary"));
         verify(productVariantRepository).save(lowVar);
         verify(productRepository).save(tv);
+        ArgumentCaptor<StockHistory> histCap = ArgumentCaptor.forClass(StockHistory.class);
+        verify(stockHistoryRepository).save(histCap.capture());
+        assertEquals("RESTOCK", histCap.getValue().getActionType());
+        assertEquals(15, histCap.getValue().getQuantityChange());
+        assertEquals(3, histCap.getValue().getBeforeStock());
+        assertEquals(18, histCap.getValue().getAfterStock());
+        assertNotNull(histCap.getValue().getCreatedAt());
     }
 
     @Test
@@ -173,14 +187,49 @@ class AdminInventoryControllerTest {
         when(productRepository.findAll()).thenReturn(List.of(lowP, highP));
         when(productRepository.findForInventory(null)).thenReturn(List.of(lowP, highP));
         when(productRepository.findAllBestSellerStock()).thenReturn(List.of());
+        when(stockHistoryRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of());
         when(categoryService.getAll()).thenReturn(List.of(cat));
 
         Model model = new ExtendedModelMap();
-        controller.inventory(null, "all", 5, null, 41, 1, 10, 1, 5, model);
+        controller.inventory(null, "all", 5, null, 41, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
 
         @SuppressWarnings("unchecked")
         List<Product> displayed = (List<Product>) model.getAttribute("products");
         assertNotNull(displayed);
         assertEquals(41, displayed.get(0).getProductID(), "Updated product #41 must jump to row #1");
+    }
+
+    @Test
+    void getProductStockHistory_returnsTimelineWithDateAndTime() {
+        Product p = new Product();
+        p.setProductID(41);
+        p.setName("Máy Rửa Bát Bosch");
+        p.setStock(17);
+
+        StockHistory h = new StockHistory();
+        h.setHistoryID(1);
+        h.setProduct(p);
+        h.setVariantName("Tiêu Chuẩn - Xám Titan");
+        h.setActionType("RESTOCK");
+        h.setQuantityChange(10);
+        h.setBeforeStock(7);
+        h.setAfterStock(17);
+        h.setTotalProductStockAfter(47);
+        h.setPerformedBy("admin");
+        h.setNote("Nhập thêm +10 chiếc");
+        h.setCreatedAt(LocalDateTime.of(2026, 12, 20, 1, 15, 30));
+
+        when(productRepository.findById(41)).thenReturn(Optional.of(p));
+        when(stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(41)).thenReturn(List.of(h));
+
+        Map<String, Object> res = controller.getProductStockHistory(41);
+        assertEquals(Boolean.TRUE, res.get("ok"));
+        assertEquals(41, res.get("productId"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> entries = (List<Map<String, Object>>) res.get("entries");
+        assertEquals(1, entries.size());
+        assertEquals("20/12/2026", entries.get(0).get("date"));
+        assertEquals("01:15:30", entries.get(0).get("time"));
+        assertEquals(10, entries.get(0).get("quantityChange"));
     }
 }

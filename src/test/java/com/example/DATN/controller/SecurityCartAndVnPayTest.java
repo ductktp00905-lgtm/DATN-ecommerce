@@ -7,11 +7,13 @@ import com.example.DATN.controller.admin.AdminOrderController;
 import com.example.DATN.controller.admin.AdminSupportController;
 import com.example.DATN.dto.Cart;
 import com.example.DATN.dto.CartItem;
+import com.example.DATN.entity.Category;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductReview;
+import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
@@ -741,5 +743,51 @@ class SecurityCartAndVnPayTest {
         assertEquals(true, custRes.get("authenticated"));
         assertEquals(202, custRes.get("latestStaffMsgId"));
         assertEquals(1L, custRes.get("myReviewCount"));
+    }
+
+    @Test
+    void adminSupportProductSearch_findsProductsAndHighlightsMatchingVariants() {
+        ProductRepository prodRepo = mock(ProductRepository.class);
+        AdminSupportController ctrl = new AdminSupportController();
+        ReflectionTestUtils.setField(ctrl, "productRepository", prodRepo);
+
+        Category fridgeCat = new Category(2, "Tủ lạnh & Tủ đông");
+        Product fridge = new Product();
+        fridge.setProductID(4);
+        fridge.setName("Tủ Lạnh Side By Side Inverter LG 519 Lít");
+        fridge.setCategory(fridgeCat);
+        fridge.setPrice(new BigDecimal("13990000"));
+        fridge.setIsActive(true);
+
+        ProductVariant vSilver = new ProductVariant();
+        vSilver.setVariantID(101);
+        vSilver.setProduct(fridge);
+        vSilver.setVariantName("519 Lít - Bạc Thép");
+        vSilver.setAttributeSize("519 Lít");
+        vSilver.setAttributeColor("Bạc Thép");
+        vSilver.setPrice(new BigDecimal("13990000"));
+        vSilver.setStock(8);
+
+        ProductVariant vBlack = new ProductVariant();
+        vBlack.setVariantID(102);
+        vBlack.setProduct(fridge);
+        vBlack.setVariantName("635 Lít - Đen Gương");
+        vBlack.setAttributeSize("635 Lít");
+        vBlack.setAttributeColor("Đen Gương");
+        vBlack.setPrice(new BigDecimal("18990000"));
+        vBlack.setStock(5);
+        fridge.setVariants(List.of(vSilver, vBlack));
+
+        when(prodRepo.findAll()).thenReturn(List.of(fridge));
+
+        List<Map<String, Object>> found = ctrl.searchProductsForSupport("tu lanh den guong");
+        assertEquals(1, found.size());
+        assertEquals(4, found.get(0).get("productId"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> variants = (List<Map<String, Object>>) found.get(0).get("variants");
+        assertEquals(2, variants.size());
+        // Matching variant ("635 Lít - Đen Gương") sorted first and flagged matched=true
+        assertEquals(102, variants.get(0).get("variantId"));
+        assertEquals(Boolean.TRUE, variants.get(0).get("matched"));
     }
 }

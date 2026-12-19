@@ -109,6 +109,54 @@
             font-size: 11px;
             font-weight: 800;
         }
+        .inv-btn-history {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .inv-btn-history:hover {
+            background: #DBEAFE;
+        }
+        .inv-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .inv-modal {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+        }
+        .inv-modal-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .inv-modal-body {
+            padding: 16px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
     </style>
 </head>
 <body>
@@ -392,6 +440,10 @@
                                                 title="Cộng thêm số lượng này vào tồn kho hiện tại">+ Nhập thêm</button>
                                         <button type="submit" th:formaction="@{/admin/inventory/adjust}" class="inv-btn-adjust"
                                                 title="Sửa lại số tồn kho thành đúng con số vừa gõ">Sửa lại tồn</button>
+                                        <button type="button" class="inv-btn-history"
+                                                th:attr="data-pid=${p.productID}"
+                                                onclick="openStockHistoryModal(this.getAttribute('data-pid'))"
+                                                title="Xem lịch sử nhập hàng &amp; thay đổi tồn kho của sản phẩm này">Lịch sử</button>
                                     </form>
                                 </td>
                             </tr>
@@ -403,8 +455,215 @@
                 </div>
                 <div th:replace="~{layout/pagination :: paginationFull(${pageResult}, 'page', true)}"></div>
             </section>
+
+            <!-- BẢNG 4: LỊCH SỬ NHẬP HÀNG & THAY ĐỔI SỐ LƯỢNG TỒN KHO -->
+            <section id="stockHistorySection" class="panel" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                    <div>
+                        <h2 style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px;">
+                            <svg class="fh-ico" style="color: #2563EB;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>Lịch sử nhập hàng &amp; thay đổi số lượng tồn kho</span>
+                        </h2>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+                            Ghi nhận đầy đủ ngày, giờ, sản phẩm, biến thể, số lượng tăng/giảm và người thực hiện cho mọi lần nhập kho, sửa tồn hoặc đơn hàng.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bộ lọc lịch sử tồn kho -->
+                <form method="get" th:action="@{/admin/inventory} + '#stockHistorySection'"
+                      style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                    <input type="hidden" name="threshold" th:value="${threshold}">
+                    <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Sản phẩm:</label>
+                    <select name="historyProductId" style="max-width: 240px; padding: 6px 9px; font-size: 12.5px;">
+                        <option value="">-- Tất cả sản phẩm --</option>
+                        <option th:each="ap : ${allProductsForFilter}"
+                                th:value="${ap.productID}"
+                                th:text="'#' + ${ap.productID} + ' - ' + ${ap.name}"
+                                th:selected="${ap.productID == historyProductId}"></option>
+                    </select>
+
+                    <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Loại:</label>
+                    <select name="historyAction" style="width: 155px; padding: 6px 9px; font-size: 12.5px;">
+                        <option value="ALL" th:selected="${historyAction == 'ALL'}">Tất cả thao tác</option>
+                        <option value="RESTOCK" th:selected="${historyAction == 'RESTOCK'}">Nhập thêm hàng</option>
+                        <option value="ADJUST" th:selected="${historyAction == 'ADJUST'}">Sửa lại tồn</option>
+                        <option value="ORDER_DEDUCT" th:selected="${historyAction == 'ORDER_DEDUCT'}">Khách đặt mua</option>
+                        <option value="ORDER_RESTORE" th:selected="${historyAction == 'ORDER_RESTORE'}">Hoàn kho hủy đơn</option>
+                    </select>
+
+                    <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Từ ngày:</label>
+                    <input type="date" name="historyFrom" th:value="${historyFrom}" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px;">
+
+                    <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Đến ngày:</label>
+                    <input type="date" name="historyTo" th:value="${historyTo}" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px;">
+
+                    <button type="submit" class="btn" style="padding: 6px 14px; font-size: 12.5px;">Lọc lịch sử</button>
+                    <a th:href="@{/admin/inventory} + '#stockHistorySection'" class="btn btn-plain" style="padding: 6px 12px; font-size: 12.5px;">Xóa lọc</a>
+                </form>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 135px;">Ngày &amp; Giờ</th>
+                                <th style="width: 65px;">Mã SP</th>
+                                <th>Sản phẩm &amp; Biến thể</th>
+                                <th style="width: 135px;">Loại thao tác</th>
+                                <th style="width: 110px; text-align: center;">Biến động</th>
+                                <th style="width: 155px;">Tồn trước &rarr; sau</th>
+                                <th>Người thực hiện &amp; Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="h : ${stockHistories}">
+                                <td>
+                                    <div style="font-weight: 700; font-size: 13px; color: #0f172a;"
+                                         th:text="${h.createdAt != null ? #temporals.format(h.createdAt, 'HH:mm:ss') : ''}">00:00:00</div>
+                                    <div style="font-size: 11.5px; color: #64748b;"
+                                         th:text="${h.createdAt != null ? #temporals.format(h.createdAt, 'dd/MM/yyyy') : ''}">20/12/2026</div>
+                                </td>
+                                <td>
+                                    <strong th:text="'#' + ${h.product.productID}">#1</strong>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-heading);" th:text="${h.product.name}">Tên SP</div>
+                                    <div th:if="${h.variantName != null and !h.variantName.isEmpty()}" style="margin-top: 2px;">
+                                        <span class="badge" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; font-size: 10.5px;"
+                                              th:text="${h.variantName}">Biến thể</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${h.actionType == 'RESTOCK'}" class="badge badge-completed">+ Nhập thêm</span>
+                                    <span th:if="${h.actionType == 'ADJUST'}" class="badge" style="background: #DBEAFE; color: #1E40AF;">Sửa lại tồn</span>
+                                    <span th:if="${h.actionType == 'ORDER_DEDUCT'}" class="badge badge-pending">Khách đặt mua</span>
+                                    <span th:if="${h.actionType == 'ORDER_RESTORE'}" class="badge" style="background: #F3E8FF; color: #7E22CE;">Hoàn kho</span>
+                                </td>
+                                <td style="text-align: center; font-weight: 800; font-size: 14px;"
+                                    th:styleappend="${h.quantityChange > 0} ? 'color: #15803D;' : (${h.quantityChange < 0} ? 'color: #DC2626;' : 'color: #64748B;')"
+                                    th:text="${h.quantityChange > 0 ? '+' + h.quantityChange : h.quantityChange}">+10</td>
+                                <td>
+                                    <div style="font-weight: 700; font-size: 13px;">
+                                        <span th:text="${h.beforeStock}">0</span> &rarr; <span th:text="${h.afterStock}">10</span> chiếc
+                                    </div>
+                                    <div style="font-size: 11px; color: #64748b;">
+                                        Tổng SP: <strong th:text="${h.totalProductStockAfter}">10</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; font-size: 12.5px; color: #1e293b;" th:text="${h.performedBy}">admin</div>
+                                    <div style="font-size: 11.5px; color: #64748b;" th:text="${h.note}">Ghi chú</div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(stockHistories)}">
+                                <td colspan="7" class="empty" style="text-align: center; padding: 24px;">
+                                    Chưa có lịch sử nhập hàng hoặc thay đổi tồn kho nào theo bộ lọc hiện tại.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{layout/pagination :: paginationFull(${historyPageResult}, 'historyPage', true)}"></div>
+            </section>
         </main>
     </div>
 </div>
+
+<!-- MODAL XEM LỊCH SỬ RIÊNG TỪNG SẢN PHẨM -->
+<div id="invHistoryModal" class="inv-modal-overlay" onclick="if (event.target === this) closeStockHistoryModal();">
+    <div class="inv-modal">
+        <div class="inv-modal-head">
+            <div>
+                <h3 id="invHistModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">Lịch sử nhập hàng &amp; tồn kho</h3>
+                <div id="invHistModalSub" style="font-size: 12px; color: #64748b; margin-top: 2px;">Đang tải dữ liệu...</div>
+            </div>
+            <button type="button" onclick="closeStockHistoryModal()"
+                    style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; color: #334155;">✕</button>
+        </div>
+        <div class="inv-modal-body" id="invHistModalBody">
+            <div style="text-align: center; padding: 30px; color: #64748b;">Đang tải lịch sử...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function escInvHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function openStockHistoryModal(productId) {
+        var modal = document.getElementById('invHistoryModal');
+        var title = document.getElementById('invHistModalTitle');
+        var sub = document.getElementById('invHistModalSub');
+        var body = document.getElementById('invHistModalBody');
+        if (!modal) return;
+
+        modal.style.display = 'flex';
+        title.textContent = 'Lịch sử tồn kho sản phẩm #' + productId;
+        sub.textContent = 'Đang tải các mốc nhập hàng & thay đổi số lượng...';
+        body.innerHTML = '<div style="text-align: center; padding: 32px; color: #64748b;">Đang tải...</div>';
+
+        fetch('/admin/inventory/history/' + encodeURIComponent(productId), {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+        })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+            if (!data || !data.ok) {
+                body.innerHTML = '<div style="text-align: center; padding: 28px; color: #dc2626;">Không thể tải lịch sử cho sản phẩm này.</div>';
+                return;
+            }
+            title.textContent = 'Lịch sử kho SP #' + data.productId + ' — ' + data.productName;
+            sub.textContent = 'Tổng tồn hiện tại: ' + data.totalStock + ' chiếc · Tổng số lượt ghi nhận: ' + (data.entries ? data.entries.length : 0);
+
+            if (!data.entries || !data.entries.length) {
+                body.innerHTML = '<div style="text-align: center; padding: 32px; color: #64748b;">Sản phẩm #' + escInvHtml(data.productId) + ' chưa có lịch sử nhập hàng hoặc thay đổi số lượng nào.</div>';
+                return;
+            }
+
+            var html = '<table style="width: 100%; border-collapse: collapse; font-size: 13px;">' +
+                '<thead><tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">' +
+                '<th style="padding: 8px; text-align: left;">Ngày &amp; Giờ</th>' +
+                '<th style="padding: 8px; text-align: left;">Biến thể</th>' +
+                '<th style="padding: 8px; text-align: left;">Thao tác</th>' +
+                '<th style="padding: 8px; text-align: center;">Thay đổi</th>' +
+                '<th style="padding: 8px; text-align: left;">Trước &rarr; Sau</th>' +
+                '<th style="padding: 8px; text-align: left;">Người thực hiện / Ghi chú</th>' +
+                '</tr></thead><tbody>';
+
+            data.entries.forEach(function (e) {
+                var diffColor = e.quantityChange > 0 ? '#15803D' : (e.quantityChange < 0 ? '#DC2626' : '#64748B');
+                var diffText = e.quantityChange > 0 ? ('+' + e.quantityChange) : String(e.quantityChange);
+                var badgeStyle = e.actionType === 'RESTOCK'
+                    ? 'background:#dcfce7;color:#166534;'
+                    : (e.actionType === 'ADJUST'
+                        ? 'background:#dbeafe;color:#1e40af;'
+                        : (e.actionType === 'ORDER_DEDUCT'
+                            ? 'background:#fef3c7;color:#92400e;'
+                            : 'background:#f3e8ff;color:#7e22ce;'));
+
+                html += '<tr style="border-bottom: 1px solid #f1f5f9;">' +
+                    '<td style="padding: 9px 8px; white-space: nowrap;"><div style="font-weight:700;color:#0f172a;">' + escInvHtml(e.time) + '</div><div style="font-size:11.5px;color:#64748b;">' + escInvHtml(e.date) + '</div></td>' +
+                    '<td style="padding: 9px 8px; font-weight: 600; color: #1d4ed8;">' + escInvHtml(e.variantName) + '</td>' +
+                    '<td style="padding: 9px 8px;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;' + badgeStyle + '">' + escInvHtml(e.actionLabel) + '</span></td>' +
+                    '<td style="padding: 9px 8px; text-align: center; font-weight: 800; color: ' + diffColor + ';">' + escInvHtml(diffText) + '</td>' +
+                    '<td style="padding: 9px 8px; white-space: nowrap;"><strong>' + escInvHtml(e.beforeStock) + ' &rarr; ' + escInvHtml(e.afterStock) + '</strong><div style="font-size:11px;color:#64748b;">Tổng SP: ' + escInvHtml(e.totalProductStockAfter) + '</div></td>' +
+                    '<td style="padding: 9px 8px;"><div style="font-weight:700;color:#1e293b;">' + escInvHtml(e.performedBy) + '</div><div style="font-size:11.5px;color:#64748b;">' + escInvHtml(e.note) + '</div></td>' +
+                    '</tr>';
+            });
+            html += '</tbody></table>';
+            body.innerHTML = html;
+        })
+        .catch(function () {
+            body.innerHTML = '<div style="text-align: center; padding: 28px; color: #dc2626;">Lỗi kết nối khi tải lịch sử tồn kho.</div>';
+        });
+    }
+
+    function closeStockHistoryModal() {
+        var modal = document.getElementById('invHistoryModal');
+        if (modal) modal.style.display = 'none';
+    }
+</script>
 </body>
 </html>

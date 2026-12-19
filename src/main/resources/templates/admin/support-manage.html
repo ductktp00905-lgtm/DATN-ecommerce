@@ -262,14 +262,41 @@
                                 · (Đang điều phối cho <strong th:text="${selectedTicket.assignedStaff.fullName != null and !selectedTicket.assignedStaff.fullName.isBlank() ? selectedTicket.assignedStaff.fullName : selectedTicket.assignedStaff.username}">NV</strong> — đăng nhập tài khoản nhân viên đó để gửi dưới tên họ)
                             </span>
                         </div>
-                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                            <select name="productId" style="flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 12.5px;">
-                                <option value="">-- Đính kèm sản phẩm tư vấn (tùy chọn) --</option>
-                                <option th:each="p : ${products}"
-                                        th:value="${p.productID}"
-                                        th:text="${p.name + ' (' + #numbers.formatDecimal(p.minPrice, 0, 'POINT', 0, 'COMMA') + ' ₫)'}">
-                                </option>
-                            </select>
+                        <div class="sup-picker-wrap" style="position: relative;">
+                            <input type="hidden" name="productId" id="supAttachedProductId" value="">
+                            <input type="hidden" id="supAttachedVariantLabel" value="">
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <div style="position: relative; flex: 1;">
+                                    <input type="text"
+                                           id="supProdSearchInput"
+                                           autocomplete="off"
+                                           placeholder="🔍 Tìm nhanh sản phẩm &amp; biến thể đính kèm (VD: Tivi 65 inch, Tủ lạnh Đen, Điều hòa 1.5 HP, #4...)"
+                                           style="width: 100%; padding: 8px 34px 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; background: #fff; box-sizing: border-box;">
+                                    <button type="button" id="supProdSearchClear"
+                                            style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 14px; font-weight: 700;"
+                                            title="Xóa từ khóa tìm kiếm">✕</button>
+                                </div>
+                            </div>
+                            <!-- Danh sách kết quả sản phẩm & biến thể xổ lên phía trên -->
+                            <div id="supProdDropdown"
+                                 style="display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); max-height: 320px; overflow-y: auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.16); z-index: 60;">
+                            </div>
+                            <!-- Thẻ hiển thị sản phẩm / biến thể đang đính kèm -->
+                            <div id="supSelectedChip"
+                                 style="display: none; margin-top: 6px; padding: 7px 10px; background: #FFF5F5; border: 1px solid #FECDD3; border-radius: 8px; align-items: center; justify-content: space-between; gap: 10px;">
+                                <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+                                    <img id="supSelectedThumb" src="" alt="SP"
+                                         style="width: 34px; height: 34px; object-fit: contain; border-radius: 5px; border: 1px solid #e5e7eb; background: #fff; flex-shrink: 0;">
+                                    <div style="min-width: 0;">
+                                        <div id="supSelectedName" style="font-weight: 800; font-size: 12.5px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+                                        <div id="supSelectedMeta" style="font-size: 11.5px; color: #D70018; font-weight: 700;"></div>
+                                    </div>
+                                </div>
+                                <button type="button" id="supRemoveAttachBtn"
+                                        style="background: #ffffff; border: 1px solid #fca5a5; color: #dc2626; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;">
+                                    ✕ Gỡ
+                                </button>
+                            </div>
                         </div>
                         <div style="display: flex; gap: 10px;">
                             <input type="text" name="content" placeholder="Nhập nội dung trả lời khách hàng (hoặc chọn sản phẩm ở trên)..."
@@ -486,18 +513,157 @@
             .finally(function () { pollInFlight = false; });
         }
 
+        // Bộ tìm kiếm sản phẩm & biến thể đính kèm tư vấn trong khung chat hỗ trợ
+        var searchInput = document.getElementById('supProdSearchInput');
+        var searchClearBtn = document.getElementById('supProdSearchClear');
+        var dropdownEl = document.getElementById('supProdDropdown');
+        var hiddenProdId = document.getElementById('supAttachedProductId');
+        var hiddenVariantLabel = document.getElementById('supAttachedVariantLabel');
+        var selectedChip = document.getElementById('supSelectedChip');
+        var selectedThumb = document.getElementById('supSelectedThumb');
+        var selectedName = document.getElementById('supSelectedName');
+        var selectedMeta = document.getElementById('supSelectedMeta');
+        var removeAttachBtn = document.getElementById('supRemoveAttachBtn');
+        var searchTimer = null;
+
+        function clearAttachedProduct() {
+            if (hiddenProdId) hiddenProdId.value = '';
+            if (hiddenVariantLabel) hiddenVariantLabel.value = '';
+            if (selectedChip) selectedChip.style.display = 'none';
+        }
+
+        function attachProductSelection(prod, variant) {
+            if (!hiddenProdId) return;
+            hiddenProdId.value = prod.productId;
+            if (selectedThumb) selectedThumb.src = prod.imageUrl || '/uploads/products/tv-samsung-crystal.jpg';
+            if (selectedName) selectedName.textContent = '#' + prod.productId + ' · ' + prod.name;
+            if (variant) {
+                var vLabel = variant.variantName + ' (' + variant.priceFormatted + ' · Còn ' + variant.stock + ')';
+                if (hiddenVariantLabel) hiddenVariantLabel.value = vLabel;
+                if (selectedMeta) selectedMeta.textContent = 'Phiên bản: ' + vLabel;
+            } else {
+                if (hiddenVariantLabel) hiddenVariantLabel.value = '';
+                if (selectedMeta) selectedMeta.textContent = 'Giá từ ' + prod.minPriceFormatted + ' · Tổng tồn: ' + prod.totalStock;
+            }
+            if (selectedChip) selectedChip.style.display = 'flex';
+            if (dropdownEl) dropdownEl.style.display = 'none';
+        }
+
+        function renderProductSearchResults(items) {
+            if (!dropdownEl) return;
+            if (!Array.isArray(items) || !items.length) {
+                dropdownEl.innerHTML = '<div style="padding: 14px; text-align: center; font-size: 12.5px; color: #64748b;">Không tìm thấy sản phẩm hoặc biến thể nào khớp từ khóa.</div>';
+                dropdownEl.style.display = 'block';
+                return;
+            }
+            dropdownEl.innerHTML = '';
+            items.forEach(function (p) {
+                var row = document.createElement('div');
+                row.style.cssText = 'padding: 10px 12px; border-bottom: 1px solid #f1f5f9; background: #fff;';
+
+                var top = document.createElement('div');
+                top.style.cssText = 'display: flex; align-items: center; gap: 10px; cursor: pointer;';
+                top.innerHTML =
+                    '<img src="' + escHtml(p.imageUrl) + '" alt="SP" style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb; background: #f8fafc; flex-shrink: 0;">' +
+                    '<div style="min-width: 0; flex: 1;">' +
+                    '  <div style="font-weight: 700; font-size: 12.5px; color: #0f172a;">#' + escHtml(p.productId) + ' · ' + escHtml(p.name) + '</div>' +
+                    '  <div style="font-size: 11.5px; color: #64748b;">' + escHtml(p.categoryName) + ' · <strong style="color:#D70018;">' + escHtml(p.minPriceFormatted) + '</strong> · Tồn: ' + escHtml(p.totalStock) + '</div>' +
+                    '</div>' +
+                    '<span style="font-size: 11px; font-weight: 700; color: #D70018; background: #FFF1F2; border: 1px solid #FECDD3; padding: 3px 8px; border-radius: 6px; white-space: nowrap;">Chọn SP</span>';
+                top.addEventListener('click', function () {
+                    attachProductSelection(p, null);
+                });
+                row.appendChild(top);
+
+                if (Array.isArray(p.variants) && p.variants.length) {
+                    var vWrap = document.createElement('div');
+                    vWrap.style.cssText = 'display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; padding-left: 50px;';
+                    p.variants.forEach(function (v) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        var isOut = Number(v.stock || 0) <= 0;
+                        var highlight = v.matched
+                            ? 'background: #EFF6FF; border: 1.5px solid #2563EB; color: #1D4ED8;'
+                            : 'background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155;';
+                        btn.style.cssText = highlight + ' border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; opacity: ' + (isOut ? '0.6' : '1') + ';';
+                        btn.textContent = v.variantName + ' · ' + v.priceFormatted + (isOut ? ' (Hết)' : ' (SL: ' + v.stock + ')');
+                        btn.addEventListener('click', function (ev) {
+                            ev.stopPropagation();
+                            attachProductSelection(p, v);
+                        });
+                        vWrap.appendChild(btn);
+                    });
+                    row.appendChild(vWrap);
+                }
+
+                dropdownEl.appendChild(row);
+            });
+            dropdownEl.style.display = 'block';
+        }
+
+        function fetchSupportProducts(q) {
+            fetch('/admin/support/products/search?q=' + encodeURIComponent(q || ''), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(renderProductSearchResults)
+            .catch(function () {});
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('focus', function () {
+                fetchSupportProducts(searchInput.value);
+            });
+            searchInput.addEventListener('input', function () {
+                if (searchClearBtn) searchClearBtn.style.display = searchInput.value ? 'block' : 'none';
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () {
+                    fetchSupportProducts(searchInput.value);
+                }, 180);
+            });
+        }
+        if (searchClearBtn) {
+            searchClearBtn.addEventListener('click', function () {
+                if (searchInput) {
+                    searchInput.value = '';
+                    searchInput.focus();
+                }
+                searchClearBtn.style.display = 'none';
+                fetchSupportProducts('');
+            });
+        }
+        if (removeAttachBtn) {
+            removeAttachBtn.addEventListener('click', clearAttachedProduct);
+        }
+        document.addEventListener('click', function (ev) {
+            if (!dropdownEl || !searchInput) return;
+            var wrap = searchInput.closest('.sup-picker-wrap');
+            if (wrap && !wrap.contains(ev.target)) {
+                dropdownEl.style.display = 'none';
+            }
+        });
+
         // Gửi phản hồi ngay bằng AJAX để không reload cả trang
         if (replyForm && selectedTicketId !== null) {
             replyForm.addEventListener('submit', function (e) {
                 e.preventDefault();
                 var contentInput = replyForm.querySelector('input[name="content"]');
-                var productSelect = replyForm.querySelector('select[name="productId"]');
                 var submitBtn = replyForm.querySelector('button[type="submit"]');
                 var csrfEl = replyForm.querySelector('input[name="_csrf"]');
 
                 var contentVal = contentInput ? contentInput.value.trim() : '';
-                var prodVal = productSelect ? productSelect.value : '';
+                var prodVal = hiddenProdId ? hiddenProdId.value : '';
+                var variantLabel = hiddenVariantLabel ? hiddenVariantLabel.value.trim() : '';
                 if (!contentVal && !prodVal) return;
+
+                if (variantLabel) {
+                    if (contentVal) {
+                        contentVal = contentVal + ' [Phiên bản tư vấn: ' + variantLabel + ']';
+                    } else {
+                        contentVal = 'Gợi ý phiên bản phù hợp cho bạn: ' + variantLabel;
+                    }
+                }
 
                 var params = new URLSearchParams();
                 if (contentVal) params.append('content', contentVal);
@@ -520,7 +686,9 @@
                 .then(function (data) {
                     if (data && data.ok) {
                         if (contentInput) contentInput.value = '';
-                        if (productSelect) productSelect.value = '';
+                        if (searchInput) searchInput.value = '';
+                        if (searchClearBtn) searchClearBtn.style.display = 'none';
+                        clearAttachedProduct();
                         applyPollData(data, true);
                     } else {
                         replyForm.submit();
