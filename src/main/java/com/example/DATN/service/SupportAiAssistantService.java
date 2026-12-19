@@ -811,29 +811,178 @@ public class SupportAiAssistantService {
         return sb.toString();
     }
 
+    private static final Pattern VARIANT_SPEC_PATTERN = Pattern.compile("\\b(\\d+(?:[.,]\\d+)?)\\s*(inch|hp|btu|lit|kg|bo)\\b");
+    private static final Pattern COLOR_REQUEST_PATTERN = Pattern.compile("\\bmau\\s+(do|vang|xanh|hong|tim|cam|den|trang|bac|xam|nau|kem|be|dong|titan|inox|guong)\\b");
+    private static final Set<String> EXTRA_COLOR_LABELS = Set.of(
+            "do", "vang", "xanh", "hong", "tim", "cam", "den", "trang", "bac", "xam", "nau", "kem", "be", "dong", "titan", "inox", "guong"
+    );
+
+    private record VariantRequirement(String requestedSpec, String requestedColor) {
+        boolean isPresent() {
+            return requestedSpec != null || requestedColor != null;
+        }
+        String describe() {
+            if (requestedSpec != null && requestedColor != null) {
+                return requestedSpec + " - màu " + requestedColor;
+            }
+            if (requestedSpec != null) return requestedSpec;
+            if (requestedColor != null) return "màu " + requestedColor;
+            return "";
+        }
+    }
+
+    private VariantRequirement extractVariantRequirement(String normalized) {
+        String spec = null;
+        Matcher sm = VARIANT_SPEC_PATTERN.matcher(normalized);
+        if (sm.find()) {
+            String num = sm.group(1).replace(',', '.');
+            String unit = sm.group(2);
+            spec = num + " " + unit;
+        }
+        String color = null;
+        Matcher cm = COLOR_REQUEST_PATTERN.matcher(normalized);
+        if (cm.find()) {
+            color = cm.group(1);
+        }
+        return new VariantRequirement(spec, color);
+    }
+
+    private boolean variantMatchesRequirement(ProductVariant v, VariantRequirement req) {
+        if (v == null || req == null || !req.isPresent()) return true;
+        String vNorm = normalize(
+                (v.getVariantName() != null ? v.getVariantName() : "") + " "
+                        + (v.getAttributeSize() != null ? v.getAttributeSize() : "") + " "
+                        + (v.getAttributeColor() != null ? v.getAttributeColor() : "")
+        ).replace(',', '.');
+        String vPadded = padWords(vNorm);
+
+        if (req.requestedSpec() != null) {
+            String[] parts = req.requestedSpec().split(" ");
+            String num = parts[0];
+            String unit = parts.length > 1 ? parts[1] : "";
+            boolean numMatch = vNorm.contains(num);
+            boolean unitMatch = unit.isEmpty() || vNorm.contains(unit)
+                    || ("lit".equals(unit) && vNorm.matches(".*\\b" + Pattern.quote(num) + "\\s*l\\b.*"));
+            if (!numMatch || !unitMatch) {
+                return false;
+            }
+        }
+        if (req.requestedColor() != null) {
+            if (!vPadded.contains(" " + req.requestedColor() + " ")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private String buildProductAdviceReply(String normalized,
                                            String padded,
                                            List<Product> activeProducts,
                                            List<Product> matched,
                                            BudgetFilter budget) {
+        Set<String> requestedTypes = detectRequestedProductTypes(padded);
+        List<String> queryTokens = extractMeaningfulTokens(normalized);
+        boolean mentionsBrand = queryTokens.stream().anyMatch(BRAND_TOKENS::contains);
+        boolean asksAvailability = !requestedTypes.isEmpty() || mentionsBrand
+                || hasAnyPhrase(padded, "co ban", "ban khong", "co khong", "co san", "con hang", "tim mua", "mua");
+
         if (matched.isEmpty()) {
             if (budget.isPresent()) {
-                return "Hiện tại mình chưa tìm thấy mẫu khớp đúng khoảng giá bạn yêu cầu trong danh mục đang bán. "
-                        + "Bạn có thể mở rộng ngân sách một chút hoặc cho mình biết loại thiết bị bạn cần (Tivi, Tủ lạnh, Máy giặt, Điều hòa, Bếp từ, Nồi cơm, Robot hút bụi...) để mình lọc mẫu sát nhất nhé!";
+                return "Dạ hiện tại FLAREHUB chưa có sẵn mẫu khớp đúng khoảng giá bạn yêu cầu trong danh mục đang bán ạ. "
+                        + "Bạn có thể mở rộng ngân sách một chút hoặc cho mình biết thêm nhu cầu để mình lọc mẫu gần nhất nhé!";
+            }
+            if (asksAvailability) {
+                return "Dạ rất tiếc, hiện tại FLAREHUB chưa có sẵn / chưa kinh doanh đúng sản phẩm bạn vừa hỏi trong danh mục ạ.\n"
+                        + "Hiện shop đang bán chính hãng 8 ngành hàng: Tivi & Thiết bị nghe nhìn, Tủ lạnh & Tủ đông, Máy giặt & Máy sấy, Điều hòa & Làm mát, Robot hút bụi, Gia dụng nhà bếp, Lọc khí & Chăm sóc sức khỏe, An ninh thông minh.\n"
+                        + "Bạn cần tham khảo dòng nào trong các nhóm trên cứ nhắn mình tư vấn ngay nhé!";
             }
             return "FLAREHUB hiện có " + activeProducts.size()
                     + " sản phẩm chính hãng thuộc 8 danh mục (Tivi, Tủ lạnh, Máy giặt/sấy, Điều hòa, Robot hút bụi, Gia dụng nhà bếp, Lọc khí & Chăm sóc sức khỏe, An ninh thông minh). "
                     + "Bạn đang quan tâm dòng thiết bị nào và tầm giá bao nhiêu để mình gợi ý đúng mẫu đang sẵn hàng nhé!";
         }
 
+        VariantRequirement req = extractVariantRequirement(normalized);
+        boolean allOutOfStock = matched.stream().allMatch(p -> p.getTotalVariantStock() <= 0);
         StringBuilder sb = new StringBuilder();
-        if (budget.isPresent()) {
-            sb.append("Dựa theo tầm giá bạn cần, FLAREHUB gợi ý các mẫu phù hợp đang sẵn hàng:\n");
+
+        if (allOutOfStock) {
+            sb.append("Dạ rất tiếc, sản phẩm bạn đang quan tâm hiện đều đang tạm hết hàng trong kho FLAREHUB:\n");
+        } else if (budget.isPresent()) {
+            sb.append("Dựa theo tầm giá bạn cần, FLAREHUB gửi bạn thông tin mẫu phù hợp:\n");
         } else {
-            sb.append("Dưới đây là sản phẩm phù hợp tại FLAREHUB kèm giá & tồn kho mới nhất:\n");
+            sb.append("Dưới đây là thông tin sản phẩm phù hợp tại FLAREHUB kèm giá & tình trạng kho mới nhất:\n");
         }
 
         for (Product p : matched) {
+            int totalStock = p.getTotalVariantStock();
+            if (totalStock <= 0) {
+                sb.append("• ").append(p.getName())
+                        .append(" — giá từ ").append(formatVnd(p.getMinPrice()))
+                        .append(" (Hiện đang tạm hết hàng — bạn có thể để lại SĐT để nhân viên báo ngay khi hàng về).\n");
+                continue;
+            }
+
+            List<ProductVariant> variants = p.getVariants() != null ? p.getVariants() : List.of();
+            if (req.isPresent() && !variants.isEmpty()) {
+                List<ProductVariant> exactVariants = variants.stream()
+                        .filter(v -> variantMatchesRequirement(v, req))
+                        .toList();
+
+                if (exactVariants.isEmpty()) {
+                    sb.append("• ").append(p.getName())
+                            .append(": Dạ hiện mẫu này chưa có phiên bản ")
+                            .append(req.describe()).append(" bạn đang tìm ạ.");
+                    List<ProductVariant> inStockAlts = variants.stream()
+                            .filter(v -> v.getStock() != null && v.getStock() > 0)
+                            .limit(3)
+                            .toList();
+                    if (!inStockAlts.isEmpty()) {
+                        sb.append(" Hiện shop đang có sẵn các phiên bản: ");
+                        for (int i = 0; i < inStockAlts.size(); i++) {
+                            ProductVariant alt = inStockAlts.get(i);
+                            if (i > 0) sb.append("; ");
+                            sb.append(alt.getVariantName()).append(" (").append(formatVnd(alt.getPrice()))
+                                    .append(", còn ").append(alt.getStock()).append(" sp)");
+                        }
+                        sb.append(".");
+                    }
+                    sb.append("\n");
+                    continue;
+                }
+
+                ProductVariant chosen = exactVariants.stream()
+                        .filter(v -> v.getStock() != null && v.getStock() > 0)
+                        .findFirst()
+                        .orElse(exactVariants.get(0));
+                if (chosen.getStock() == null || chosen.getStock() <= 0) {
+                    sb.append("• ").append(p.getName())
+                            .append(" — phiên bản ").append(chosen.getVariantName())
+                            .append(" (").append(formatVnd(chosen.getPrice())).append("): Dạ rất tiếc phiên bản này hiện đang tạm hết hàng ạ.");
+                    List<ProductVariant> otherInStock = variants.stream()
+                            .filter(v -> v.getStock() != null && v.getStock() > 0)
+                            .limit(2)
+                            .toList();
+                    if (!otherInStock.isEmpty()) {
+                        sb.append(" Mẫu này vẫn còn sẵn phiên bản khác: ");
+                        for (int i = 0; i < otherInStock.size(); i++) {
+                            ProductVariant alt = otherInStock.get(i);
+                            if (i > 0) sb.append("; ");
+                            sb.append(alt.getVariantName()).append(" (").append(formatVnd(alt.getPrice()))
+                                    .append(", còn ").append(alt.getStock()).append(" sp)");
+                        }
+                        sb.append(".");
+                    }
+                    sb.append("\n");
+                    continue;
+                }
+
+                sb.append("• ").append(p.getName())
+                        .append(" — phiên bản ").append(chosen.getVariantName())
+                        .append(": ").append(formatVnd(chosen.getPrice()))
+                        .append(" (còn ").append(chosen.getStock()).append(" sp)\n");
+                continue;
+            }
+
             sb.append("• ").append(p.getName());
             ProductVariant bestVariant = findBestMatchingVariant(p, normalized, budget);
             if (bestVariant != null) {
@@ -841,14 +990,18 @@ public class SupportAiAssistantService {
                         .append(": ").append(formatVnd(bestVariant.getPrice()))
                         .append(bestVariant.getStock() != null && bestVariant.getStock() > 0
                                 ? " (còn " + bestVariant.getStock() + " sp)"
-                                : " (tạm hết hàng)");
+                                : " (hiện đang tạm hết hàng)");
             } else {
                 sb.append(" — giá từ ").append(formatVnd(p.getMinPrice()))
-                        .append(" (còn ").append(p.getTotalVariantStock()).append(" sp)");
+                        .append(" (còn ").append(totalStock).append(" sp)");
             }
             sb.append("\n");
         }
-        sb.append("Bạn có thể đổi phiên bản/màu sắc và bấm 'Thêm vào giỏ' trực tiếp ngay ở thẻ sản phẩm bên dưới!");
+        if (allOutOfStock) {
+            sb.append("Bạn cần mình gợi ý mẫu khác còn hàng cùng dòng hoặc đặt trước khi hàng về cứ nhắn lại nhé!");
+        } else {
+            sb.append("Bạn có thể đổi phiên bản/màu sắc và bấm 'Thêm vào giỏ' trực tiếp ngay ở thẻ sản phẩm bên dưới!");
+        }
         return sb.toString();
     }
 
@@ -1005,7 +1158,7 @@ public class SupportAiAssistantService {
         }
 
         // Nếu khách nêu rõ hãng (VD: "tivi Samsung", "điều hòa Daikin") và không phải câu hỏi so sánh nhiều hãng,
-        // ưu tiên lọc chặt đúng hãng đó nếu có sản phẩm khớp.
+        // lọc chặt đúng hãng đó; nếu shop không có mẫu nào của hãng đó thì trả về rỗng để AI báo "chưa có".
         if (!requestedBrands.isEmpty() && !isCompareQuery && !scored.isEmpty()) {
             List<AbstractMap.SimpleEntry<Product, Integer>> brandMatched = scored.stream()
                     .filter(e -> {
@@ -1016,9 +1169,7 @@ public class SupportAiAssistantService {
                         return false;
                     })
                     .toList();
-            if (!brandMatched.isEmpty()) {
-                scored = new ArrayList<>(brandMatched);
-            }
+            scored = new ArrayList<>(brandMatched);
         }
 
         if (!scored.isEmpty()) {
@@ -1161,6 +1312,7 @@ public class SupportAiAssistantService {
         sb.append("- Luôn trả lời ĐÚNG TRỌNG TÂM, linh hoạt, tự nhiên như một tư vấn viên người thật bằng tiếng Việt lịch sự (xưng 'mình' - 'bạn' hoặc 'dạ').\n");
         sb.append("- Nếu khách trò chuyện bình thường (VD: bảo đợi xem sản phẩm, chào hỏi, cảm ơn, hỏi bạn là AI à) thì đáp lại tự nhiên ngắn gọn đúng ý đó — TUYỆT ĐỐI KHÔNG xả danh sách sản phẩm hay thực đơn mẫu cứng nhắc khi khách không hỏi.\n");
         sb.append("- TUYỆT ĐỐI chỉ tư vấn đúng loại sản phẩm khách đang hỏi (VD: khách hỏi nồi cơm điện thì CHỈ tư vấn nồi cơm điện, không giới thiệu thêm nồi chiên hay bếp từ không liên quan).\n");
+        sb.append("- Nếu [SẢN PHẨM KHỚP VỚI CÂU HỎI HIỆN TẠI] trống (hoặc không có đúng phiên bản/màu sắc/kích thước khách hỏi, hoặc tồn kho = 0) thì phải BÁO THẲNG với khách là shop hiện CHƯA CÓ sản phẩm/biến thể đó hoặc ĐANG TẠM HẾT HÀNG; nếu cùng sản phẩm còn biến thể khác còn hàng thì mới liệt kê các biến thể còn sẵn đó.\n");
         sb.append("- Chỉ nêu giá, tồn kho, biến thể, mã giảm giá và trạng thái đơn hàng dựa trên DỮ LIỆU THẬT bên dưới; không bao giờ bịa đặt.\n");
         sb.append("- Trả lời súc tích (tối đa 140 từ), chỉ dùng gạch đầu dòng • khi cần liệt kê, không dùng dấu ** markdown.\n\n");
 
@@ -1182,6 +1334,8 @@ public class SupportAiAssistantService {
             for (Product p : focusedProducts) {
                 appendProductBrief(sb, p);
             }
+        } else {
+            sb.append("\n[SẢN PHẨM KHỚP VỚI CÂU HỎI HIỆN TẠI]: KHÔNG CÓ (nếu khách đang hỏi mua một sản phẩm/hãng cụ thể thì hãy báo thẳng là hiện shop chưa có hoặc chưa kinh doanh sản phẩm đó).\n");
         }
 
         if (!activeVouchers.isEmpty()) {
@@ -1582,11 +1736,14 @@ public class SupportAiAssistantService {
         return hasAnyPhrase(padded,
                 "tu van mua", "goi y san pham", "goi y sp", "mua san pham", "gia bao nhieu",
                 "bao nhieu tien", "con hang khong", "co mau nao", "san pham noi bat", "san pham ban chay",
+                "co ban", "ban khong", "co san khong",
                 "tivi", "tv", "oled", "qled", "tu lanh", "tu dong", "may giat", "may say", "dieu hoa", "may lanh",
                 "robot hut bui", "hut bui", "loa", "soundbar", "loc khong khi", "loc khi", "noi chien",
                 "bep tu", "noi com", "may rua bat", "lo vi song", "lo nuong", "ca phe", "quat", "dyson",
                 "loc nuoc", "karofi", "tam nuoc", "hut am", "chuong cua", "khoa cua", "khoa van tay",
-                "camera", "hub", "re nhat", "dat nhat");
+                "camera", "hub", "may chieu", "am sieu toc", "may xay", "may ep",
+                "dien thoai", "iphone", "laptop", "ipad", "macbook", "may tinh", "ban ui", "binh nong lanh",
+                "re nhat", "dat nhat");
     }
 
     private boolean isStoreInfoIntent(String padded) {

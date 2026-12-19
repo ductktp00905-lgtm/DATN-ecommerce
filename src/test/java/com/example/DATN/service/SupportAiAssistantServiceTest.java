@@ -349,4 +349,33 @@ class SupportAiAssistantServiceTest {
         assertEquals(1, samsungTvRes.recommendedProducts().size());
         assertEquals(1, samsungTvRes.recommendedProducts().get(0).getProductID());
     }
+
+    @Test
+    void generateReply_explicitlyStatesWhenProductVariantIsMissingOrOutOfStock() {
+        // 1. Product not carried by shop (e.g. projector / laptop / brand not in catalog)
+        var noProjector = service.generateReply(ticket, null, "shop có bán máy chiếu không?");
+        assertTrue(noProjector.replyText().toLowerCase().contains("chưa có"), "Should explicitly state product is unavailable");
+        assertTrue(noProjector.recommendedProducts().isEmpty());
+
+        var noToshibaTv = service.generateReply(ticket, null, "shop có tivi toshiba không?");
+        assertTrue(noToshibaTv.replyText().toLowerCase().contains("chưa có"), "Should explicitly state unavailable brand");
+        assertTrue(noToshibaTv.recommendedProducts().isEmpty());
+
+        // 2. Product exists (Samsung TV), but requested variant (85 inch màu đỏ) does NOT exist
+        var missingVariant = service.generateReply(ticket, null, "tivi samsung 85 inch màu đỏ còn không?");
+        assertTrue(missingVariant.replyText().toLowerCase().contains("chưa có phiên bản"), "Should explicitly report missing variant");
+        assertTrue(missingVariant.replyText().contains("55 inch"), "Should list available in-stock variants");
+
+        // 3. Requested variant exists (65 inch) but stock == 0 -> explicitly state out of stock
+        tvProduct.getVariants().get(1).setStock(0);
+        var oosVariant = service.generateReply(ticket, null, "tivi samsung 65 inch còn hàng không?");
+        assertTrue(oosVariant.replyText().toLowerCase().contains("tạm hết hàng"), "Should state the 65 inch variant is out of stock");
+        assertTrue(oosVariant.replyText().contains("55 inch"), "Should mention alternative in-stock variant");
+
+        // 4. All variants out of stock -> explicitly state product is out of stock
+        tvProduct.getVariants().get(0).setStock(0);
+        tvProduct.setStock(0);
+        var oosProduct = service.generateReply(ticket, null, "cho mình hỏi tivi samsung");
+        assertTrue(oosProduct.replyText().toLowerCase().contains("tạm hết hàng"), "Should state entire product is out of stock");
+    }
 }
