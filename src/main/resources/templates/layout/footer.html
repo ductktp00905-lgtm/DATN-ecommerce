@@ -349,27 +349,46 @@
         }
         .fh-chat-input-bar {
             display: flex;
+            align-items: flex-end;
             gap: 8px;
             padding: 10px 12px;
             background: #FFFFFF;
             border-top: 1px solid #E5E7EB;
         }
-        .fh-chat-input-bar input {
+        .fh-chat-input-bar textarea {
             flex: 1;
-            padding: 8px 12px;
+            padding: 9px 14px;
             border: 1px solid #D1D5DB;
-            border-radius: 999px;
+            border-radius: 18px;
             font-size: 13px;
+            font-family: inherit;
+            line-height: 1.45;
+            resize: none;
+            overflow-y: auto;
+            min-height: 38px;
+            max-height: 112px;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #FFFFFF;
+            color: #111827;
+        }
+        .fh-chat-input-bar textarea:focus {
+            outline: none;
+            border-color: #D70018;
+            box-shadow: 0 0 0 2px rgba(215, 0, 24, 0.12);
         }
         .fh-chat-input-bar button {
             background: #D70018;
             color: #FFFFFF;
             border: 0;
             border-radius: 999px;
-            padding: 8px 14px;
+            padding: 9px 15px;
             font-size: 12.5px;
             font-weight: 800;
             cursor: pointer;
+            flex-shrink: 0;
+            height: 38px;
         }
         .fh-chat-toolbar {
             display: flex;
@@ -551,7 +570,7 @@
             </a>
         </div>
         <form class="fh-chat-input-bar" id="fhChatForm" data-ajax-form="true">
-            <input type="text" id="fhChatInput" placeholder="Nhập câu hỏi hoặc tên sản phẩm..." autocomplete="off" required>
+            <textarea id="fhChatInput" rows="1" placeholder="Nhập câu hỏi hoặc tên sản phẩm..." autocomplete="off" required></textarea>
             <button type="submit">Gửi</button>
         </form>
     </div>
@@ -670,7 +689,11 @@
                 var ratingHtml = p.avgRating
                     ? '<span style="display:inline-flex;align-items:center;gap:2px;"><svg class="fh-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ' + p.avgRating + ' (' + (p.reviewCount || 0) + ')</span>'
                     : '<span>Chưa có đánh giá</span>';
-                meta.innerHTML = ratingHtml + '<span>·</span><span>Còn ' + (p.totalStock || 0) + ' sp</span>';
+                var totalStockNum = Number(p.totalStock || 0);
+                var stockHtml = totalStockNum > 0
+                    ? '<span>Còn ' + totalStockNum + ' sp</span>'
+                    : '<span style="background:#FEE2E2;color:#DC2626;padding:1px 6px;border-radius:4px;font-weight:800;font-size:10.5px;">Hết hàng</span>';
+                meta.innerHTML = ratingHtml + '<span>·</span>' + stockHtml;
 
                 info.appendChild(title);
                 info.appendChild(priceEl);
@@ -683,18 +706,42 @@
                 controls.className = 'fh-chat-prod-controls';
 
                 var variantSelect = null;
+                var hasAnyInStockVariant = totalStockNum > 0;
                 if (p.variants && p.variants.length > 0) {
                     variantSelect = document.createElement('select');
                     variantSelect.className = 'fh-chat-prod-select';
-                    p.variants.forEach(function (v) {
+                    var firstInStockIdx = -1;
+                    var defaultInStockIdx = -1;
+                    p.variants.forEach(function (v, idx) {
                         var opt = document.createElement('option');
+                        var vStock = Number(v.stock || 0);
                         opt.value = v.variantId;
                         opt.dataset.price = v.price;
+                        opt.dataset.stock = vStock;
                         if (v.imageURL) opt.dataset.image = v.imageURL;
-                        opt.textContent = v.variantName + ' — ' + formatVnd(v.price) + ' (còn ' + v.stock + ')';
-                        if (v.isDefault) opt.selected = true;
+                        if (vStock <= 0) {
+                            opt.disabled = true;
+                            opt.textContent = v.variantName + ' — ' + formatVnd(v.price) + ' (Hết hàng)';
+                        } else {
+                            opt.textContent = v.variantName + ' — ' + formatVnd(v.price) + ' (còn ' + vStock + ')';
+                            if (firstInStockIdx === -1) firstInStockIdx = idx;
+                            if (v.isDefault) defaultInStockIdx = idx;
+                        }
                         variantSelect.appendChild(opt);
                     });
+                    if (defaultInStockIdx !== -1) {
+                        variantSelect.selectedIndex = defaultInStockIdx;
+                        hasAnyInStockVariant = true;
+                    } else if (firstInStockIdx !== -1) {
+                        variantSelect.selectedIndex = firstInStockIdx;
+                        hasAnyInStockVariant = true;
+                    } else {
+                        hasAnyInStockVariant = false;
+                        variantSelect.disabled = true;
+                        variantSelect.style.background = '#F1F5F9';
+                        variantSelect.style.color = '#94A3B8';
+                        variantSelect.style.cursor = 'not-allowed';
+                    }
                     variantSelect.addEventListener('change', function () {
                         var sel = variantSelect.options[variantSelect.selectedIndex];
                         if (sel && sel.dataset.price) {
@@ -726,7 +773,17 @@
                 var addBtn = document.createElement('button');
                 addBtn.type = 'button';
                 addBtn.className = 'fh-chat-prod-add';
-                addBtn.innerHTML = '<svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Thêm vào giỏ</span>';
+                if (!hasAnyInStockVariant) {
+                    card.style.opacity = '0.78';
+                    qtyInput.disabled = true;
+                    qtyInput.style.cursor = 'not-allowed';
+                    addBtn.disabled = true;
+                    addBtn.style.background = '#94A3B8';
+                    addBtn.style.cursor = 'not-allowed';
+                    addBtn.textContent = 'Hết hàng';
+                } else {
+                    addBtn.innerHTML = '<svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Thêm vào giỏ</span>';
+                }
 
                 var statusEl = document.createElement('div');
                 statusEl.style.cssText = 'font-size:11px;margin-top:4px;display:none;';
@@ -814,6 +871,7 @@
                         div.appendChild(meta);
                     }
                     var body = document.createElement('div');
+                    body.style.cssText = 'white-space:pre-wrap;word-break:break-word;';
                     body.textContent = m.content || '';
                     div.appendChild(body);
                     if (m.product) {
@@ -906,12 +964,31 @@
                 });
             }
 
+            function autoResizeChatInput() {
+                if (!chatInput) return;
+                chatInput.style.height = 'auto';
+                chatInput.style.height = Math.min(chatInput.scrollHeight, 112) + 'px';
+            }
+
+            if (chatInput) {
+                chatInput.addEventListener('input', autoResizeChatInput);
+                chatInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        if (chatForm) {
+                            chatForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                        }
+                    }
+                });
+            }
+
             if (chatForm) {
                 chatForm.addEventListener('submit', function (e) {
                     e.preventDefault();
                     var text = (chatInput.value || '').trim();
                     if (!text) return;
                     chatInput.value = '';
+                    autoResizeChatInput();
                     sendText(text);
                 });
             }

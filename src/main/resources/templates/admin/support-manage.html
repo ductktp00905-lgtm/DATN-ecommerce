@@ -233,7 +233,7 @@
                                 <span th:if="${m.senderType == 'BOT'}" style="background:#4F46E5;color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-right:4px;">AI tự động</span>
                                 <span th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</span>
                             </div>
-                            <div th:text="${m.content}">Nội dung</div>
+                            <div style="white-space: pre-wrap; word-break: break-word;" th:text="${m.content}">Nội dung</div>
                             <div th:if="${m.productId != null and productMap[m.productId] != null}"
                                  th:with="prod=${productMap[m.productId]}"
                                  style="margin-top: 8px; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; display: flex; gap: 8px; align-items: center;">
@@ -298,10 +298,13 @@
                                 </button>
                             </div>
                         </div>
-                        <div style="display: flex; gap: 10px;">
-                            <input type="text" name="content" placeholder="Nhập nội dung trả lời khách hàng (hoặc chọn sản phẩm ở trên)..."
-                                   style="flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px;">
-                            <button type="submit" class="btn">Gửi phản hồi</button>
+                        <div style="display: flex; gap: 10px; align-items: flex-end;">
+                            <textarea id="adminSupContentInput"
+                                      name="content"
+                                      rows="1"
+                                      placeholder="Nhập nội dung trả lời khách hàng (gõ dài tự xuống dòng · Enter gửi, Shift+Enter xuống dòng)..."
+                                      style="flex: 1; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-family: inherit; font-size: 13.5px; line-height: 1.45; resize: none; overflow-y: auto; min-height: 42px; max-height: 130px; box-sizing: border-box; white-space: pre-wrap; word-break: break-word;"></textarea>
+                            <button type="submit" class="btn" style="height: 42px; flex-shrink: 0;">Gửi phản hồi</button>
                         </div>
                     </form>
 
@@ -394,7 +397,7 @@
                 botBadge +
                 '    <span>' + escHtml(m.senderName + ' · ' + m.time) + '</span>' +
                 '  </div>' +
-                '  <div>' + escHtml(m.content) + '</div>' +
+                '  <div style="white-space: pre-wrap; word-break: break-word;">' + escHtml(m.content) + '</div>' +
                 prodHtml +
                 '</div>';
         }
@@ -558,21 +561,30 @@
             }
             dropdownEl.innerHTML = '';
             items.forEach(function (p) {
+                var isProdOos = Number(p.totalStock || 0) <= 0;
                 var row = document.createElement('div');
-                row.style.cssText = 'padding: 10px 12px; border-bottom: 1px solid #f1f5f9; background: #fff;';
+                row.style.cssText = 'padding: 10px 12px; border-bottom: 1px solid #f1f5f9; background: ' + (isProdOos ? '#f8fafc' : '#fff') + ';' + (isProdOos ? ' opacity: 0.72;' : '');
 
                 var top = document.createElement('div');
-                top.style.cssText = 'display: flex; align-items: center; gap: 10px; cursor: pointer;';
+                top.style.cssText = 'display: flex; align-items: center; gap: 10px; cursor: ' + (isProdOos ? 'not-allowed' : 'pointer') + ';';
+                var rightBadge = isProdOos
+                    ? '<span style="font-size: 11px; font-weight: 800; color: #DC2626; background: #FEE2E2; border: 1px solid #FECACA; padding: 3px 9px; border-radius: 6px; white-space: nowrap;">Hết hàng</span>'
+                    : '<span style="font-size: 11px; font-weight: 700; color: #D70018; background: #FFF1F2; border: 1px solid #FECDD3; padding: 3px 8px; border-radius: 6px; white-space: nowrap;">Chọn SP</span>';
+                var stockNote = isProdOos
+                    ? '<span style="color:#DC2626;font-weight:800;">Hết hàng (0)</span>'
+                    : 'Tồn: ' + escHtml(p.totalStock);
                 top.innerHTML =
-                    '<img src="' + escHtml(p.imageUrl) + '" alt="SP" style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb; background: #f8fafc; flex-shrink: 0;">' +
+                    '<img src="' + escHtml(p.imageUrl) + '" alt="SP" style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; border: 1px solid #e5e7eb; background: #f8fafc; flex-shrink: 0;' + (isProdOos ? ' filter: grayscale(0.7);' : '') + '">' +
                     '<div style="min-width: 0; flex: 1;">' +
-                    '  <div style="font-weight: 700; font-size: 12.5px; color: #0f172a;">#' + escHtml(p.productId) + ' · ' + escHtml(p.name) + '</div>' +
-                    '  <div style="font-size: 11.5px; color: #64748b;">' + escHtml(p.categoryName) + ' · <strong style="color:#D70018;">' + escHtml(p.minPriceFormatted) + '</strong> · Tồn: ' + escHtml(p.totalStock) + '</div>' +
+                    '  <div style="font-weight: 700; font-size: 12.5px; color: ' + (isProdOos ? '#64748b' : '#0f172a') + ';">#' + escHtml(p.productId) + ' · ' + escHtml(p.name) + '</div>' +
+                    '  <div style="font-size: 11.5px; color: #64748b;">' + escHtml(p.categoryName) + ' · <strong style="color:' + (isProdOos ? '#64748b' : '#D70018') + ';">' + escHtml(p.minPriceFormatted) + '</strong> · ' + stockNote + '</div>' +
                     '</div>' +
-                    '<span style="font-size: 11px; font-weight: 700; color: #D70018; background: #FFF1F2; border: 1px solid #FECDD3; padding: 3px 8px; border-radius: 6px; white-space: nowrap;">Chọn SP</span>';
-                top.addEventListener('click', function () {
-                    attachProductSelection(p, null);
-                });
+                    rightBadge;
+                if (!isProdOos) {
+                    top.addEventListener('click', function () {
+                        attachProductSelection(p, null);
+                    });
+                }
                 row.appendChild(top);
 
                 if (Array.isArray(p.variants) && p.variants.length) {
@@ -582,15 +594,23 @@
                         var btn = document.createElement('button');
                         btn.type = 'button';
                         var isOut = Number(v.stock || 0) <= 0;
-                        var highlight = v.matched
-                            ? 'background: #EFF6FF; border: 1.5px solid #2563EB; color: #1D4ED8;'
-                            : 'background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155;';
-                        btn.style.cssText = highlight + ' border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; opacity: ' + (isOut ? '0.6' : '1') + ';';
-                        btn.textContent = v.variantName + ' · ' + v.priceFormatted + (isOut ? ' (Hết)' : ' (SL: ' + v.stock + ')');
-                        btn.addEventListener('click', function (ev) {
-                            ev.stopPropagation();
-                            attachProductSelection(p, v);
-                        });
+                        if (isOut) {
+                            btn.disabled = true;
+                            btn.title = 'Biến thể này đã hết hàng — không thể chọn';
+                            btn.style.cssText = 'background: #F1F5F9; border: 1px dashed #CBD5E1; color: #94A3B8; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: not-allowed; opacity: 0.78; display: inline-flex; align-items: center; gap: 5px;';
+                            btn.innerHTML = '<span>' + escHtml(v.variantName + ' · ' + v.priceFormatted) + '</span>'
+                                + '<span style="background:#FEE2E2;color:#DC2626;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;">Hết hàng</span>';
+                        } else {
+                            var highlight = v.matched
+                                ? 'background: #EFF6FF; border: 1.5px solid #2563EB; color: #1D4ED8;'
+                                : 'background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155;';
+                            btn.style.cssText = highlight + ' border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;';
+                            btn.textContent = v.variantName + ' · ' + v.priceFormatted + ' (SL: ' + v.stock + ')';
+                            btn.addEventListener('click', function (ev) {
+                                ev.stopPropagation();
+                                attachProductSelection(p, v);
+                            });
+                        }
                         vWrap.appendChild(btn);
                     });
                     row.appendChild(vWrap);
@@ -644,11 +664,30 @@
             }
         });
 
+        // Tự động giãn chiều cao textarea khung phản hồi Admin/STAFF khi nhập dài (Enter gửi, Shift+Enter xuống dòng)
+        var adminContentTextarea = document.getElementById('adminSupContentInput');
+        function autoResizeAdminReply() {
+            if (!adminContentTextarea) return;
+            adminContentTextarea.style.height = 'auto';
+            adminContentTextarea.style.height = Math.min(adminContentTextarea.scrollHeight, 130) + 'px';
+        }
+        if (adminContentTextarea) {
+            adminContentTextarea.addEventListener('input', autoResizeAdminReply);
+            adminContentTextarea.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (replyForm) {
+                        replyForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                    }
+                }
+            });
+        }
+
         // Gửi phản hồi ngay bằng AJAX để không reload cả trang
         if (replyForm && selectedTicketId !== null) {
             replyForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                var contentInput = replyForm.querySelector('input[name="content"]');
+                var contentInput = replyForm.querySelector('[name="content"]');
                 var submitBtn = replyForm.querySelector('button[type="submit"]');
                 var csrfEl = replyForm.querySelector('input[name="_csrf"]');
 
@@ -686,6 +725,7 @@
                 .then(function (data) {
                     if (data && data.ok) {
                         if (contentInput) contentInput.value = '';
+                        autoResizeAdminReply();
                         if (searchInput) searchInput.value = '';
                         if (searchClearBtn) searchClearBtn.style.display = 'none';
                         clearAttachedProduct();

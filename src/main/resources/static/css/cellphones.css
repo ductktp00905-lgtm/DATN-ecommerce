@@ -1799,9 +1799,14 @@ body {
     border-top-left-radius: 6px;
 }
 
-.fh-shopee-chip.is-oos {
-    opacity: 0.5;
+.fh-shopee-chip.is-oos,
+.fh-shopee-chip:disabled {
+    opacity: 0.62;
     border-style: dashed;
+    background: #F1F5F9 !important;
+    color: #94A3B8 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
 }
 
 /* 5. BRIGHT CLEAN FLAGSHIP FOOTER */

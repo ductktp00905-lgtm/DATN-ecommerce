@@ -265,7 +265,9 @@
                                 <button type="button"
                                         th:each="v, iterStat : ${product.variants}"
                                         class="variant-pill-btn"
+                                        th:disabled="${v.stock == null or v.stock <= 0}"
                                         th:classappend="${(v.isDefault != null and v.isDefault) ? ' active' : (iterStat.index == 0 ? ' default-fallback' : '')} + ${(v.stock == null or v.stock <= 0) ? ' is-oos' : ''}"
+                                        th:style="${(v.stock == null or v.stock <= 0) ? 'opacity: 0.58; cursor: not-allowed; background: #F1F5F9; border-style: dashed;' : ''}"
                                         th:attr="data-id=${v.variantID},
                                                  data-sku=${v.sku},
                                                  data-name=${v.variantName},
@@ -276,7 +278,7 @@
                                                  data-stock=${v.stock},
                                                  data-image=${v.imageURL},
                                                  data-default=${v.isDefault}"
-                                        onclick="selectVariant(this)">
+                                        onclick="if (!this.disabled) selectVariant(this)">
                                     <span class="color-dot"
                                           th:if="${v.colorHex != null and v.colorHex != ''}"
                                           th:style="'background-color: ' + ${v.colorHex}">
@@ -285,6 +287,10 @@
                                         <div style="font-size: 13px;" th:text="${v.variantName}">Biến thể</div>
                                         <div style="font-size: 11px; opacity: 0.85;"
                                              th:text="${#numbers.formatDecimal(v.price, 0, 'POINT', 0, 'COMMA')} + ' ₫'">
+                                        </div>
+                                        <div th:if="${v.stock == null or v.stock <= 0}"
+                                             style="font-size: 10px; font-weight: 800; color: #DC2626; margin-top: 2px;">
+                                            Hết hàng
                                         </div>
                                     </div>
                                 </button>
@@ -643,9 +649,15 @@
         // Chỉ tách 2 hàng chuẩn Shopee khi có từ 2 nhóm kích thước/phiên bản VÀ 2 nhóm màu/tùy chọn trở lên
         if (uniqueSizes.length < 2 || uniqueColors.length < 2) return;
 
-        let activeBtn = rawContainer.querySelector('.variant-pill-btn.active') || buttons[0];
+        let activeBtn = rawContainer.querySelector('.variant-pill-btn.active:not(.is-oos)')
+            || rawContainer.querySelector('.variant-pill-btn:not(.is-oos)')
+            || rawContainer.querySelector('.variant-pill-btn.active')
+            || buttons[0];
         let selSize = (activeBtn.getAttribute('data-size') || '').trim() || uniqueSizes[0];
         let selColor = (activeBtn.getAttribute('data-color') || '').trim() || uniqueColors[0];
+        if (activeBtn && !activeBtn.disabled) {
+            selectVariant(activeBtn);
+        }
 
         // Áp dụng đúng cặp (kích thước/dung tích, màu sắc) khách chọn — KHÔNG tự nhảy mất màu hay mất dung tích
         function applyMatrixSelection(size, color) {
@@ -687,16 +699,32 @@
             opts1.className = 'fh-shopee-row-opts';
 
             uniqueSizes.forEach(sz => {
-                const match = variants.find(v => v.size === sz && v.color === selColor) || variants.find(v => v.size === sz);
+                const anyInStockForSize = variants.some(v => v.size === sz && v.stock > 0);
+                const exactForColor = variants.find(v => v.size === sz && v.color === selColor);
+                const isSizeOos = !anyInStockForSize;
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'fh-shopee-chip' + (sz === selSize ? ' active' : '') + (!match || match.stock <= 0 ? ' is-oos' : '');
-                chip.textContent = sz;
-                chip.addEventListener('click', function() {
-                    selSize = sz;
-                    applyMatrixSelection(selSize, selColor);
-                    renderMatrix();
-                });
+                chip.className = 'fh-shopee-chip' + (sz === selSize && !isSizeOos ? ' active' : '') + (isSizeOos ? ' is-oos' : '');
+                if (isSizeOos) {
+                    chip.disabled = true;
+                    chip.title = 'Phiên bản này đã hết hàng';
+                    chip.innerHTML = '<span>' + sz + '</span><span style="display:block;font-size:9.5px;color:#DC2626;font-weight:800;line-height:1.1;margin-top:2px;">Hết hàng</span>';
+                } else {
+                    chip.textContent = sz;
+                    chip.addEventListener('click', function() {
+                        selSize = sz;
+                        // Nếu tổ hợp màu hiện tại của kích thước mới đã hết hàng, tự chuyển sang màu còn hàng của kích thước này
+                        const curExact = variants.find(v => v.size === selSize && v.color === selColor);
+                        if (curExact && curExact.stock <= 0) {
+                            const fallbackColorVar = variants.find(v => v.size === selSize && v.stock > 0);
+                            if (fallbackColorVar && fallbackColorVar.color) {
+                                selColor = fallbackColorVar.color;
+                            }
+                        }
+                        applyMatrixSelection(selSize, selColor);
+                        renderMatrix();
+                    });
+                }
                 opts1.appendChild(chip);
             });
             row1.appendChild(lbl1);
@@ -712,25 +740,41 @@
             opts2.className = 'fh-shopee-row-opts';
 
             uniqueColors.forEach(cl => {
-                const match = variants.find(v => v.size === selSize && v.color === cl) || variants.find(v => v.color === cl);
+                const exactMatch = variants.find(v => v.size === selSize && v.color === cl);
+                const anyMatch = variants.find(v => v.color === cl);
+                const match = exactMatch || anyMatch;
+                const isColorOos = exactMatch ? (exactMatch.stock <= 0) : (!match || match.stock <= 0);
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'fh-shopee-chip fh-shopee-color-chip' + (cl === selColor ? ' active' : '') + (!match || match.stock <= 0 ? ' is-oos' : '');
+                chip.className = 'fh-shopee-chip fh-shopee-color-chip' + (cl === selColor && !isColorOos ? ' active' : '') + (isColorOos ? ' is-oos' : '');
                 if (match && match.colorHex) {
                     const dot = document.createElement('span');
                     dot.className = 'color-dot';
                     dot.style.backgroundColor = match.colorHex;
                     chip.appendChild(dot);
                 }
+                const txtWrap = document.createElement('span');
+                txtWrap.style.cssText = 'display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.2;';
                 const span = document.createElement('span');
                 span.textContent = cl;
-                chip.appendChild(span);
+                txtWrap.appendChild(span);
+                if (isColorOos) {
+                    chip.disabled = true;
+                    chip.title = 'Biến thể này đã hết hàng — không thể chọn';
+                    const oosSub = document.createElement('span');
+                    oosSub.textContent = 'Hết hàng';
+                    oosSub.style.cssText = 'font-size:9.5px;color:#DC2626;font-weight:800;margin-top:1px;';
+                    txtWrap.appendChild(oosSub);
+                }
+                chip.appendChild(txtWrap);
 
-                chip.addEventListener('click', function() {
-                    selColor = cl;
-                    applyMatrixSelection(selSize, selColor);
-                    renderMatrix();
-                });
+                if (!isColorOos) {
+                    chip.addEventListener('click', function() {
+                        selColor = cl;
+                        applyMatrixSelection(selSize, selColor);
+                        renderMatrix();
+                    });
+                }
                 opts2.appendChild(chip);
             });
             row2.appendChild(lbl2);
@@ -745,9 +789,11 @@
         renderMatrix();
     }
 
-    // Tự động kích hoạt biến thể mặc định (isDefault) hoặc đầu tiên khi tải trang
+    // Tự động kích hoạt biến thể mặc định còn hàng (isDefault) hoặc biến thể đầu tiên còn hàng khi tải trang
     document.addEventListener('DOMContentLoaded', function() {
-        const defaultBtn = document.querySelector('.variant-pill-btn[data-default="true"]')
+        const defaultBtn = document.querySelector('.variant-pill-btn[data-default="true"]:not(.is-oos)')
+                || document.querySelector('.variant-pill-btn:not(.is-oos)')
+                || document.querySelector('.variant-pill-btn[data-default="true"]')
                 || document.querySelector('.variant-pill-btn');
         if (defaultBtn) {
             selectVariant(defaultBtn);
