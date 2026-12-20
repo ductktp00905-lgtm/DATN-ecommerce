@@ -72,6 +72,7 @@ public class SecurityConfig {
                         "/admin/products/edit/**",
                         "/admin/products/delete/**",
                         "/admin/products/restore/**",
+                        "/admin/products/*/images/**",
                         "/admin/categories/new",
                         "/admin/categories/edit/**",
                         "/admin/categories/delete/**",

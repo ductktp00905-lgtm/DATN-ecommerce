@@ -270,9 +270,12 @@ public class AdminProductController {
         }
 
         // Tải ảnh chính mới từ máy nếu có
+        String oldMainImageUrl = existing.getImageURL();
+        boolean mainImageReplaced = false;
         if (mainImageFile != null && !mainImageFile.isEmpty()) {
             String uploadedUrl = fileUploadService.saveFile(mainImageFile);
             existing.setImageURL(uploadedUrl);
+            mainImageReplaced = true;
         }
 
         // Tự động tính toán giá & tồn kho nếu sản phẩm có các biến thể
@@ -367,6 +370,16 @@ public class AdminProductController {
                 pv.setSku(resolveNonBlankSku(getAt(variantSkus, i), id, validIdx + 1));
                 pv.setIsDefault(validIdx == 0);
 
+                // Nếu Admin vừa thay Ảnh đại diện mới hoặc ảnh biến thể cũ đang bị mất file, đồng bộ sang ảnh đại diện mới
+                if (mainImageReplaced && (pv.getImageURL() == null || pv.getImageURL().isBlank()
+                        || (oldMainImageUrl != null && oldMainImageUrl.equals(pv.getImageURL()))
+                        || isMissingLocalUpload(pv.getImageURL()))) {
+                    pv.setImageURL(existing.getImageURL());
+                } else if (!isNew && isMissingLocalUpload(pv.getImageURL())
+                        && existing.getImageURL() != null && !existing.getImageURL().isBlank()) {
+                    pv.setImageURL(existing.getImageURL());
+                }
+
                 // Tự động tạo ảnh studio chuyển đúng màu khi thêm biến thể màu mới hoặc đổi mã màu trong Admin
                 boolean colorChanged = !isNew && oldHex != null && !oldHex.equalsIgnoreCase(resolvedHex);
                 boolean sharesBaseImage = pv.getImageURL() == null || pv.getImageURL().isBlank()
@@ -445,6 +458,64 @@ public class AdminProductController {
         String pid = (productId != null) ? String.valueOf(productId) : "NEW";
         long suffix = System.currentTimeMillis() % 100000L;
         return "SP" + pid + "-V" + seq + "-" + suffix;
+    }
+
+    private boolean isMissingLocalUpload(String url) {
+        if (url == null || url.isBlank()) return false;
+        if (!url.startsWith("/uploads/")) return false;
+        try {
+            java.nio.file.Path p = java.nio.file.Paths.get(url.substring(1));
+            return !java.nio.file.Files.exists(p);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    @PostMapping("/{productId}/images/{imageId}/delete")
+    @ResponseBody
+    @Transactional
+    public Map<String, Object> deleteGalleryImage(@PathVariable Integer productId,
+                                                  @PathVariable Integer imageId) {
+        Map<String, Object> res = new java.util.LinkedHashMap<>();
+        Product product = productService.getById(productId);
+        boolean removed = product.getImages() != null
+                && product.getImages().removeIf(img -> imageId.equals(img.getImageID()));
+        if (removed) {
+            productService.update(productId, product);
+        } else if (productImageRepository.existsById(imageId)) {
+            productImageRepository.deleteById(imageId);
+            removed = true;
+        }
+        res.put("ok", removed);
+        res.put("deletedImageId", imageId);
+        return res;
+    }
+
+    @PostMapping("/{productId}/images/delete-batch")
+    @ResponseBody
+    @Transactional
+    public Map<String, Object> deleteGalleryImagesBatch(@PathVariable Integer productId,
+                                                        @RequestParam(value = "imageIds", required = false) List<Integer> imageIds) {
+        Map<String, Object> res = new java.util.LinkedHashMap<>();
+        if (imageIds == null || imageIds.isEmpty()) {
+            res.put("ok", true);
+            res.put("deletedCount", 0);
+            return res;
+        }
+        Set<Integer> targetIds = new HashSet<>(imageIds);
+        Product product = productService.getById(productId);
+        int deleted = 0;
+        if (product.getImages() != null) {
+            int before = product.getImages().size();
+            product.getImages().removeIf(img -> img.getImageID() != null && targetIds.contains(img.getImageID()));
+            deleted = before - product.getImages().size();
+            if (deleted > 0) {
+                productService.update(productId, product);
+            }
+        }
+        res.put("ok", true);
+        res.put("deletedCount", deleted);
+        return res;
     }
 
     @PostMapping("/delete/{id}")

@@ -213,4 +213,28 @@ class AdminProductControllerTest {
         assertEquals(20, existing.getVariants().get(0).getStock(), "Existing variant stock must remain unchanged from product edit");
         assertEquals(20, existing.getStock(), "Total product stock must remain unchanged from product edit");
     }
+
+    @Test
+    void deleteGalleryImage_andBatchDelete_removeBrokenImagesFromProduct() {
+        Product product = new Product();
+        product.setProductID(9);
+        product.setName("PC Gaming");
+
+        com.example.DATN.entity.ProductImage img1 = new com.example.DATN.entity.ProductImage(101, product, "/uploads/products/broken1.jpg", 1, false);
+        com.example.DATN.entity.ProductImage img2 = new com.example.DATN.entity.ProductImage(102, product, "/uploads/products/broken2.jpg", 2, false);
+        com.example.DATN.entity.ProductImage img3 = new com.example.DATN.entity.ProductImage(103, product, "/uploads/products/good.jpg", 3, false);
+        product.setImages(new ArrayList<>(List.of(img1, img2, img3)));
+
+        when(productService.getById(9)).thenReturn(product);
+
+        var singleRes = controller.deleteGalleryImage(9, 101);
+        assertEquals(Boolean.TRUE, singleRes.get("ok"));
+        assertEquals(2, product.getImages().size());
+
+        var batchRes = controller.deleteGalleryImagesBatch(9, List.of(102));
+        assertEquals(Boolean.TRUE, batchRes.get("ok"));
+        assertEquals(1, batchRes.get("deletedCount"));
+        assertEquals(1, product.getImages().size());
+        assertEquals(103, product.getImages().get(0).getImageID());
+    }
 }

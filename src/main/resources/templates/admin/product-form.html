@@ -175,17 +175,84 @@
         .gallery-preview {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
             margin-top: 8px;
         }
         .gallery-preview img {
-            width: 58px;
-            height: 58px;
+            width: 64px;
+            height: 64px;
             object-fit: contain;
             border-radius: 6px;
             border: 1px solid #cbd5e1;
             background: white;
             padding: 2px;
+        }
+        .gallery-item-tile {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            box-sizing: border-box;
+        }
+        .gallery-item-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border: none;
+            padding: 0;
+            border-radius: 5px;
+        }
+        .gallery-item-tile.is-broken {
+            border: 1.5px dashed #ef4444;
+            background: #fef2f2;
+        }
+        .gallery-item-tile .gallery-del-btn {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid #ffffff;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+            padding: 0;
+        }
+        .gallery-item-tile .gallery-del-btn:hover {
+            background: #991b1b;
+            transform: scale(1.08);
+        }
+        .gallery-broken-tag {
+            display: none;
+            position: absolute;
+            inset: 4px;
+            border-radius: 5px;
+            background: rgba(254, 242, 242, 0.94);
+            color: #dc2626;
+            font-size: 10px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.2;
+            padding: 2px;
+        }
+        .gallery-item-tile.is-broken .gallery-broken-tag {
+            display: flex;
         }
     </style>
 </head>
@@ -397,10 +464,30 @@
                             <h2 class="pf-card-title"><svg class="fh-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Thư viện ảnh chi tiết</h2>
                             <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewGalleryImages(this)">
                             <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 6px;">Giữ Ctrl hoặc Shift để chọn nhiều ảnh góc chụp khác nhau.</small>
-                            <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 10px;">
-                                <span style="font-size: 12px; font-weight: 700; color: #475569;">Ảnh gallery hiện có:</span>
-                                <div class="gallery-preview">
-                                    <img th:each="img : ${product.images}" th:src="${img.imageURL}" alt="Gallery image">
+                            <div th:if="${product.images != null and !product.images.isEmpty()}" style="margin-top: 12px;" id="existingGallerySection">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #475569;">Ảnh gallery hiện có (bấm ✕ để xóa):</span>
+                                    <button type="button"
+                                            id="btnDeleteBrokenGallery"
+                                            th:attr="data-pid=${product.productID}"
+                                            onclick="deleteAllBrokenGalleryImages(this)"
+                                            style="display: none; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 800; cursor: pointer;">
+                                        ✕ Xóa tất cả ảnh lỗi
+                                    </button>
+                                </div>
+                                <div class="gallery-preview" id="existingGalleryList">
+                                    <div th:each="img : ${product.images}"
+                                         class="gallery-item-tile"
+                                         th:attr="data-image-id=${img.imageID}, data-product-id=${product.productID}">
+                                        <img th:src="${img.imageURL}"
+                                             alt="Gallery image"
+                                             onerror="markGalleryTileBroken(this)">
+                                        <span class="gallery-broken-tag">Ảnh lỗi<br>Bấm ✕ xóa</span>
+                                        <button type="button"
+                                                class="gallery-del-btn"
+                                                title="Xóa ảnh này khỏi sản phẩm"
+                                                onclick="deleteSingleGalleryImage(this)">✕</button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="gallery-preview" id="newGalleryPreview"></div>
@@ -540,7 +627,128 @@ function removeVariantRow(btn) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', syncPreview);
+function getProductFormCsrf() {
+    const inp = document.querySelector('form input[name="_csrf"]');
+    return inp ? inp.value : '';
+}
+
+function updateBrokenGalleryBtnVisibility() {
+    const btn = document.getElementById('btnDeleteBrokenGallery');
+    if (!btn) return;
+    const brokenTiles = document.querySelectorAll('#existingGalleryList .gallery-item-tile.is-broken');
+    if (brokenTiles.length > 0) {
+        btn.style.display = 'inline-block';
+        btn.textContent = '✕ Xóa tất cả ảnh lỗi (' + brokenTiles.length + ')';
+    } else {
+        btn.style.display = 'none';
+    }
+}
+
+function markGalleryTileBroken(imgEl) {
+    const tile = imgEl ? imgEl.closest('.gallery-item-tile') : null;
+    if (tile) {
+        tile.classList.add('is-broken');
+        imgEl.style.display = 'none';
+        updateBrokenGalleryBtnVisibility();
+    }
+}
+
+function deleteSingleGalleryImage(btn) {
+    const tile = btn ? btn.closest('.gallery-item-tile') : null;
+    if (!tile) return;
+    const productId = tile.getAttribute('data-product-id');
+    const imageId = tile.getAttribute('data-image-id');
+    if (!productId || !imageId) return;
+
+    btn.disabled = true;
+    const params = new URLSearchParams();
+    const csrf = getProductFormCsrf();
+    if (csrf) params.append('_csrf', csrf);
+
+    fetch('/admin/products/' + encodeURIComponent(productId) + '/images/' + encodeURIComponent(imageId) + '/delete', {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+        },
+        body: params.toString(),
+        credentials: 'same-origin'
+    })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+        if (data && data.ok) {
+            tile.remove();
+            updateBrokenGalleryBtnVisibility();
+            const list = document.getElementById('existingGalleryList');
+            if (list && list.children.length === 0) {
+                const sec = document.getElementById('existingGallerySection');
+                if (sec) sec.style.display = 'none';
+            }
+            if (window.fhToast) window.fhToast('Đã xóa ảnh khỏi thư viện sản phẩm!', 'success');
+        } else {
+            btn.disabled = false;
+            if (window.fhToast) window.fhToast('Không thể xóa ảnh, vui lòng thử lại.', 'error');
+        }
+    })
+    .catch(() => {
+        btn.disabled = false;
+    });
+}
+
+function deleteAllBrokenGalleryImages(btn) {
+    const productId = btn ? btn.getAttribute('data-pid') : null;
+    const brokenTiles = Array.from(document.querySelectorAll('#existingGalleryList .gallery-item-tile.is-broken'));
+    if (!productId || !brokenTiles.length) return;
+
+    btn.disabled = true;
+    const params = new URLSearchParams();
+    brokenTiles.forEach(t => {
+        const iid = t.getAttribute('data-image-id');
+        if (iid) params.append('imageIds', iid);
+    });
+    const csrf = getProductFormCsrf();
+    if (csrf) params.append('_csrf', csrf);
+
+    fetch('/admin/products/' + encodeURIComponent(productId) + '/images/delete-batch', {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+        },
+        body: params.toString(),
+        credentials: 'same-origin'
+    })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+        if (data && data.ok) {
+            brokenTiles.forEach(t => t.remove());
+            updateBrokenGalleryBtnVisibility();
+            const list = document.getElementById('existingGalleryList');
+            if (list && list.children.length === 0) {
+                const sec = document.getElementById('existingGallerySection');
+                if (sec) sec.style.display = 'none';
+            }
+            if (window.fhToast) window.fhToast('Đã xóa ' + (data.deletedCount || brokenTiles.length) + ' ảnh bị lỗi!', 'success');
+        } else {
+            btn.disabled = false;
+        }
+    })
+    .catch(() => {
+        btn.disabled = false;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    syncPreview();
+    // Kiểm tra lại trường hợp ảnh đã fail trước khi script bind xong
+    document.querySelectorAll('#existingGalleryList .gallery-item-tile img').forEach(img => {
+        if (img.complete && img.naturalWidth === 0) {
+            markGalleryTileBroken(img);
+        }
+    });
+});
 </script>
 </body>
 </html>

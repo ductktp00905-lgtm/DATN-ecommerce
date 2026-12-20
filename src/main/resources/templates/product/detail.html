@@ -145,6 +145,8 @@
                             <img id="mainProductImg"
                                  th:if="${product.imageURL != null and product.imageURL != ''}"
                                  th:src="${product.imageURL}"
+                                 th:attr="data-fallback=${product.imageURL}"
+                                 onerror="if(this.dataset.fallback && this.getAttribute('src') !== this.dataset.fallback){this.src=this.dataset.fallback;}else{this.onerror=null;}"
                                  th:alt="${product.name}">
                             <div th:unless="${product.imageURL != null and product.imageURL != ''}"
                                  style="height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; gap: 8px;">
@@ -166,15 +168,21 @@
                                  th:attr="data-src=${product.imageURL}"
                                  onclick="switchGalleryImage(this)"
                                  title="Ảnh phiên bản đang chọn">
-                                <img id="variantPreviewThumbImg" th:src="${product.imageURL}" alt="Ảnh phiên bản">
+                                <img id="variantPreviewThumbImg"
+                                     th:src="${product.imageURL}"
+                                     th:attr="data-fallback=${product.imageURL}"
+                                     onerror="if(this.dataset.fallback && this.getAttribute('src') !== this.dataset.fallback){this.src=this.dataset.fallback;}else{this.onerror=null;}"
+                                     alt="Ảnh phiên bản">
                             </div>
-                            <!-- Các ảnh góc chụp phụ khác của sản phẩm -->
+                            <!-- Các ảnh góc chụp phụ khác của sản phẩm (tự ẩn nếu ảnh bị lỗi) -->
                             <div th:each="img : ${product.images}"
                                  th:if="${img.imageURL != product.imageURL}"
                                  class="gallery-thumb-item"
                                  th:attr="data-src=${img.imageURL}"
                                  onclick="switchGalleryImage(this)">
-                                <img th:src="${img.imageURL}" alt="Ảnh chi tiết">
+                                <img th:src="${img.imageURL}"
+                                     onerror="var item=this.closest('.gallery-thumb-item'); if(item) item.style.display='none';"
+                                     alt="Ảnh chi tiết">
                             </div>
                         </div>
 
