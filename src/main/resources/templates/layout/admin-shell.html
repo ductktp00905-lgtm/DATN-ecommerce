@@ -102,6 +102,8 @@
             window.__fhAdminNotifyStarted = true;
 
             var STORAGE_KEY = 'fh_admin_live_notify_v1';
+            var UNREAD_REV_KEY = 'fh_admin_unread_reviews_v1';
+            var UNREAD_SUP_KEY = 'fh_admin_unread_support_v1';
             var inFlight = false;
 
             function readSnap() {
@@ -113,8 +115,26 @@
             function saveSnap(d) {
                 try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {}
             }
+            function getFlag(k) {
+                try { return sessionStorage.getItem(k) === '1'; } catch (e) { return false; }
+            }
+            function setFlag(k, val) {
+                try {
+                    if (val) sessionStorage.setItem(k, '1');
+                    else sessionStorage.removeItem(k);
+                } catch (e) {}
+            }
+
+            // Tự tắt chấm "Mới" khi admin/nhân viên đã vào đúng mục Đánh giá hoặc Hỗ trợ KH
+            var initPath = window.location.pathname || '';
+            if (initPath.indexOf('/admin/reviews') === 0) setFlag(UNREAD_REV_KEY, false);
+            if (initPath.indexOf('/admin/support') === 0) setFlag(UNREAD_SUP_KEY, false);
 
             function updateSidebarBadges(d, showReviewDot, showSupportDot) {
+                var path = window.location.pathname || '';
+                if (showReviewDot && path.indexOf('/admin/reviews') !== 0) setFlag(UNREAD_REV_KEY, true);
+                if (showSupportDot && path.indexOf('/admin/support') !== 0) setFlag(UNREAD_SUP_KEY, true);
+
                 var ordBadge = document.getElementById('fhNavOrdersBadge');
                 if (ordBadge) {
                     var pending = Number(d.pendingConfirmationCount || 0);
@@ -126,12 +146,14 @@
                     }
                 }
                 var revDot = document.getElementById('fhNavReviewsDot');
-                if (revDot && showReviewDot && window.location.pathname.indexOf('/admin/reviews') !== 0) {
-                    revDot.style.display = 'inline-block';
+                if (revDot) {
+                    revDot.style.display = (getFlag(UNREAD_REV_KEY) && path.indexOf('/admin/reviews') !== 0)
+                        ? 'inline-block' : 'none';
                 }
                 var supDot = document.getElementById('fhNavSupportDot');
-                if (supDot && showSupportDot && window.location.pathname.indexOf('/admin/support') !== 0) {
-                    supDot.style.display = 'inline-block';
+                if (supDot) {
+                    supDot.style.display = (getFlag(UNREAD_SUP_KEY) && path.indexOf('/admin/support') !== 0)
+                        ? 'inline-block' : 'none';
                 }
                 var invBadge = document.getElementById('fhNavInventoryBadge');
                 if (invBadge) {
@@ -161,23 +183,7 @@
                     if (!d) return;
                     var prev = readSnap();
                     if (!prev) {
-                        // 7. Cảnh báo hàng sắp hết / hết hàng mới phát sinh
-                    if ((d.lowStockAlertCount || 0) > (prev.lowStockAlertCount || 0)) {
-                        if (window.fhToast) {
-                            window.fhToast(
-                                'Hiện có ' + d.lowStockAlertCount + ' mặt hàng/biến thể sắp hết hoặc hết hàng cần nhập kho.',
-                                'error',
-                                {
-                                    title: '⚠ Cảnh báo tồn kho thấp',
-                                    actionLabel: 'Vào nhập kho →',
-                                    actionUrl: '/admin/inventory#restockSection',
-                                    duration: 8500
-                                }
-                            );
-                        }
-                    }
-
-                    saveSnap(d);
+                        saveSnap(d);
                         updateSidebarBadges(d, false, false);
                         return;
                     }

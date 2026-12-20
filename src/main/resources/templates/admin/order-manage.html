@@ -396,7 +396,15 @@
                         firstRow.classList.add('fh-new-order-flash');
                     }
                     if (window.fhToast) {
-                        window.fhToast('Có đơn hàng mới #' + newLatestOrderId + ' vừa được khách xác nhận đặt hàng!', 'success');
+                        window.fhToast(
+                            'Có đơn hàng mới #' + newLatestOrderId + ' vừa được khách xác nhận đặt hàng!',
+                            'success',
+                            {
+                                title: '🛒 Đơn hàng mới',
+                                actionLabel: 'Xem chi tiết đơn →',
+                                actionUrl: '/admin/orders/' + newLatestOrderId
+                            }
+                        );
                     }
                 }
             })
