@@ -91,6 +91,20 @@
         .inv-btn-adjust:hover {
             background: #E2E8F0;
         }
+        .inv-btn-export {
+            background: #FFF7ED;
+            color: #C2410C;
+            border: 1px solid #FDBA74;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .inv-btn-export:hover {
+            background: #FFEDD5;
+        }
         .inv-row-highlight {
             background: #ECFDF5 !important;
             outline: 2px solid #34D399;
@@ -380,13 +394,13 @@
                 <div th:replace="~{layout/pagination :: paginationFull(${bestSellerPageResult}, 'bestPage', true)}"></div>
             </section>
 
-            <!-- BẢNG 3: CHI TIẾT TỒN KHO & NHẬP / ĐIỀU CHỈNH SỐ LƯỢNG TRỰC TIẾP -->
+            <!-- BẢNG 3: CHI TIẾT TỒN KHO & NHẬP / XUẤT KHO TRỰC TIẾP -->
             <section id="inventoryDetailSection" class="panel">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-                    <h2 style="margin: 0; padding: 0; border: 0;">Chi tiết sản phẩm lưu kho &amp; Nhập / Sửa tồn</h2>
+                    <h2 style="margin: 0; padding: 0; border: 0;">Chi tiết sản phẩm lưu kho &amp; Nhập / Xuất kho</h2>
                     <span style="font-size: 12px; color: #64748b;">
-                        <strong style="color: #D70018;">+ Nhập thêm</strong>: cộng dồn hàng mới về &nbsp;|&nbsp;
-                        <strong style="color: #1E293B;">Sửa lại tồn</strong>: đổi thẳng sang số tồn mới
+                        <strong style="color: #D70018;">+ Nhập kho</strong>: cộng thêm hàng mới về &nbsp;|&nbsp;
+                        <strong style="color: #C2410C;">- Xuất kho</strong>: xuất hàng lỗi / trưng bày / hủy (tự chặn vượt tồn)
                     </span>
                 </div>
                 <div style="overflow-x: auto;">
@@ -399,7 +413,7 @@
                                 <th>Đơn giá</th>
                                 <th style="width: 110px;">Tổng tồn</th>
                                 <th style="width: 120px;">Trạng thái</th>
-                                <th style="min-width: 360px;">Nhập thêm / Sửa lại tồn</th>
+                                <th style="min-width: 380px;">Nhập kho / Xuất kho</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -434,16 +448,16 @@
                                             <option th:each="v : ${p.variants}" th:value="${v.variantID}"
                                                     th:text="${v.variantName} + ' (tồn ' + ${v.stock != null ? v.stock : 0} + ')'"></option>
                                         </select>
-                                        <input type="number" name="quantity" value="10" min="0" max="100000" required
-                                               class="inv-qty-input" title="Gõ số lượng: bấm '+ Nhập thêm' để cộng thêm, hoặc 'Sửa lại tồn' để đặt đúng số này">
+                                        <input type="number" name="quantity" value="5" min="1" max="100000" required
+                                               class="inv-qty-input" title="Gõ số lượng cần nhập thêm (+ Nhập kho) hoặc trừ bớt (- Xuất kho)">
                                         <button type="submit" th:formaction="@{/admin/inventory/restock}" class="inv-btn-restock"
-                                                title="Cộng thêm số lượng này vào tồn kho hiện tại">+ Nhập thêm</button>
-                                        <button type="submit" th:formaction="@{/admin/inventory/adjust}" class="inv-btn-adjust"
-                                                title="Sửa lại số tồn kho thành đúng con số vừa gõ">Sửa lại tồn</button>
+                                                title="Cộng thêm số lượng này vào tồn kho">+ Nhập kho</button>
+                                        <button type="submit" th:formaction="@{/admin/inventory/export}" class="inv-btn-export"
+                                                title="Trừ số lượng này khỏi tồn kho (xuất hàng lỗi / trưng bày / hủy)">- Xuất kho</button>
                                         <button type="button" class="inv-btn-history"
                                                 th:attr="data-pid=${p.productID}"
                                                 onclick="openStockHistoryModal(this.getAttribute('data-pid'))"
-                                                title="Xem lịch sử nhập hàng &amp; thay đổi tồn kho của sản phẩm này">Lịch sử</button>
+                                                title="Xem lịch sử nhập / xuất kho của sản phẩm này">Lịch sử</button>
                                     </form>
                                 </td>
                             </tr>
@@ -494,12 +508,13 @@
                     </div>
 
                     <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Loại:</label>
-                    <select name="historyAction" style="width: 155px; padding: 6px 9px; font-size: 12.5px;">
+                    <select name="historyAction" style="width: 160px; padding: 6px 9px; font-size: 12.5px;">
                         <option value="ALL" th:selected="${historyAction == 'ALL'}">Tất cả thao tác</option>
-                        <option value="RESTOCK" th:selected="${historyAction == 'RESTOCK'}">Nhập thêm hàng</option>
-                        <option value="ADJUST" th:selected="${historyAction == 'ADJUST'}">Sửa lại tồn</option>
+                        <option value="RESTOCK" th:selected="${historyAction == 'RESTOCK'}">Nhập kho</option>
+                        <option value="EXPORT" th:selected="${historyAction == 'EXPORT'}">Xuất / Hủy kho</option>
                         <option value="ORDER_DEDUCT" th:selected="${historyAction == 'ORDER_DEDUCT'}">Khách đặt mua</option>
                         <option value="ORDER_RESTORE" th:selected="${historyAction == 'ORDER_RESTORE'}">Hoàn kho hủy đơn</option>
+                        <option value="ADJUST" th:selected="${historyAction == 'ADJUST'}">Sửa lại tồn (cũ)</option>
                     </select>
 
                     <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Từ ngày:</label>
@@ -544,7 +559,8 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span th:if="${h.actionType == 'RESTOCK'}" class="badge badge-completed">+ Nhập thêm</span>
+                                    <span th:if="${h.actionType == 'RESTOCK'}" class="badge badge-completed">+ Nhập kho</span>
+                                    <span th:if="${h.actionType == 'EXPORT'}" class="badge badge-cancelled">- Xuất kho</span>
                                     <span th:if="${h.actionType == 'ADJUST'}" class="badge" style="background: #DBEAFE; color: #1E40AF;">Sửa lại tồn</span>
                                     <span th:if="${h.actionType == 'ORDER_DEDUCT'}" class="badge badge-pending">Khách đặt mua</span>
                                     <span th:if="${h.actionType == 'ORDER_RESTORE'}" class="badge" style="background: #F3E8FF; color: #7E22CE;">Hoàn kho</span>
@@ -647,11 +663,13 @@
                 var diffText = e.quantityChange > 0 ? ('+' + e.quantityChange) : String(e.quantityChange);
                 var badgeStyle = e.actionType === 'RESTOCK'
                     ? 'background:#dcfce7;color:#166534;'
-                    : (e.actionType === 'ADJUST'
-                        ? 'background:#dbeafe;color:#1e40af;'
-                        : (e.actionType === 'ORDER_DEDUCT'
-                            ? 'background:#fef3c7;color:#92400e;'
-                            : 'background:#f3e8ff;color:#7e22ce;'));
+                    : (e.actionType === 'EXPORT'
+                        ? 'background:#fee2e2;color:#b91c1c;'
+                        : (e.actionType === 'ADJUST'
+                            ? 'background:#dbeafe;color:#1e40af;'
+                            : (e.actionType === 'ORDER_DEDUCT'
+                                ? 'background:#fef3c7;color:#92400e;'
+                                : 'background:#f3e8ff;color:#7e22ce;')));
 
                 html += '<tr style="border-bottom: 1px solid #f1f5f9;">' +
                     '<td style="padding: 9px 8px; white-space: nowrap;"><div style="font-weight:700;color:#0f172a;">' + escInvHtml(e.time) + '</div><div style="font-size:11.5px;color:#64748b;">' + escInvHtml(e.date) + '</div></td>' +

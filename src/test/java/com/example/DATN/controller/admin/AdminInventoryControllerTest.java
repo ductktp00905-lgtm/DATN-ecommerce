@@ -232,4 +232,46 @@ class AdminInventoryControllerTest {
         assertEquals("01:15:30", entries.get(0).get("time"));
         assertEquals(10, entries.get(0).get("quantityChange"));
     }
+
+    @Test
+    void exportStock_deductsVariantStockLogsExportAndBlocksOverExport() {
+        Product tv = new Product();
+        tv.setProductID(29);
+        tv.setName("Tủ Lạnh Toshiba");
+        tv.setStock(20);
+
+        ProductVariant v1 = new ProductVariant();
+        v1.setVariantID(101);
+        v1.setVariantName("511 Lít - Bạc Thép");
+        v1.setStock(9);
+
+        ProductVariant v2 = new ProductVariant();
+        v2.setVariantID(102);
+        v2.setVariantName("596 Lít - Đen Nhám");
+        v2.setStock(11);
+        tv.setVariants(new ArrayList<>(List.of(v1, v2)));
+
+        when(productRepository.findById(29)).thenReturn(Optional.of(tv));
+        when(productVariantRepository.save(any(ProductVariant.class))).thenAnswer(i -> i.getArgument(0));
+        when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Exporting more than current stock (15 > 9) is blocked
+        RedirectAttributesModelMap raOver = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/inventory?threshold=5&highlightId=29", controller.exportStock(29, 101, null, 15, 5, raOver));
+        assertTrue(raOver.getFlashAttributes().containsKey("errorMessage"));
+        assertEquals(9, v1.getStock());
+
+        // Valid export (-4) deducts variant stock, syncs product total, and logs EXPORT history
+        RedirectAttributesModelMap raOk = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/inventory?threshold=5&highlightId=29", controller.exportStock(29, 101, null, 4, 5, raOk));
+        assertEquals(5, v1.getStock());
+        assertEquals(16, tv.getStock());
+        assertTrue(String.valueOf(raOk.getFlashAttributes().get("successMessage")).contains("#29"));
+        ArgumentCaptor<StockHistory> cap = ArgumentCaptor.forClass(StockHistory.class);
+        verify(stockHistoryRepository).save(cap.capture());
+        assertEquals("EXPORT", cap.getValue().getActionType());
+        assertEquals(-4, cap.getValue().getQuantityChange());
+        assertEquals(9, cap.getValue().getBeforeStock());
+        assertEquals(5, cap.getValue().getAfterStock());
+    }
 }

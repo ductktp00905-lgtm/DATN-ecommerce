@@ -444,6 +444,11 @@ class SecurityCartAndVnPayTest {
         assertEquals("admin/access-denied", controller.accessDenied("/admin/inventory/adjust", m12));
         assertEquals("Điều chỉnh số lượng tồn kho", m12.getAttribute("featureName"));
         assertEquals("inventory", m12.getAttribute("activeMenu"));
+
+        Model m13 = new ExtendedModelMap();
+        assertEquals("admin/access-denied", controller.accessDenied("/admin/inventory/export", m13));
+        assertEquals("Xuất / Hủy kho hàng hóa", m13.getAttribute("featureName"));
+        assertEquals("inventory", m13.getAttribute("activeMenu"));
     }
 
     @Test

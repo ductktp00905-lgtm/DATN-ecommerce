@@ -415,6 +415,83 @@ public class AdminInventoryController {
         return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
     }
 
+    @PostMapping("/export")
+    @Transactional
+    public String exportStock(@RequestParam Integer productId,
+                              @RequestParam(required = false) Integer variantId,
+                              @RequestParam(required = false) Integer exportQuantity,
+                              @RequestParam(required = false) Integer quantity,
+                              @RequestParam(required = false, defaultValue = "5") Integer threshold,
+                              RedirectAttributes ra) {
+        Integer qty = exportQuantity != null ? exportQuantity : quantity;
+        if (qty == null || qty <= 0 || qty > 100000) {
+            ra.addFlashAttribute("errorMessage", "Số lượng xuất kho phải lớn hơn 0 (tối đa 100.000).");
+            return "redirect:/admin/inventory?threshold=" + threshold;
+        }
+        Product product = productRepository.findById(productId).orElse(null);
+        if (product == null) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm #" + productId);
+            return "redirect:/admin/inventory?threshold=" + threshold;
+        }
+
+        if (product.getVariants() != null && !product.getVariants().isEmpty()) {
+            ProductVariant target = null;
+            if (variantId != null) {
+                target = product.getVariants().stream()
+                        .filter(v -> variantId.equals(v.getVariantID()))
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (target == null) {
+                target = product.getVariants().get(0);
+            }
+            int oldStock = target.getStock() != null ? target.getStock() : 0;
+            if (qty > oldStock) {
+                ra.addFlashAttribute("errorMessage",
+                        "Không thể xuất " + qty + " chiếc cho sản phẩm #" + product.getProductID()
+                                + " (" + target.getVariantName() + ") vì tồn hiện tại chỉ còn " + oldStock + " chiếc.");
+                return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
+            }
+            int newStock = oldStock - qty;
+            target.setStock(newStock);
+            productVariantRepository.save(target);
+            product.setStock(product.getTotalVariantStock());
+            productRepository.save(product);
+
+            recordHistory(product, target, "EXPORT", -qty, oldStock, newStock,
+                    "Xuất kho -" + qty + " chiếc cho biến thể " + target.getVariantName());
+
+            ra.addFlashAttribute("successMessage",
+                    "Đã xuất kho -" + qty + " chiếc cho sản phẩm #" + product.getProductID()
+                            + " — \"" + product.getName() + "\" (" + target.getVariantName() + "): "
+                            + oldStock + " → " + newStock + " chiếc (Tổng tồn SP #"
+                            + product.getProductID() + ": " + product.getStock() + " chiếc).");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa xuất kho -" + qty + " (" + target.getVariantName() + ": " + oldStock + " → " + newStock + ")");
+        } else {
+            int oldStock = product.getStock() != null ? product.getStock() : 0;
+            if (qty > oldStock) {
+                ra.addFlashAttribute("errorMessage",
+                        "Không thể xuất " + qty + " chiếc cho sản phẩm #" + product.getProductID()
+                                + " vì tồn hiện tại chỉ còn " + oldStock + " chiếc.");
+                return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
+            }
+            int newStock = oldStock - qty;
+            product.setStock(newStock);
+            productRepository.save(product);
+
+            recordHistory(product, null, "EXPORT", -qty, oldStock, newStock,
+                    "Xuất kho -" + qty + " chiếc");
+
+            ra.addFlashAttribute("successMessage",
+                    "Đã xuất kho -" + qty + " chiếc cho sản phẩm #" + product.getProductID()
+                            + " — \"" + product.getName() + "\": " + oldStock + " → " + newStock + " chiếc.");
+            ra.addFlashAttribute("updatedSummary",
+                    "Vừa xuất kho -" + qty + " (" + oldStock + " → " + newStock + " chiếc)");
+        }
+        return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
+    }
+
     @PostMapping("/adjust")
     @Transactional
     public String adjustStock(@RequestParam Integer productId,

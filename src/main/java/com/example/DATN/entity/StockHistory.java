@@ -28,7 +28,7 @@ public class StockHistory {
     private String variantName;
 
     /**
-     * RESTOCK (Nhập thêm hàng) | ADJUST (Sửa lại tồn) | ORDER_DEDUCT (Khách đặt mua) | ORDER_RESTORE (Hoàn kho hủy đơn)
+     * RESTOCK (Nhập kho) | EXPORT (Xuất / Hủy kho) | ADJUST (Sửa lại tồn) | ORDER_DEDUCT (Khách đặt mua) | ORDER_RESTORE (Hoàn kho hủy đơn)
      */
     @Column(nullable = false, length = 30)
     private String actionType;
@@ -57,7 +57,8 @@ public class StockHistory {
     public String getActionLabel() {
         if (actionType == null) return "Cập nhật kho";
         return switch (actionType) {
-            case "RESTOCK" -> "Nhập thêm hàng";
+            case "RESTOCK" -> "Nhập kho";
+            case "EXPORT" -> "Xuất / Hủy kho";
             case "ADJUST" -> "Sửa lại tồn";
             case "ORDER_DEDUCT" -> "Khách đặt mua";
             case "ORDER_RESTORE" -> "Hoàn kho hủy đơn";
