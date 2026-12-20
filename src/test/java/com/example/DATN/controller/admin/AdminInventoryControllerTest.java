@@ -148,26 +148,6 @@ class AdminInventoryControllerTest {
     }
 
     @Test
-    void adjustStock_setsExactStockAndRejectsNegative() {
-        Product p = new Product();
-        p.setProductID(2);
-        p.setName("Loa Soundbar");
-        p.setStock(10);
-
-        when(productRepository.findById(2)).thenReturn(Optional.of(p));
-        when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
-
-        RedirectAttributesModelMap raOk = new RedirectAttributesModelMap();
-        assertEquals("redirect:/admin/inventory?threshold=5&highlightId=2", controller.adjustStock(2, null, 4, null, 5, raOk));
-        assertEquals(4, p.getStock());
-        assertTrue(String.valueOf(raOk.getFlashAttributes().get("successMessage")).contains("#2"));
-
-        RedirectAttributesModelMap raBad = new RedirectAttributesModelMap();
-        assertEquals("redirect:/admin/inventory?threshold=5", controller.adjustStock(2, null, -1, null, 5, raBad));
-        assertTrue(raBad.getFlashAttributes().containsKey("errorMessage"));
-    }
-
-    @Test
     void inventory_pinsHighlightedProductToTopOfDetailTable() {
         Category cat = new Category(1, "Tivi");
         Product lowP = new Product();

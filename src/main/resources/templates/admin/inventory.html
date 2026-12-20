@@ -77,20 +77,6 @@
         .inv-btn-restock:hover {
             background: #B30013;
         }
-        .inv-btn-adjust {
-            background: #F1F5F9;
-            color: #1E293B;
-            border: 1px solid #CBD5E1;
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .inv-btn-adjust:hover {
-            background: #E2E8F0;
-        }
         .inv-btn-export {
             background: #FFF7ED;
             color: #C2410C;
@@ -479,7 +465,7 @@
                             <span>Lịch sử nhập hàng &amp; thay đổi số lượng tồn kho</span>
                         </h2>
                         <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
-                            Ghi nhận đầy đủ ngày, giờ, sản phẩm, biến thể, số lượng tăng/giảm và người thực hiện cho mọi lần nhập kho, sửa tồn hoặc đơn hàng.
+                            Ghi nhận đầy đủ ngày, giờ, sản phẩm, biến thể, số lượng tăng/giảm và người thực hiện cho mọi lần nhập kho, xuất kho hoặc đơn hàng.
                         </div>
                     </div>
                 </div>
@@ -514,7 +500,6 @@
                         <option value="EXPORT" th:selected="${historyAction == 'EXPORT'}">Xuất / Hủy kho</option>
                         <option value="ORDER_DEDUCT" th:selected="${historyAction == 'ORDER_DEDUCT'}">Khách đặt mua</option>
                         <option value="ORDER_RESTORE" th:selected="${historyAction == 'ORDER_RESTORE'}">Hoàn kho hủy đơn</option>
-                        <option value="ADJUST" th:selected="${historyAction == 'ADJUST'}">Sửa lại tồn (cũ)</option>
                     </select>
 
                     <label style="margin: 0; font-size: 12.5px; font-weight: 700;">Từ ngày:</label>
@@ -561,7 +546,6 @@
                                 <td>
                                     <span th:if="${h.actionType == 'RESTOCK'}" class="badge badge-completed">+ Nhập kho</span>
                                     <span th:if="${h.actionType == 'EXPORT'}" class="badge badge-cancelled">- Xuất kho</span>
-                                    <span th:if="${h.actionType == 'ADJUST'}" class="badge" style="background: #DBEAFE; color: #1E40AF;">Sửa lại tồn</span>
                                     <span th:if="${h.actionType == 'ORDER_DEDUCT'}" class="badge badge-pending">Khách đặt mua</span>
                                     <span th:if="${h.actionType == 'ORDER_RESTORE'}" class="badge" style="background: #F3E8FF; color: #7E22CE;">Hoàn kho</span>
                                 </td>
@@ -665,11 +649,9 @@
                     ? 'background:#dcfce7;color:#166534;'
                     : (e.actionType === 'EXPORT'
                         ? 'background:#fee2e2;color:#b91c1c;'
-                        : (e.actionType === 'ADJUST'
-                            ? 'background:#dbeafe;color:#1e40af;'
-                            : (e.actionType === 'ORDER_DEDUCT'
-                                ? 'background:#fef3c7;color:#92400e;'
-                                : 'background:#f3e8ff;color:#7e22ce;')));
+                        : (e.actionType === 'ORDER_DEDUCT'
+                            ? 'background:#fef3c7;color:#92400e;'
+                            : 'background:#f3e8ff;color:#7e22ce;'));
 
                 html += '<tr style="border-bottom: 1px solid #f1f5f9;">' +
                     '<td style="padding: 9px 8px; white-space: nowrap;"><div style="font-weight:700;color:#0f172a;">' + escInvHtml(e.time) + '</div><div style="font-size:11.5px;color:#64748b;">' + escInvHtml(e.date) + '</div></td>' +

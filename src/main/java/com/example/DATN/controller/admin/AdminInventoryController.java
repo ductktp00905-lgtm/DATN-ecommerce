@@ -270,6 +270,7 @@ public class AdminInventoryController {
         String normHistKw = normalizeText(historyKeyword);
         String cleanHistId = normHistKw.startsWith("#") ? normHistKw.substring(1).trim() : normHistKw;
         List<StockHistory> filteredHistory = rawHistory.stream()
+                .filter(h -> !"ADJUST".equalsIgnoreCase(h.getActionType()))
                 .filter(h -> {
                     if (historyProductId != null || normHistKw.isEmpty()) return true;
                     Product hp = h.getProduct();
@@ -492,69 +493,6 @@ public class AdminInventoryController {
         return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
     }
 
-    @PostMapping("/adjust")
-    @Transactional
-    public String adjustStock(@RequestParam Integer productId,
-                              @RequestParam(required = false) Integer variantId,
-                              @RequestParam(required = false) Integer newQuantity,
-                              @RequestParam(required = false) Integer quantity,
-                              @RequestParam(required = false, defaultValue = "5") Integer threshold,
-                              RedirectAttributes ra) {
-        Integer qty = newQuantity != null ? newQuantity : quantity;
-        if (qty == null || qty < 0 || qty > 100000) {
-            ra.addFlashAttribute("errorMessage", "Số lượng tồn kho cập nhật phải từ 0 đến 100.000.");
-            return "redirect:/admin/inventory?threshold=" + threshold;
-        }
-        newQuantity = qty;
-        Product product = productRepository.findById(productId).orElse(null);
-        if (product == null) {
-            ra.addFlashAttribute("errorMessage", "Không tìm thấy sản phẩm #" + productId);
-            return "redirect:/admin/inventory?threshold=" + threshold;
-        }
-
-        if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            ProductVariant target = null;
-            if (variantId != null) {
-                target = product.getVariants().stream()
-                        .filter(v -> variantId.equals(v.getVariantID()))
-                        .findFirst()
-                        .orElse(null);
-            }
-            if (target == null) {
-                target = product.getVariants().get(0);
-            }
-            int oldStock = target.getStock() != null ? target.getStock() : 0;
-            target.setStock(newQuantity);
-            productVariantRepository.save(target);
-            product.setStock(product.getTotalVariantStock());
-            productRepository.save(product);
-
-            recordHistory(product, target, "ADJUST", newQuantity - oldStock, oldStock, newQuantity,
-                    "Sửa lại tồn kho biến thể " + target.getVariantName() + " (" + oldStock + " → " + newQuantity + ")");
-
-            ra.addFlashAttribute("successMessage",
-                    "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
-                            + "\" (" + target.getVariantName() + "): " + oldStock + " → " + target.getStock()
-                            + " chiếc (Tổng tồn SP #" + product.getProductID() + ": " + product.getStock() + " chiếc).");
-            ra.addFlashAttribute("updatedSummary",
-                    "Vừa sửa tồn (" + target.getVariantName() + ": " + oldStock + " → " + target.getStock() + ")");
-        } else {
-            int oldStock = product.getStock() != null ? product.getStock() : 0;
-            product.setStock(newQuantity);
-            productRepository.save(product);
-
-            recordHistory(product, null, "ADJUST", newQuantity - oldStock, oldStock, newQuantity,
-                    "Sửa lại tồn kho sản phẩm (" + oldStock + " → " + newQuantity + ")");
-
-            ra.addFlashAttribute("successMessage",
-                    "Đã sửa tồn kho sản phẩm #" + product.getProductID() + " — \"" + product.getName()
-                            + "\": " + oldStock + " → " + product.getStock() + " chiếc.");
-            ra.addFlashAttribute("updatedSummary",
-                    "Vừa sửa tồn (" + oldStock + " → " + product.getStock() + " chiếc)");
-        }
-        return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
-    }
-
     @GetMapping("/history/{productId}")
     @ResponseBody
     public Map<String, Object> getProductStockHistory(@PathVariable Integer productId) {
@@ -566,7 +504,9 @@ public class AdminInventoryController {
             return res;
         }
         List<StockHistory> list = stockHistoryRepository != null
-                ? stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(productId)
+                ? stockHistoryRepository.findByProduct_ProductIDOrderByCreatedAtDesc(productId).stream()
+                        .filter(h -> !"ADJUST".equalsIgnoreCase(h.getActionType()))
+                        .toList()
                 : List.of();
 
         List<Map<String, Object>> entries = new ArrayList<>();
