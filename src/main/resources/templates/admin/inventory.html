@@ -177,10 +177,17 @@
             <div th:if="${successMessage}" class="alert alert-success"
                  style="background: #ecfdf5; color: #065f46; border: 1.5px solid #6ee7b7; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                 <span th:text="${successMessage}"></span>
-                <a th:if="${highlightId != null}" href="#inventoryDetailSection"
-                   style="font-size: 12px; font-weight: 800; color: #047857; background: #ffffff; border: 1px solid #a7f3d0; padding: 5px 11px; border-radius: 6px; text-decoration: none; white-space: nowrap;">
-                    &darr; Xem dòng SP #<span th:text="${highlightId}">1</span> ở đầu bảng
-                </a>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a th:if="${createdReceiptId != null}"
+                       th:href="@{/admin/inventory/receipts/{id}(id=${createdReceiptId})}"
+                       style="font-size: 12px; font-weight: 800; color: #ffffff; background: #d70018; padding: 5px 12px; border-radius: 6px; text-decoration: none; white-space: nowrap;">
+                        🧾 Xem / In hóa đơn <span th:text="${createdReceiptCode}">PNK</span> &rarr;
+                    </a>
+                    <a th:if="${highlightId != null}" href="#inventoryDetailSection"
+                       style="font-size: 12px; font-weight: 800; color: #047857; background: #ffffff; border: 1px solid #a7f3d0; padding: 5px 11px; border-radius: 6px; text-decoration: none; white-space: nowrap;">
+                        &darr; Xem dòng SP #<span th:text="${highlightId}">1</span> ở đầu bảng
+                    </a>
+                </div>
             </div>
 
             <!-- 4 THẺ CHỈ SỐ KHO HÀNG -->
@@ -330,13 +337,18 @@
                                     <span th:if="${item.currentStock > 0}" class="badge badge-pending">Sắp hết hàng</span>
                                 </td>
                                 <td>
-                                    <form th:action="@{/admin/inventory/restock}" method="post" class="inv-inline-form">
+                                    <form th:action="@{/admin/inventory/restock}" method="post" class="inv-inline-form" style="flex-wrap: wrap; gap: 6px;">
                                         <input type="hidden" name="productId" th:value="${item.productId}">
                                         <input th:if="${item.variantId != null}" type="hidden" name="variantId" th:value="${item.variantId}">
                                         <input type="hidden" name="threshold" th:value="${threshold}">
                                         <input type="number" name="addQuantity" th:value="${item.suggestedQty}" min="1" max="100000" required
                                                class="inv-qty-input" title="Số lượng hàng nhập thêm về kho">
-                                        <button type="submit" class="inv-btn-restock">+ Nhập kho</button>
+                                        <input type="text" name="supplierName" placeholder="Nhà cung cấp (tự điền nếu trống)"
+                                               style="width: 155px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+                                        <input type="number" name="unitImportPrice" min="0" step="10000" placeholder="Giá nhập (₫)"
+                                               style="width: 115px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;"
+                                               title="Đơn giá nhập (để trống = tự tính 75% giá bán)">
+                                        <button type="submit" class="inv-btn-restock">+ Nhập &amp; Xuất HĐ</button>
                                     </form>
                                 </td>
                             </tr>
@@ -454,6 +466,84 @@
                     </table>
                 </div>
                 <div th:replace="~{layout/pagination :: paginationFull(${pageResult}, 'page', true)}"></div>
+            </section>
+
+            <!-- BẢNG 3B: HÓA ĐƠN / PHIẾU NHẬP KHO -->
+            <section id="importReceiptsSection" class="panel" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                    <div>
+                        <h2 style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #d70018;">🧾</span>
+                            <span>Hóa đơn / Phiếu nhập kho</span>
+                            <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 11.5px;"
+                                  th:text="${receiptCount} + ' hóa đơn'">0 hóa đơn</span>
+                        </h2>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+                            Mỗi lần nhập hàng về kho đều tự động lập hóa đơn chứng từ đầy đủ (Mã phiếu PNK, Nhà cung cấp, Đơn giá nhập, Thành tiền, Người lập) để kiểm kê &amp; in ấn.
+                        </div>
+                    </div>
+                    <div style="font-size: 13px; font-weight: 700; color: #334155;">
+                        Tổng giá trị đã nhập:
+                        <strong style="color: #d70018; font-size: 15px;"
+                                th:text="${#numbers.formatDecimal(totalImportSpend, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 165px;">Mã hóa đơn</th>
+                                <th style="width: 125px;">Thời gian nhập</th>
+                                <th>Sản phẩm &amp; Biến thể</th>
+                                <th>Nhà cung cấp</th>
+                                <th style="width: 80px; text-align: center;">SL nhập</th>
+                                <th style="width: 125px; text-align: right;">Đơn giá nhập</th>
+                                <th style="width: 135px; text-align: right;">Thành tiền</th>
+                                <th style="width: 120px; text-align: center;">Chứng từ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${importReceipts}">
+                                <td>
+                                    <strong style="color: #d70018; font-size: 12.5px;" th:text="${r.receiptCode}">PNK-...</strong>
+                                    <div style="font-size: 11px; color: #64748b;" th:text="'Người lập: ' + ${r.createdBy}">admin</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; font-size: 12.5px;" th:text="${#temporals.format(r.createdAt, 'HH:mm:ss')}">00:00:00</div>
+                                    <div style="font-size: 11px; color: #64748b;" th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy')}">23/12/2026</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: #0f172a;">
+                                        <span th:text="'#' + ${r.product.productID}"></span> · <span th:text="${r.product.name}"></span>
+                                    </div>
+                                    <div th:if="${r.variantName != null and !r.variantName.isEmpty()}" style="margin-top: 2px;">
+                                        <span class="badge" style="background: #EFF6FF; color: #1D4ED8; font-size: 10.5px;" th:text="${r.variantName}"></span>
+                                    </div>
+                                </td>
+                                <td style="font-size: 12.5px; color: #334155;" th:text="${r.supplierName}">NPP</td>
+                                <td style="text-align: center; font-weight: 800; color: #15803d;" th:text="'+' + ${r.quantity}">+10</td>
+                                <td style="text-align: right; font-size: 12.5px;"
+                                    th:text="${#numbers.formatDecimal(r.unitImportPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                                <td style="text-align: right; font-weight: 800; color: #d70018;"
+                                    th:text="${#numbers.formatDecimal(r.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                                <td style="text-align: center;">
+                                    <a th:href="@{/admin/inventory/receipts/{id}(id=${r.receiptID})}"
+                                       class="btn btn-plain"
+                                       style="padding: 5px 10px; font-size: 11.5px; font-weight: 800; color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff;">
+                                        🧾 Xem &amp; In
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(importReceipts)}">
+                                <td colspan="8" class="empty" style="text-align: center; padding: 22px; color: #64748b;">
+                                    Chưa có hóa đơn nhập kho nào. Hãy bấm <strong>+ Nhập kho</strong> để tự động tạo hóa đơn chứng từ đầu tiên!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{layout/pagination :: paginationFull(${receiptPageResult}, 'receiptPage', true)}"></div>
             </section>
 
             <!-- BẢNG 4: LỊCH SỬ NHẬP HÀNG & THAY ĐỔI SỐ LƯỢNG TỒN KHO -->

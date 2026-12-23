@@ -83,7 +83,7 @@ class AdminInventoryControllerTest {
         when(categoryService.getAll()).thenReturn(List.of(tvCat));
 
         Model model = new ExtendedModelMap();
-        String view = controller.inventory(null, "all", 5, null, null, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
+        String view = controller.inventory(null, "all", 5, null, null, null, null, "ALL", null, null, 1, 10, 1, 8, 1, 10, 1, 5, model);
 
         assertEquals("admin/inventory", view);
         assertEquals(2, model.getAttribute("restockCount"));
@@ -128,7 +128,7 @@ class AdminInventoryControllerTest {
         when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
 
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
-        String view = controller.restock(1, 12, 15, null, 5, ra);
+        String view = controller.restock(1, 12, 15, null, null, null, null, 5, ra);
 
         assertEquals("redirect:/admin/inventory?threshold=5&highlightId=1", view);
         assertEquals(18, lowVar.getStock());
@@ -171,7 +171,7 @@ class AdminInventoryControllerTest {
         when(categoryService.getAll()).thenReturn(List.of(cat));
 
         Model model = new ExtendedModelMap();
-        controller.inventory(null, "all", 5, null, 41, null, null, "ALL", null, null, 1, 10, 1, 10, 1, 5, model);
+        controller.inventory(null, "all", 5, null, 41, null, null, "ALL", null, null, 1, 10, 1, 8, 1, 10, 1, 5, model);
 
         @SuppressWarnings("unchecked")
         List<Product> displayed = (List<Product>) model.getAttribute("products");

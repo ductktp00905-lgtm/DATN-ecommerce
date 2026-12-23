@@ -57,9 +57,15 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('users')}"></aside>
 
-        <main class="content">
-            <h1>Người dùng</h1>
-            <div class="sub">Tìm kiếm và quản lý tài khoản người dùng</div>
+        <main class="content" id="adminUsersLiveMain">
+            <h1 style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span>Người dùng</span>
+                <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #bbf7d0; padding: 3px 9px; border-radius: 999px;">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                    Tự động cập nhật
+                </span>
+            </h1>
+            <div class="sub">Tìm kiếm và quản lý tài khoản người dùng — tài khoản mới đăng ký sẽ tự động xuất hiện ngay trên đầu danh sách</div>
 
             <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
@@ -246,13 +252,40 @@
 </div>
 
 <script>
-    document.querySelectorAll('[data-dialog]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            document.getElementById(btn.dataset.dialog).showModal();
+    function bindUserDialogs() {
+        document.querySelectorAll('[data-dialog]').forEach(function (btn) {
+            if (btn.dataset.dialogBound) return;
+            btn.dataset.dialogBound = '1';
+            btn.addEventListener('click', function () {
+                var dlg = document.getElementById(btn.dataset.dialog);
+                if (dlg) dlg.showModal();
+            });
         });
-    });
-    document.querySelectorAll('dialog.ud').forEach(function (d) {
-        d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+        document.querySelectorAll('dialog.ud').forEach(function (d) {
+            if (d.dataset.dialogBound) return;
+            d.dataset.dialogBound = '1';
+            d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+        });
+    }
+    bindUserDialogs();
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/users/live-signature',
+                targetIds: ['adminUsersLiveMain'],
+                intervalMs: 2500,
+                shouldSkipSwap: function () {
+                    return !!document.querySelector('dialog.ud[open]');
+                },
+                onAfterSwap: function () {
+                    bindUserDialogs();
+                    if (window.fhToast) {
+                        window.fhToast('Danh sách người dùng vừa tự động cập nhật tài khoản mới!', 'success');
+                    }
+                }
+            });
+        }
     });
 </script>
 </body>

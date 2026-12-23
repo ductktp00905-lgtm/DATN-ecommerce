@@ -205,6 +205,32 @@ public class AdminLiveNotificationController {
         res.put("latestWarrantyProduct", latestWarrantyProduct);
         res.put("latestWarrantyType", latestWarrantyType);
 
+        // 6. Người dùng mới đăng ký tài khoản (tự động báo cho Admin trên mọi trang quản trị)
+        int totalUsers = 0;
+        int latestUserId = 0;
+        String latestUserName = "";
+        String latestUserUsername = "";
+        if (userRepository != null) {
+            List<User> allUsers = userRepository.findAll();
+            if (allUsers != null) {
+                totalUsers = allUsers.size();
+                User newestUser = allUsers.stream()
+                        .filter(u -> u.getUserID() != null)
+                        .max(Comparator.comparingInt(User::getUserID))
+                        .orElse(null);
+                if (newestUser != null) {
+                    latestUserId = newestUser.getUserID();
+                    latestUserUsername = newestUser.getUsername() != null ? newestUser.getUsername() : "";
+                    latestUserName = (newestUser.getFullName() != null && !newestUser.getFullName().isBlank())
+                            ? newestUser.getFullName() : latestUserUsername;
+                }
+            }
+        }
+        res.put("totalUsers", totalUsers);
+        res.put("latestUserId", latestUserId);
+        res.put("latestUserName", latestUserName);
+        res.put("latestUserUsername", latestUserUsername);
+
         return res;
     }
 }

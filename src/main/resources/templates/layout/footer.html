@@ -904,6 +904,48 @@
                             loginBtn.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#1D4ED8;color:#FFFFFF !important;font-size:12px;font-weight:800;text-decoration:none;';
                             div.appendChild(loginBtn);
                         }
+
+                        // Chỉ gắn nút chọn nhanh 1 chạm cho tin nhắn BOT MỚI NHẤT để khách đỡ phải gõ tay
+                        var isLastMsg = (msgs.length > 0 && msgs[msgs.length - 1].id === m.id);
+                        if (isLastMsg) {
+                            var quickReplies = [];
+                            if (rawText.indexOf('XÁC NHẬN THÔNG TIN LÊN ĐƠN') !== -1) {
+                                quickReplies.push({ label: '✅ Xác nhận AI lên đơn ngay', text: 'Xác nhận lên đơn', primary: true });
+                                quickReplies.push({ label: '✕ Hủy thao tác', text: 'Hủy đặt' });
+                            } else if (rawText.indexOf('dùng địa chỉ cũ') !== -1) {
+                                quickReplies.push({ label: '📍 Dùng địa chỉ cũ + COD', text: 'Dùng địa chỉ cũ, thanh toán COD', primary: true });
+                                quickReplies.push({ label: '💳 Dùng địa chỉ cũ + VNPay', text: 'Dùng địa chỉ cũ, thanh toán VNPay' });
+                            } else if (rawText.indexOf('Tiền mặt khi nhận hàng (COD)') !== -1 && rawText.indexOf('VNPay') !== -1 && rawText.indexOf('ĐÃ TỰ ĐỘNG') === -1) {
+                                quickReplies.push({ label: '💵 Thanh toán COD', text: 'Thanh toán COD', primary: true });
+                                quickReplies.push({ label: '💳 Thanh toán VNPay', text: 'Thanh toán VNPay' });
+                            } else if (rawText.indexOf('phiên bản/biến thể còn hàng') !== -1) {
+                                var optMatches = rawText.match(/^\d+\.\s+\*\*([^*]+)\*\*/gm) || [];
+                                optMatches.slice(0, 4).forEach(function (line, idx) {
+                                    var nameM = line.match(/\*\*([^*]+)\*\*/);
+                                    var shortName = nameM ? nameM[1] : ('Bản ' + (idx + 1));
+                                    quickReplies.push({ label: (idx + 1) + '. ' + shortName, text: 'Chọn bản ' + (idx + 1) + ', số lượng 1 cái' });
+                                });
+                            } else if (rawText.indexOf('số lượng bao nhiêu') !== -1) {
+                                quickReplies.push({ label: '1 chiếc', text: 'Số lượng 1 cái', primary: true });
+                                quickReplies.push({ label: '2 chiếc', text: 'Số lượng 2 cái' });
+                                quickReplies.push({ label: '3 chiếc', text: 'Số lượng 3 cái' });
+                            }
+                            if (quickReplies.length > 0) {
+                                var qrWrap = document.createElement('div');
+                                qrWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+                                quickReplies.forEach(function (qr) {
+                                    var qb = document.createElement('button');
+                                    qb.type = 'button';
+                                    qb.textContent = qr.label;
+                                    qb.style.cssText = qr.primary
+                                        ? 'border:1px solid #D70018;background:#D70018;color:#FFFFFF;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;'
+                                        : 'border:1px solid #CBD5E1;background:#FFFFFF;color:#1E293B;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;';
+                                    qb.addEventListener('click', function () { sendText(qr.text); });
+                                    qrWrap.appendChild(qb);
+                                });
+                                div.appendChild(qrWrap);
+                            }
+                        }
                     }
                     if (m.product) {
                         div.appendChild(buildProductCardEl(m.product));

@@ -89,6 +89,7 @@
         <a th:href="@{/admin/users}" title="Người dùng" th:classappend="${active == 'users'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="t">Người dùng</span>
+            <span id="fhNavUsersDot" style="display:none;margin-left:auto;background:#16A34A;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;">Mới</span>
         </a>
         <a th:href="@{/admin/store-settings}" title="Cửa hàng &amp; Bản đồ" th:classappend="${active == 'store'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -109,6 +110,7 @@
             var STORAGE_KEY = 'fh_admin_live_notify_v1';
             var UNREAD_REV_KEY = 'fh_admin_unread_reviews_v1';
             var UNREAD_SUP_KEY = 'fh_admin_unread_support_v1';
+            var UNREAD_USR_KEY = 'fh_admin_unread_users_v1';
             var inFlight = false;
 
             function readSnap() {
@@ -134,11 +136,13 @@
             var initPath = window.location.pathname || '';
             if (initPath.indexOf('/admin/reviews') === 0) setFlag(UNREAD_REV_KEY, false);
             if (initPath.indexOf('/admin/support') === 0) setFlag(UNREAD_SUP_KEY, false);
+            if (initPath.indexOf('/admin/users') === 0) setFlag(UNREAD_USR_KEY, false);
 
-            function updateSidebarBadges(d, showReviewDot, showSupportDot) {
+            function updateSidebarBadges(d, showReviewDot, showSupportDot, showUserDot) {
                 var path = window.location.pathname || '';
                 if (showReviewDot && path.indexOf('/admin/reviews') !== 0) setFlag(UNREAD_REV_KEY, true);
                 if (showSupportDot && path.indexOf('/admin/support') !== 0) setFlag(UNREAD_SUP_KEY, true);
+                if (showUserDot && path.indexOf('/admin/users') !== 0) setFlag(UNREAD_USR_KEY, true);
 
                 var ordBadge = document.getElementById('fhNavOrdersBadge');
                 if (ordBadge) {
@@ -181,6 +185,11 @@
                         wrBadge.style.display = 'none';
                     }
                 }
+                var usrDot = document.getElementById('fhNavUsersDot');
+                if (usrDot) {
+                    usrDot.style.display = (getFlag(UNREAD_USR_KEY) && path.indexOf('/admin/users') !== 0)
+                        ? 'inline-block' : 'none';
+                }
             }
 
             function pollAdminNotifications() {
@@ -206,6 +215,7 @@
                     var path = window.location.pathname || '';
                     var newReview = false;
                     var newSupport = false;
+                    var newUser = false;
 
                     // 1. Có đơn hàng mới vừa được khách xác nhận đặt hàng
                     if ((d.latestOrderId || 0) > (prev.latestOrderId || 0)) {
@@ -337,8 +347,25 @@
                         }
                     }
 
+                    // 9. Có người dùng mới vừa đăng ký tài khoản
+                    if ((d.latestUserId || 0) > (prev.latestUserId || 0)) {
+                        newUser = true;
+                        if (path.indexOf('/admin/users') !== 0 && window.fhToast) {
+                            window.fhToast(
+                                'Tài khoản mới: ' + (d.latestUserName || 'Khách hàng') + (d.latestUserUsername ? ' (@' + d.latestUserUsername + ')' : '') + ' vừa đăng ký!',
+                                'success',
+                                {
+                                    title: '👤 Người dùng mới đăng ký',
+                                    actionLabel: 'Xem ngay →',
+                                    actionUrl: '/admin/users',
+                                    duration: 8500
+                                }
+                            );
+                        }
+                    }
+
                     saveSnap(d);
-                    updateSidebarBadges(d, newReview, newSupport);
+                    updateSidebarBadges(d, newReview, newSupport, newUser);
                 })
                 .catch(function () {})
                 .finally(function () { inFlight = false; });

@@ -321,6 +321,9 @@
         var pendingSwapData = null;
 
         function isTypingInRegion() {
+            if (typeof opts.shouldSkipSwap === 'function' && opts.shouldSkipSwap()) {
+                return true;
+            }
             var active = document.activeElement;
             if (!active) return false;
             var tag = active.tagName;

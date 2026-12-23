@@ -25,7 +25,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Controller
@@ -58,6 +60,37 @@ public class AdminUserController {
     }
 
     // ================= Danh sách + tìm kiếm =================
+
+    @GetMapping("/live-signature")
+    @ResponseBody
+    public Map<String, Object> liveUsersSignature() {
+        List<User> all = userRepository.findAll();
+        int latestId = 0;
+        String latestUsername = "";
+        StringBuilder sb = new StringBuilder();
+        all.stream()
+                .sorted(Comparator.comparing(User::getUserID, Comparator.nullsLast(Integer::compareTo)).reversed())
+                .forEach(u -> {
+                    sb.append(u.getUserID()).append(':')
+                            .append(u.getRole()).append(':')
+                            .append(u.getIsActive()).append(':')
+                            .append(u.getDeletionRequested()).append(';');
+                });
+        User newest = all.stream()
+                .filter(u -> u.getUserID() != null)
+                .max(Comparator.comparingInt(User::getUserID))
+                .orElse(null);
+        if (newest != null) {
+            latestId = newest.getUserID();
+            latestUsername = newest.getUsername() != null ? newest.getUsername() : "";
+        }
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("signature", all.size() + "-" + latestId + "-" + Integer.toHexString(sb.toString().hashCode()));
+        res.put("totalUsers", all.size());
+        res.put("latestUserId", latestId);
+        res.put("latestUsername", latestUsername);
+        return res;
+    }
 
     @GetMapping
     public String list(@RequestParam(required = false) String q,
@@ -96,7 +129,7 @@ public class AdminUserController {
                         default -> true;
                     };
                 })
-                .sorted(Comparator.comparing(User::getUserID))
+                .sorted(Comparator.comparing(User::getUserID, Comparator.nullsLast(Integer::compareTo)).reversed())
                 .toList();
 
         PaginationUtil.PageResult<User> pageResult = PaginationUtil.paginate(users, page, size);

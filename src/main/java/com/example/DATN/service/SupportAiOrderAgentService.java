@@ -334,14 +334,14 @@ public class SupportAiOrderAgentService {
                     ? "Chuyển khoản online VNPay"
                     : "Tiền mặt khi nhận hàng (COD)";
 
-            String msg = "🎉 **ĐẶT HÀNG THÀNH CÔNG!** AI Agent đã tự động lên đơn giúp bạn:\n"
-                    + "• Mã đơn hàng: **#" + confirmed.getOrderID() + "**\n"
-                    + "• Sản phẩm: **" + qty + "x " + product.getName()
+            String msg = "🤖 **AI AGENT ĐÃ TỰ ĐỘNG THAO TÁC ĐẶT HÀNG THÀNH CÔNG THAY CHO BẠN!**\n"
+                    + "✓ 1. Chọn đúng thiết bị: **" + qty + "x " + product.getName()
                     + (variant != null ? " (" + variant.getVariantName() + ")" : "") + "**\n"
-                    + "• Tổng thanh toán: **" + formatVnd(confirmed.getTotalAmount() != null ? confirmed.getTotalAmount() : totalPrice) + "**\n"
-                    + "• Thanh toán: **" + payNote + "**"
+                    + "✓ 2. Kiểm tra tồn kho & chốt giá: **" + formatVnd(confirmed.getTotalAmount() != null ? confirmed.getTotalAmount() : totalPrice) + "**\n"
+                    + "✓ 3. Tự động tạo & xác nhận đơn hàng: **#" + confirmed.getOrderID() + "** (" + payNote + ")\n"
+                    + "✓ 4. Giao về: **" + addr + "** (SĐT: " + phone + ")"
                     + assignedStaffText + "\n"
-                    + "• Theo dõi chi tiết đơn hàng tại: /orders/" + confirmed.getOrderID();
+                    + "• Bạn không cần tự thao tác đặt lại nữa — xem hóa đơn chi tiết tại: /orders/" + confirmed.getOrderID();
 
             return reply(msg, List.of());
         } catch (Exception ex) {

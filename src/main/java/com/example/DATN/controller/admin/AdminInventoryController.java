@@ -1,9 +1,12 @@
 package com.example.DATN.controller.admin;
 
+import com.example.DATN.controller.ProductController;
 import com.example.DATN.dto.BestSellerStockDTO;
+import com.example.DATN.entity.ImportReceipt;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.StockHistory;
+import com.example.DATN.repository.ImportReceiptRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.StockHistoryRepository;
@@ -25,6 +28,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,11 +65,15 @@ public class AdminInventoryController {
     @Autowired(required = false)
     private StockHistoryRepository stockHistoryRepository;
 
+    @Autowired(required = false)
+    private ImportReceiptRepository importReceiptRepository;
+
     @Autowired
     private CategoryService categoryService;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter RECEIPT_CODE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
     private String normalizeText(String raw) {
         if (raw == null) return "";
@@ -108,6 +116,64 @@ public class AdminInventoryController {
         h.setNote(note);
         h.setCreatedAt(LocalDateTime.now());
         stockHistoryRepository.save(h);
+    }
+
+    private ImportReceipt createImportReceipt(Product product,
+                                              ProductVariant variant,
+                                              int addQuantity,
+                                              int stockBefore,
+                                              int stockAfter,
+                                              String supplierName,
+                                              BigDecimal unitImportPrice,
+                                              String importNote) {
+        if (importReceiptRepository == null || product == null) return null;
+
+        BigDecimal sellPrice = (variant != null && variant.getPrice() != null)
+                ? variant.getPrice()
+                : (product.getPrice() != null ? product.getPrice() : BigDecimal.ZERO);
+        BigDecimal effectiveUnitPrice;
+        if (unitImportPrice != null && unitImportPrice.compareTo(BigDecimal.ZERO) > 0) {
+            effectiveUnitPrice = unitImportPrice;
+        } else {
+            // Mặc định giá vốn = 75% giá bán, làm tròn nghìn cho đẹp hóa đơn điện máy
+            BigDecimal est = sellPrice.multiply(new BigDecimal("0.75"));
+            effectiveUnitPrice = est.divide(new BigDecimal("1000"), 0, RoundingMode.HALF_UP)
+                    .multiply(new BigDecimal("1000"));
+        }
+        BigDecimal totalAmount = effectiveUnitPrice.multiply(BigDecimal.valueOf(addQuantity));
+
+        String cleanSupplier = (supplierName != null && !supplierName.trim().isEmpty())
+                ? supplierName.trim()
+                : ("Nhà phân phối chính hãng " + ProductController.detectBrand(product));
+        if (cleanSupplier.length() > 190) {
+            cleanSupplier = cleanSupplier.substring(0, 190);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        String code = "PNK-" + now.format(RECEIPT_CODE_FMT) + "-" + product.getProductID();
+
+        ImportReceipt receipt = new ImportReceipt();
+        receipt.setReceiptCode(code);
+        receipt.setProduct(product);
+        if (variant != null) {
+            receipt.setVariantId(variant.getVariantID());
+            receipt.setVariantName(variant.getVariantName());
+            receipt.setSku(variant.getSku());
+        }
+        receipt.setQuantity(addQuantity);
+        receipt.setUnitImportPrice(effectiveUnitPrice);
+        receipt.setTotalAmount(totalAmount);
+        receipt.setSupplierName(cleanSupplier);
+        receipt.setStockBefore(stockBefore);
+        receipt.setStockAfter(stockAfter);
+        receipt.setProductTotalAfter(product.getTotalVariantStock());
+        receipt.setCreatedBy(currentActorName());
+        String cleanNote = (importNote != null && !importNote.trim().isEmpty())
+                ? importNote.trim()
+                : ("Nhập bổ sung +" + addQuantity + " chiếc vào kho FlareHub");
+        receipt.setNote(cleanNote.length() > 380 ? cleanNote.substring(0, 380) : cleanNote);
+        receipt.setCreatedAt(now);
+        return importReceiptRepository.save(receipt);
     }
 
     private int effectiveStock(Product p) {
@@ -187,6 +253,8 @@ public class AdminInventoryController {
                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate historyTo,
                             @RequestParam(defaultValue = "1") int historyPage,
                             @RequestParam(defaultValue = "10") int historySize,
+                            @RequestParam(defaultValue = "1") int receiptPage,
+                            @RequestParam(defaultValue = "8") int receiptSize,
                             @RequestParam(defaultValue = "1") int page,
                             @RequestParam(defaultValue = "10") int size,
                             @RequestParam(defaultValue = "1") int bestPage,
@@ -317,7 +385,20 @@ public class AdminInventoryController {
         boolean isAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
 
+        // Danh sách Hóa đơn / Phiếu nhập kho
+        List<ImportReceipt> allReceipts = (importReceiptRepository != null)
+                ? importReceiptRepository.findAllByOrderByCreatedAtDesc()
+                : List.of();
+        BigDecimal totalImportSpend = allReceipts.stream()
+                .map(r -> r.getTotalAmount() != null ? r.getTotalAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        PaginationUtil.PageResult<ImportReceipt> receiptPageResult = PaginationUtil.paginate(allReceipts, receiptPage, receiptSize);
+
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("importReceipts", receiptPageResult.content());
+        model.addAttribute("receiptPageResult", receiptPageResult);
+        model.addAttribute("receiptCount", allReceipts.size());
+        model.addAttribute("totalImportSpend", totalImportSpend);
         model.addAttribute("highlightId", highlightId);
         model.addAttribute("historyProductOptions", historyProductOptions);
         model.addAttribute("stockHistories", historyPageResult.content());
@@ -354,6 +435,9 @@ public class AdminInventoryController {
                           @RequestParam(required = false) Integer variantId,
                           @RequestParam(required = false) Integer addQuantity,
                           @RequestParam(required = false) Integer quantity,
+                          @RequestParam(required = false) String supplierName,
+                          @RequestParam(required = false) BigDecimal unitImportPrice,
+                          @RequestParam(required = false) String importNote,
                           @RequestParam(required = false, defaultValue = "5") Integer threshold,
                           RedirectAttributes ra) {
         Integer qty = addQuantity != null ? addQuantity : quantity;
@@ -388,32 +472,65 @@ public class AdminInventoryController {
             product.setStock(product.getTotalVariantStock());
             productRepository.save(product);
 
+            ImportReceipt receipt = createImportReceipt(
+                    product, target, addQuantity, current, updatedVarStock,
+                    supplierName, unitImportPrice, importNote);
+            String receiptTag = receipt != null ? (" · Hóa đơn " + receipt.getReceiptCode()) : "";
+
             recordHistory(product, target, "RESTOCK", addQuantity, current, updatedVarStock,
-                    "Nhập thêm +" + addQuantity + " chiếc cho biến thể " + target.getVariantName());
+                    "Nhập thêm +" + addQuantity + " chiếc cho biến thể " + target.getVariantName() + receiptTag);
 
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
                             + " — \"" + product.getName() + "\" (" + target.getVariantName() + "): "
                             + current + " → " + updatedVarStock + " chiếc (Tổng tồn SP #"
-                            + product.getProductID() + ": " + product.getStock() + " chiếc).");
+                            + product.getProductID() + ": " + product.getStock() + " chiếc)" + receiptTag + ".");
             ra.addFlashAttribute("updatedSummary",
                     "Vừa nhập thêm +" + addQuantity + " (" + target.getVariantName() + ": " + current + " → " + updatedVarStock + ")");
+            if (receipt != null && receipt.getReceiptID() != null) {
+                ra.addFlashAttribute("createdReceiptId", receipt.getReceiptID());
+                ra.addFlashAttribute("createdReceiptCode", receipt.getReceiptCode());
+            }
         } else {
             int current = product.getStock() != null ? product.getStock() : 0;
             int updatedStock = current + addQuantity;
             product.setStock(updatedStock);
             productRepository.save(product);
 
+            ImportReceipt receipt = createImportReceipt(
+                    product, null, addQuantity, current, updatedStock,
+                    supplierName, unitImportPrice, importNote);
+            String receiptTag = receipt != null ? (" · Hóa đơn " + receipt.getReceiptCode()) : "";
+
             recordHistory(product, null, "RESTOCK", addQuantity, current, updatedStock,
-                    "Nhập thêm +" + addQuantity + " chiếc vào kho");
+                    "Nhập thêm +" + addQuantity + " chiếc vào kho" + receiptTag);
 
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
-                            + " — \"" + product.getName() + "\": " + current + " → " + updatedStock + " chiếc.");
+                            + " — \"" + product.getName() + "\": " + current + " → " + updatedStock + " chiếc" + receiptTag + ".");
             ra.addFlashAttribute("updatedSummary",
                     "Vừa nhập thêm +" + addQuantity + " (" + current + " → " + updatedStock + " chiếc)");
+            if (receipt != null && receipt.getReceiptID() != null) {
+                ra.addFlashAttribute("createdReceiptId", receipt.getReceiptID());
+                ra.addFlashAttribute("createdReceiptCode", receipt.getReceiptCode());
+            }
         }
         return "redirect:/admin/inventory?threshold=" + threshold + "&highlightId=" + product.getProductID();
+    }
+
+    @GetMapping("/receipts/{id}")
+    public String viewImportReceipt(@PathVariable Integer id, Model model, RedirectAttributes ra) {
+        if (importReceiptRepository == null) {
+            ra.addFlashAttribute("errorMessage", "Chức năng hóa đơn nhập kho chưa sẵn sàng.");
+            return "redirect:/admin/inventory";
+        }
+        ImportReceipt receipt = importReceiptRepository.findById(id).orElse(null);
+        if (receipt == null) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy hóa đơn nhập kho #" + id);
+            return "redirect:/admin/inventory";
+        }
+        model.addAttribute("receipt", receipt);
+        return "admin/import-receipt-detail";
     }
 
     @PostMapping("/export")
