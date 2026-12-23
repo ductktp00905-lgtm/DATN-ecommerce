@@ -17,9 +17,12 @@ public interface OrderService {
         }
     }
 
+    record AgentOrderAction(Integer orderId, String fromStatus, String toStatus, String actionLabel, String customerName) {}
+
     Order assignOrder(Integer orderId, Integer staffId, String assignedBy);
     int distributeUnassignedOrders(String distributedBy);
     AutoDispatchResult autoDispatchAndRebalance(boolean ignoreSlaThreshold, String triggeredBy);
+    List<AgentOrderAction> autoProcessPendingOrdersByAgent(boolean ignoreDelay, String triggeredBy);
     List<Order> getOrdersByUser(Integer userId);
     Order getById(Integer orderId);
     Order updateStatus(Integer orderId, String status);

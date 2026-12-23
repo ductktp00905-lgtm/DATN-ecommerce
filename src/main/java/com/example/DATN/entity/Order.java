@@ -60,6 +60,12 @@ public class Order {
     @Column(name = "assigned_at")
     private LocalDateTime assignedAt;
 
+    /**
+     * Thời điểm đơn hàng chuyển sang trạng thái hiện tại (dùng cho AI Agent tự xử lý sau 1-2 phút nếu chưa ai thao tác).
+     */
+    @Column(name = "status_updated_at")
+    private LocalDateTime statusUpdatedAt;
+
     @ManyToOne
     @JoinColumn(name = "OrderedByUserID")
     private User orderedByUser;

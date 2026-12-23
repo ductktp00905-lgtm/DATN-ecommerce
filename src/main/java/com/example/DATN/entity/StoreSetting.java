@@ -35,6 +35,12 @@ public class StoreSetting {
     @Column(name = "auto_reassign_minutes")
     private Integer autoReassignMinutes = 5;
 
+    @Column(name = "auto_process_orders")
+    private Boolean autoProcessOrders = true;
+
+    @Column(name = "auto_process_delay_minutes")
+    private Integer autoProcessDelayMinutes = 1;
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -118,5 +124,21 @@ public class StoreSetting {
 
     public void setAutoReassignMinutes(Integer autoReassignMinutes) {
         this.autoReassignMinutes = autoReassignMinutes;
+    }
+
+    public Boolean getAutoProcessOrders() {
+        return autoProcessOrders;
+    }
+
+    public void setAutoProcessOrders(Boolean autoProcessOrders) {
+        this.autoProcessOrders = autoProcessOrders;
+    }
+
+    public Integer getAutoProcessDelayMinutes() {
+        return autoProcessDelayMinutes;
+    }
+
+    public void setAutoProcessDelayMinutes(Integer autoProcessDelayMinutes) {
+        this.autoProcessDelayMinutes = autoProcessDelayMinutes;
     }
 }

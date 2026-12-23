@@ -249,4 +249,37 @@ class AutoDispatchAndAiOrderAgentTest {
         assertFalse(ticket.hasActiveAiOrderDraft());
         assertTrue(res.get().replyText().toLowerCase().contains("hủy"));
     }
+
+    @Test
+    void autoProcessPendingOrdersByAgent_advancesOverdueOrdersAndRecordsAgentHistory() {
+        User staffA = staff(2, "staffA", "Ông A");
+        StoreSetting setting = new StoreSetting();
+        setting.setAutoProcessOrders(true);
+        setting.setAutoProcessDelayMinutes(1);
+        when(storeSettingRepository.findTopByOrderByIdAsc()).thenReturn(Optional.of(setting));
+
+        // Đơn 701: Chờ xác nhận đã quá 2 phút -> AI Agent tự động xác nhận (PENDING)
+        Order waitingConfirm = pendingConfirmOrder(701, staffA, LocalDateTime.now().minusMinutes(2));
+        waitingConfirm.setStatusUpdatedAt(LocalDateTime.now().minusMinutes(2));
+
+        // Đơn 702: Chờ xử lý (PENDING) đã quá 3 phút -> AI Agent tự động bàn giao vận chuyển (SHIPPING)
+        Order waitingPack = pendingConfirmOrder(702, staffA, LocalDateTime.now().minusMinutes(5));
+        waitingPack.setStatus("PENDING");
+        waitingPack.setStatusUpdatedAt(LocalDateTime.now().minusMinutes(3));
+
+        // Đơn 703: Mới đặt 10 giây trước -> Chưa quá 1 phút nên giữ nguyên để nhân viên kịp thao tác
+        Order brandNew = pendingConfirmOrder(703, staffA, LocalDateTime.now().minusSeconds(10));
+        brandNew.setStatusUpdatedAt(LocalDateTime.now().minusSeconds(10));
+
+        when(orderRepository.findAllPrioritized()).thenReturn(List.of(waitingConfirm, waitingPack, brandNew));
+
+        List<OrderService.AgentOrderAction> actions =
+                orderServiceImpl.autoProcessPendingOrdersByAgent(false, "🤖 AI Agent FlareHub");
+
+        assertEquals(2, actions.size());
+        assertEquals("PENDING", waitingConfirm.getStatus());
+        assertEquals("SHIPPING", waitingPack.getStatus());
+        assertEquals("PENDING_CONFIRMATION", brandNew.getStatus());
+        verify(historyRepository, times(2)).save(any(OrderStatusHistory.class));
+    }
 }

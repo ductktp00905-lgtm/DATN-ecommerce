@@ -126,7 +126,48 @@
                             ⚡ Điều phối cân tải ngay
                         </button>
                     </form>
+                    <button type="button" id="fhRunAgentProcessBtn"
+                            onclick="triggerAiAgentProcessNow(this)"
+                            class="btn"
+                            style="background: linear-gradient(135deg, #111827 0%, #d70018 100%); color: #ffffff; border: none; font-weight: 800;"
+                            title="Cho AI Agent tự động thao tác xác nhận / bàn giao vận chuyển ngay với hiệu ứng con trỏ Agent">
+                        🤖 Agent tự xử lý đơn ngay
+                    </button>
                 </div>
+            </div>
+
+            <!-- THANH ĐIỀU KHIỂN AI AGENT TỰ ĐỘNG XỬ LÝ TRẠNG THÁI HÓA ĐƠN 24/7 -->
+            <div class="panel" style="padding: 12px 16px; margin-bottom: 12px; background: linear-gradient(90deg, #fff5f5 0%, #fef2f2 100%); border-color: #fecdd3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span th:if="${autoProcessEnabled}"
+                          style="display: inline-flex; align-items: center; gap: 6px; background: #d70018; color: #ffffff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+                        🤖 AI Agent xử lý hóa đơn 24/7: ĐANG BẬT
+                    </span>
+                    <span th:unless="${autoProcessEnabled}"
+                          style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+                        ⏸ AI Agent xử lý hóa đơn: ĐANG TẮT
+                    </span>
+                    <span style="font-size: 12.5px; color: #334155;">
+                        Nếu nhân viên/Admin chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động thao tác xác nhận &amp; bàn giao vận chuyển (hiển thị con trỏ <strong>🤖 Agent tự động</strong> khi đang theo dõi).
+                    </span>
+                </div>
+                <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-agent-config}" method="post"
+                      style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
+                    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; margin: 0;">
+                        <input type="checkbox" name="autoProcessOrders" value="true" th:checked="${autoProcessEnabled}">
+                        Bật AI Agent
+                    </label>
+                    <label for="autoProcessDelaySel" style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">Tự thao tác sau:</label>
+                    <select id="autoProcessDelaySel" name="autoProcessDelayMinutes"
+                            style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700;">
+                        <option value="1" th:selected="${autoProcessDelayMinutes == 1}">1 phút (Mặc định)</option>
+                        <option value="2" th:selected="${autoProcessDelayMinutes == 2}">2 phút</option>
+                        <option value="3" th:selected="${autoProcessDelayMinutes == 3}">3 phút</option>
+                        <option value="5" th:selected="${autoProcessDelayMinutes == 5}">5 phút</option>
+                        <option value="10" th:selected="${autoProcessDelayMinutes == 10}">10 phút</option>
+                    </select>
+                    <button type="submit" class="btn" style="padding: 5px 12px; font-size: 12px;">Lưu</button>
+                </form>
             </div>
 
             <!-- THANH ĐIỀU KHIỂN TỰ ĐỘNG CHIA & ĐIỀU PHỐI ĐƠN 24/7 (KHI ADMIN KHÔNG NGỒI MÁY) -->
@@ -266,7 +307,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="o : ${orders}" th:classappend="${o.status == 'PENDING_CONFIRMATION' or o.status == 'PENDING'} ? 'priority-row' : ''">
+                            <tr th:each="o : ${orders}"
+                                th:attr="data-order-row-id=${o.orderID}"
+                                th:classappend="${o.status == 'PENDING_CONFIRMATION' or o.status == 'PENDING'} ? 'priority-row' : ''">
                                 <td>
                                     <a th:href="@{/admin/orders/{id}(id=${o.orderID})}"
                                        style="color: #2563eb; text-decoration: underline; font-weight: 800; font-size: 13.5px;"
@@ -407,7 +450,80 @@
         // Tự động đồng bộ đơn hàng mới realtime không cần load lại trang
         var lastSignature = null;
         var lastLatestOrderId = 0;
+        var lastAgentHistoryId = null;
         var checking = false;
+
+        function getCsrfValue() {
+            var inp = document.querySelector('form input[name="_csrf"]');
+            return inp ? inp.value : '';
+        }
+
+        function findOrderTargetElement(orderId) {
+            var row = document.querySelector('tr[data-order-row-id="' + orderId + '"]');
+            if (!row) return document.querySelector('#adminOrdersLiveMain section.panel table tbody tr');
+            return row.querySelector('td:last-child button, td:last-child a') || row;
+        }
+
+        window.triggerAiAgentProcessNow = function (btn) {
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '🤖 Agent đang kiểm tra đơn...';
+            }
+            var params = new URLSearchParams();
+            var csrf = getCsrfValue();
+            if (csrf) params.append('_csrf', csrf);
+
+            fetch('/admin/orders/agent-process-now', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin',
+                body: params
+            })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (res) {
+                if (!res || !res.ok) {
+                    if (window.fhToast) window.fhToast((res && res.message) ? res.message : 'Không thể kích hoạt AI Agent.', 'error');
+                    if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
+                    return;
+                }
+                var actions = res.actions || [];
+                if (!actions.length) {
+                    if (window.fhToast) window.fhToast(res.message || 'Chưa có đơn chờ cần AI Agent xử lý.', 'info');
+                    if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
+                    return;
+                }
+                var steps = actions.slice(0, 4).map(function (a) {
+                    var stepText = (a.toStatus === 'PENDING')
+                        ? ('Đang xác nhận đơn #' + a.orderId + '...')
+                        : ('Đang chuyển giao hàng đơn #' + a.orderId + '...');
+                    return {
+                        target: findOrderTargetElement(a.orderId),
+                        title: '🤖 Agent tự động',
+                        label: stepText,
+                        click: true,
+                        holdMs: 700
+                    };
+                });
+                if (window.fhRunAgentCursor) {
+                    window.fhRunAgentCursor(steps, function () {
+                        lastSignature = null;
+                        refreshOrdersLive(0, false);
+                        if (window.fhToast) {
+                            window.fhToast(res.message, 'success', { title: '🤖 AI Agent tự động thao tác' });
+                        }
+                    });
+                } else {
+                    refreshOrdersLive(0, false);
+                }
+            })
+            .catch(function () {
+                if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
+            });
+        };
 
         function isUserInteractingWithForm() {
             var active = document.activeElement;
@@ -469,6 +585,7 @@
                 if (lastSignature === null) {
                     lastSignature = data.signature;
                     lastLatestOrderId = data.latestOrderId || 0;
+                    lastAgentHistoryId = data.latestAgentHistoryId || 0;
                     return;
                 }
                 if (data.signature !== lastSignature) {
@@ -476,9 +593,34 @@
                         return;
                     }
                     var isBrandNew = (data.latestOrderId || 0) > lastLatestOrderId;
+                    var isNewAgentAction = (data.latestAgentHistoryId || 0) > (lastAgentHistoryId || 0) && (data.latestAgentOrderId || 0) > 0;
+                    var agentOrderId = data.latestAgentOrderId || 0;
+                    var agentTitle = data.latestAgentActionTitle || 'AI Agent tự động xử lý đơn';
+
                     lastSignature = data.signature;
                     lastLatestOrderId = data.latestOrderId || 0;
-                    refreshOrdersLive(lastLatestOrderId, isBrandNew);
+                    lastAgentHistoryId = data.latestAgentHistoryId || 0;
+
+                    if (isNewAgentAction && window.fhRunAgentCursor) {
+                        window.fhRunAgentCursor([{
+                            target: findOrderTargetElement(agentOrderId),
+                            title: '🤖 Agent tự động',
+                            label: agentTitle + ' (#' + agentOrderId + ')',
+                            click: true,
+                            holdMs: 750
+                        }], function () {
+                            refreshOrdersLive(lastLatestOrderId, isBrandNew);
+                            if (window.fhToast) {
+                                window.fhToast(
+                                    agentTitle + ' cho đơn #' + agentOrderId + ' (tự động xử lý khi chưa ai thao tác).',
+                                    'info',
+                                    { title: '🤖 Agent tự động vừa thao tác', actionLabel: 'Xem đơn →', actionUrl: '/admin/orders/' + agentOrderId }
+                                );
+                            }
+                        });
+                    } else {
+                        refreshOrdersLive(lastLatestOrderId, isBrandNew);
+                    }
                 }
             })
             .catch(function () {})

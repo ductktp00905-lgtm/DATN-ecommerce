@@ -988,6 +988,25 @@
                 .then(function (data) {
                     if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
                     if (data) {
+                        var msgsNow = data.messages || [];
+                        var newestBot = msgsNow.length ? msgsNow[msgsNow.length - 1] : null;
+                        if (newestBot && newestBot.senderType === 'BOT' && newestBot.content
+                            && newestBot.content.indexOf('ĐÃ TỰ ĐỘNG THAO TÁC ĐẶT HÀNG THÀNH CÔNG') !== -1
+                            && window.fhRunAgentCursor) {
+                            var om = newestBot.content.match(/#(\d+)/);
+                            var oidLabel = om ? ('#' + om[1]) : '';
+                            window.fhRunAgentCursor([
+                                { target: '#fhChatMessages', title: '🤖 Agent tự động', label: 'Đang kiểm tra kho & chốt thông tin đặt hàng...', click: true, holdMs: 550 },
+                                { target: '#fhHeaderOrderBtn', title: '🤖 Agent tự động', label: 'Đang tự động lên đơn hàng ' + oidLabel + ' thay bạn!', click: true, holdMs: 700 }
+                            ], function () {
+                                lastMsgSig = '';
+                                renderChat(data);
+                                if (window.fhToast) {
+                                    window.fhToast('🤖 AI Agent đã tự động đặt hàng thành công đơn ' + oidLabel + ' thay cho bạn!', 'success');
+                                }
+                            });
+                            return;
+                        }
                         lastMsgSig = '';
                         renderChat(data);
                         msgBox.scrollTop = msgBox.scrollHeight;

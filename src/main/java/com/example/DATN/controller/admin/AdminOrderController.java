@@ -7,12 +7,15 @@ import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.entity.User;
 import com.example.DATN.repository.OrderRepository;
+import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.util.PaginationUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +50,9 @@ public class AdminOrderController {
 
     @Autowired(required = false)
     private StoreSettingRepository storeSettingRepository;
+
+    @Autowired(required = false)
+    private OrderStatusHistoryRepository orderStatusHistoryRepository;
 
     private boolean isAdmin(Authentication authentication) {
         return authentication != null && authentication.getAuthorities().stream()
@@ -102,6 +108,26 @@ public class AdminOrderController {
         res.put("latestOrderId", latestOrderId);
         res.put("allCount", visibleOrders.size());
         res.put("pendingConfirmationCount", pendingConfirmCount);
+
+        // Thông tin thao tác tự động gần nhất của AI Agent để phát hiệu ứng con trỏ chuột Agent trên trang quản trị
+        int latestAgentHistoryId = 0;
+        int latestAgentOrderId = 0;
+        String latestAgentActionTitle = "";
+        String latestAgentToStatus = "";
+        if (orderStatusHistoryRepository != null) {
+            var latestAgent = orderStatusHistoryRepository.findFirstByUpdatedByContainingOrderByHistoryIdDesc("AI Agent");
+            if (latestAgent.isPresent()) {
+                OrderStatusHistory h = latestAgent.get();
+                latestAgentHistoryId = h.getHistoryId() != null ? h.getHistoryId() : 0;
+                latestAgentOrderId = (h.getOrder() != null && h.getOrder().getOrderID() != null) ? h.getOrder().getOrderID() : 0;
+                latestAgentActionTitle = h.getActionTitle() != null ? h.getActionTitle() : "AI Agent tự động xử lý đơn";
+                latestAgentToStatus = h.getToStatus() != null ? h.getToStatus() : "";
+            }
+        }
+        res.put("latestAgentHistoryId", latestAgentHistoryId);
+        res.put("latestAgentOrderId", latestAgentOrderId);
+        res.put("latestAgentActionTitle", latestAgentActionTitle);
+        res.put("latestAgentToStatus", latestAgentToStatus);
         return res;
     }
 
@@ -194,6 +220,10 @@ public class AdminOrderController {
         model.addAttribute("autoReassignMinutes",
                 setting.getAutoReassignMinutes() != null && setting.getAutoReassignMinutes() >= 1
                         ? setting.getAutoReassignMinutes() : 5);
+        model.addAttribute("autoProcessEnabled", !Boolean.FALSE.equals(setting.getAutoProcessOrders()));
+        model.addAttribute("autoProcessDelayMinutes",
+                setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1
+                        ? setting.getAutoProcessDelayMinutes() : 1);
 
         return "admin/order-manage";
     }
@@ -256,6 +286,70 @@ public class AdminOrderController {
                     "Đã điều phối thông minh: chia mới " + res.newlyAssignedCount()
                             + " đơn & tự động chuyển " + res.reassignedCount()
                             + " đơn tồn sang nhân viên đang rảnh hơn!");
+        }
+        return "redirect:/admin/orders";
+    }
+
+    @PostMapping("/auto-agent-config")
+    public String updateAutoAgentConfig(@RequestParam(defaultValue = "false") boolean autoProcessOrders,
+                                        @RequestParam(defaultValue = "1") int autoProcessDelayMinutes,
+                                        Authentication authentication,
+                                        RedirectAttributes ra) {
+        if (!isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền cấu hình AI Agent tự động xử lý hóa đơn.");
+            return "redirect:/admin/orders";
+        }
+        int safeDelay = Math.max(1, Math.min(60, autoProcessDelayMinutes));
+        if (storeSettingRepository != null) {
+            StoreSetting setting = storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new);
+            setting.setAutoProcessOrders(autoProcessOrders);
+            setting.setAutoProcessDelayMinutes(safeDelay);
+            setting.setUpdatedAt(LocalDateTime.now());
+            storeSettingRepository.save(setting);
+        }
+        ra.addFlashAttribute("successMessage", autoProcessOrders
+                ? "Đã BẬT AI Agent tự động xử lý hóa đơn 24/7 (tự thao tác sau " + safeDelay + " phút nếu nhân viên/Admin chưa kịp xử lý)."
+                : "Đã TẠM TẮT AI Agent tự động xử lý hóa đơn.");
+        return "redirect:/admin/orders";
+    }
+
+    @PostMapping("/agent-process-now")
+    public Object runAgentProcessNow(Authentication authentication,
+                                     HttpServletRequest request,
+                                     RedirectAttributes ra) {
+        boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"))
+                || (request.getHeader("Accept") != null && request.getHeader("Accept").contains("application/json"));
+        if (!isAdmin(authentication)) {
+            if (isAjax) {
+                return ResponseEntity.status(403).body(Map.of("ok", false, "message", "Chỉ ADMIN mới có quyền kích hoạt AI Agent xử lý đơn."));
+            }
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền kích hoạt AI Agent xử lý đơn.");
+            return "redirect:/admin/orders";
+        }
+        List<OrderService.AgentOrderAction> actions = orderService.autoProcessPendingOrdersByAgent(true, "🤖 AI Agent FlareHub");
+        if (isAjax) {
+            List<Map<String, Object>> actionList = actions.stream().map(a -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("orderId", a.orderId());
+                m.put("fromStatus", a.fromStatus());
+                m.put("toStatus", a.toStatus());
+                m.put("actionLabel", a.actionLabel());
+                m.put("customerName", a.customerName());
+                return m;
+            }).toList();
+            return ResponseEntity.ok(Map.of(
+                    "ok", true,
+                    "processedCount", actions.size(),
+                    "actions", actionList,
+                    "message", actions.isEmpty()
+                            ? "Hiện không có đơn Chờ xác nhận hoặc Chờ xử lý nào cần AI Agent thao tác."
+                            : ("AI Agent đã tự động xử lý trạng thái cho " + actions.size() + " đơn hàng!")
+            ));
+        }
+        if (actions.isEmpty()) {
+            ra.addFlashAttribute("successMessage", "Hiện không có đơn Chờ xác nhận hoặc Chờ xử lý nào cần AI Agent thao tác.");
+        } else {
+            ra.addFlashAttribute("successMessage", "🤖 AI Agent đã tự động xử lý trạng thái cho " + actions.size() + " đơn hàng!");
         }
         return "redirect:/admin/orders";
     }

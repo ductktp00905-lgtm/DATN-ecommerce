@@ -1,10 +1,12 @@
 package com.example.DATN.controller;
 
 import com.example.DATN.entity.Order;
+import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.WarrantyRequest;
+import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
@@ -51,6 +53,9 @@ public class CustomerLiveNotificationController {
 
     @Autowired(required = false)
     private WarrantyRequestRepository warrantyRequestRepository;
+
+    @Autowired(required = false)
+    private OrderStatusHistoryRepository orderStatusHistoryRepository;
 
     @GetMapping
     public Map<String, Object> pollCustomerNotifications(Authentication auth, HttpSession session) {
@@ -136,6 +141,28 @@ public class CustomerLiveNotificationController {
             }
         }
         res.put("warrantyStatuses", warrantyStatuses);
+
+        // 5. Thao tác tự động mới nhất của AI Agent trên đơn hàng của khách hàng này
+        int latestAgentHistoryId = 0;
+        int latestAgentOrderId = 0;
+        String latestAgentAction = "";
+        if (customer != null && orderStatusHistoryRepository != null) {
+            var latestAgent = orderStatusHistoryRepository.findFirstByUpdatedByContainingOrderByHistoryIdDesc("AI Agent");
+            if (latestAgent.isPresent()) {
+                OrderStatusHistory h = latestAgent.get();
+                Order ho = h.getOrder();
+                boolean belongs = ho != null && ((ho.getUser() != null && customer.getUserID().equals(ho.getUser().getUserID()))
+                        || (ho.getOrderedByUser() != null && customer.getUserID().equals(ho.getOrderedByUser().getUserID())));
+                if (belongs) {
+                    latestAgentHistoryId = h.getHistoryId() != null ? h.getHistoryId() : 0;
+                    latestAgentOrderId = ho.getOrderID() != null ? ho.getOrderID() : 0;
+                    latestAgentAction = h.getActionTitle() != null ? h.getActionTitle() : "AI Agent tự động xử lý đơn hàng";
+                }
+            }
+        }
+        res.put("latestAgentHistoryId", latestAgentHistoryId);
+        res.put("latestAgentOrderId", latestAgentOrderId);
+        res.put("latestAgentAction", latestAgentAction);
 
         return res;
     }

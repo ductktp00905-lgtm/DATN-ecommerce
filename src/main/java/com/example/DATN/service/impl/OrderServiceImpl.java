@@ -113,7 +113,9 @@ public class OrderServiceImpl implements OrderService {
         order.setShippingAddress(shippingAddress.trim());
         order.setStatus("PENDING_CONFIRMATION");
         order.setCheckoutConfirmed(false);
-        order.setOrderDate(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        order.setOrderDate(now);
+        order.setStatusUpdatedAt(now);
 
         List<OrderDetail> details = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
@@ -411,6 +413,89 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
+    public List<AgentOrderAction> autoProcessPendingOrdersByAgent(boolean ignoreDelay, String triggeredBy) {
+        StoreSetting setting = null;
+        if (storeSettingRepository != null) {
+            try {
+                setting = storeSettingRepository.findTopByOrderByIdAsc().orElse(null);
+            } catch (Exception ignored) {
+            }
+        }
+        boolean enabled = (setting == null || !Boolean.FALSE.equals(setting.getAutoProcessOrders()));
+        if (!ignoreDelay && !enabled) {
+            return List.of();
+        }
+        int delayMinutes = (setting != null && setting.getAutoProcessDelayMinutes() != null
+                && setting.getAutoProcessDelayMinutes() >= 1)
+                ? setting.getAutoProcessDelayMinutes()
+                : 1;
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime cutoff = now.minusMinutes(delayMinutes);
+        String agentActor = (triggeredBy != null && !triggeredBy.isBlank())
+                ? triggeredBy
+                : "🤖 AI Agent FlareHub";
+
+        List<Order> candidates = orderRepository.findAllPrioritized().stream()
+                .filter(Order::isVisibleInAdmin)
+                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                        || "PENDING".equalsIgnoreCase(o.getStatus()))
+                .toList();
+
+        List<AgentOrderAction> executed = new ArrayList<>();
+        for (Order o : candidates) {
+            LocalDateTime lastChange = o.getStatusUpdatedAt() != null
+                    ? o.getStatusUpdatedAt()
+                    : (o.getOrderDate() != null ? o.getOrderDate() : now);
+
+            if (!ignoreDelay && !lastChange.isBefore(cutoff)) {
+                continue;
+            }
+
+            String fromSt = o.getStatus();
+            String toSt;
+            String actionTitle;
+            String note;
+            if ("PENDING_CONFIRMATION".equalsIgnoreCase(fromSt)) {
+                toSt = "PENDING";
+                actionTitle = "AI Agent tự động xác nhận đơn hàng";
+                note = ignoreDelay
+                        ? "AI Agent đã tự động kiểm tra thông tin, xác nhận đơn hàng và chuyển sang chuẩn bị hàng."
+                        : ("Sau " + delayMinutes + " phút nhân viên/Admin chưa kịp thao tác — AI Agent đã tự động xác nhận đơn và chuyển sang chuẩn bị hàng.");
+            } else {
+                toSt = "SHIPPING";
+                actionTitle = "AI Agent tự động bàn giao vận chuyển";
+                note = ignoreDelay
+                        ? "AI Agent đã tự động hoàn tất đóng gói và bàn giao đơn sang trạng thái Đang giao hàng."
+                        : ("Sau " + delayMinutes + " phút chờ đóng gói — AI Agent đã tự động xuất phiếu giao và chuyển đơn sang trạng thái Đang giao hàng.");
+            }
+
+            o.setStatus(toSt);
+            o.setStatusUpdatedAt(now);
+            if (o.getAssignedStaff() == null) {
+                User staff = pickLeastBusyStaff();
+                if (staff != null) {
+                    o.setAssignedStaff(staff);
+                    o.setAssignedAt(now);
+                }
+            }
+            orderRepository.save(o);
+            saveHistory(o, fromSt, toSt, agentActor, actionTitle, note);
+            executed.add(new AgentOrderAction(
+                    o.getOrderID(),
+                    fromSt,
+                    toSt,
+                    actionTitle,
+                    displayName(o.getUser())
+            ));
+        }
+
+        return executed;
+    }
+
+    @Override
     public List<Order> getOrdersByUser(Integer userId) {
         return orderRepository.findOrdersForCustomerOrBehalf(userId);
     }
@@ -504,6 +589,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(status);
+        order.setStatusUpdatedAt(LocalDateTime.now());
         Order updated = orderRepository.save(order);
 
         saveHistory(updated, old, status, updatedBy, actionTitle, note);
@@ -575,6 +661,7 @@ public class OrderServiceImpl implements OrderService {
         }
         if (!Boolean.TRUE.equals(order.getCheckoutConfirmed())) {
             order.setCheckoutConfirmed(true);
+            order.setStatusUpdatedAt(LocalDateTime.now());
             if (order.getAssignedStaff() == null) {
                 User autoStaff = pickLeastBusyStaff();
                 if (autoStaff != null) {

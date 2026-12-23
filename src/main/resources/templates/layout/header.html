@@ -504,6 +504,20 @@
                         }
                     });
 
+                    // 5. AI Agent tự động xử lý trạng thái đơn hàng cho khách (hiển thị con trỏ 🤖 Agent tự động)
+                    if ((d.latestAgentHistoryId || 0) > (prev.latestAgentHistoryId || 0) && (d.latestAgentOrderId || 0) > 0) {
+                        if (window.fhRunAgentCursor) {
+                            var custTarget = document.querySelector('.shopee-order-card') || document.getElementById('fhHeaderOrderBtn');
+                            window.fhRunAgentCursor([{
+                                target: custTarget,
+                                title: '🤖 Agent tự động',
+                                label: (d.latestAgentAction || 'Đã tự động xử lý đơn') + ' #' + d.latestAgentOrderId,
+                                click: true,
+                                holdMs: 750
+                            }]);
+                        }
+                    }
+
                     saveSnap(d);
                 })
                 .catch(function () {})
