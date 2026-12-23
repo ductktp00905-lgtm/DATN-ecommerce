@@ -1,8 +1,13 @@
 package com.example.DATN.controller;
 
 import com.example.DATN.entity.InstallationBooking;
+import com.example.DATN.entity.Order;
+import com.example.DATN.entity.OrderDetail;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.UserAddress;
 import com.example.DATN.repository.InstallationBookingRepository;
+import com.example.DATN.repository.OrderRepository;
+import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,11 +33,19 @@ import java.util.List;
 @RequestMapping("/installation")
 public class InstallationController {
 
+    public record PurchasedDeviceOption(Integer orderId, String deviceLabel) {}
+
     @Autowired
     private InstallationBookingRepository bookingRepository;
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired(required = false)
+    private UserAddressRepository userAddressRepository;
+
+    @Autowired(required = false)
+    private OrderRepository orderRepository;
 
     private User resolveLoggedInUser(Authentication auth) {
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
@@ -58,10 +72,71 @@ public class InstallationController {
             myBookings = List.of();
         }
 
+        String prefillName = "";
+        String prefillPhone = "";
+        String prefillAddress = "";
+        List<UserAddress> savedAddresses = List.of();
+        List<PurchasedDeviceOption> purchasedDevices = new ArrayList<>();
+
+        if (currentUser != null) {
+            prefillName = (currentUser.getFullName() != null && !currentUser.getFullName().isBlank())
+                    ? currentUser.getFullName().trim() : currentUser.getUsername();
+            prefillPhone = currentUser.getPhone() != null ? currentUser.getPhone().trim() : "";
+
+            if (userAddressRepository != null) {
+                savedAddresses = userAddressRepository.findByUser_UserIDOrderByIsDefaultDescCreatedAtDesc(currentUser.getUserID());
+                if (savedAddresses != null && !savedAddresses.isEmpty()) {
+                    UserAddress def = savedAddresses.get(0);
+                    if (def.getDetailAddress() != null && !def.getDetailAddress().isBlank()) {
+                        prefillAddress = def.getDetailAddress().trim();
+                    }
+                    if (prefillPhone.isEmpty() && def.getPhone() != null) {
+                        prefillPhone = def.getPhone().trim();
+                    }
+                    if (prefillName.isEmpty() && def.getRecipientName() != null) {
+                        prefillName = def.getRecipientName().trim();
+                    }
+                }
+            }
+            if (orderRepository != null) {
+                List<Order> userOrders = orderRepository.findOrdersForCustomerOrBehalf(currentUser.getUserID());
+                if (userOrders != null) {
+                    for (Order o : userOrders) {
+                        if (prefillAddress.isEmpty() && o.getShippingAddress() != null && !o.getShippingAddress().isBlank()) {
+                            prefillAddress = o.getShippingAddress().trim();
+                        }
+                        if (!"CANCELLED".equalsIgnoreCase(o.getStatus()) && o.getOrderDetails() != null) {
+                            for (OrderDetail d : o.getOrderDetails()) {
+                                if (d.getProduct() != null && d.getProduct().getName() != null) {
+                                    String label = d.getProduct().getName()
+                                            + (d.getVariantInfo() != null && !d.getVariantInfo().isBlank() ? (" (" + d.getVariantInfo() + ")") : "");
+                                    purchasedDevices.add(new PurchasedDeviceOption(o.getOrderID(), label));
+                                    if (purchasedDevices.size() >= 12) break;
+                                }
+                            }
+                        }
+                        if (purchasedDevices.size() >= 12) break;
+                    }
+                }
+            }
+        }
+
+        String effectiveDevice = (device != null && !device.isBlank())
+                ? device.trim()
+                : (!purchasedDevices.isEmpty() ? purchasedDevices.get(0).deviceLabel() : "");
+        Integer effectiveOrderId = (orderId != null)
+                ? orderId
+                : (!purchasedDevices.isEmpty() ? purchasedDevices.get(0).orderId() : null);
+
         model.addAttribute("loggedInUser", currentUser);
-        model.addAttribute("lookupPhone", cleanPhone);
-        model.addAttribute("prefillDevice", device != null ? device : "");
-        model.addAttribute("prefillOrderId", orderId);
+        model.addAttribute("prefillName", prefillName);
+        model.addAttribute("prefillPhone", prefillPhone);
+        model.addAttribute("prefillAddress", prefillAddress);
+        model.addAttribute("savedAddresses", savedAddresses != null ? savedAddresses : List.of());
+        model.addAttribute("purchasedDevices", purchasedDevices);
+        model.addAttribute("lookupPhone", !cleanPhone.isEmpty() ? cleanPhone : prefillPhone);
+        model.addAttribute("prefillDevice", effectiveDevice);
+        model.addAttribute("prefillOrderId", effectiveOrderId);
         model.addAttribute("minDate", LocalDate.now());
         model.addAttribute("defaultDate", LocalDate.now().plusDays(1));
         model.addAttribute("bookings", myBookings);

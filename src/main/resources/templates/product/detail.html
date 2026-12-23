@@ -487,7 +487,7 @@
                                style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; cursor: pointer;">
                             <input type="checkbox" class="fh-combo-check" checked
                                    th:value="${cp.productID}"
-                                   th:attr="data-orig=${cp.minPrice}, data-sale=${T(java.lang.Math).round((cp.minPrice.doubleValue() * 0.95) / 1000.0) * 1000}"
+                                   th:attr="data-orig=${cp.minPrice}, data-sale=${comboSalePrices[cp.productID]}"
                                    onchange="recalcComboSummary()"
                                    style="width: 17px; height: 17px; accent-color: #D70018; flex-shrink: 0;">
                             <img th:src="${cp.imageURL != null ? cp.imageURL : '/images/default-product.png'}"
@@ -499,7 +499,7 @@
                                 <div style="font-size: 11px; color: #9CA3AF; text-decoration: line-through;"
                                      th:text="${#numbers.formatDecimal(cp.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
                                 <div style="font-size: 13px; font-weight: 900; color: #D70018;"
-                                     th:text="${#numbers.formatDecimal(T(java.lang.Math).round((cp.minPrice.doubleValue() * 0.95) / 1000.0) * 1000, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                                     th:text="${#numbers.formatDecimal(comboSalePrices[cp.productID], 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
                             </div>
                         </label>
                     </div>

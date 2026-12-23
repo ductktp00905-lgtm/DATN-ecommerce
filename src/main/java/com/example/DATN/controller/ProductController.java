@@ -397,6 +397,13 @@ public class ProductController {
                 .limit(3)
                 .toList();
         model.addAttribute("comboProducts", comboCandidates);
+        Map<Integer, Long> comboSalePrices = new LinkedHashMap<>();
+        for (Product cp : comboCandidates) {
+            BigDecimal mp = cp.getMinPrice() != null ? cp.getMinPrice() : (cp.getPrice() != null ? cp.getPrice() : BigDecimal.ZERO);
+            long saleVal = Math.round((mp.doubleValue() * 0.95) / 1000.0) * 1000L;
+            comboSalePrices.put(cp.getProductID(), Math.max(0L, saleVal));
+        }
+        model.addAttribute("comboSalePrices", comboSalePrices);
         if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
             model.addAttribute("currentMember", userRepository.findByUsername(auth.getName()).orElse(null));
         }

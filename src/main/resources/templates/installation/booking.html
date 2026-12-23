@@ -104,8 +104,24 @@
             <div class="ins-layout">
                 <!-- FORM ĐẶT LỊCH -->
                 <div class="ins-card">
-                    <h2 style="margin: 0 0 14px; font-size: 1.2rem; font-weight: 900; color: #111827;">📅 Đặt lịch kỹ thuật viên tới nhà</h2>
+                    <h2 style="margin: 0 0 10px; font-size: 1.2rem; font-weight: 900; color: #111827;">📅 Đặt lịch kỹ thuật viên tới nhà</h2>
+                    <div th:if="${loggedInUser != null}"
+                         style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:700;margin-bottom:12px;">
+                        ✓ Đã tự động điền sẵn Họ tên, SĐT, Địa chỉ &amp; Thiết bị từ tài khoản FlareHub của bạn (có thể chỉnh sửa nếu cần).
+                    </div>
                     <form th:action="@{/installation/book}" method="post">
+                        <div class="ins-field" th:if="${purchasedDevices != null and !purchasedDevices.isEmpty()}">
+                            <label for="insPurchasedSelect">⚡ Chọn nhanh thiết bị bạn đã mua tại FlareHub</label>
+                            <select id="insPurchasedSelect" onchange="pickPurchasedDevice(this)"
+                                    style="background:#FFFBEB;border-color:#FCD34D;font-weight:700;color:#92400E;">
+                                <option th:each="pd : ${purchasedDevices}"
+                                        th:value="${pd.deviceLabel}"
+                                        th:attr="data-order-id=${pd.orderId}"
+                                        th:text="'Đơn #' + ${pd.orderId} + ' — ' + ${pd.deviceLabel}"></option>
+                                <option value="">-- Hoặc tự nhập tên thiết bị khác bên dưới --</option>
+                            </select>
+                        </div>
+
                         <div class="ins-field">
                             <label for="insServiceType">Loại dịch vụ *</label>
                             <select id="insServiceType" name="serviceType" required>
@@ -132,20 +148,29 @@
                             <div class="ins-field">
                                 <label for="insName">Họ và tên *</label>
                                 <input type="text" id="insName" name="customerName" required
-                                       th:value="${loggedInUser != null ? (loggedInUser.fullName != null and !loggedInUser.fullName.isEmpty() ? loggedInUser.fullName : loggedInUser.username) : ''}"
+                                       th:value="${prefillName != null and !prefillName.isEmpty() ? prefillName : (loggedInUser != null ? (loggedInUser.fullName != null and !loggedInUser.fullName.isEmpty() ? loggedInUser.fullName : loggedInUser.username) : '')}"
                                        placeholder="Nguyễn Văn A">
                             </div>
                             <div class="ins-field">
                                 <label for="insPhone">Số điện thoại liên hệ *</label>
                                 <input type="text" id="insPhone" name="customerPhone" required
-                                       th:value="${loggedInUser != null and loggedInUser.phone != null ? loggedInUser.phone : ''}"
+                                       th:value="${prefillPhone != null and !prefillPhone.isEmpty() ? prefillPhone : (loggedInUser != null and loggedInUser.phone != null ? loggedInUser.phone : '')}"
                                        placeholder="0987654321">
                             </div>
                         </div>
 
                         <div class="ins-field">
                             <label for="insAddr">Địa chỉ lắp đặt / bảo trì *</label>
-                            <input type="text" id="insAddr" name="address" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP...">
+                            <input type="text" id="insAddr" name="address" required
+                                   th:value="${prefillAddress}"
+                                   placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP...">
+                            <div th:if="${savedAddresses != null and savedAddresses.size() > 1}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                                <button type="button" th:each="sa : ${savedAddresses}"
+                                        th:attr="data-addr=${sa.detailAddress}"
+                                        onclick="document.getElementById('insAddr').value=this.getAttribute('data-addr')"
+                                        style="background:#F1F5F9;border:1px solid #CBD5E1;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:#334155;cursor:pointer;"
+                                        th:text="'📍 ' + (${sa.addressLabel != null and !sa.addressLabel.isEmpty() ? sa.addressLabel : 'Địa chỉ'}) + ': ' + ${sa.detailAddress}"></button>
+                            </div>
                         </div>
 
                         <div class="ins-grid-2">
@@ -219,6 +244,14 @@
                 sel.value = code;
                 sel.focus();
             }
+        }
+        function pickPurchasedDevice(sel) {
+            if (!sel) return;
+            var opt = sel.options[sel.selectedIndex];
+            var devInput = document.getElementById('insDevice');
+            var ordInput = document.getElementById('insOrderId');
+            if (devInput) devInput.value = sel.value || '';
+            if (ordInput && opt) ordInput.value = opt.getAttribute('data-order-id') || '';
         }
     </script>
 </body>

@@ -143,7 +143,7 @@
                         ⏸ AI Agent tự động xử lý đơn: ĐANG TẮT
                     </span>
                     <span style="font-size: 12.5px; color: #334155;">
-                        Khi có đơn mới chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động mở chi tiết đơn &amp; thao tác <strong>Xác nhận → Bàn giao giao hàng</strong> theo đúng quy trình người thật (không cần điều phối thủ công).
+                        Khi có đơn mới chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động mở chi tiết đơn &amp; thao tác <strong>Xác nhận → Đang giao → Giao thành công &amp; Hoàn tất</strong> theo đúng quy trình người thật.
                     </span>
                 </div>
                 <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-agent-config}" method="post"

@@ -3,8 +3,10 @@ package com.example.DATN.controller;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.UserAddress;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.TradeInRequestRepository;
+import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.TradeInService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,9 @@ public class TradeInController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired(required = false)
+    private UserAddressRepository userAddressRepository;
 
     private User currentUser(Authentication auth) {
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
@@ -72,7 +77,22 @@ public class TradeInController {
                 TradeInService.DEVICE_CATEGORIES.get(0),
                 "GRADE_1");
 
+        String prefillPhone = user != null && user.getPhone() != null ? user.getPhone().trim() : "";
+        String prefillAddressNote = "";
+        if (user != null && userAddressRepository != null) {
+            List<UserAddress> addrs = userAddressRepository.findByUser_UserIDOrderByIsDefaultDescCreatedAtDesc(user.getUserID());
+            if (addrs != null && !addrs.isEmpty()) {
+                UserAddress def = addrs.get(0);
+                if (prefillPhone.isEmpty() && def.getPhone() != null) prefillPhone = def.getPhone().trim();
+                if (def.getDetailAddress() != null && !def.getDetailAddress().isBlank()) {
+                    prefillAddressNote = "Địa chỉ thu máy tận nhà: " + def.getDetailAddress().trim();
+                }
+            }
+        }
+
         model.addAttribute("currentUser", user);
+        model.addAttribute("prefillPhone", prefillPhone);
+        model.addAttribute("prefillAddressNote", prefillAddressNote);
         model.addAttribute("products", products);
         model.addAttribute("selectedProduct", selectedProduct);
         model.addAttribute("deviceCategories", TradeInService.DEVICE_CATEGORIES);

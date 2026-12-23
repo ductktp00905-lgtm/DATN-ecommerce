@@ -463,6 +463,12 @@ public class AdminInventoryController {
         model.addAttribute("restockOutCount", restockOutCount);
         model.addAttribute("restockLowCount", restockLowCount);
         model.addAttribute("products", pageResult.content());
+        Map<Integer, Long> productDefaultImportPrices = new LinkedHashMap<>();
+        for (Product p : pageResult.content()) {
+            ProductVariant firstVar = (p.getVariants() != null && !p.getVariants().isEmpty()) ? p.getVariants().get(0) : null;
+            productDefaultImportPrices.put(p.getProductID(), computeDefaultImportPrice(p, firstVar).longValue());
+        }
+        model.addAttribute("productDefaultImportPrices", productDefaultImportPrices);
         model.addAttribute("pageResult", pageResult);
         model.addAttribute("bestSellers", bestSellerPageResult.content());
         model.addAttribute("bestSellerPageResult", bestSellerPageResult);

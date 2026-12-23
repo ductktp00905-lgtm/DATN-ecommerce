@@ -737,9 +737,10 @@
                 state.orderId = curOrderId;
                 saveJson(ADMIN_FLOW_KEY, state);
 
-                // Tìm form Xác nhận đơn (PENDING_CONFIRMATION -> PENDING)
+                // Tìm form theo đúng quy trình: Chờ xác nhận -> Chờ xử lý -> Đang giao -> Giao thành công & Hoàn tất
                 var confirmStatusInput = document.querySelector('form input[name="status"][value="PENDING"]');
                 var shipStatusInput = document.querySelector('form input[name="status"][value="SHIPPING"]');
+                var completeStatusInput = document.querySelector('form input[name="status"][value="COMPLETED"]');
                 var targetForm = null;
                 var actionLabel = '';
                 var actionNote = '';
@@ -752,6 +753,10 @@
                     targetForm = shipStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận & Bàn giao giao hàng" #' + curOrderId;
                     actionNote = '🤖 AI Agent đã kiểm tra kho & tự động bấm Bàn giao kỹ thuật viên đi giao tận nơi.';
+                } else if (completeStatusInput && completeStatusInput.form) {
+                    targetForm = completeStatusInput.form;
+                    actionLabel = 'Bấm "Xác nhận Giao thành công & Hoàn tất" #' + curOrderId;
+                    actionNote = '🤖 AI Agent đã xác nhận giao hàng thành công, ghi nhận thanh toán & hoàn tất đơn hàng theo quy trình chuẩn.';
                 }
 
                 if (targetForm) {
@@ -808,7 +813,7 @@
                     window.fhRunAgentCursor([{
                         target: backLink || '#adminOrderDetailLive',
                         title: '🤖 Agent tự động',
-                        label: 'Xong đơn #' + curOrderId + ' (Đang giao) → Quay lại danh sách',
+                        label: 'Hoàn tất đơn #' + curOrderId + ' (Đã giao thành công) → Quay lại danh sách',
                         click: true,
                         holdMs: 750,
                         onArrive: function () {

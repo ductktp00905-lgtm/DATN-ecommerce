@@ -457,7 +457,7 @@
                                         <input type="number" name="quantity" value="5" min="1" max="100000" required
                                                class="inv-qty-input inv-calc-qty" title="Gõ số lượng cần nhập thêm (+ Nhập kho) hoặc trừ bớt (- Xuất kho)">
                                         <input type="number" name="unitImportPrice" min="0" step="10000"
-                                               th:value="${p.price != null ? T(java.lang.Math).max(10000L, T(java.lang.Math).round((p.price.doubleValue() * 0.75) / 10000.0) * 10000L) : 100000}"
+                                               th:value="${productDefaultImportPrices != null and productDefaultImportPrices[p.productID] != null ? productDefaultImportPrices[p.productID] : 100000}"
                                                class="inv-calc-unit"
                                                style="width: 118px; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700; color: #0f172a; background: #f8fafc;"
                                                title="Đơn giá nhập tự điền theo biến thể (75% giá bán)">

@@ -460,7 +460,8 @@ public class OrderServiceImpl implements OrderService {
                 .filter(Order::isVisibleInAdmin)
                 .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
                 .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                        || "PENDING".equalsIgnoreCase(o.getStatus()))
+                        || "PENDING".equalsIgnoreCase(o.getStatus())
+                        || "SHIPPING".equalsIgnoreCase(o.getStatus()))
                 .toList();
 
         List<AgentOrderAction> executed = new ArrayList<>();
@@ -483,16 +484,38 @@ public class OrderServiceImpl implements OrderService {
                 note = ignoreDelay
                         ? "AI Agent đã tự động kiểm tra thông tin, xác nhận đơn hàng và chuyển sang chuẩn bị hàng."
                         : ("Sau " + delayMinutes + " phút nhân viên/Admin chưa kịp thao tác — AI Agent đã tự động xác nhận đơn và chuyển sang chuẩn bị hàng.");
-            } else {
+            } else if ("PENDING".equalsIgnoreCase(fromSt)) {
                 toSt = "SHIPPING";
                 actionTitle = "AI Agent tự động bàn giao vận chuyển";
                 note = ignoreDelay
                         ? "AI Agent đã tự động hoàn tất đóng gói và bàn giao đơn sang trạng thái Đang giao hàng."
                         : ("Sau " + delayMinutes + " phút chờ đóng gói — AI Agent đã tự động xuất phiếu giao và chuyển đơn sang trạng thái Đang giao hàng.");
+            } else {
+                toSt = "COMPLETED";
+                actionTitle = "AI Agent tự động xác nhận giao thành công & hoàn tất";
+                note = ignoreDelay
+                        ? "AI Agent đã tự động xác nhận giao hàng thành công, ghi nhận thanh toán và hoàn tất đơn hàng."
+                        : ("Sau " + delayMinutes + " phút vận chuyển — AI Agent đã tự động xác nhận giao hàng thành công & hoàn tất đơn.");
             }
 
             o.setStatus(toSt);
             o.setStatusUpdatedAt(now);
+            if ("COMPLETED".equals(toSt)) {
+                if (o.getDeliveryConfirmationStatus() == null) {
+                    o.setDeliveryConfirmationStatus("PENDING_CONFIRM");
+                }
+                if (paymentRepository != null) {
+                    Payment pay = paymentRepository.findByOrder_OrderID(o.getOrderID());
+                    if (pay != null && "PENDING".equalsIgnoreCase(pay.getStatus())) {
+                        pay.setStatus("SUCCESS");
+                        pay.setPaymentDate(now);
+                        if (pay.getTransactionCode() == null || pay.getTransactionCode().isBlank()) {
+                            pay.setTransactionCode("AGENT_" + System.currentTimeMillis());
+                        }
+                        paymentRepository.save(pay);
+                    }
+                }
+            }
             if (o.getAssignedStaff() == null) {
                 User staff = pickLeastBusyStaff();
                 if (staff != null) {
@@ -500,8 +523,14 @@ public class OrderServiceImpl implements OrderService {
                     o.setAssignedAt(now);
                 }
             }
-            orderRepository.save(o);
-            saveHistory(o, fromSt, toSt, agentActor, actionTitle, note);
+            Order savedOrder = orderRepository.save(o);
+            saveHistory(savedOrder, fromSt, toSt, agentActor, actionTitle, note);
+            if ("COMPLETED".equals(toSt) && loyaltyPointService != null) {
+                try {
+                    loyaltyPointService.earnPointsForCompletedOrder(savedOrder);
+                } catch (Exception ignored) {
+                }
+            }
             executed.add(new AgentOrderAction(
                     o.getOrderID(),
                     fromSt,

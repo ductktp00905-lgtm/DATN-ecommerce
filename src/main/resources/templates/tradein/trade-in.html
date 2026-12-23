@@ -171,7 +171,7 @@
                     <div class="ti-field">
                         <label for="customerPhone">Số điện thoại liên hệ <span style="color:#D70018;">*</span></label>
                         <input type="text" id="customerPhone" name="customerPhone" required
-                               th:value="${currentUser != null ? currentUser.phone : ''}"
+                               th:value="${prefillPhone != null and !prefillPhone.isEmpty() ? prefillPhone : (currentUser != null ? currentUser.phone : '')}"
                                placeholder="09xx xxx xxx">
                     </div>
                 </div>
@@ -179,6 +179,7 @@
                 <div class="ti-field">
                     <label for="oldDeviceNote">Mô tả thêm (phụ kiện đi kèm, thời gian đã dùng, địa chỉ thu máy...)</label>
                     <textarea id="oldDeviceNote" name="oldDeviceNote" rows="2"
+                              th:text="${prefillAddressNote}"
                               placeholder="Ví dụ: Còn đủ remote zin, đã dùng 2 năm, muốn kỹ thuật viên đến thu tận nhà tại Quận 1..."></textarea>
                 </div>
 

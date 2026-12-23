@@ -338,7 +338,8 @@ public class AdminOrderController {
         List<Order> candidates = orderService.getAllPrioritized().stream()
                 .filter(Order::isVisibleInAdmin)
                 .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                        || "PENDING".equalsIgnoreCase(o.getStatus()))
+                        || "PENDING".equalsIgnoreCase(o.getStatus())
+                        || "SHIPPING".equalsIgnoreCase(o.getStatus()))
                 .filter(o -> {
                     if (ignoreDelay) return true;
                     LocalDateTime lastTouch = o.getStatusUpdatedAt() != null ? o.getStatusUpdatedAt() : o.getOrderDate();
@@ -348,7 +349,7 @@ public class AdminOrderController {
 
         if (candidates.isEmpty()) {
             res.put("found", false);
-            res.put("message", "Hiện không có đơn Chờ xác nhận hoặc Chờ xử lý nào cần AI Agent thao tác.");
+            res.put("message", "Hiện không có đơn Chờ xác nhận, Chờ xử lý hoặc Đang giao nào cần AI Agent thao tác.");
             return res;
         }
 

@@ -4,9 +4,11 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderDetail;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.UserAddress;
 import com.example.DATN.entity.WarrantyRequest;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.WarrantyRequestRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +56,9 @@ public class WarrantyController {
 
     @Autowired
     private WarrantyRequestRepository warrantyRequestRepository;
+
+    @Autowired(required = false)
+    private UserAddressRepository userAddressRepository;
 
     public record WarrantyDeviceItem(
             Integer orderId,
@@ -218,11 +223,31 @@ public class WarrantyController {
             }
         }
 
+        String prefillName = "";
+        String prefillPhone = "";
+        String prefillAddress = "";
+        if (currentUser != null) {
+            prefillName = (currentUser.getFullName() != null && !currentUser.getFullName().isBlank())
+                    ? currentUser.getFullName().trim() : currentUser.getUsername();
+            prefillPhone = currentUser.getPhone() != null ? currentUser.getPhone().trim() : "";
+            if (userAddressRepository != null) {
+                List<UserAddress> addrs = userAddressRepository.findByUser_UserIDOrderByIsDefaultDescCreatedAtDesc(currentUser.getUserID());
+                if (addrs != null && !addrs.isEmpty()) {
+                    UserAddress def = addrs.get(0);
+                    if (def.getDetailAddress() != null) prefillAddress = def.getDetailAddress().trim();
+                    if (prefillPhone.isEmpty() && def.getPhone() != null) prefillPhone = def.getPhone().trim();
+                }
+            }
+        }
+
         model.addAttribute("query", cleanQuery);
         model.addAttribute("hasSearched", hasSearched);
         model.addAttribute("devices", devices);
         model.addAttribute("warrantyRequests", new ArrayList<>(claimMap.values()));
         model.addAttribute("loggedInUser", currentUser);
+        model.addAttribute("prefillName", prefillName);
+        model.addAttribute("prefillPhone", prefillPhone);
+        model.addAttribute("prefillAddress", prefillAddress);
         return "warranty/warranty";
     }
 
