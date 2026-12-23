@@ -138,19 +138,23 @@
                 </div>
             </div>
 
-            <!-- THANH THÊM NHANH SẢN PHẨM VÀO BẢNG SO SÁNH -->
+            <!-- THANH THÊM NHANH SẢN PHẨM VÀO BẢNG SO SÁNH (TÌM THEO MÃ #ID HOẶC TỪ KHÓA TỨC THÌ) -->
             <div class="cmp-add-bar" th:if="${#lists.size(compareProducts) < 3}">
                 <strong style="font-size: 13px; color: #111827; white-space: nowrap;">
                     + Thêm sản phẩm để so sánh (<span th:text="${#lists.size(compareProducts)}">0</span>/3):
                 </strong>
-                <select id="cmpAddSelect" style="flex: 1; min-width: 240px; height: 38px; border-radius: 8px; border: 1px solid #D1D5DB; padding: 0 10px; font-size: 13px;">
-                    <option value="">-- Chọn sản phẩm cần thêm vào bảng so sánh --</option>
-                    <option th:each="opt : ${catalogOptions}"
-                            th:value="${opt.productID}"
-                            th:attr="data-name=${opt.name},data-price=${opt.minPrice},data-image=${opt.imageURL}"
-                            th:text="${opt.name} + ' — ' + ${#numbers.formatDecimal(opt.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">
-                    </option>
-                </select>
+                <div style="position: relative; flex: 1; min-width: 240px;">
+                    <input type="hidden" id="cmpAddProductId">
+                    <input type="text" id="cmpAddSearch" autocomplete="off"
+                           placeholder="🔍 Gõ mã #ID hoặc tên sản phẩm cần so sánh (VD: #24, Tivi Samsung, Tủ lạnh)..."
+                           style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #D1D5DB; padding: 0 34px 0 12px; font-size: 13px; box-sizing: border-box;">
+                    <button type="button" id="cmpAddClear"
+                            style="display: none; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: none; background: #F1F5F9; color: #475569; cursor: pointer; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;"
+                            title="Xóa từ khóa">✕</button>
+                    <div id="cmpAddDropdown"
+                         style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); max-height: 300px; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16); z-index: 80;">
+                    </div>
+                </div>
                 <button type="button" onclick="fhAddSelectedToCompare()" class="btn btn-primary btn-sm"
                         style="background: #D70018; height: 38px; border-radius: 8px; font-weight: 800; padding: 0 16px;">
                     Thêm so sánh
@@ -231,27 +235,53 @@
     <script th:src="@{/js/app.js}"></script>
     <script th:inline="javascript">
         var currentIdsStr = /*[[${currentIdsParam}]]*/ '';
+        var selectedCompareItem = null;
         function getCurrentIds() {
             return currentIdsStr ? currentIdsStr.split(',').filter(Boolean) : [];
         }
-        function fhAddSelectedToCompare() {
-            var sel = document.getElementById('cmpAddSelect');
-            if (!sel || !sel.value) return;
-            var opt = sel.options[sel.selectedIndex];
+        function fhAddItemToCompare(item) {
+            if (!item || !item.id) return;
+            var idStr = String(item.id);
             var ids = getCurrentIds();
-            if (ids.indexOf(sel.value) === -1 && ids.length < 3) {
-                ids.push(sel.value);
+            if (ids.indexOf(idStr) === -1 && ids.length < 3) {
+                ids.push(idStr);
             }
             if (window.fhAddCompareItem) {
                 window.fhAddCompareItem({
-                    id: Number(sel.value),
-                    name: opt.getAttribute('data-name') || opt.textContent,
-                    price: Number(opt.getAttribute('data-price') || 0),
-                    image: opt.getAttribute('data-image') || ''
+                    id: Number(item.id),
+                    name: item.name || '',
+                    price: Number(item.price || 0),
+                    image: item.imageURL || ''
                 });
             }
             window.location.href = '/products/compare?ids=' + ids.join(',');
         }
+        function fhAddSelectedToCompare() {
+            if (selectedCompareItem) {
+                fhAddItemToCompare(selectedCompareItem);
+                return;
+            }
+            var inp = document.getElementById('cmpAddSearch');
+            if (inp) inp.focus();
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.fhAttachProductSearch) {
+                window.fhAttachProductSearch({
+                    inputId: 'cmpAddSearch',
+                    hiddenId: 'cmpAddProductId',
+                    dropdownId: 'cmpAddDropdown',
+                    clearBtnId: 'cmpAddClear',
+                    excludeIds: function () { return currentIdsStr; },
+                    onSelect: function (item) {
+                        selectedCompareItem = item;
+                        fhAddItemToCompare(item);
+                    },
+                    onClear: function () {
+                        selectedCompareItem = null;
+                    }
+                });
+            }
+        });
         function fhRemoveCompareId(id) {
             var ids = getCurrentIds().filter(function (x) { return String(x) !== String(id); });
             if (window.fhRemoveCompareItem) window.fhRemoveCompareItem(id);

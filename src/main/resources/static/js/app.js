@@ -18,6 +18,181 @@
     };
 
     // ======================================================================
+    // 0B. REUSABLE LIVE PRODUCT SEARCH AUTOCOMPLETE (tìm theo #ID hoặc từ khóa)
+    // ======================================================================
+    window.fhAttachProductSearch = function (opts) {
+        if (!opts || !opts.inputId || !opts.dropdownId) return null;
+        var input = document.getElementById(opts.inputId);
+        var dropdown = document.getElementById(opts.dropdownId);
+        var hidden = opts.hiddenId ? document.getElementById(opts.hiddenId) : null;
+        var clearBtn = opts.clearBtnId ? document.getElementById(opts.clearBtnId) : null;
+        if (!input || !dropdown) return null;
+        if (input.getAttribute('data-fh-ps-bound') === '1') return null;
+        input.setAttribute('data-fh-ps-bound', '1');
+
+        var debounceTimer = null;
+        var activeIdx = -1;
+        var lastItems = [];
+        var reqSeq = 0;
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function fmtPrice(v) {
+            return Math.round(Number(v || 0)).toLocaleString('vi-VN') + ' ₫';
+        }
+        function toggleClear() {
+            if (!clearBtn) return;
+            var hasVal = (input.value && input.value.trim() !== '') || (hidden && hidden.value);
+            clearBtn.style.display = hasVal ? 'inline-flex' : 'none';
+        }
+        function hideDrop() {
+            dropdown.style.display = 'none';
+            activeIdx = -1;
+        }
+        function highlightActive() {
+            var rows = dropdown.querySelectorAll('.fh-ps-row');
+            rows.forEach(function (r, idx) {
+                r.style.background = idx === activeIdx ? '#FFF1F2' : '#FFFFFF';
+            });
+        }
+        function pickItem(item) {
+            if (!item) return;
+            if (hidden) hidden.value = String(item.id);
+            input.value = '#' + item.id + ' · ' + item.name;
+            toggleClear();
+            hideDrop();
+            if (typeof opts.onSelect === 'function') {
+                opts.onSelect(item);
+            }
+        }
+        function renderList(items, total) {
+            lastItems = items || [];
+            activeIdx = -1;
+            if (!lastItems.length) {
+                dropdown.innerHTML =
+                    '<div style="padding:14px 12px;text-align:center;font-size:12.5px;color:#64748B;">' +
+                    'Không tìm thấy sản phẩm nào khớp từ khóa hoặc mã #ID này.' +
+                    '</div>';
+                dropdown.style.display = 'block';
+                return;
+            }
+            var html = '';
+            lastItems.forEach(function (it, idx) {
+                var imgHtml = it.imageURL
+                    ? '<img src="' + esc(it.imageURL) + '" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:7px;border:1px solid #E2E8F0;background:#FFFFFF;padding:2px;flex-shrink:0;">'
+                    : '<div style="width:40px;height:40px;border-radius:7px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📦</div>';
+                var stockText = (Number(it.stock || 0) > 0)
+                    ? ('Còn ' + it.stock + ' máy')
+                    : 'Tạm hết hàng';
+                var stockColor = (Number(it.stock || 0) > 0) ? '#059669' : '#DC2626';
+                html += '<div class="fh-ps-row" data-idx="' + idx + '" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #F1F5F9;cursor:pointer;background:#FFFFFF;transition:background 0.12s;">' +
+                    imgHtml +
+                    '<div style="min-width:0;flex:1;">' +
+                    '  <div style="font-size:13px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+                    '    <span style="color:#D70018;font-weight:900;margin-right:4px;">#' + esc(it.id) + '</span>' + esc(it.name) +
+                    '  </div>' +
+                    '  <div style="font-size:11.5px;color:#64748B;margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+                    '    <span>' + esc(it.categoryName || 'Điện máy') + '</span>' +
+                    '    <span style="color:' + stockColor + ';font-weight:700;">· ' + stockText + '</span>' +
+                    '  </div>' +
+                    '</div>' +
+                    '<div style="font-size:13px;font-weight:900;color:#D70018;white-space:nowrap;">' + fmtPrice(it.price) + '</div>' +
+                    '</div>';
+            });
+            if (total && total > lastItems.length) {
+                html += '<div style="padding:7px 12px;background:#F8FAFC;font-size:11.5px;color:#64748B;text-align:center;font-weight:600;">' +
+                    'Đang hiển thị ' + lastItems.length + ' / ' + total + ' sản phẩm khớp · Gõ thêm tên hoặc mã #ID để thu hẹp' +
+                    '</div>';
+            }
+            dropdown.innerHTML = html;
+            dropdown.querySelectorAll('.fh-ps-row').forEach(function (row) {
+                var i = parseInt(row.getAttribute('data-idx'), 10);
+                row.addEventListener('mouseenter', function () {
+                    activeIdx = i;
+                    highlightActive();
+                });
+                row.addEventListener('mousedown', function (ev) {
+                    ev.preventDefault();
+                    pickItem(lastItems[i]);
+                });
+            });
+            dropdown.style.display = 'block';
+        }
+
+        function doSearch(query) {
+            var mySeq = ++reqSeq;
+            var url = '/products/quick-search?limit=' + encodeURIComponent(opts.limit || 12) +
+                '&q=' + encodeURIComponent(query || '');
+            var ex = typeof opts.excludeIds === 'function' ? opts.excludeIds() : opts.excludeIds;
+            if (ex) url += '&excludeIds=' + encodeURIComponent(ex);
+
+            fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (mySeq !== reqSeq || !data) return;
+                    renderList(data.items || [], data.total || 0);
+                })
+                .catch(function () {});
+        }
+
+        input.addEventListener('focus', function () {
+            // Nếu ô đang giữ chuỗi "#id · tên", tìm tất cả khi focus để đổi nhanh, ngược lại tìm theo từ khóa đang gõ
+            var q = (hidden && hidden.value && input.value.indexOf('#' + hidden.value + ' · ') === 0) ? '' : input.value.trim();
+            doSearch(q);
+        });
+        input.addEventListener('input', function () {
+            if (hidden) hidden.value = '';
+            toggleClear();
+            if (typeof opts.onInputChange === 'function') opts.onInputChange(input.value);
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function () {
+                doSearch(input.value.trim());
+            }, 120);
+        });
+        input.addEventListener('keydown', function (ev) {
+            if (dropdown.style.display === 'none') return;
+            if (ev.key === 'ArrowDown') {
+                ev.preventDefault();
+                if (lastItems.length) {
+                    activeIdx = (activeIdx + 1) % lastItems.length;
+                    highlightActive();
+                }
+            } else if (ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                if (lastItems.length) {
+                    activeIdx = (activeIdx - 1 + lastItems.length) % lastItems.length;
+                    highlightActive();
+                }
+            } else if (ev.key === 'Enter' && activeIdx >= 0 && lastItems[activeIdx]) {
+                ev.preventDefault();
+                pickItem(lastItems[activeIdx]);
+            } else if (ev.key === 'Escape') {
+                hideDrop();
+            }
+        });
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                if (hidden) hidden.value = '';
+                toggleClear();
+                if (typeof opts.onClear === 'function') opts.onClear();
+                input.focus();
+            });
+        }
+        document.addEventListener('click', function (ev) {
+            var wrap = input.parentElement;
+            if (wrap && !wrap.contains(ev.target) && !dropdown.contains(ev.target)) {
+                hideDrop();
+            }
+        });
+        toggleClear();
+        return { clear: function () { if (clearBtn) clearBtn.click(); } };
+    };
+
+    // ======================================================================
     // 1. TOAST NOTIFICATION (250-350ms slide từ góc phải màn hình)
     // ======================================================================
     function getToastContainer() {

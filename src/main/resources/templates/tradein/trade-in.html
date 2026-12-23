@@ -596,26 +596,40 @@
                     </div>
                 </div>
 
-                <!-- Sản phẩm muốn lên đời + thẻ preview ảnh thật -->
+                <!-- Sản phẩm muốn lên đời: Tìm tức thì theo mã #ID hoặc tên + thẻ preview ảnh thật -->
                 <div class="ti-field">
-                    <label class="ti-lbl" for="targetProductId">4. Chọn sản phẩm mới muốn lên đời tại FlareHub</label>
-                    <select id="targetProductId" name="targetProductId">
-                        <option value="" data-img="" data-price="0">-- Chỉ định giá thiết bị cũ / Chọn máy mới sau --</option>
-                        <option th:each="p : ${products}"
-                                th:value="${p.productID}"
-                                th:selected="${selectedProduct != null and selectedProduct.productID == p.productID}"
-                                th:attr="data-img=${p.imageURL != null ? p.imageURL : ''},
-                                         data-name=${p.name},
-                                         data-price=${p.minPrice != null ? p.minPrice.longValue() : (p.price != null ? p.price.longValue() : 0)}"
-                                th:text="${p.name + ' — ' + #numbers.formatDecimal(p.minPrice != null ? p.minPrice : p.price, 0, 'POINT', 0, 'POINT') + ' ₫'}">
-                        </option>
-                    </select>
-                    <div id="tiTargetPreview" class="ti-target-preview">
-                        <img id="tiTargetPreviewImg" src="" alt="Sản phẩm lên đời">
+                    <label class="ti-lbl" for="targetProductSearch">4. Chọn sản phẩm mới muốn lên đời tại FlareHub</label>
+                    <input type="hidden" id="targetProductId" name="targetProductId"
+                           th:value="${selectedProduct != null ? selectedProduct.productID : ''}">
+                    <div style="position: relative;">
+                        <input type="text"
+                               id="targetProductSearch"
+                               autocomplete="off"
+                               th:value="${selectedProduct != null ? ('#' + selectedProduct.productID + ' · ' + selectedProduct.name) : ''}"
+                               placeholder="🔍 Gõ mã #ID hoặc tên sản phẩm muốn lên đời (VD: #24, Tivi OLED, Tủ lạnh LG)..."
+                               style="padding-right: 36px;">
+                        <button type="button" id="targetProductClear"
+                                style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; border: none; background: #F1F5F9; color: #475569; cursor: pointer; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;"
+                                title="Bỏ chọn sản phẩm lên đời">✕</button>
+                        <div id="targetProductDropdown"
+                             style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); max-height: 310px; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; box-shadow: 0 16px 32px rgba(15, 23, 42, 0.16); z-index: 60;">
+                        </div>
+                    </div>
+                    <div style="font-size: 11.5px; color: #6B7280; margin-top: 5px;">
+                        Gõ tên hoặc mã <strong>#ID</strong> để lọc tức thì (có thể bỏ trống nếu bạn chỉ muốn định giá máy cũ trước).
+                    </div>
+                    <div id="tiTargetPreview" class="ti-target-preview"
+                         th:classappend="${selectedProduct != null} ? ' show'">
+                        <img id="tiTargetPreviewImg"
+                             th:src="${selectedProduct != null and selectedProduct.imageURL != null ? selectedProduct.imageURL : ''}"
+                             th:style="${selectedProduct != null and selectedProduct.imageURL != null and !selectedProduct.imageURL.isEmpty()} ? 'display:block;' : 'display:none;'"
+                             alt="Sản phẩm lên đời">
                         <div style="min-width:0;flex:1;">
                             <div style="font-size:11px;font-weight:800;color:#059669;text-transform:uppercase;">Sản phẩm lên đời đã chọn</div>
-                            <div id="tiTargetPreviewName" style="font-size:13.5px;font-weight:800;color:#111827;margin-top:1px;"></div>
-                            <div id="tiTargetPreviewPrice" style="font-size:13px;font-weight:900;color:#D70018;margin-top:2px;"></div>
+                            <div id="tiTargetPreviewName" style="font-size:13.5px;font-weight:800;color:#111827;margin-top:1px;"
+                                 th:text="${selectedProduct != null ? ('#' + selectedProduct.productID + ' · ' + selectedProduct.name) : ''}"></div>
+                            <div id="tiTargetPreviewPrice" style="font-size:13px;font-weight:900;color:#D70018;margin-top:2px;"
+                                 th:text="${selectedProduct != null ? (#numbers.formatDecimal(selectedProduct.minPrice != null ? selectedProduct.minPrice : selectedProduct.price, 0, 'POINT', 0, 'POINT') + ' ₫') : ''}"></div>
                         </div>
                     </div>
                 </div>
@@ -826,26 +840,22 @@
             return checked ? checked.value : 'GRADE_1';
         }
 
-        function updateTargetPreview() {
+        function showTargetPreview(item) {
             var preview = document.getElementById('tiTargetPreview');
-            if (!prodEl || !preview) return;
-            var opt = prodEl.options[prodEl.selectedIndex];
-            if (!opt || !opt.value) {
+            if (!preview) return;
+            if (!item) {
                 preview.classList.remove('show');
                 return;
             }
-            var img = opt.getAttribute('data-img') || '';
-            var name = opt.getAttribute('data-name') || opt.textContent || '';
-            var price = Number(opt.getAttribute('data-price') || 0);
             var imgEl = document.getElementById('tiTargetPreviewImg');
             var nameEl = document.getElementById('tiTargetPreviewName');
             var priceEl = document.getElementById('tiTargetPreviewPrice');
             if (imgEl) {
-                imgEl.src = img || '/images/placeholder.png';
-                imgEl.style.display = img ? 'block' : 'none';
+                imgEl.src = item.imageURL || '';
+                imgEl.style.display = item.imageURL ? 'block' : 'none';
             }
-            if (nameEl) nameEl.textContent = name;
-            if (priceEl) priceEl.textContent = fmtVnd(price);
+            if (nameEl) nameEl.textContent = '#' + item.id + ' · ' + item.name;
+            if (priceEl) priceEl.textContent = fmtVnd(item.price);
             preview.classList.add('show');
         }
 
@@ -899,12 +909,27 @@
             });
         });
 
-        if (prodEl) {
-            prodEl.addEventListener('change', function () {
-                updateTargetPreview();
-                refreshQuote();
+        if (window.fhAttachProductSearch) {
+            window.fhAttachProductSearch({
+                inputId: 'targetProductSearch',
+                hiddenId: 'targetProductId',
+                dropdownId: 'targetProductDropdown',
+                clearBtnId: 'targetProductClear',
+                onSelect: function (item) {
+                    showTargetPreview(item);
+                    refreshQuote();
+                },
+                onClear: function () {
+                    showTargetPreview(null);
+                    refreshQuote();
+                },
+                onInputChange: function (val) {
+                    if (!val || !val.trim()) {
+                        showTargetPreview(null);
+                        refreshQuote();
+                    }
+                }
             });
-            updateTargetPreview();
         }
 
         if (window.fhLiveSync) {

@@ -240,4 +240,35 @@ class WarrantyAndCompareControllerTest {
         assertEquals(2, result.get(0).getProductID()); // 21.9tr trước 10.5tr
         assertEquals(1, result.get(1).getProductID());
     }
+
+    @Test
+    void quickSearchProducts_matchesByIdAndAccentInsensitiveKeywordsAndExcludesIds() {
+        Product p1 = sampleProduct(1, "Smart Tivi Samsung 4K 55 inch", "10500000", "Tivi");
+        Product p2 = sampleProduct(24, "Tủ Lạnh LG Inverter 635 Lít", "21900000", "Tủ lạnh");
+        Product p3 = sampleProduct(35, "Điều Hòa Daikin Inverter 1.5 HP", "11500000", "Điều hòa");
+
+        when(productService.getAll()).thenReturn(List.of(p1, p2, p3));
+
+        // 1. Tìm trực tiếp theo mã #ID
+        Map<String, Object> byId = productController.quickSearchProducts("#24", 12, null);
+        assertEquals(1, byId.get("total"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> byIdItems = (List<Map<String, Object>>) byId.get("items");
+        assertEquals(24, byIdItems.get(0).get("id"));
+
+        // 2. Tìm không dấu nhiều từ khóa
+        Map<String, Object> byKw = productController.quickSearchProducts("dieu hoa daikin", 12, null);
+        assertEquals(1, byKw.get("total"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> byKwItems = (List<Map<String, Object>>) byKw.get("items");
+        assertEquals(35, byKwItems.get(0).get("id"));
+
+        // 3. Loại trừ sản phẩm đang so sánh + giới hạn limit
+        Map<String, Object> limited = productController.quickSearchProducts("", 1, "1");
+        assertEquals(2, limited.get("total"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> limItems = (List<Map<String, Object>>) limited.get("items");
+        assertEquals(1, limItems.size());
+        assertEquals(24, limItems.get(0).get("id"));
+    }
 }

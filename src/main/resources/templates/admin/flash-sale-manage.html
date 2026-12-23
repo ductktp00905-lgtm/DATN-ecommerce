@@ -16,7 +16,7 @@
             <div class="toolbar">
                 <div>
                     <h1>⚡ Quản lý Flash Sale Giờ Vàng</h1>
-                    <div class="sub">
+                    <div class="sub" id="adminFlashSaleSubLive">
                         Thiết lập sản phẩm giảm giá sốc có đồng hồ đếm ngược &amp; giới hạn suất bán trên trang chủ ·
                         Đang chạy: <strong style="color: #d70018;" th:text="${runningCount}">0</strong> /
                         Tổng: <strong th:text="${totalCount}">0</strong> chương trình
@@ -31,16 +31,22 @@
             <!-- TẠO FLASH SALE MỚI -->
             <section class="panel" style="padding: 16px 20px; margin-bottom: 18px; background: linear-gradient(90deg, #fff5f5 0%, #ffffff 100%); border-color: #fecdd3;">
                 <h2 style="margin: 0 0 12px; padding: 0; border: 0; color: #b91c1c;">+ Tạo chương trình Flash Sale mới</h2>
-                <form th:action="@{/admin/flash-sales/create}" method="post"
+                <form th:action="@{/admin/flash-sales/create}" method="post" id="fsCreateForm"
                       style="display: grid; grid-template-columns: 2.2fr 0.8fr 0.8fr 0.9fr auto; gap: 10px; align-items: end;">
-                    <div>
-                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Chọn sản phẩm điện máy *</label>
-                        <select name="productId" required style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;">
-                            <option value="">-- Chọn sản phẩm cần Flash Sale --</option>
-                            <option th:each="p : ${activeProducts}"
-                                    th:value="${p.productID}"
-                                    th:text="'#' + ${p.productID} + ' · ' + ${p.name} + ' (' + ${#numbers.formatDecimal(p.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫)'"></option>
-                        </select>
+                    <div style="position: relative;">
+                        <label for="fsProductSearch" style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Chọn sản phẩm điện máy * (Gõ mã #ID hoặc tên SP)</label>
+                        <input type="hidden" name="productId" id="fsProductId">
+                        <div style="position: relative;">
+                            <input type="text" id="fsProductSearch" autocomplete="off"
+                                   placeholder="🔍 Gõ mã #ID hoặc tên sản phẩm (VD: #24, Tivi OLED, Daikin)..."
+                                   style="width: 100%; padding: 7px 30px 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                            <button type="button" id="fsProductClear"
+                                    style="display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: none; background: #f1f5f9; color: #475569; cursor: pointer; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;"
+                                    title="Xóa chọn">✕</button>
+                            <div id="fsProductDropdown"
+                                 style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 290px; overflow-y: auto; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16); z-index: 80;">
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Giảm giá (%)</label>
@@ -69,7 +75,7 @@
             </section>
 
             <!-- DANH SÁCH FLASH SALE -->
-            <section class="panel" style="padding: 0; overflow-x: auto;">
+            <section class="panel" id="adminFlashSaleTableLive" style="padding: 0; overflow-x: auto;">
                 <table>
                     <thead>
                         <tr>
@@ -131,10 +137,34 @@
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhAttachProductSearch) {
+            window.fhAttachProductSearch({
+                inputId: 'fsProductSearch',
+                hiddenId: 'fsProductId',
+                dropdownId: 'fsProductDropdown',
+                clearBtnId: 'fsProductClear'
+            });
+        }
+        var fsForm = document.getElementById('fsCreateForm');
+        if (fsForm) {
+            fsForm.addEventListener('submit', function (ev) {
+                var hid = document.getElementById('fsProductId');
+                if (!hid || !hid.value) {
+                    ev.preventDefault();
+                    var inp = document.getElementById('fsProductSearch');
+                    if (inp) inp.focus();
+                    if (window.fhToast) {
+                        window.fhToast('Vui lòng gõ và chọn 1 sản phẩm từ danh sách gợi ý trước khi phát Flash Sale.', 'error');
+                    } else {
+                        alert('Vui lòng chọn 1 sản phẩm từ danh sách gợi ý.');
+                    }
+                }
+            });
+        }
         if (window.fhLiveSync) {
             window.fhLiveSync({
                 signatureUrl: '/admin/live-sync/flash-sales',
-                targetId: 'adminFlashSaleLive',
+                targetIds: ['adminFlashSaleSubLive', 'adminFlashSaleTableLive'],
                 intervalMs: 3000
             });
         }

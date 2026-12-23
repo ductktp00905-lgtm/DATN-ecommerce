@@ -33,6 +33,7 @@ import java.util.Set;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.Normalizer;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -591,6 +592,107 @@ public class ProductController {
                 .reduce((a, b) -> a + "," + b)
                 .orElse(""));
         return "product/compare";
+    }
+
+    /**
+     * API tìm kiếm nhanh sản phẩm theo mã #ID hoặc từ khóa (có/không dấu tiếng Việt)
+     * phục vụ ô chọn sản phẩm dạng gợi ý tức thì (Thu cũ đổi mới, Flash Sale, So sánh...).
+     */
+    @GetMapping("/quick-search")
+    @ResponseBody
+    public Map<String, Object> quickSearchProducts(@RequestParam(required = false) String q,
+                                                   @RequestParam(defaultValue = "12") int limit,
+                                                   @RequestParam(required = false) String excludeIds) {
+        int safeLimit = Math.max(1, Math.min(25, limit));
+        Set<Integer> excluded = new HashSet<>();
+        if (excludeIds != null && !excludeIds.isBlank()) {
+            for (String tk : excludeIds.split(",")) {
+                try {
+                    excluded.add(Integer.valueOf(tk.trim()));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        String normQ = normalizeSearchVi(q);
+        String cleanId = normQ.startsWith("#") ? normQ.substring(1).trim() : normQ;
+        String[] tokens = normQ.isEmpty() ? new String[0] : normQ.split(" ");
+
+        record ScoredProduct(Product product, int priority) {}
+        List<ScoredProduct> matched = new ArrayList<>();
+        for (Product p : productService.getAll()) {
+            if (Boolean.FALSE.equals(p.getIsActive())) continue;
+            if (excluded.contains(p.getProductID())) continue;
+
+            if (tokens.length == 0) {
+                matched.add(new ScoredProduct(p, 2));
+                continue;
+            }
+            String idStr = String.valueOf(p.getProductID());
+            if (!cleanId.isEmpty() && idStr.equals(cleanId)) {
+                matched.add(new ScoredProduct(p, 0));
+                continue;
+            }
+            StringBuilder hay = new StringBuilder();
+            hay.append('#').append(idStr).append(' ').append(idStr).append(' ');
+            if (p.getName() != null) hay.append(normalizeSearchVi(p.getName())).append(' ');
+            if (p.getCategory() != null && p.getCategory().getCategoryName() != null) {
+                hay.append(normalizeSearchVi(p.getCategory().getCategoryName())).append(' ');
+            }
+            if (p.getVariants() != null) {
+                for (ProductVariant v : p.getVariants()) {
+                    if (v.getVariantName() != null) hay.append(normalizeSearchVi(v.getVariantName())).append(' ');
+                    if (v.getSku() != null) hay.append(normalizeSearchVi(v.getSku())).append(' ');
+                }
+            }
+            String hayStr = hay.toString();
+            boolean allMatch = true;
+            for (String tk : tokens) {
+                if (tk.isEmpty()) continue;
+                String tkClean = tk.startsWith("#") ? tk.substring(1) : tk;
+                if (!hayStr.contains(tk) && (tkClean.isEmpty() || !hayStr.contains(tkClean))) {
+                    allMatch = false;
+                    break;
+                }
+            }
+            if (allMatch) {
+                int prio = (p.getName() != null && normalizeSearchVi(p.getName()).startsWith(normQ)) ? 1 : 2;
+                matched.add(new ScoredProduct(p, prio));
+            }
+        }
+
+        matched.sort(Comparator.comparingInt(ScoredProduct::priority)
+                .thenComparing(sp -> sp.product().getProductID()));
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        int take = Math.min(safeLimit, matched.size());
+        for (int i = 0; i < take; i++) {
+            Product p = matched.get(i).product();
+            BigDecimal displayPrice = p.getMinPrice() != null ? p.getMinPrice()
+                    : (p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO);
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", p.getProductID());
+            m.put("name", p.getName());
+            m.put("categoryName", p.getCategory() != null ? p.getCategory().getCategoryName() : "Điện máy");
+            m.put("price", displayPrice.longValue());
+            m.put("imageURL", p.getImageURL() != null ? p.getImageURL() : "");
+            m.put("stock", p.getTotalVariantStock());
+            items.add(m);
+        }
+
+        Map<String, Object> resp = new LinkedHashMap<>();
+        resp.put("total", matched.size());
+        resp.put("items", items);
+        return resp;
+    }
+
+    private String normalizeSearchVi(String s) {
+        if (s == null) return "";
+        String lower = s.toLowerCase(Locale.ROOT).replace('đ', 'd');
+        String decomposed = Normalizer.normalize(lower, Normalizer.Form.NFD);
+        return decomposed.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
     /**
