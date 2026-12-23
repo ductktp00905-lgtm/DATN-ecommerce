@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý Tích điểm &amp; Thành viên VIP — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('loyalty')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>👑 Quản lý Tích điểm &amp; Thành viên F-Member VIP</h1>
+                    <div class="sub">Theo dõi hạng thành viên, tổng điểm đang lưu hành và thưởng / điều chỉnh điểm tri ân cho khách hàng</div>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- 4 KPI HẠNG THÀNH VIÊN -->
+            <div class="stats" style="margin-bottom: 18px;">
+                <div class="stat">
+                    <div class="top"><span class="name">Tổng điểm lưu hành</span></div>
+                    <div class="num" style="color: #d70018;" th:text="${totalCirculatingPoints}">0</div>
+                </div>
+                <div class="stat">
+                    <div class="top"><span class="name">💎 F-Diamond / 🥇 F-Gold</span></div>
+                    <div class="num" style="color: #1d4ed8;" th:text="${diamondCount} + ' / ' + ${goldCount}">0 / 0</div>
+                </div>
+                <div class="stat">
+                    <div class="top"><span class="name">🥈 Thành viên F-Silver</span></div>
+                    <div class="num" style="color: #059669;" th:text="${silverCount}">0</div>
+                </div>
+                <div class="stat">
+                    <div class="top"><span class="name">Thành viên F-New</span></div>
+                    <div class="num" th:text="${newCount}">0</div>
+                </div>
+            </div>
+
+            <!-- LỌC THÀNH VIÊN -->
+            <section class="panel" style="padding: 12px 16px; margin-bottom: 16px;">
+                <form method="get" th:action="@{/admin/loyalty}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0;">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm tên, username, email, SĐT..."
+                           style="flex: 1; min-width: 220px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <select name="tier" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        <option value="ALL" th:selected="${selectedTier == 'ALL'}">-- Mọi hạng thành viên --</option>
+                        <option value="F-Diamond" th:selected="${selectedTier == 'F-Diamond'}">💎 F-Diamond</option>
+                        <option value="F-Gold" th:selected="${selectedTier == 'F-Gold'}">🥇 F-Gold</option>
+                        <option value="F-Silver" th:selected="${selectedTier == 'F-Silver'}">🥈 F-Silver</option>
+                        <option value="F-New" th:selected="${selectedTier == 'F-New'}">F-New</option>
+                    </select>
+                    <button type="submit" class="btn">Lọc</button>
+                    <a th:href="@{/admin/loyalty}" class="btn btn-plain">Đặt lại</a>
+                </form>
+            </section>
+
+            <!-- BẢNG THÀNH VIÊN & THƯỞNG ĐIỂM -->
+            <section class="panel" style="margin-bottom: 18px;">
+                <h2 style="margin: 0 0 12px; padding: 0; border: 0;">Bảng xếp hạng thành viên &amp; Điều chỉnh điểm</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Thành viên</th>
+                                <th>Hạng VIP</th>
+                                <th style="text-align: center;">Điểm khả dụng</th>
+                                <th style="text-align: center;">Tích lũy trọn đời</th>
+                                <th style="min-width: 310px;">Thưởng / Điều chỉnh điểm (+ / -)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${members}">
+                                <td><strong th:text="'#' + ${m.userID}">#1</strong></td>
+                                <td>
+                                    <strong th:text="${m.fullName != null and !m.fullName.isEmpty() ? m.fullName : m.username}">Tên</strong>
+                                    <div style="font-size: 11.5px; color: #64748b;" th:text="'@' + ${m.username} + (${m.phone != null ? ' · ' + m.phone : ''})"></div>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:style="${m.memberTier == 'F-Diamond'} ? 'background:#dbeafe;color:#1d4ed8;' : (${m.memberTier == 'F-Gold'} ? 'background:#fef3c7;color:#b45309;' : (${m.memberTier == 'F-Silver'} ? 'background:#ecfdf5;color:#047857;' : 'background:#f1f5f9;color:#475569;'))"
+                                          th:text="${m.memberTier}">F-New</span>
+                                </td>
+                                <td style="text-align: center; font-weight: 900; color: #d70018; font-size: 15px;"
+                                    th:text="${m.safeLoyaltyPoints}">0</td>
+                                <td style="text-align: center; font-weight: 700; color: #334155;"
+                                    th:text="${m.safeLifetimePoints}">0</td>
+                                <td>
+                                    <form th:action="@{/admin/loyalty/adjust}" method="post" style="display: flex; gap: 6px; align-items: center; margin: 0; flex-wrap: wrap;">
+                                        <input type="hidden" name="userId" th:value="${m.userID}">
+                                        <input type="number" name="deltaPoints" value="100" required style="width: 82px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px;"
+                                               title="Nhập số dương để cộng điểm, số âm để trừ điểm">
+                                        <input type="text" name="reason" placeholder="Lý do (VD: Quà sinh nhật VIP)..."
+                                               style="flex: 1; min-width: 130px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
+                                        <button type="submit" class="btn" style="padding: 5px 10px; font-size: 12px;">Áp dụng</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+            </section>
+
+            <!-- LỊCH SỬ GIAO DỊCH ĐIỂM GẦN ĐÂY -->
+            <section class="panel">
+                <h2 style="margin: 0 0 12px; padding: 0; border: 0;">📜 Giao dịch tích &amp; đổi điểm gần nhất</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Thành viên</th>
+                                <th>Loại</th>
+                                <th>Chi tiết</th>
+                                <th style="text-align: center;">Điểm</th>
+                                <th style="text-align: right;">Số dư sau</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="tx : ${recentTransactions}">
+                                <td style="font-size: 12px; white-space: nowrap;" th:text="${#temporals.format(tx.createdAt, 'HH:mm dd/MM/yyyy')}"></td>
+                                <td><strong th:text="${tx.user != null ? tx.user.username : '—'}"></strong></td>
+                                <td style="font-size: 12px; font-weight: 700;" th:text="${tx.typeLabel}"></td>
+                                <td style="font-size: 12.5px;" th:text="${tx.description}"></td>
+                                <td style="text-align: center; font-weight: 900;"
+                                    th:styleappend="${tx.pointsChange > 0} ? 'color:#15803d;' : 'color:#dc2626;'"
+                                    th:text="${tx.pointsChange > 0 ? '+' + tx.pointsChange : tx.pointsChange}"></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${tx.balanceAfter}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentTransactions)}">
+                                <td colspan="6" style="text-align: center; padding: 24px; color: #64748b;">Chưa có giao dịch tích điểm nào.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -7,7 +7,9 @@ import com.example.DATN.repository.OrderDetailRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.LoyaltyPointService;
 import com.example.DATN.util.PaginationUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -34,6 +36,9 @@ public class ProductReviewController {
 
     @Value("${app.review.edit-window-minutes:15}")
     private long editWindowMinutes = 15;
+
+    @Autowired(required = false)
+    private LoyaltyPointService loyaltyPointService;
 
     public ProductReviewController(ProductReviewRepository reviewRepository,
                                    ProductRepository productRepository,
@@ -220,7 +225,16 @@ public class ProductReviewController {
             return fail(ra, productId, "Bạn đã đánh giá sản phẩm này rồi.");
         }
 
-        ra.addFlashAttribute("successMessage", "Đánh giá sản phẩm thành công!");
+        int earnedPts = 0;
+        if (loyaltyPointService != null) {
+            try {
+                earnedPts = loyaltyPointService.earnPointsForReview(user, productId, product.getName());
+            } catch (Exception ignored) {
+            }
+        }
+        ra.addFlashAttribute("successMessage", earnedPts > 0
+                ? ("Đánh giá sản phẩm thành công! Bạn vừa được thưởng +" + earnedPts + " điểm F-Member!")
+                : "Đánh giá sản phẩm thành công!");
         return back(productId);
     }
 

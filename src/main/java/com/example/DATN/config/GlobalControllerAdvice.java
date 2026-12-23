@@ -90,14 +90,19 @@ public class GlobalControllerAdvice {
         if (orderRepository == null || auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             model.addAttribute("pendingDeliveryOrders", Collections.emptyList());
             model.addAttribute("pendingDeliveryConfirmCount", 0);
+            model.addAttribute("memberLoyaltyPoints", 0);
+            model.addAttribute("memberTier", "F-New");
             return;
         }
         try {
-            List<Order> pending = userRepository.findByUsername(auth.getName())
+            var userOpt = userRepository.findByUsername(auth.getName());
+            List<Order> pending = userOpt
                     .map(u -> orderRepository.findCompletedAwaitingCustomerConfirmation(u.getUserID()))
                     .orElse(Collections.emptyList());
             model.addAttribute("pendingDeliveryOrders", pending);
             model.addAttribute("pendingDeliveryConfirmCount", pending.size());
+            model.addAttribute("memberLoyaltyPoints", userOpt.map(u -> u.getSafeLoyaltyPoints()).orElse(0));
+            model.addAttribute("memberTier", userOpt.map(u -> u.getMemberTier()).orElse("F-New"));
         } catch (Exception e) {
             model.addAttribute("pendingDeliveryOrders", Collections.emptyList());
             model.addAttribute("pendingDeliveryConfirmCount", 0);

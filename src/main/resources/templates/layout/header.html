@@ -34,6 +34,12 @@
                     <span>Lắp đặt &amp; Bảo trì</span>
                 </a>
                 <span style="opacity: 0.6;">|</span>
+                <a th:href="@{/loyalty}" style="color: #FDE047; text-decoration: none; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>👑 Tích điểm</span>
+                    <span sec:authorize="isAuthenticated()" th:if="${memberLoyaltyPoints != null}"
+                          th:text="'(' + ${memberLoyaltyPoints} + 'đ)'"></span>
+                </a>
+                <span style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
             </div>
         </div>

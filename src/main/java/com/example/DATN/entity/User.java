@@ -59,6 +59,69 @@ public class User {
     @Column(length = 300)
     private String lockReason;
 
+    @Column(name = "loyalty_points")
+    private Integer loyaltyPoints = 0;
+
+    @Column(name = "lifetime_points")
+    private Integer lifetimePoints = 0;
+
+    @Transient
+    public int getSafeLoyaltyPoints() {
+        return loyaltyPoints != null ? Math.max(0, loyaltyPoints) : 0;
+    }
+
+    @Transient
+    public int getSafeLifetimePoints() {
+        return lifetimePoints != null ? Math.max(0, lifetimePoints) : 0;
+    }
+
+    @Transient
+    public String getMemberTier() {
+        int lt = getSafeLifetimePoints();
+        if (lt >= 5000) return "F-Diamond";
+        if (lt >= 1000) return "F-Gold";
+        if (lt >= 200) return "F-Silver";
+        return "F-New";
+    }
+
+    @Transient
+    public String getMemberTierLabel() {
+        return switch (getMemberTier()) {
+            case "F-Diamond" -> "Thành viên Kim Cương (VIP)";
+            case "F-Gold" -> "Thành viên Vàng";
+            case "F-Silver" -> "Thành viên Bạc";
+            default -> "Thành viên Mới";
+        };
+    }
+
+    @Transient
+    public String getNextTierName() {
+        return switch (getMemberTier()) {
+            case "F-New" -> "F-Silver";
+            case "F-Silver" -> "F-Gold";
+            case "F-Gold" -> "F-Diamond";
+            default -> "Hạng tối đa";
+        };
+    }
+
+    @Transient
+    public int getNextTierTarget() {
+        return switch (getMemberTier()) {
+            case "F-New" -> 200;
+            case "F-Silver" -> 1000;
+            case "F-Gold" -> 5000;
+            default -> 5000;
+        };
+    }
+
+    @Transient
+    public int getTierProgressPercent() {
+        int lt = getSafeLifetimePoints();
+        if (lt >= 5000) return 100;
+        int target = getNextTierTarget();
+        return Math.min(100, Math.round((lt * 100f) / target));
+    }
+
         @Transient
     public boolean isCurrentlyLocked() {
         if (isActive == null || isActive) return false;
@@ -71,5 +134,7 @@ public class User {
         if (emailVerified == null) emailVerified = false;
         if (phoneVerified == null) phoneVerified = false;
         if (deletionRequested == null) deletionRequested = false;
+        if (loyaltyPoints == null) loyaltyPoints = 0;
+        if (lifetimePoints == null) lifetimePoints = 0;
     }
 }

@@ -11,6 +11,7 @@ import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.VoucherRepository;
+import com.example.DATN.service.LoyaltyPointService;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.VoucherService;
@@ -57,6 +58,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired(required = false)
     private StoreSettingRepository storeSettingRepository;
+
+    @Autowired(required = false)
+    private LoyaltyPointService loyaltyPointService;
 
     @Override
     @Transactional
@@ -593,6 +597,14 @@ public class OrderServiceImpl implements OrderService {
         Order updated = orderRepository.save(order);
 
         saveHistory(updated, old, status, updatedBy, actionTitle, note);
+
+        // Tự động tích điểm F-Member (1 điểm / 100.000đ) khi đơn hàng hoàn thành
+        if ("COMPLETED".equals(status) && loyaltyPointService != null) {
+            try {
+                loyaltyPointService.earnPointsForCompletedOrder(updated);
+            } catch (Exception ignored) {
+            }
+        }
 
         // Khi nhân viên vừa hoàn thành / đóng 1 đơn → tự động kiểm tra kéo đơn đang bị tồn từ người chậm xử lý sang cho người vừa rảnh!
         if (("COMPLETED".equals(status) || "CANCELLED".equals(status)) && storeSettingRepository != null) {

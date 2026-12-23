@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tích điểm Thành viên F-Member VIP — FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
+    <style>
+        .loy-card-hero {
+            background: linear-gradient(135deg, #111827 0%, #991B1B 52%, #D70018 100%);
+            color: #FFFFFF;
+            border-radius: 18px;
+            padding: 26px 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 14px 32px rgba(185, 28, 28, 0.22);
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        @media (max-width: 820px) {
+            .loy-card-hero { grid-template-columns: 1fr; }
+        }
+        .loy-tier-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #FDE047;
+            color: #111827;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .loy-points-big {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #FDE047;
+            line-height: 1.1;
+        }
+        .loy-progress-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0 6px;
+        }
+        .loy-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FDE047 0%, #FB923C 100%);
+            border-radius: 999px;
+        }
+        .loy-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 960px) { .loy-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .loy-grid-4 { grid-template-columns: 1fr; } }
+        .loy-voucher-card {
+            background: #FFFFFF;
+            border: 1.5px solid #FECDD3;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .loy-tier-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 900px) { .loy-tier-grid { grid-template-columns: repeat(2, 1fr); } }
+        .loy-tier-box {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container" style="padding-top: 18px; padding-bottom: 48px;">
+
+            <!-- THẺ THÀNH VIÊN F-MEMBER -->
+            <section class="loy-card-hero">
+                <div>
+                    <span class="loy-tier-badge"
+                          th:text="${member != null} ? ('👑 ' + ${member.memberTier} + ' · ' + ${member.memberTierLabel}) : '👑 CHƯƠNG TRÌNH KHÁCH HÀNG THÂN THIẾT F-MEMBER'">
+                        👑 F-New
+                    </span>
+                    <h1 style="margin: 0 0 6px; font-size: 1.65rem; font-weight: 900; color: #FFFFFF;">
+                        <span th:if="${member != null}" th:text="'Xin chào, ' + (${member.fullName != null and !member.fullName.isEmpty() ? member.fullName : member.username})">Xin chào</span>
+                        <span th:unless="${member != null}">Tích điểm F-Member · Đổi Voucher giảm tiền mặt</span>
+                    </h1>
+                    <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.9); line-height: 1.6;">
+                        Mua sắm điện máy nhận ngay <strong>1 điểm / 100.000 ₫</strong> khi đơn hoàn thành · Thưởng ngay <strong>+20 điểm</strong> cho mỗi đánh giá sản phẩm · Đổi điểm lấy mã Voucher giảm trực tiếp đến <strong>800.000 ₫</strong>!
+                    </p>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); border-radius: 14px; padding: 16px 18px;">
+                    <th:block th:if="${member != null}">
+                        <div style="font-size: 12px; opacity: 0.9;">Điểm khả dụng để đổi quà:</div>
+                        <div class="loy-points-big">
+                            <span th:text="${member.safeLoyaltyPoints}">0</span>
+                            <span style="font-size: 15px; font-weight: 700; color: #FFFFFF;">điểm</span>
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">
+                            Tích lũy trọn đời: <strong th:text="${member.safeLifetimePoints}">0</strong> /
+                            <span th:text="${member.nextTierTarget}">200</span> điểm (<span th:text="${member.nextTierName}">F-Silver</span>)
+                        </div>
+                        <div class="loy-progress-bar">
+                            <div class="loy-progress-fill" th:style="'width:' + ${member.tierProgressPercent} + '%;'"></div>
+                        </div>
+                        <div style="font-size: 11px; opacity: 0.88;">
+                            Đổi điểm không làm giảm hạng thành viên của bạn!
+                        </div>
+                    </th:block>
+                    <th:block th:unless="${member != null}">
+                        <div style="font-size: 13.5px; font-weight: 700; margin-bottom: 10px;">
+                            Đăng nhập tài khoản để xem điểm tích lũy &amp; đổi Voucher độc quyền!
+                        </div>
+                        <a th:href="@{/auth/login}" class="btn" style="background: #FDE047; color: #111827; font-weight: 900; border-radius: 8px; padding: 9px 18px; text-decoration: none; display: inline-block;">
+                            Đăng nhập F-Member &rarr;
+                        </a>
+                    </th:block>
+                </div>
+            </section>
+
+            <!-- THÔNG BÁO + MÃ VOUCHER VỪA ĐỔI -->
+            <div th:if="${successMessage}" class="alert alert-success" style="border-radius: 10px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <span th:text="${successMessage}"></span>
+                <button th:if="${redeemedVoucherCode != null}"
+                        type="button"
+                        th:attr="data-code=${redeemedVoucherCode}"
+                        onclick="navigator.clipboard && navigator.clipboard.writeText(this.dataset.code); this.textContent='✓ Đã sao chép ' + this.dataset.code;"
+                        style="background: #15803D; color: #FFFFFF; border: none; border-radius: 8px; padding: 6px 12px; font-weight: 800; font-size: 12px; cursor: pointer;">
+                    📋 Sao chép mã <span th:text="${redeemedVoucherCode}"></span>
+                </button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger" style="border-radius: 10px; margin-bottom: 16px;" th:text="${errorMessage}"></div>
+
+            <!-- 4 HẠNG THÀNH VIÊN -->
+            <h2 style="font-size: 1.15rem; font-weight: 900; color: #111827; margin: 0 0 12px;">🏆 Đặc quyền 4 hạng Thành viên FlareHub</h2>
+            <div class="loy-tier-grid">
+                <div class="loy-tier-box" style="border-top: 3px solid #94A3B8;">
+                    <strong style="color: #334155;">F-New (0 – 199 điểm)</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Tích điểm mọi đơn hàng &amp; nhận +20 điểm mỗi lượt đánh giá sản phẩm.</div>
+                </div>
+                <div class="loy-tier-box" style="border-top: 3px solid #64748B;">
+                    <strong style="color: #475569;">🥈 F-Silver (Từ 200 điểm)</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Đổi Voucher giảm đến 350.000₫ + Ưu tiên lịch lắp đặt trong ngày.</div>
+                </div>
+                <div class="loy-tier-box" style="border-top: 3px solid #F59E0B;">
+                    <strong style="color: #B45309;">🥇 F-Gold (Từ 1.000 điểm)</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Miễn phí giao siêu tốc 2H + Đổi Voucher VIP 800.000₫.</div>
+                </div>
+                <div class="loy-tier-box" style="border-top: 3px solid #2563EB;">
+                    <strong style="color: #1D4ED8;">💎 F-Diamond (Từ 5.000 điểm)</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Tặng thêm 12 tháng Bảo hành Vàng + Tổng đài kỹ thuật VIP riêng.</div>
+                </div>
+            </div>
+
+            <!-- KỆ ĐỔI ĐIỂM LẤY VOUCHER -->
+            <h2 style="font-size: 1.15rem; font-weight: 900; color: #111827; margin: 0 0 12px;">🎁 Đổi điểm lấy Voucher giảm giá trực tiếp</h2>
+            <div class="loy-grid-4">
+                <div th:each="opt : ${redeemOptions}" class="loy-voucher-card">
+                    <div>
+                        <span style="display: inline-block; background: #FFF1F2; color: #D70018; font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-bottom: 8px;"
+                              th:text="'Cần ' + ${opt.costPoints} + ' điểm'">100 điểm</span>
+                        <div style="font-size: 15.5px; font-weight: 900; color: #111827;" th:text="${opt.title}">Voucher</div>
+                        <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">
+                            Áp dụng cho đơn từ <strong th:text="${#numbers.formatDecimal(opt.minOrderAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></strong> · HSD 30 ngày
+                        </div>
+                    </div>
+                    <form th:action="@{/loyalty/redeem}" method="post" style="margin: 0;">
+                        <input type="hidden" name="optionCode" th:value="${opt.code}">
+                        <button type="submit"
+                                class="btn btn-primary btn-block btn-sm"
+                                th:disabled="${member == null or member.safeLoyaltyPoints < opt.costPoints}"
+                                th:style="${member != null and member.safeLoyaltyPoints >= opt.costPoints} ? 'background:#D70018;border-radius:8px;font-weight:800;' : 'background:#E5E7EB;color:#6B7280;border:none;border-radius:8px;cursor:not-allowed;'"
+                                th:text="${member == null} ? 'Đăng nhập để đổi' : (${member.safeLoyaltyPoints >= opt.costPoints} ? 'Đổi ngay (' + ${opt.costPoints} + ' điểm)' : 'Cần thêm ' + (${opt.costPoints} - ${member.safeLoyaltyPoints}) + ' điểm')">
+                            Đổi ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LỊCH SỬ TÍCH & ĐỔI ĐIỂM -->
+            <section th:if="${member != null}" style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px 20px;">
+                <h2 style="font-size: 1.1rem; font-weight: 900; color: #111827; margin: 0 0 12px;">📜 Lịch sử tích &amp; đổi điểm F-Member</h2>
+                <div th:if="${#lists.isEmpty(transactions)}" style="text-align: center; padding: 26px; color: #6B7280; font-size: 13px;">
+                    Chưa có giao dịch điểm nào. Hoàn thành đơn hàng hoặc đánh giá sản phẩm để bắt đầu tích điểm ngay!
+                </div>
+                <div th:unless="${#lists.isEmpty(transactions)}" style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                        <thead>
+                            <tr style="background: #F8FAFC; border-bottom: 1px solid #E5E7EB;">
+                                <th style="padding: 10px 12px; text-align: left;">Thời gian</th>
+                                <th style="padding: 10px 12px; text-align: left;">Loại giao dịch</th>
+                                <th style="padding: 10px 12px; text-align: left;">Nội dung / Mã tham chiếu</th>
+                                <th style="padding: 10px 12px; text-align: center;">Biến động</th>
+                                <th style="padding: 10px 12px; text-align: right;">Số dư sau</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="tx : ${transactions}" style="border-bottom: 1px solid #F1F5F9;">
+                                <td style="padding: 10px 12px; color: #6B7280; white-space: nowrap;"
+                                    th:text="${#temporals.format(tx.createdAt, 'HH:mm dd/MM/yyyy')}"></td>
+                                <td style="padding: 10px 12px; font-weight: 700;" th:text="${tx.typeLabel}"></td>
+                                <td style="padding: 10px 12px; color: #374151;" th:text="${tx.description}"></td>
+                                <td style="padding: 10px 12px; text-align: center; font-weight: 900;"
+                                    th:styleappend="${tx.pointsChange > 0} ? 'color:#15803D;' : 'color:#DC2626;'"
+                                    th:text="${tx.pointsChange > 0 ? '+' + tx.pointsChange : tx.pointsChange}">+100</td>
+                                <td style="padding: 10px 12px; text-align: right; font-weight: 800; color: #111827;"
+                                    th:text="${tx.balanceAfter} + ' điểm'">100 điểm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

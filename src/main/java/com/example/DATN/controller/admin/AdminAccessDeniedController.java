@@ -31,6 +31,9 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/flash-sales")) {
                 featureName = "Quản lý Flash Sale Giờ Vàng";
                 activeMenu = "flashsales";
+            } else if (from.contains("/admin/loyalty")) {
+                featureName = "Quản lý Tích điểm & Thành viên VIP";
+                activeMenu = "loyalty";
             } else if (from.contains("/admin/system")) {
                 featureName = "Reset dữ liệu hệ thống";
                 activeMenu = "reset";
