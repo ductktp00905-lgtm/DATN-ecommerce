@@ -191,6 +191,7 @@
             </div>
 
             <!-- 4 THẺ CHỈ SỐ KHO HÀNG -->
+            <div id="invStatsAndAlertsLive">
             <div class="stats">
                 <div class="stat">
                     <div class="top"><span class="name">Tổng chủng loại SP</span><span class="ico"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span></div>
@@ -256,6 +257,7 @@
                 <span style="font-size: 12px; color: #64748b;">
                     Thao tác nhập kho &amp; điều chỉnh số lượng chỉ áp dụng tại trang Tồn kho (quyền Quản trị viên).
                 </span>
+            </div>
             </div>
 
             <!-- BỘ LỌC TỒN KHO -->
@@ -370,7 +372,7 @@
             </section>
 
             <!-- BẢNG 2: THEO DÕI TỒN KHO SẢN PHẨM BÁN CHẠY -->
-            <section class="panel" style="margin-bottom: 20px;">
+            <section id="invBestSellerSection" class="panel" style="margin-bottom: 20px;">
                 <h2>Theo dõi tồn kho sản phẩm bán chạy</h2>
                 <div style="overflow-x: auto;">
                     <table>
@@ -620,6 +622,7 @@
                     <a th:href="@{/admin/inventory} + '#stockHistorySection'" class="btn btn-plain" style="padding: 6px 12px; font-size: 12.5px;">Xóa lọc</a>
                 </form>
 
+                <div id="stockHistoryTableWrap">
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -682,6 +685,7 @@
                     </table>
                 </div>
                 <div th:replace="~{layout/pagination :: paginationFull(${historyPageResult}, 'historyPage', true)}"></div>
+                </div>
             </section>
         </main>
     </div>
@@ -917,35 +921,51 @@
                 exprEl.textContent = '(' + qty + ' × ' + fmtVndInv(unit) + ')';
             }
         }
-        document.querySelectorAll('form.inv-calc-form').forEach(function (form) {
-            var qtyEl = form.querySelector('.inv-calc-qty');
-            var unitEl = form.querySelector('.inv-calc-unit');
-            var varSel = form.querySelector('.inv-calc-variant');
-            if (varSel && unitEl) {
-                var syncVarPrice = function () {
-                    var opt = varSel.options[varSel.selectedIndex];
-                    if (opt) {
-                        var sp = opt.getAttribute('data-sell-price');
-                        if (sp && Number(sp) > 0) {
-                            unitEl.value = roundImportPrice(sp);
+        function bindInventoryLiveCalcs() {
+            document.querySelectorAll('form.inv-calc-form').forEach(function (form) {
+                if (form.getAttribute('data-calc-bound') === '1') return;
+                form.setAttribute('data-calc-bound', '1');
+                var qtyEl = form.querySelector('.inv-calc-qty');
+                var unitEl = form.querySelector('.inv-calc-unit');
+                var varSel = form.querySelector('.inv-calc-variant');
+                if (varSel && unitEl) {
+                    var syncVarPrice = function () {
+                        var opt = varSel.options[varSel.selectedIndex];
+                        if (opt) {
+                            var sp = opt.getAttribute('data-sell-price');
+                            if (sp && Number(sp) > 0) {
+                                unitEl.value = roundImportPrice(sp);
+                            }
                         }
-                    }
+                        updateCalcForm(form);
+                    };
+                    varSel.addEventListener('change', syncVarPrice);
+                    syncVarPrice();
+                } else {
                     updateCalcForm(form);
-                };
-                varSel.addEventListener('change', syncVarPrice);
-                syncVarPrice();
-            } else {
-                updateCalcForm(form);
-            }
-            if (qtyEl) {
-                qtyEl.addEventListener('input', function () { updateCalcForm(form); });
-                qtyEl.addEventListener('change', function () { updateCalcForm(form); });
-            }
-            if (unitEl) {
-                unitEl.addEventListener('input', function () { updateCalcForm(form); });
-                unitEl.addEventListener('change', function () { updateCalcForm(form); });
-            }
-        });
+                }
+                if (qtyEl) {
+                    qtyEl.addEventListener('input', function () { updateCalcForm(form); });
+                    qtyEl.addEventListener('change', function () { updateCalcForm(form); });
+                }
+                if (unitEl) {
+                    unitEl.addEventListener('input', function () { updateCalcForm(form); });
+                    unitEl.addEventListener('change', function () { updateCalcForm(form); });
+                }
+            });
+        }
+        bindInventoryLiveCalcs();
+
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/inventory',
+                targetIds: ['invStatsAndAlertsLive', 'restockSection', 'invBestSellerSection', 'inventoryDetailSection', 'importReceiptsSection', 'stockHistoryTableWrap'],
+                intervalMs: 3000,
+                onAfterSwap: function () {
+                    bindInventoryLiveCalcs();
+                }
+            });
+        }
     });
 </script>
 </body>

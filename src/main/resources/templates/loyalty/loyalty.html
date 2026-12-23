@@ -188,7 +188,7 @@
                     </p>
                 </div>
 
-                <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); border-radius: 14px; padding: 16px 18px;">
+                <div id="loyaltyBalanceLive" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); border-radius: 14px; padding: 16px 18px;">
                     <th:block th:if="${member != null}">
                         <div style="font-size: 12px; opacity: 0.9;">Điểm khả dụng để đổi quà:</div>
                         <div class="loy-points-big">
@@ -355,7 +355,7 @@
             </div>
 
             <!-- LỊCH SỬ TÍCH & ĐỔI ĐIỂM -->
-            <section th:if="${member != null}" style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px 20px;">
+            <section id="loyaltyHistoryLive" th:if="${member != null}" style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 18px 20px;">
                 <h2 style="font-size: 1.1rem; font-weight: 900; color: #111827; margin: 0 0 12px;">📜 Lịch sử tích &amp; đổi điểm F-Member</h2>
                 <div th:if="${#lists.isEmpty(transactions)}" style="text-align: center; padding: 26px; color: #6B7280; font-size: 13px;">
                     Chưa có giao dịch điểm nào. Hoàn thành đơn hàng hoặc đánh giá sản phẩm để bắt đầu tích điểm ngay!
@@ -474,6 +474,15 @@
                     btn.textContent = 'QUAY';
                 });
             };
+            document.addEventListener('DOMContentLoaded', function () {
+                if (window.fhLiveSync) {
+                    window.fhLiveSync({
+                        signatureUrl: '/api/live-sync/loyalty',
+                        targetIds: ['loyaltyBalanceLive', 'loyaltyHistoryLive'],
+                        intervalMs: 3000
+                    });
+                }
+            });
         })();
     </script>
 </body>

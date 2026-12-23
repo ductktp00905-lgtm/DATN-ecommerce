@@ -40,7 +40,7 @@
                 <span style="opacity: 0.6;">|</span>
                 <a th:href="@{/loyalty}" style="color: #FDE047; text-decoration: none; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                     <span>👑 Tích điểm</span>
-                    <span sec:authorize="isAuthenticated()" th:if="${memberLoyaltyPoints != null}"
+                    <span id="fhHeaderLoyaltyPts" sec:authorize="isAuthenticated()" th:if="${memberLoyaltyPoints != null}"
                           th:text="'(' + ${memberLoyaltyPoints} + 'đ)'"></span>
                 </a>
                 <span style="opacity: 0.6;">|</span>
@@ -545,6 +545,62 @@
                                     actionUrl: '/products/' + d.latestRestockProductId,
                                     duration: 10000
                                 }
+                            );
+                        }
+                    }
+
+                    // 7. Admin cập nhật Lịch lắp đặt & Bảo trì tận nhà
+                    var curIns = d.installationStatuses || {};
+                    var prevIns = prev.installationStatuses || {};
+                    var insLabels = {
+                        ASSIGNED: 'Đã xếp kỹ thuật viên phụ trách',
+                        IN_PROGRESS: 'Kỹ thuật viên đang lắp đặt / bảo trì',
+                        COMPLETED: 'Đã hoàn tất lắp đặt / bảo trì',
+                        CANCELLED: 'Lịch hẹn đã hủy'
+                    };
+                    Object.keys(curIns).forEach(function (bid) {
+                        if (prevIns[bid] && curIns[bid] && prevIns[bid] !== curIns[bid] && window.fhToast) {
+                            window.fhToast(
+                                'Lịch hẹn #' + bid + ' vừa cập nhật: ' + (insLabels[curIns[bid]] || curIns[bid]) + '.',
+                                curIns[bid] === 'CANCELLED' ? 'error' : 'success',
+                                { title: '🔧 Cập nhật Lịch lắp đặt', actionLabel: 'Xem lịch hẹn →', actionUrl: '/installation' }
+                            );
+                        }
+                    });
+
+                    // 8. Admin cập nhật Hồ sơ Thu cũ đổi mới & Cấp mã Voucher trợ giá
+                    var curTi = d.tradeInStatuses || {};
+                    var prevTi = prev.tradeInStatuses || {};
+                    Object.keys(curTi).forEach(function (tid) {
+                        if (prevTi[tid] && curTi[tid] && prevTi[tid] !== curTi[tid] && window.fhToast) {
+                            var parts = String(curTi[tid]).split('|');
+                            var st = parts[0];
+                            var vCode = parts[1] || '';
+                            var msg = st === 'APPROVED'
+                                ? ('Hồ sơ Thu cũ #' + tid + ' ĐÃ ĐƯỢC DUYỆT!' + (vCode ? (' Mã trợ giá: ' + vCode) : ''))
+                                : (st === 'COMPLETED' ? ('Hồ sơ Thu cũ #' + tid + ' đã hoàn tất lên đời!')
+                                : (st === 'REJECTED' ? ('Hồ sơ Thu cũ #' + tid + ' bị từ chối.') : ('Hồ sơ Thu cũ #' + tid + ' đã cập nhật.')));
+                            window.fhToast(msg, st === 'REJECTED' ? 'error' : 'success', {
+                                title: '♻️ Cập nhật Thu cũ đổi mới',
+                                actionLabel: 'Xem & Copy mã →',
+                                actionUrl: '/trade-in',
+                                duration: 9500
+                            });
+                        }
+                    });
+
+                    // 9. Tự động cập nhật số điểm F-Member trên thanh Header (không cần F5)
+                    if (d.authenticated && d.memberLoyaltyPoints !== undefined) {
+                        var loyEl = document.getElementById('fhHeaderLoyaltyPts');
+                        if (loyEl) loyEl.textContent = '(' + d.memberLoyaltyPoints + 'đ)';
+                        if (prev.authenticated && prev.memberLoyaltyPoints !== undefined
+                            && Number(d.memberLoyaltyPoints) !== Number(prev.memberLoyaltyPoints)
+                            && window.location.pathname !== '/loyalty' && window.fhToast) {
+                            var diff = Number(d.memberLoyaltyPoints) - Number(prev.memberLoyaltyPoints);
+                            window.fhToast(
+                                'Điểm F-Member của bạn vừa ' + (diff > 0 ? ('tăng +' + diff) : ('thay đổi ' + diff)) + ' điểm (Hiện có: ' + d.memberLoyaltyPoints + ' điểm).',
+                                diff > 0 ? 'success' : 'info',
+                                { title: '👑 Cập nhật Tích điểm VIP', actionLabel: 'Đổi quà ngay →', actionUrl: '/loyalty' }
                             );
                         }
                     }

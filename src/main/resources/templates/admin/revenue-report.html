@@ -98,7 +98,7 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('revenue')}"></aside>
 
-        <main class="content">
+        <main class="content" id="adminRevenueLive">
             <div class="toolbar">
                 <div>
                     <h1>Báo cáo Doanh thu &amp; Lợi nhuận</h1>
@@ -244,5 +244,16 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/revenue',
+                targetId: 'adminRevenueLive',
+                intervalMs: 3500
+            });
+        }
+    });
+</script>
 </body>
 </html>

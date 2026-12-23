@@ -67,7 +67,7 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('warranties')}"></aside>
 
-        <main class="content">
+        <main class="content" id="adminWarrantyLive">
             <div class="toolbar">
                 <div>
                     <h1>Quản lý Bảo hành điện tử &amp; Đổi trả 1-1</h1>
@@ -229,5 +229,16 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/warranty',
+                targetId: 'adminWarrantyLive',
+                intervalMs: 2500
+            });
+        }
+    });
+</script>
 </body>
 </html>

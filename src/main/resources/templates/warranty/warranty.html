@@ -252,6 +252,7 @@
             </div>
 
             <!-- KẾT QUẢ THIẾT BỊ ĐÃ MUA & THỜI HẠN BẢO HÀNH -->
+            <div id="warrantyLiveRegion">
             <section style="margin-bottom: 28px;">
                 <h2 class="wr-section-title">
                     <span>📋 Thiết bị đã kích hoạt bảo hành điện tử</span>
@@ -364,6 +365,7 @@
                     </div>
                 </div>
             </section>
+            </div>
         </div>
     </main>
 
@@ -465,6 +467,16 @@
         }
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeWarrantyModal();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.fhLiveSync) {
+                var qs = new URLSearchParams(window.location.search).get('query') || '';
+                window.fhLiveSync({
+                    signatureUrl: '/api/live-sync/warranty' + (qs ? ('?query=' + encodeURIComponent(qs)) : ''),
+                    targetId: 'warrantyLiveRegion',
+                    intervalMs: 2500
+                });
+            }
         });
     </script>
 </body>

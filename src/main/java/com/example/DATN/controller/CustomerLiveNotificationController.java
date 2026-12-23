@@ -1,17 +1,21 @@
 package com.example.DATN.controller;
 
+import com.example.DATN.entity.InstallationBooking;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.RestockSubscription;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
+import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.WarrantyRequest;
+import com.example.DATN.repository.InstallationBookingRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.RestockSubscriptionRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
+import com.example.DATN.repository.TradeInRequestRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.WarrantyRequestRepository;
 import com.example.DATN.service.OrderService;
@@ -61,6 +65,12 @@ public class CustomerLiveNotificationController {
 
     @Autowired(required = false)
     private RestockSubscriptionRepository restockSubscriptionRepository;
+
+    @Autowired(required = false)
+    private InstallationBookingRepository installationBookingRepository;
+
+    @Autowired(required = false)
+    private TradeInRequestRepository tradeInRequestRepository;
 
     @GetMapping
     public Map<String, Object> pollCustomerNotifications(Authentication auth, HttpSession session) {
@@ -187,6 +197,32 @@ public class CustomerLiveNotificationController {
         res.put("latestRestockSubId", latestRestockSubId);
         res.put("latestRestockProductId", latestRestockProductId);
         res.put("latestRestockProductName", latestRestockProductName);
+
+        // 7. Trạng thái lịch lắp đặt / bảo trì của khách
+        Map<String, String> installStatuses = new LinkedHashMap<>();
+        if (customer != null && installationBookingRepository != null) {
+            for (InstallationBooking b : installationBookingRepository.findByUser_UserIDOrderByCreatedAtDesc(customer.getUserID())) {
+                if (b.getBookingID() != null && b.getStatus() != null) {
+                    installStatuses.put(String.valueOf(b.getBookingID()), b.getStatus());
+                }
+            }
+        }
+        res.put("installStatuses", installStatuses);
+
+        // 8. Trạng thái hồ sơ Thu cũ đổi mới & Mã trợ giá của khách
+        Map<String, String> tradeInStatuses = new LinkedHashMap<>();
+        if (customer != null && tradeInRequestRepository != null) {
+            for (TradeInRequest t : tradeInRequestRepository.findByUser_UserIDOrderByCreatedAtDesc(customer.getUserID())) {
+                if (t.getTradeInID() != null && t.getStatus() != null) {
+                    tradeInStatuses.put(String.valueOf(t.getTradeInID()),
+                            t.getStatus() + "|" + (t.getGeneratedVoucherCode() != null ? t.getGeneratedVoucherCode() : ""));
+                }
+            }
+        }
+        res.put("tradeInStatuses", tradeInStatuses);
+
+        // 9. Điểm tích lũy VIP F-Member hiện tại (để thanh header tự cập nhật không cần F5)
+        res.put("memberLoyaltyPoints", customer != null ? customer.getSafeLoyaltyPoints() : 0);
 
         return res;
     }

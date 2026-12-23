@@ -134,6 +134,7 @@
             </section>
 
             <!-- ⚡ FLASH SALE GIỜ VÀNG CÓ ĐỒNG HỒ ĐẾM NGƯỢC -->
+            <div id="fhFlashSaleLiveWrap">
             <section th:if="${flashSales != null and !flashSales.isEmpty()}"
                      style="margin-top: 22px; background: linear-gradient(135deg, #B91C1C 0%, #D70018 55%, #DC2626 100%); border-radius: 14px; padding: 16px 18px 18px; box-shadow: 0 10px 26px rgba(215, 0, 24, 0.2);">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
@@ -186,6 +187,7 @@
                     </a>
                 </div>
             </section>
+            </div>
 
             <!-- FLASH SALE VÀ NỔI BẬT NẾU CÓ -->
             <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale fh-reveal" style="margin-top: 24px;">
@@ -946,8 +948,14 @@
             }
 
             // Đồng hồ đếm ngược Flash Sale Giờ Vàng
-            var cdWrap = document.getElementById('fhFlashSaleCountdown');
-            if (cdWrap) {
+            var flashSaleCdTimer = null;
+            function initFlashSaleCountdown() {
+                if (flashSaleCdTimer) {
+                    clearInterval(flashSaleCdTimer);
+                    flashSaleCdTimer = null;
+                }
+                var cdWrap = document.getElementById('fhFlashSaleCountdown');
+                if (!cdWrap) return;
                 var endMs = Number(cdWrap.getAttribute('data-end-ms') || 0);
                 var hEl = document.getElementById('fhCdH');
                 var mEl = document.getElementById('fhCdM');
@@ -963,20 +971,27 @@
                     if (sEl) sEl.textContent = pad2(s);
                 };
                 tickFlashSale();
-                setInterval(tickFlashSale, 1000);
+                flashSaleCdTimer = setInterval(tickFlashSale, 1000);
             }
+            initFlashSaleCountdown();
 
             // Hiển thị kệ "Sản phẩm bạn vừa xem gần đây" từ localStorage
             if (window.fhRenderRecentlyViewed) {
                 window.fhRenderRecentlyViewed('fhListRecentSection', 'fhListRecentGrid', null);
             }
 
-            // Tự động đồng bộ danh sách sản phẩm & danh mục khi Admin thêm/sửa sản phẩm hoặc biến thể
+            // Tự động đồng bộ danh sách sản phẩm, Flash Sale & danh mục khi Admin thêm/sửa sản phẩm, biến thể hoặc Flash Sale
             if (window.fhLiveSync) {
                 window.fhLiveSync({
                     signatureUrl: '/products/live-signature',
-                    targetIds: ['productCatalog', 'cpsCategoryMenu'],
-                    intervalMs: 3500
+                    targetIds: ['fhFlashSaleLiveWrap', 'productCatalog', 'cpsCategoryMenu'],
+                    intervalMs: 3000,
+                    onAfterSwap: function () {
+                        bindCatalogInternalEvents();
+                        bindCategoryMenuLinks();
+                        if (window.fhRefreshReveal) window.fhRefreshReveal();
+                        initFlashSaleCountdown();
+                    }
                 });
             }
         });

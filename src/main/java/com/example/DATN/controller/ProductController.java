@@ -191,6 +191,16 @@ public class ProductController {
                                 .append(v.getImageURL()).append(';');
                     }
                 }
+                if (flashSaleRepository != null) {
+                    for (FlashSale fs : flashSaleRepository.findByProduct_ProductIDAndActiveTrue(productId)) {
+                        sb.append("|fs:").append(fs.getFlashSaleID()).append(':').append(fs.getSalePrice()).append(':').append(fs.getSoldSlots());
+                    }
+                }
+                if (productQuestionRepository != null) {
+                    for (ProductQuestion pq : productQuestionRepository.findByProduct_ProductIDOrderByCreatedAtDesc(productId)) {
+                        sb.append("|q:").append(pq.getQuestionID()).append(':').append(pq.getAnswerText() != null ? pq.getAnswerText().hashCode() : 0);
+                    }
+                }
             } catch (Exception e) {
                 sb.append("missing:").append(productId);
             }
@@ -206,6 +216,11 @@ public class ProductController {
                         .append(p.getStock()).append(':')
                         .append(p.getName() != null ? p.getName().hashCode() : 0).append(':')
                         .append(p.getImageURL() != null ? p.getImageURL().hashCode() : 0).append(';');
+            }
+            if (flashSaleRepository != null) {
+                for (FlashSale fs : flashSaleRepository.findByActiveTrueOrderByEndTimeAsc()) {
+                    sb.append("|fs:").append(fs.getFlashSaleID()).append(':').append(fs.getSalePrice()).append(':').append(fs.getSoldSlots());
+                }
             }
         }
         res.put("signature", Integer.toHexString(sb.toString().hashCode()) + "-" + sb.length());

@@ -12,7 +12,7 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('vouchers')}"></aside>
 
-        <main class="content">
+        <main class="content" id="adminVouchersLive">
             <div class="toolbar">
                 <div>
                     <h1>Mã khuyến mãi</h1>
@@ -92,5 +92,16 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/vouchers',
+                targetId: 'adminVouchersLive',
+                intervalMs: 3000
+            });
+        }
+    });
+</script>
 </body>
 </html>

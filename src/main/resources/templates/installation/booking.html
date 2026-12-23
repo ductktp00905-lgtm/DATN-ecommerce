@@ -201,7 +201,7 @@
                 </div>
 
                 <!-- TRA CỨU LỊCH HẸN CỦA BẠN -->
-                <div class="ins-card">
+                <div class="ins-card" id="installationListLive">
                     <h2 style="margin: 0 0 10px; font-size: 1.15rem; font-weight: 900; color: #111827;">📋 Tra cứu lịch hẹn lắp đặt</h2>
                     <form th:action="@{/installation}" method="get" style="display: flex; gap: 8px; margin-bottom: 14px;">
                         <input type="text" name="phone" th:value="${lookupPhone}" placeholder="Nhập SĐT đã đặt lịch..."
@@ -253,6 +253,16 @@
             if (devInput) devInput.value = sel.value || '';
             if (ordInput && opt) ordInput.value = opt.getAttribute('data-order-id') || '';
         }
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.fhLiveSync) {
+                var ph = new URLSearchParams(window.location.search).get('phone') || '';
+                window.fhLiveSync({
+                    signatureUrl: '/api/live-sync/installation' + (ph ? ('?phone=' + encodeURIComponent(ph)) : ''),
+                    targetId: 'installationListLive',
+                    intervalMs: 2500
+                });
+            }
+        });
     </script>
 </body>
 </html>

@@ -76,7 +76,7 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('agent')}"></aside>
 
-        <main class="content">
+        <main class="content" id="adminAgentCenterLive">
             <div class="toolbar">
                 <div>
                     <h1>🤖 Trung tâm Điều hành AI Agent 24/7</h1>
@@ -216,5 +216,16 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/agent-center',
+                targetId: 'adminAgentCenterLive',
+                intervalMs: 2500
+            });
+        }
+    });
+</script>
 </body>
 </html>

@@ -25,7 +25,7 @@
 <div th:replace="~{layout/admin-shell :: titlebar}"></div>
 <div class="admin-layout">
     <div th:replace="~{layout/admin-shell :: sidebar('tradein')}"></div>
-    <main class="admin-main">
+    <main class="admin-main" id="adminTradeInLive">
         <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
             <div>
                 <h1 style="margin:0;font-size:22px;font-weight:900;color:#111827;">♻️ Quản lý Thu Cũ Đổi Mới (Trade-in)</h1>
@@ -145,5 +145,16 @@
         </div>
     </main>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.fhLiveSync) {
+            window.fhLiveSync({
+                signatureUrl: '/admin/live-sync/trade-in',
+                targetId: 'adminTradeInLive',
+                intervalMs: 2500
+            });
+        }
+    });
+</script>
 </body>
 </html>
