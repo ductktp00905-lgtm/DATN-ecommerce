@@ -582,7 +582,7 @@
     (function initRealStepByStepAgentWorkflow() {
         var ADMIN_FLOW_KEY = 'fh_agent_admin_flow_v1';
         var CUST_FLOW_KEY = 'fh_agent_customer_flow_v1';
-        var MAX_FLOW_AGE_MS = 5 * 60 * 1000;
+        var MAX_FLOW_AGE_MS = 15 * 60 * 1000;
 
         function readJson(key) {
             try {
@@ -683,8 +683,8 @@
                     var targetId = state.orderId;
                     var detailLink = document.querySelector('a[href="/admin/orders/' + targetId + '"]');
                     var orderRow = detailLink ? detailLink.closest('tr') : null;
-                    waitWithCountdown(2, function (s) {
-                        return '🤖 Agent tự động: Phát hiện đơn #' + targetId + ' — Mở chi tiết sau ' + s + 's...';
+                    waitWithCountdown(5, function (s) {
+                        return '🤖 Agent tự động: Phát hiện đơn #' + targetId + ' — Mở chi tiết đơn sau ' + s + 's...';
                     }, ADMIN_FLOW_KEY, function () {
                         if (detailLink) {
                             var steps = [];
@@ -694,7 +694,7 @@
                                     title: '🤖 Agent tự động',
                                     label: 'Đang xem thông tin đơn hàng #' + targetId + '...',
                                     click: false,
-                                    holdMs: 1100
+                                    holdMs: 1600
                                 });
                             }
                             steps.push({
@@ -702,12 +702,12 @@
                                 title: '🤖 Agent tự động',
                                 label: 'Bấm "Xem chi tiết" đơn hàng #' + targetId + '...',
                                 click: true,
-                                holdMs: 850,
+                                holdMs: 1100,
                                 onArrive: function (el) {
                                     setTimeout(function () {
                                         if (!readJson(ADMIN_FLOW_KEY)) return;
                                         if (el && el.href) window.location.href = el.href;
-                                    }, 650);
+                                    }, 850);
                                 }
                             });
                             window.fhRunAgentCursor(steps);
@@ -734,7 +734,7 @@
                         cur.orderId = next.orderId;
                         cur.startedAt = Date.now();
                         saveJson(ADMIN_FLOW_KEY, cur);
-                        waitWithCountdown(2, function (s) {
+                        waitWithCountdown(5, function (s) {
                             return '🤖 Agent tự động: Chuyển sang xử lý đơn tiếp theo #' + next.orderId + ' sau ' + s + 's...';
                         }, ADMIN_FLOW_KEY, executeAdminStep);
                     } else {
@@ -780,22 +780,22 @@
                     targetForm = confirmStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận đơn hàng" #' + curOrderId;
                     actionNote = '🤖 AI Agent đã kiểm tra chi tiết hóa đơn & tự động bấm Xác nhận đơn hàng theo quy trình chuẩn.';
-                    waitSeconds = 4;
+                    waitSeconds = 12;
                     waitReason = 'Đang đối chiếu sản phẩm, giá & địa chỉ đơn #' + curOrderId + ' — Xác nhận đơn sau ';
                     inspectLabel = 'Kiểm tra danh sách sản phẩm & tổng tiền đơn #' + curOrderId + '...';
                 } else if (shipStatusInput && shipStatusInput.form) {
                     targetForm = shipStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận & Bàn giao giao hàng" #' + curOrderId;
                     actionNote = '🤖 AI Agent đã kiểm tra kho & tự động bấm Bàn giao kỹ thuật viên đi giao tận nơi.';
-                    waitSeconds = 5;
-                    waitReason = 'Đang kiểm kho & đóng gói đơn #' + curOrderId + ' — Bàn giao vận chuyển sau ';
+                    waitSeconds = 15;
+                    waitReason = 'Đang kiểm kho, đóng gói & xuất phiếu giao đơn #' + curOrderId + ' — Bàn giao vận chuyển sau ';
                     inspectLabel = 'Kiểm tra kho & thông tin giao nhận đơn #' + curOrderId + '...';
                 } else if (completeStatusInput && completeStatusInput.form) {
                     targetForm = completeStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận Giao thành công & Hoàn tất" #' + curOrderId;
                     actionNote = '🤖 AI Agent đã xác nhận giao hàng thành công, ghi nhận thanh toán & hoàn tất đơn hàng theo quy trình chuẩn.';
-                    waitSeconds = 6;
-                    waitReason = 'Đang chờ shipper xác nhận giao hàng đơn #' + curOrderId + ' — Hoàn tất đơn sau ';
+                    waitSeconds = 18;
+                    waitReason = 'Đang vận chuyển & chờ shipper xác nhận giao tận nơi cho đơn #' + curOrderId + ' — Hoàn tất đơn sau ';
                     inspectLabel = 'Xác minh đã giao hàng & thanh toán đơn #' + curOrderId + '...';
                 }
 
@@ -805,7 +805,7 @@
                     var productCard = detailCards[0] || null;
                     var infoCard = detailCards[detailCards.length - 1] || null;
 
-                    // Đợi tự nhiên vài giây (có đếm ngược rõ ràng) trước khi di chuột thực hiện thao tác tiếp theo
+                    // Đợi tự nhiên 12-18 giây (có đếm ngược rõ ràng) trước khi di chuột thực hiện thao tác tiếp theo
                     waitWithCountdown(waitSeconds, function (s) {
                         return '🤖 Agent tự động: ' + waitReason + s + 's...';
                     }, ADMIN_FLOW_KEY, function () {
@@ -817,7 +817,7 @@
                                 title: '🤖 Agent tự động',
                                 label: inspectLabel,
                                 click: false,
-                                holdMs: 1200
+                                holdMs: 1800
                             });
                         }
                         if (infoCard && infoCard !== productCard && confirmStatusInput) {
@@ -826,7 +826,7 @@
                                 title: '🤖 Agent tự động',
                                 label: 'Kiểm tra người nhận & địa chỉ giao hàng...',
                                 click: false,
-                                holdMs: 1000
+                                holdMs: 1500
                             });
                         }
                         steps.push({
@@ -834,7 +834,7 @@
                             title: '🤖 Agent tự động',
                             label: actionLabel,
                             click: true,
-                            holdMs: 950,
+                            holdMs: 1200,
                             onArrive: function () {
                                 setTimeout(function () {
                                     if (!readJson(ADMIN_FLOW_KEY)) return;
@@ -850,13 +850,13 @@
                                     actorInp.value = 'true';
                                     if (submitBtn) submitBtn.click();
                                     else targetForm.submit();
-                                }, 700);
+                                }, 900);
                             }
                         });
                         window.fhRunAgentCursor(steps);
                     });
                 } else {
-                    // Đơn này đã chuyển sang COMPLETED -> giữ 3 giây cho người xem thấy rõ rồi quay về danh sách đơn hàng
+                    // Đơn này đã chuyển sang COMPLETED -> giữ 6 giây cho người xem thấy rõ rồi quay về danh sách đơn hàng
                     var done = state.processedIds || [];
                     if (done.indexOf(curOrderId) === -1) done.push(curOrderId);
                     state.processedIds = done;
@@ -864,7 +864,7 @@
                     state.startedAt = Date.now();
                     saveJson(ADMIN_FLOW_KEY, state);
 
-                    waitWithCountdown(3, function (s) {
+                    waitWithCountdown(6, function (s) {
                         return '🤖 Agent tự động: Đơn #' + curOrderId + ' đã hoàn thành! Quay lại danh sách sau ' + s + 's...';
                     }, ADMIN_FLOW_KEY, function () {
                         var backLink = document.querySelector('a[href="/admin/orders"]');

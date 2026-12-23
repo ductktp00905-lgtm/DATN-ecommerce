@@ -94,6 +94,69 @@ public class SupportAiOrderAgentService {
             return Optional.of(reply("Mình đã hủy thao tác lên đơn giúp bạn rồi ạ. Khi nào cần tìm sản phẩm hoặc đặt lại, bạn cứ nhắn mình nhé!", List.of()));
         }
 
+        // 1b. Nếu đang dở luồng lên đơn cho SP cũ nhưng khách hỏi chủ đề khác (bảo hành, mã giảm giá, tra cứu đơn...)
+        //     hoặc khách chuyển sang SẢN PHẨM / NGÀNH HÀNG KHÁC (VD: đang hỏi Loa Soundbar mà khách nhắn "tôi đang muốn mua điều hòa cơ mà")
+        if (inOrderFlow && isOffTopicSupportQuery(padded)) {
+            ticket.clearAiOrderDraft();
+            saveTicketSafe(ticket);
+            return Optional.empty();
+        }
+
+        Product currentDraftProduct = null;
+        if (inOrderFlow && ticket.getAiOrderProductId() != null) {
+            Integer savedPid = ticket.getAiOrderProductId();
+            for (Product p : activeProducts) {
+                if (savedPid.equals(p.getProductID())) {
+                    currentDraftProduct = p;
+                    break;
+                }
+            }
+            if (currentDraftProduct == null && productRepository != null) {
+                currentDraftProduct = productRepository.findById(savedPid).orElse(null);
+            }
+        }
+
+        boolean switchedToDifferentCatalog = false;
+        if (currentDraftProduct != null) {
+            final Integer draftPid = currentDraftProduct.getProductID();
+            boolean matchesContainCurrent = matchedProducts != null && matchedProducts.stream()
+                    .anyMatch(p -> draftPid != null && draftPid.equals(p.getProductID()));
+            boolean mentionsDifferentCategory = mentionsCategoryNotMatchingProduct(padded, currentDraftProduct);
+
+            if ((matchedProducts != null && !matchedProducts.isEmpty() && !matchesContainCurrent)
+                    || mentionsDifferentCategory) {
+                // Khách đã đổi sang sản phẩm / ngành hàng khác -> xóa ngay bản nháp SP cũ!
+                ticket.clearAiOrderDraft();
+                saveTicketSafe(ticket);
+                currentDraftProduct = null;
+                inOrderFlow = false;
+                switchedToDifferentCatalog = true;
+
+                // Nếu shop không có SP nào khớp ngành hàng mới -> nhường lại cho AI chính trả lời rõ ràng
+                if (matchedProducts == null || matchedProducts.isEmpty()) {
+                    return Optional.empty();
+                }
+            }
+        }
+
+        // 1c. Nếu khách nhắn nhu cầu chung theo ngành hàng (VD: "tôi đang muốn mua điều hòa") và có nhiều mẫu khớp (> 1 sản phẩm),
+        //     KHÔNG ép chọn bừa 1 mẫu mà liệt kê các mẫu đúng ngành hàng kèm thẻ sản phẩm để khách chọn!
+        if ((!inOrderFlow || STATE_AWAITING_PRODUCT.equals(ticket.getAiOrderState()) || switchedToDifferentCatalog)
+                && matchedProducts != null && matchedProducts.size() > 1
+                && !PRODUCT_ID_HASH_PATTERN.matcher(rawContent).find()
+                && !hasExplicitSingleModelMatch(normalized, matchedProducts)) {
+            List<Product> inStockMatches = matchedProducts.stream()
+                    .filter(p -> p.getTotalVariantStock() > 0)
+                    .limit(4)
+                    .toList();
+            if (inStockMatches.size() > 1) {
+                ticket.clearAiOrderDraft();
+                ticket.setAiOrderState(STATE_AWAITING_PRODUCT);
+                saveTicketSafe(ticket);
+                return Optional.of(reply(buildProductChoicePrompt(inStockMatches), inStockMatches));
+            }
+        }
+
         // 2. Xác định sản phẩm khách muốn đặt
         Product targetProduct = resolveTargetProduct(ticket, rawContent, normalized, activeProducts, matchedProducts, lastDiscussedProduct, inOrderFlow);
         if (targetProduct == null) {
@@ -397,8 +460,8 @@ public class SupportAiOrderAgentService {
             return matchedProducts.get(0);
         }
 
-        // Fallback về sản phẩm AI vừa tư vấn gần nhất trong hội thoại
-        if (lastDiscussedProduct != null) {
+        // Chỉ fallback về sản phẩm vừa tư vấn nếu câu hiện tại KHÔNG đề cập sang ngành hàng khác
+        if (lastDiscussedProduct != null && !mentionsCategoryNotMatchingProduct(" " + normalized + " ", lastDiscussedProduct)) {
             return lastDiscussedProduct;
         }
 
@@ -606,6 +669,90 @@ public class SupportAiOrderAgentService {
         } catch (Exception ignored) {
         }
         return null;
+    }
+
+    private boolean isOffTopicSupportQuery(String padded) {
+        return padded.contains(" bao hanh ") || padded.contains(" ma giam gia ") || padded.contains(" voucher ")
+                || padded.contains(" tra cuu don ") || padded.contains(" kiem tra don ") || padded.contains(" don hang cua toi ")
+                || padded.contains(" dia chi cua hang ") || padded.contains(" showroom ") || padded.contains(" gio mo cua ")
+                || padded.contains(" goi y san pham ") || padded.contains(" tu van ");
+    }
+
+    private boolean mentionsCategoryNotMatchingProduct(String padded, Product currentProduct) {
+        if (padded == null || currentProduct == null) return false;
+        String prodText = " " + normalizeText(
+                (currentProduct.getName() != null ? currentProduct.getName() : "") + " "
+                        + (currentProduct.getCategory() != null && currentProduct.getCategory().getCategoryName() != null
+                        ? currentProduct.getCategory().getCategoryName() : "")) + " ";
+
+        String[][] categoryAliases = {
+                {"dieu hoa", "may lanh"},
+                {"tu lanh", "tu dong"},
+                {"may giat", "may say"},
+                {"tivi", "smart tv", "oled", "qled"},
+                {"loa", "soundbar"},
+                {"robot hut bui", "hut bui"},
+                {"loc khong khi", "may loc khong khi", "hut am"},
+                {"loc nuoc", "may loc nuoc"},
+                {"bep tu", "noi com", "noi chien", "may pha ca phe", "lo vi song", "may rua bat"},
+                {"camera", "khoa thong minh", "chuong cua"},
+                {"laptop", "macbook", "pc gaming", "man hinh"},
+                {"quat", "quat khong canh"}
+        };
+
+        for (String[] group : categoryAliases) {
+            boolean msgMentionsGroup = false;
+            for (String kw : group) {
+                if (padded.contains(" " + kw + " ")) {
+                    msgMentionsGroup = true;
+                    break;
+                }
+            }
+            if (msgMentionsGroup) {
+                boolean prodBelongsToGroup = false;
+                for (String kw : group) {
+                    if (prodText.contains(" " + kw + " ")) {
+                        prodBelongsToGroup = true;
+                        break;
+                    }
+                }
+                if (!prodBelongsToGroup) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean hasExplicitSingleModelMatch(String normalized, List<Product> matchedProducts) {
+        if (normalized == null || normalized.isBlank() || matchedProducts == null || matchedProducts.isEmpty()) {
+            return false;
+        }
+        String[] tokens = normalized.split("\\s+");
+        int hitsOnFirst = 0;
+        int hitsOnSecond = 0;
+        String first = " " + normalizeText(matchedProducts.get(0).getName()) + " ";
+        String second = matchedProducts.size() > 1 ? (" " + normalizeText(matchedProducts.get(1).getName()) + " ") : "";
+        for (String t : tokens) {
+            if (t.length() < 3) continue;
+            if (first.contains(" " + t + " ")) hitsOnFirst++;
+            if (!second.isEmpty() && second.contains(" " + t + " ")) hitsOnSecond++;
+        }
+        return hitsOnFirst >= 3 && hitsOnFirst >= hitsOnSecond + 2;
+    }
+
+    private String buildProductChoicePrompt(List<Product> products) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Dạ mình hiểu rồi ạ! FlareHub hiện đang có sẵn các mẫu phù hợp yêu cầu của bạn:\n");
+        for (int i = 0; i < products.size(); i++) {
+            Product p = products.get(i);
+            BigDecimal price = p.getMinPrice() != null ? p.getMinPrice() : p.getPrice();
+            sb.append(i + 1).append(". **").append(p.getName()).append("** (`#").append(p.getProductID()).append("`) — từ ")
+                    .append(formatVnd(price)).append(" (còn ").append(p.getTotalVariantStock()).append(" chiếc)\n");
+        }
+        sb.append("Bạn muốn mình lên đơn mẫu nào ạ? Hãy nhắn **tên mẫu** hoặc mã **`#ID`** (VD: `#")
+                .append(products.get(0).getProductID()).append("`) để mình chọn đúng biến thể & đặt giúp bạn nhé!");
+        return sb.toString();
     }
 
     boolean isOrderCreationIntent(String normalized, String padded) {

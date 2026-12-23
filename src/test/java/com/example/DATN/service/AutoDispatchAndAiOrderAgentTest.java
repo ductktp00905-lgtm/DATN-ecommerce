@@ -282,4 +282,54 @@ class AutoDispatchAndAiOrderAgentTest {
         assertEquals("PENDING_CONFIRMATION", brandNew.getStatus());
         verify(historyRepository, times(2)).save(any(OrderStatusHistory.class));
     }
+
+    @Test
+    void aiOrderAgent_switchesAwayFromOldSoundbarDraftWhenCustomerAsksForAirConditioner() {
+        Product soundbar = new Product();
+        soundbar.setProductID(10);
+        soundbar.setName("Loa Thanh Soundbar Samsung Chuẩn 3.1.2 Kênh");
+        soundbar.setPrice(new BigDecimal("4890000"));
+        soundbar.setStock(19);
+        soundbar.setIsActive(true);
+
+        Product ac1 = new Product();
+        ac1.setProductID(31);
+        ac1.setName("Điều Hòa Daikin Inverter 1.5 HP FTKB35YVMV");
+        ac1.setPrice(new BigDecimal("11490000"));
+        ac1.setStock(12);
+        ac1.setIsActive(true);
+
+        Product ac2 = new Product();
+        ac2.setProductID(32);
+        ac2.setName("Điều Hòa Panasonic Inverter 1 HP CU/CS-PU9ZKH");
+        ac2.setPrice(new BigDecimal("9990000"));
+        ac2.setStock(10);
+        ac2.setIsActive(true);
+
+        User customer = new User();
+        customer.setUserID(15);
+        customer.setUsername("tuananh");
+
+        SupportTicket ticket = new SupportTicket();
+        ticket.setTicketID(99);
+        ticket.setCustomer(customer);
+        ticket.setAiOrderState(SupportAiOrderAgentService.STATE_AWAITING_VARIANT);
+        ticket.setAiOrderProductId(10); // Đang kẹt nháp cũ là Loa Soundbar
+
+        var res = orderAgentService.tryHandleOrderingFlow(
+                ticket, customer,
+                "tôi đang muốn mua điều hòa cơ mà",
+                "toi dang muon mua dieu hoa co ma",
+                " toi dang muon mua dieu hoa co ma ",
+                List.of(soundbar, ac1, ac2),
+                List.of(ac1, ac2),
+                soundbar);
+
+        assertTrue(res.isPresent());
+        assertFalse(res.get().replyText().contains("Soundbar"), "Không được trả lời biến thể Loa Soundbar cũ");
+        assertTrue(res.get().replyText().contains("Điều Hòa Daikin"));
+        assertTrue(res.get().replyText().contains("Điều Hòa Panasonic"));
+        assertEquals(SupportAiOrderAgentService.STATE_AWAITING_PRODUCT, ticket.getAiOrderState());
+        assertNull(ticket.getAiOrderProductId());
+    }
 }
