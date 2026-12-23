@@ -2,6 +2,8 @@ package com.example.DATN.controller;
 
 import com.example.DATN.controller.admin.AdminFlashSaleController;
 import com.example.DATN.controller.admin.AdminInstallationController;
+import com.example.DATN.dto.Cart;
+import com.example.DATN.dto.CartItem;
 import com.example.DATN.entity.FlashSale;
 import com.example.DATN.entity.InstallationBooking;
 import com.example.DATN.entity.Product;
@@ -10,8 +12,10 @@ import com.example.DATN.repository.FlashSaleRepository;
 import com.example.DATN.repository.InstallationBookingRepository;
 import com.example.DATN.repository.ProductQuestionRepository;
 import com.example.DATN.repository.ProductRepository;
+import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.ProductService;
+import org.springframework.mock.web.MockHttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -131,5 +135,42 @@ class FlashSaleInstallAndQaControllerTest {
         verify(questionRepository).save(captor.capture());
         assertEquals("Anh Nam", captor.getValue().getAskerName());
         assertTrue(captor.getValue().getQuestionText().contains("AirPlay"));
+    }
+
+    @Test
+    void cartAddToCart_appliesRunningFlashSaleDiscountAutomatically() {
+        CartController cartController = new CartController();
+        ReflectionTestUtils.setField(cartController, "productService", productService);
+        ReflectionTestUtils.setField(cartController, "variantRepository", mock(ProductVariantRepository.class));
+        ReflectionTestUtils.setField(cartController, "flashSaleRepository", flashSaleRepository);
+
+        Product ac = new Product();
+        ac.setProductID(12);
+        ac.setName("Điều Hòa Daikin Inverter 1.5 HP");
+        ac.setPrice(new BigDecimal("12000000"));
+        ac.setStock(10);
+        ac.setIsActive(true);
+
+        FlashSale fs = new FlashSale();
+        fs.setFlashSaleID(5);
+        fs.setProduct(ac);
+        fs.setDiscountPercent(20);
+        fs.setSlotLimit(10);
+        fs.setSoldSlots(2);
+        fs.setActive(true);
+
+        when(productService.getById(12)).thenReturn(ac);
+        when(flashSaleRepository.findByProduct_ProductIDAndActiveTrue(12)).thenReturn(List.of(fs));
+
+        MockHttpSession session = new MockHttpSession();
+        var resp = cartController.addToCartAjax(12, null, 1, null, null, session);
+        assertEquals(200, resp.getStatusCode().value());
+
+        Cart cart = (Cart) session.getAttribute("cart");
+        assertNotNull(cart);
+        CartItem item = cart.getItems().get("12");
+        assertNotNull(item);
+        assertEquals(new BigDecimal("9600000"), item.getPrice());
+        assertTrue(item.getVariantName().contains("Flash Sale -20%"));
     }
 }

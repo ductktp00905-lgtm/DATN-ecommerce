@@ -4,6 +4,7 @@ import com.example.DATN.dto.Cart;
 import com.example.DATN.dto.CartItem;
 import com.example.DATN.entity.*;
 import com.example.DATN.exception.ResourceNotFoundException;
+import com.example.DATN.repository.FlashSaleRepository;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
@@ -61,6 +62,27 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired(required = false)
     private LoyaltyPointService loyaltyPointService;
+
+    @Autowired(required = false)
+    private FlashSaleRepository flashSaleRepository;
+
+    private void incrementFlashSaleSlotsForOrder(Order order) {
+        if (flashSaleRepository == null || order == null || order.getOrderDetails() == null) return;
+        for (OrderDetail od : order.getOrderDetails()) {
+            if (od.getProduct() == null || od.getProduct().getProductID() == null) continue;
+            int qty = od.getQuantity() != null ? Math.max(1, od.getQuantity()) : 1;
+            flashSaleRepository.findByProduct_ProductIDAndActiveTrue(od.getProduct().getProductID()).stream()
+                    .filter(FlashSale::isCurrentlyRunning)
+                    .findFirst()
+                    .ifPresent(fs -> {
+                        int cur = fs.getSoldSlots() != null ? fs.getSoldSlots() : 0;
+                        int lim = fs.getSlotLimit() != null ? fs.getSlotLimit() : 0;
+                        int next = lim > 0 ? Math.min(lim, cur + qty) : (cur + qty);
+                        fs.setSoldSlots(next);
+                        flashSaleRepository.save(fs);
+                    });
+        }
+    }
 
     @Override
     @Transactional
@@ -726,6 +748,7 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
             order = orderRepository.save(order);
+            incrementFlashSaleSlotsForOrder(order);
             String customerLabel = displayName(order.getUser());
             String confirmNote = "Khách hàng đã hoàn tất xác nhận thông tin đặt hàng cho đơn #" + orderId + ".";
             if (order.getAssignedStaff() != null) {
@@ -1064,6 +1087,7 @@ public class OrderServiceImpl implements OrderService {
             paymentRepository.save(payment);
 
             Order order = getById(orderId);
+            boolean wasConfirmed = Boolean.TRUE.equals(order.getCheckoutConfirmed());
             order.setCheckoutConfirmed(true);
             if (order.getAssignedStaff() == null) {
                 User autoStaff = pickLeastBusyStaff();
@@ -1073,6 +1097,9 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
             orderRepository.save(order);
+            if (!wasConfirmed) {
+                incrementFlashSaleSlotsForOrder(order);
+            }
             saveHistory(order, order.getStatus(), order.getStatus(), "Cổng thanh toán",
                     "Xác nhận thanh toán thành công",
                     "Đã nhận đủ tiền qua cổng thanh toán / tiền mặt. Mã GD: " + transactionCode);

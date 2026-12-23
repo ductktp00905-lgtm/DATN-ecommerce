@@ -2,8 +2,10 @@ package com.example.DATN.controller;
 
 import com.example.DATN.dto.Cart;
 import com.example.DATN.dto.CartItem;
+import com.example.DATN.entity.FlashSale;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.repository.FlashSaleRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.service.ProductService;
 import jakarta.servlet.http.HttpSession;
@@ -28,6 +30,9 @@ public class CartController {
 
     @Autowired
     private ProductVariantRepository variantRepository;
+
+    @Autowired(required = false)
+    private FlashSaleRepository flashSaleRepository;
 
     private Cart getCart(HttpSession session) {
         Cart cart = (Cart) session.getAttribute("cart");
@@ -96,6 +101,29 @@ public class CartController {
         if (total > maxStock) {
             String label = variant != null ? ("'" + product.getName() + " (" + variantName + ")'") : ("'" + product.getName() + "'");
             return label + " chỉ còn " + maxStock + " sản phẩm trong kho (trong giỏ đã có " + currentInCart + ")";
+        }
+
+        // Tự động áp dụng giá Flash Sale Giờ Vàng nếu sản phẩm đang chạy chương trình
+        if (flashSaleRepository != null && price != null) {
+            FlashSale runningFs = flashSaleRepository.findByProduct_ProductIDAndActiveTrue(product.getProductID())
+                    .stream()
+                    .filter(FlashSale::isCurrentlyRunning)
+                    .findFirst()
+                    .orElse(null);
+            if (runningFs != null && runningFs.getDiscountPercent() != null && runningFs.getDiscountPercent() > 0) {
+                int pct = Math.max(1, Math.min(80, runningFs.getDiscountPercent()));
+                BigDecimal discounted = price.multiply(BigDecimal.valueOf(100 - pct))
+                        .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP)
+                        .divide(new BigDecimal("10000"), 0, RoundingMode.HALF_UP)
+                        .multiply(new BigDecimal("10000"));
+                if (discounted.compareTo(BigDecimal.ZERO) > 0 && discounted.compareTo(price) < 0) {
+                    price = discounted;
+                    String fsTag = "⚡ Flash Sale -" + pct + "%";
+                    variantName = (variantName != null && !variantName.isBlank())
+                            ? (variantName + " · " + fsTag)
+                            : fsTag;
+                }
+            }
         }
 
         cart.addItem(new CartItem(product.getProductID(), variantId, product.getName(),

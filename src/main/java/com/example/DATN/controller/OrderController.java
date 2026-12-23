@@ -79,6 +79,21 @@ public class OrderController {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy user đang đăng nhập"));
     }
 
+    private void populateCheckoutPreview(User user, Cart checkoutCart, Model model) {
+        int vipPct = user != null ? user.getMemberDiscountPercent() : 0;
+        BigDecimal cartTotal = (checkoutCart != null && checkoutCart.getTotalAmount() != null)
+                ? checkoutCart.getTotalAmount() : BigDecimal.ZERO;
+        BigDecimal vipPreview = BigDecimal.ZERO;
+        if (vipPct > 0 && cartTotal.compareTo(BigDecimal.ZERO) > 0) {
+            vipPreview = cartTotal.multiply(BigDecimal.valueOf(vipPct))
+                    .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP)
+                    .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP)
+                    .multiply(new BigDecimal("1000"));
+        }
+        model.addAttribute("vipDiscountPreview", vipPreview);
+        model.addAttribute("checkoutFinalPreview", cartTotal.subtract(vipPreview).max(BigDecimal.ZERO));
+    }
+
     private void populateAddresses(User user, Model model) {
         List<UserAddress> addresses = userAddressRepository.findByUser_UserIDOrderByIsDefaultDescCreatedAtDesc(user.getUserID());
         UserAddress selectedAddress = addresses.stream()
@@ -155,16 +170,7 @@ public class OrderController {
         model.addAttribute("checkoutToken", checkoutToken);
         model.addAttribute("cart", checkoutCart);
         model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
-        int vipPct = user != null ? user.getMemberDiscountPercent() : 0;
-        BigDecimal vipPreview = BigDecimal.ZERO;
-        if (vipPct > 0 && checkoutCart.getTotalAmount() != null) {
-            vipPreview = checkoutCart.getTotalAmount().multiply(BigDecimal.valueOf(vipPct))
-                    .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP)
-                    .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP)
-                    .multiply(new BigDecimal("1000"));
-        }
-        model.addAttribute("vipDiscountPreview", vipPreview);
-        model.addAttribute("checkoutFinalPreview", checkoutCart.getTotalAmount().subtract(vipPreview).max(BigDecimal.ZERO));
+        populateCheckoutPreview(user, checkoutCart, model);
         return "order/checkout";
     }
 
@@ -264,6 +270,7 @@ public class OrderController {
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
             populateAddresses(user, model);
+            populateCheckoutPreview(user, cart, model);
             return "order/checkout";
         }
         if (!"CASH".equals(paymentMethod) && !"VNPAY".equals(paymentMethod)) {
@@ -271,6 +278,7 @@ public class OrderController {
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
             populateAddresses(user, model);
+            populateCheckoutPreview(user, cart, model);
             return "order/checkout";
         }
         try {
@@ -302,6 +310,7 @@ public class OrderController {
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
             populateAddresses(user, model);
+            populateCheckoutPreview(user, cart, model);
             return "order/checkout";
         }
     }

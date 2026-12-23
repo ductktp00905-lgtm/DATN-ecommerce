@@ -207,6 +207,7 @@ public class CustomerLiveNotificationController {
                 }
             }
         }
+        res.put("installationStatuses", installStatuses);
         res.put("installStatuses", installStatuses);
 
         // 8. Trạng thái hồ sơ Thu cũ đổi mới & Mã trợ giá của khách

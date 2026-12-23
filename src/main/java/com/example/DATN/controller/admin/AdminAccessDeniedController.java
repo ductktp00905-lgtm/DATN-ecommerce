@@ -37,6 +37,9 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/system")) {
                 featureName = "Reset dữ liệu hệ thống";
                 activeMenu = "reset";
+            } else if (from.contains("/admin/orders/auto-agent-config") || from.contains("/admin/orders/agent-process-now")) {
+                featureName = "Cấu hình & Chạy AI Agent tự động xử lý đơn hàng";
+                activeMenu = "orders";
             } else if (from.contains("/admin/orders/distribute") || from.contains("/assign")) {
                 featureName = "Chia đơn / Phân công nhân viên xử lý đơn hàng";
                 activeMenu = "orders";

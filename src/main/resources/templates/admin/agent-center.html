@@ -150,7 +150,7 @@
                     <div>
                         <h2 style="margin: 0; padding: 0; border: 0;">📜 Nhật ký thao tác tự động của AI Agent</h2>
                         <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                            Ghi nhận minh bạch mọi thao tác xác nhận đơn, bàn giao vận chuyển &amp; điều phối cân tải do AI tự động thực hiện
+                            Ghi nhận minh bạch mọi thao tác xác nhận đơn, bàn giao vận chuyển &amp; hoàn tất đơn hàng do AI Agent tự động thực hiện
                         </div>
                     </div>
                     <div class="ac-tabs" style="margin: 0;">
@@ -159,9 +159,6 @@
                         </a>
                         <a th:href="@{/admin/agent-center(filter='ORDER_AGENT')}" class="ac-tab" th:classappend="${selectedFilter == 'ORDER_AGENT'} ? ' active'">
                             AI xử lý đơn (<span th:text="${agentOrderActionsCount}">0</span>)
-                        </a>
-                        <a th:href="@{/admin/agent-center(filter='DISPATCH')}" class="ac-tab" th:classappend="${selectedFilter == 'DISPATCH'} ? ' active'">
-                            Tự động chia/cân tải (<span th:text="${autoDispatchActionsCount}">0</span>)
                         </a>
                     </div>
                 </div>
