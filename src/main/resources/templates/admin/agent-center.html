@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trung tâm AI Agent — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .ac-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 1024px) {
+            .ac-grid-3 { grid-template-columns: 1fr; }
+        }
+        .ac-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .ac-pill-on {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .ac-pill-off {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .ac-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .ac-tab {
+            padding: 6px 13px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .ac-tab.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('agent')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>🤖 Trung tâm Điều hành AI Agent 24/7</h1>
+                    <div class="sub">Quản trị tập trung toàn bộ trợ lý tự động hóa: Xử lý hóa đơn, Chia &amp; Cân tải đơn theo SLA, và AI Chat lên đơn</div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a th:href="@{/admin/orders}" class="btn btn-plain">Mở trang Đơn hàng &rarr;</a>
+                    <a th:href="@{/admin/support}" class="btn btn-plain">Cấu hình Gemini Chat &rarr;</a>
+                </div>
+            </div>
+
+            <!-- 3 THẺ ĐIỀU KHIỂN AGENT -->
+            <div class="ac-grid-3">
+                <!-- AGENT 1: XỬ LÝ TRẠNG THÁI HÓA ĐƠN -->
+                <div class="ac-card" style="border-top: 3px solid #d70018;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <strong style="font-size: 14.5px; color: #111827;">🤖 Agent Xử lý hóa đơn</strong>
+                            <span th:if="${autoProcessEnabled}" class="ac-pill-on">● ĐANG CHẠY</span>
+                            <span th:unless="${autoProcessEnabled}" class="ac-pill-off">⏸ TẠM TẮT</span>
+                        </div>
+                        <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px; line-height: 1.55;">
+                            Tự động xác nhận &amp; bàn giao vận chuyển sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong> nếu nhân viên/Admin chưa kịp thao tác (kèm con trỏ <strong>Agent tự động</strong>).
+                        </p>
+                        <div style="font-size: 12px; color: #64748b;">
+                            Đã thực hiện: <strong style="color: #d70018; font-size: 15px;" th:text="${agentOrderActionsCount}">0</strong> lượt thao tác
+                        </div>
+                    </div>
+                    <form th:action="@{/admin/orders/auto-agent-config}" method="post" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+                        <label style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin: 0;">
+                            <input type="checkbox" name="autoProcessOrders" value="true" th:checked="${autoProcessEnabled}"> Bật
+                        </label>
+                        <select name="autoProcessDelayMinutes" style="padding: 4px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                            <option value="1" th:selected="${autoProcessDelayMinutes == 1}">1 phút</option>
+                            <option value="2" th:selected="${autoProcessDelayMinutes == 2}">2 phút</option>
+                            <option value="3" th:selected="${autoProcessDelayMinutes == 3}">3 phút</option>
+                            <option value="5" th:selected="${autoProcessDelayMinutes == 5}">5 phút</option>
+                            <option value="10" th:selected="${autoProcessDelayMinutes == 10}">10 phút</option>
+                        </select>
+                        <button type="submit" class="btn" style="padding: 5px 10px; font-size: 11.5px;">Lưu</button>
+                    </form>
+                </div>
+
+                <!-- AGENT 2: TỰ ĐỘNG CHIA & CÂN TẢI ĐƠN SLA -->
+                <div class="ac-card" style="border-top: 3px solid #2563eb;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <strong style="font-size: 14.5px; color: #111827;">⚡ Agent Chia &amp; Cân tải đơn</strong>
+                            <span th:if="${autoAssignEnabled}" class="ac-pill-on">● ĐANG CHẠY</span>
+                            <span th:unless="${autoAssignEnabled}" class="ac-pill-off">⏸ TẠM TẮT</span>
+                        </div>
+                        <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px; line-height: 1.55;">
+                            Tự chia đơn mới cho nhân viên rảnh nhất &amp; tự chuyển đơn quá hạn <strong th:text="${autoReassignMinutes} + ' phút'">5 phút</strong> từ nhân viên chậm xử lý sang người đã làm xong.
+                        </p>
+                        <div style="font-size: 12px; color: #64748b;">
+                            Đã điều phối: <strong style="color: #1d4ed8; font-size: 15px;" th:text="${autoDispatchActionsCount}">0</strong> lượt chia/chuyển
+                        </div>
+                    </div>
+                    <form th:action="@{/admin/orders/auto-dispatch-config}" method="post" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0; padding-top: 10px; border-top: 1px solid #f1f5f9;">
+                        <label style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin: 0;">
+                            <input type="checkbox" name="autoAssignOrders" value="true" th:checked="${autoAssignEnabled}"> Bật
+                        </label>
+                        <select name="autoReassignMinutes" style="padding: 4px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                            <option value="1" th:selected="${autoReassignMinutes == 1}">1 phút</option>
+                            <option value="3" th:selected="${autoReassignMinutes == 3}">3 phút</option>
+                            <option value="5" th:selected="${autoReassignMinutes == 5}">5 phút</option>
+                            <option value="10" th:selected="${autoReassignMinutes == 10}">10 phút</option>
+                            <option value="15" th:selected="${autoReassignMinutes == 15}">15 phút</option>
+                        </select>
+                        <button type="submit" class="btn" style="padding: 5px 10px; font-size: 11.5px;">Lưu</button>
+                    </form>
+                </div>
+
+                <!-- AGENT 3: AI CHAT TƯ VẤN & TỰ LÊN ĐƠN -->
+                <div class="ac-card" style="border-top: 3px solid #16a34a;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <strong style="font-size: 14.5px; color: #111827;">💬 AI Chat &amp; Lên đơn tự động</strong>
+                            <span th:if="${aiChatEnabled}" class="ac-pill-on">● TRỰC 24/7</span>
+                            <span th:unless="${aiChatEnabled}" class="ac-pill-off">⏸ TẠM TẮT</span>
+                        </div>
+                        <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px; line-height: 1.55;">
+                            Tự tư vấn sản phẩm đúng nhu cầu, hỏi đủ biến thể/số lượng/địa chỉ &amp; tự thao tác lên đơn hàng thật thay cho khách ngay trong khung chat.
+                        </p>
+                        <div style="font-size: 12px; color: #64748b;">
+                            Chế độ: <strong th:text="${aiChatMode}">SMART_LOCAL</strong> · Model: <strong th:text="${aiChatModel}">auto</strong> ·
+                            <strong th:text="${openSupportTickets}">0</strong> hội thoại đang mở
+                        </div>
+                    </div>
+                    <div style="padding-top: 10px; border-top: 1px solid #f1f5f9;">
+                        <a th:href="@{/admin/support}" class="btn btn-plain" style="font-size: 12px; padding: 6px 12px;">
+                            Quản lý Hội thoại &amp; API Key &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NHẬT KÝ HOẠT ĐỘNG TỰ ĐỘNG CỦA AI AGENT -->
+            <section class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                    <div>
+                        <h2 style="margin: 0; padding: 0; border: 0;">📜 Nhật ký thao tác tự động của AI Agent</h2>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
+                            Ghi nhận minh bạch mọi thao tác xác nhận đơn, bàn giao vận chuyển &amp; điều phối cân tải do AI tự động thực hiện
+                        </div>
+                    </div>
+                    <div class="ac-tabs" style="margin: 0;">
+                        <a th:href="@{/admin/agent-center(filter='ALL')}" class="ac-tab" th:classappend="${selectedFilter == 'ALL'} ? ' active'">
+                            Tất cả (<span th:text="${totalAutoLogs}">0</span>)
+                        </a>
+                        <a th:href="@{/admin/agent-center(filter='ORDER_AGENT')}" class="ac-tab" th:classappend="${selectedFilter == 'ORDER_AGENT'} ? ' active'">
+                            AI xử lý đơn (<span th:text="${agentOrderActionsCount}">0</span>)
+                        </a>
+                        <a th:href="@{/admin/agent-center(filter='DISPATCH')}" class="ac-tab" th:classappend="${selectedFilter == 'DISPATCH'} ? ' active'">
+                            Tự động chia/cân tải (<span th:text="${autoDispatchActionsCount}">0</span>)
+                        </a>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 135px;">Thời gian</th>
+                                <th style="width: 90px;">Đơn hàng</th>
+                                <th style="width: 175px;">Tác nhân AI</th>
+                                <th>Hành động &amp; Chi tiết thao tác</th>
+                                <th style="width: 155px;">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="h : ${logs}">
+                                <td>
+                                    <div style="font-weight: 700; font-size: 12.5px;" th:text="${#temporals.format(h.createdAt, 'HH:mm:ss')}">00:00:00</div>
+                                    <div style="font-size: 11px; color: #64748b;" th:text="${#temporals.format(h.createdAt, 'dd/MM/yyyy')}">23/12/2026</div>
+                                </td>
+                                <td>
+                                    <a th:if="${h.order != null}"
+                                       th:href="@{/admin/orders/{id}(id=${h.order.orderID})}"
+                                       style="font-weight: 800; color: #2563eb; text-decoration: underline;"
+                                       th:text="'#' + ${h.order.orderID}">#1</a>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; font-size: 11px;"
+                                          th:text="${h.updatedBy}">AI Agent</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: #0f172a; font-size: 13px;" th:text="${h.actionTitle}">Hành động</div>
+                                    <div style="font-size: 12px; color: #475569; margin-top: 2px;" th:text="${h.note}">Chi tiết</div>
+                                </td>
+                                <td style="font-size: 11.5px; font-weight: 700;">
+                                    <span th:if="${h.fromStatus != null}" th:text="${h.fromStatus}"></span>
+                                    <span th:if="${h.fromStatus != null}"> &rarr; </span>
+                                    <span style="color: #15803d;" th:text="${h.toStatus}">PENDING</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(logs)}">
+                                <td colspan="5" style="text-align: center; padding: 28px; color: #64748b;">
+                                    Chưa có nhật ký thao tác tự động nào. Khi có đơn mới hoặc bạn bấm <strong>🤖 Agent tự xử lý đơn ngay</strong>, lịch sử sẽ hiện tại đây!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

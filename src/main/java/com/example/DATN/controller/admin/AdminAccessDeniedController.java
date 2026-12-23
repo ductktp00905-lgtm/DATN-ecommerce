@@ -22,6 +22,12 @@ public class AdminAccessDeniedController {
             } else if (from.contains("/admin/store-settings")) {
                 featureName = "Cửa hàng & Map";
                 activeMenu = "store";
+            } else if (from.contains("/admin/revenue")) {
+                featureName = "Báo cáo Doanh thu & Lợi nhuận";
+                activeMenu = "revenue";
+            } else if (from.contains("/admin/agent-center")) {
+                featureName = "Trung tâm Điều hành AI Agent 24/7";
+                activeMenu = "agent";
             } else if (from.contains("/admin/system")) {
                 featureName = "Reset dữ liệu hệ thống";
                 activeMenu = "reset";

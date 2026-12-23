@@ -66,6 +66,8 @@ public class SecurityConfig {
                         "/admin/users/**",
                         "/admin/system/**",
                         "/admin/store-settings/**",
+                        "/admin/revenue/**",
+                        "/admin/agent-center/**",
                         "/admin/orders/distribute",
                         "/admin/orders/auto-dispatch-config",
                         "/admin/orders/rebalance-now",

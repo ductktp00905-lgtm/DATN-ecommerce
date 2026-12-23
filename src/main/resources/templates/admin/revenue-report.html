@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Báo cáo Doanh thu &amp; Lợi nhuận — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .rev-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 1024px) {
+            .rev-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .rev-kpi {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        .rev-kpi-lbl { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+        .rev-kpi-val { font-size: 20px; font-weight: 900; color: #0f172a; }
+        .rev-kpi-sub { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+        .rev-grid-2 {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 960px) {
+            .rev-grid-2 { grid-template-columns: 1fr; }
+        }
+        .rev-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 210px;
+            padding: 14px 8px 6px;
+            border-bottom: 1.5px solid #e2e8f0;
+            overflow-x: auto;
+        }
+        .rev-bar-col {
+            flex: 1;
+            min-width: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .rev-bar-amt {
+            font-size: 10px;
+            font-weight: 800;
+            color: #475569;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+        .rev-bar-fill {
+            width: 32px;
+            border-radius: 7px 7px 2px 2px;
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            transition: height 0.3s ease;
+        }
+        .rev-bar-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-top: 6px;
+        }
+        .rev-period-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .rev-tab {
+            padding: 6px 13px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .rev-tab.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('revenue')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>Báo cáo Doanh thu &amp; Lợi nhuận</h1>
+                    <div class="sub">Phân tích doanh thu đơn hoàn thành, chi phí nhập kho, chiết khấu voucher &amp; hiệu suất bán hàng</div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a th:href="@{/admin/revenue/export(period=${period}, fromDate=${fromDate}, toDate=${toDate})}"
+                       class="btn"
+                       style="background: #15803d; border-color: #15803d; font-weight: 800;">
+                        📥 Xuất báo cáo Excel (CSV)
+                    </a>
+                </div>
+            </div>
+
+            <!-- BỘ LỌC KỲ BÁO CÁO -->
+            <section class="panel" style="padding: 12px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div class="rev-period-tabs">
+                    <a th:href="@{/admin/revenue(period='all')}" class="rev-tab" th:classappend="${period == 'all'} ? ' active'">Toàn thời gian</a>
+                    <a th:href="@{/admin/revenue(period='week')}" class="rev-tab" th:classappend="${period == 'week'} ? ' active'">7 ngày gần đây</a>
+                    <a th:href="@{/admin/revenue(period='month')}" class="rev-tab" th:classappend="${period == 'month'} ? ' active'">Tháng này</a>
+                    <a th:href="@{/admin/revenue(period='year')}" class="rev-tab" th:classappend="${period == 'year'} ? ' active'">Năm nay</a>
+                </div>
+                <form method="get" th:action="@{/admin/revenue}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
+                    <input type="date" name="fromDate" th:value="${fromDate}" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px;">
+                    <span style="color: #64748b; font-weight: 700;">&rarr;</span>
+                    <input type="date" name="toDate" th:value="${toDate}" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px;">
+                    <button type="submit" class="btn" style="padding: 6px 14px; font-size: 12.5px;">Xem kỳ</button>
+                </form>
+            </section>
+
+            <!-- 4 THẺ KPI TÀI CHÍNH -->
+            <div class="rev-kpi-grid">
+                <div class="rev-kpi" style="border-left: 4px solid #d70018;">
+                    <div class="rev-kpi-lbl">Tổng doanh thu (Đơn hoàn thành)</div>
+                    <div class="rev-kpi-val" style="color: #d70018;"
+                         th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="rev-kpi-sub">
+                        <strong th:text="${completedOrderCount}">0</strong> đơn · TB <span th:text="${#numbers.formatDecimal(avgOrderValue, 0, 'POINT', 0, 'COMMA')} + ' ₫/đơn'">0 ₫</span>
+                    </div>
+                </div>
+                <div class="rev-kpi" style="border-left: 4px solid #16a34a;">
+                    <div class="rev-kpi-lbl">Lợi nhuận gộp ước tính (25%)</div>
+                    <div class="rev-kpi-val" style="color: #15803d;"
+                         th:text="${#numbers.formatDecimal(estimatedGrossProfit, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="rev-kpi-sub">Biên lợi nhuận chuẩn ngành điện máy</div>
+                </div>
+                <div class="rev-kpi" style="border-left: 4px solid #2563eb;">
+                    <div class="rev-kpi-lbl">Chi phí nhập kho (Hóa đơn PNK)</div>
+                    <div class="rev-kpi-val" style="color: #1d4ed8;"
+                         th:text="${#numbers.formatDecimal(totalImportCost, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="rev-kpi-sub">
+                        <strong th:text="${importReceiptCount}">0</strong> phiếu nhập · Dòng tiền thuần:
+                        <strong th:text="${#numbers.formatDecimal(netCashFlow, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                </div>
+                <div class="rev-kpi" style="border-left: 4px solid #f59e0b;">
+                    <div class="rev-kpi-lbl">Chiết khấu Voucher đã cấp</div>
+                    <div class="rev-kpi-val" style="color: #b45309;"
+                         th:text="${#numbers.formatDecimal(totalDiscount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    <div class="rev-kpi-sub">Tổng ưu đãi khuyến mãi trên đơn hoàn thành</div>
+                </div>
+            </div>
+
+            <!-- BIỂU ĐỒ DOANH THU + PHƯƠNG THỨC THANH TOÁN -->
+            <div class="rev-grid-2">
+                <section class="panel" style="padding: 18px 20px;">
+                    <h2 style="margin: 0 0 4px; padding: 0; border: 0;">Biểu đồ doanh thu theo ngày (gần nhất)</h2>
+                    <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;">Chỉ tính các đơn hàng đã giao hoàn thành (COMPLETED)</div>
+
+                    <div th:if="${#lists.isEmpty(chartBars)}" style="text-align: center; padding: 48px 16px; color: #64748b;">
+                        Chưa có đơn hàng hoàn thành nào trong kỳ đã chọn.
+                    </div>
+                    <div th:unless="${#lists.isEmpty(chartBars)}" class="rev-chart">
+                        <div th:each="b : ${chartBars}" class="rev-bar-col"
+                             th:title="${b.label} + ': ' + ${#numbers.formatDecimal(b.amount, 0, 'POINT', 0, 'COMMA')} + ' ₫ (' + ${b.orderCount} + ' đơn)'">
+                            <span class="rev-bar-amt"
+                                  th:text="${#numbers.formatDecimal(b.amount / 1000000, 1, 1)} + 'tr'">0tr</span>
+                            <div class="rev-bar-fill" th:style="'height:' + ${b.heightPct} + '%;'"></div>
+                            <span class="rev-bar-lbl" th:text="${b.label}">23/12</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" style="padding: 18px 20px;">
+                    <h2 style="margin: 0 0 12px; padding: 0; border: 0;">Tỷ trọng phương thức thanh toán</h2>
+
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px;">
+                            <span>💵 Tiền mặt khi nhận hàng (COD)</span>
+                            <span th:text="${codPct} + '% (' + ${codCount} + ' đơn)'">0%</span>
+                        </div>
+                        <div style="height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden;">
+                            <div th:style="'width:' + ${codPct} + '%;height:100%;background:#16a34a;'"></div>
+                        </div>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 3px;"
+                             th:text="${#numbers.formatDecimal(codRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px;">
+                            <span>💳 Thanh toán online VNPay</span>
+                            <span th:text="${vnpayPct} + '% (' + ${vnpayCount} + ' đơn)'">0%</span>
+                        </div>
+                        <div style="height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden;">
+                            <div th:style="'width:' + ${vnpayPct} + '%;height:100%;background:#2563eb;'"></div>
+                        </div>
+                        <div style="font-size: 12px; color: #64748b; margin-top: 3px;"
+                             th:text="${#numbers.formatDecimal(vnpayRevenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- BẢNG HIỆU SUẤT DOANH SỐ THEO NHÂN VIÊN -->
+            <section class="panel">
+                <h2 style="margin: 0 0 12px; padding: 0; border: 0;">Hiệu suất doanh số theo Nhân viên phụ trách</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <th>Nhân viên / Quản trị viên</th>
+                                <th>Vai trò</th>
+                                <th style="text-align: center;">Đơn hoàn thành</th>
+                                <th style="text-align: right;">Doanh số mang về</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s, st : ${staffSales}">
+                                <td><strong th:text="${st.index + 1}">1</strong></td>
+                                <td><strong th:text="${s.staffName}">Nhân viên</strong></td>
+                                <td><span class="badge" style="background: #f1f5f9; color: #334155;" th:text="${s.role}">STAFF</span></td>
+                                <td style="text-align: center; font-weight: 800; color: #1d4ed8;" th:text="${s.completedOrders}">0</td>
+                                <td style="text-align: right; font-weight: 900; color: #d70018;"
+                                    th:text="${#numbers.formatDecimal(s.revenue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(staffSales)}">
+                                <td colspan="5" style="text-align: center; padding: 24px; color: #64748b;">Chưa có dữ liệu doanh số trong kỳ này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
