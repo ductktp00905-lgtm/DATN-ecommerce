@@ -4,9 +4,11 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderDetail;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
+import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.entity.User;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.util.PaginationUtil;
@@ -42,6 +44,9 @@ public class AdminOrderController {
 
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired(required = false)
+    private StoreSettingRepository storeSettingRepository;
 
     private boolean isAdmin(Authentication authentication) {
         return authentication != null && authentication.getAuthorities().stream()
@@ -182,6 +187,14 @@ public class AdminOrderController {
         model.addAttribute("unassignedActiveCount", unassignedActiveCount);
         model.addAttribute("isAdmin", isAdmin(authentication));
 
+        StoreSetting setting = (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+        model.addAttribute("autoAssignEnabled", !Boolean.FALSE.equals(setting.getAutoAssignOrders()));
+        model.addAttribute("autoReassignMinutes",
+                setting.getAutoReassignMinutes() != null && setting.getAutoReassignMinutes() >= 1
+                        ? setting.getAutoReassignMinutes() : 5);
+
         return "admin/order-manage";
     }
 
@@ -201,6 +214,48 @@ public class AdminOrderController {
             }
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/orders";
+    }
+
+    @PostMapping("/auto-dispatch-config")
+    public String updateAutoDispatchConfig(@RequestParam(defaultValue = "false") boolean autoAssignOrders,
+                                           @RequestParam(defaultValue = "5") int autoReassignMinutes,
+                                           Authentication authentication,
+                                           RedirectAttributes ra) {
+        if (!isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền cấu hình chế độ Tự động chia & điều phối đơn hàng.");
+            return "redirect:/admin/orders";
+        }
+        int safeMinutes = Math.max(1, Math.min(120, autoReassignMinutes));
+        if (storeSettingRepository != null) {
+            StoreSetting setting = storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new);
+            setting.setAutoAssignOrders(autoAssignOrders);
+            setting.setAutoReassignMinutes(safeMinutes);
+            setting.setUpdatedAt(LocalDateTime.now());
+            storeSettingRepository.save(setting);
+        }
+        ra.addFlashAttribute("successMessage", autoAssignOrders
+                ? "Đã BẬT chế độ Tự động chia & điều phối lại đơn 24/7 (tự chuyển đơn chậm quá " + safeMinutes + " phút sang nhân viên rảnh hơn)."
+                : "Đã TẠM TẮT chế độ Tự động chia & điều phối lại đơn tự động.");
+        return "redirect:/admin/orders";
+    }
+
+    @PostMapping("/rebalance-now")
+    public String rebalanceNow(Authentication authentication, Principal principal, RedirectAttributes ra) {
+        if (!isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền kích hoạt điều phối cân tải đơn hàng.");
+            return "redirect:/admin/orders";
+        }
+        String adminUser = principal != null ? principal.getName() : "admin";
+        OrderService.AutoDispatchResult res = orderService.autoDispatchAndRebalance(true, adminUser + " (Điều phối cân tải)");
+        if (res == null || res.totalMoved() == 0) {
+            ra.addFlashAttribute("successMessage", "Tải đơn hàng giữa các nhân viên hiện đã cân bằng, không cần điều chuyển thêm.");
+        } else {
+            ra.addFlashAttribute("successMessage",
+                    "Đã điều phối thông minh: chia mới " + res.newlyAssignedCount()
+                            + " đơn & tự động chuyển " + res.reassignedCount()
+                            + " đơn tồn sang nhân viên đang rảnh hơn!");
         }
         return "redirect:/admin/orders";
     }

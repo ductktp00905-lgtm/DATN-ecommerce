@@ -119,7 +119,49 @@
                             <svg class="fh-ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> Chia đều đơn hàng (<span th:text="${unassignedActiveCount}">0</span> chưa chia)
                         </button>
                     </form>
+                    <form th:action="@{/admin/orders/rebalance-now}" method="post" style="margin: 0;">
+                        <button type="submit" class="btn btn-plain"
+                                style="background: #ecfdf5; color: #047857; border-color: #a7f3d0; font-weight: 700;"
+                                title="Chủ động cân bằng lại đơn đang chờ từ nhân viên còn nhiều đơn sang nhân viên đã rảnh">
+                            ⚡ Điều phối cân tải ngay
+                        </button>
+                    </form>
                 </div>
+            </div>
+
+            <!-- THANH ĐIỀU KHIỂN TỰ ĐỘNG CHIA & ĐIỀU PHỐI ĐƠN 24/7 (KHI ADMIN KHÔNG NGỒI MÁY) -->
+            <div class="panel" style="padding: 12px 16px; margin-bottom: 14px; background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%); border-color: #bfdbfe; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span th:if="${autoAssignEnabled}"
+                          style="display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #15803d; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+                        🤖 Tự động điều phối 24/7: ĐANG BẬT
+                    </span>
+                    <span th:unless="${autoAssignEnabled}"
+                          style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+                        ⏸ Tự động điều phối 24/7: ĐANG TẮT
+                    </span>
+                    <span style="font-size: 12.5px; color: #334155;">
+                        Tự chia đơn mới &amp; chuyển đơn quá hạn <strong th:text="${autoReassignMinutes} + ' phút'">5 phút</strong> từ nhân viên chậm xử lý sang nhân viên đã làm xong/rảnh hơn.
+                    </span>
+                </div>
+                <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-dispatch-config}" method="post"
+                      style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
+                    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; margin: 0;">
+                        <input type="checkbox" name="autoAssignOrders" value="true" th:checked="${autoAssignEnabled}">
+                        Bật tự động
+                    </label>
+                    <label for="autoReassignMinutesSel" style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">Ngưỡng chuyển đơn:</label>
+                    <select id="autoReassignMinutesSel" name="autoReassignMinutes"
+                            style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700;">
+                        <option value="1" th:selected="${autoReassignMinutes == 1}">1 phút (Demo nhanh)</option>
+                        <option value="3" th:selected="${autoReassignMinutes == 3}">3 phút</option>
+                        <option value="5" th:selected="${autoReassignMinutes == 5}">5 phút (Khuyên dùng)</option>
+                        <option value="10" th:selected="${autoReassignMinutes == 10}">10 phút</option>
+                        <option value="15" th:selected="${autoReassignMinutes == 15}">15 phút</option>
+                        <option value="30" th:selected="${autoReassignMinutes == 30}">30 phút</option>
+                    </select>
+                    <button type="submit" class="btn" style="padding: 5px 12px; font-size: 12px;">Lưu cấu hình</button>
+                </form>
             </div>
 
             <!-- THÔNG BÁO ƯU TIÊN NẾU CÓ ĐƠN CHỜ XÁC NHẬN HOẶC CHỜ XỬ LÝ -->

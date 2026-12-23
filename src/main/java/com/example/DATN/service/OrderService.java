@@ -11,8 +11,15 @@ public interface OrderService {
                    boolean orderBehalf, String behalfCustomerIdentifier,
                    String behalfRecipientName, String behalfRecipientPhone);
     Order cancelByCustomer(Integer orderId, Integer userId, String reason);
+    record AutoDispatchResult(int newlyAssignedCount, int reassignedCount) {
+        public int totalMoved() {
+            return newlyAssignedCount + reassignedCount;
+        }
+    }
+
     Order assignOrder(Integer orderId, Integer staffId, String assignedBy);
     int distributeUnassignedOrders(String distributedBy);
+    AutoDispatchResult autoDispatchAndRebalance(boolean ignoreSlaThreshold, String triggeredBy);
     List<Order> getOrdersByUser(Integer userId);
     Order getById(Integer orderId);
     Order updateStatus(Integer orderId, String status);

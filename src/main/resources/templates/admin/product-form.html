@@ -254,6 +254,83 @@
         .gallery-item-tile.is-broken .gallery-broken-tag {
             display: flex;
         }
+        .auto-var-box {
+            background: linear-gradient(180deg, #fff7f7 0%, #ffffff 100%);
+            border: 1.5px solid #fecdd3;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+        .auto-var-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .auto-var-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .auto-var-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            user-select: none;
+        }
+        .auto-var-chip:hover {
+            border-color: #d70018;
+            color: #d70018;
+        }
+        .auto-var-chip.active {
+            background: #d70018;
+            color: #ffffff;
+            border-color: #d70018;
+        }
+        .auto-var-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.22);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .auto-var-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        @media (max-width: 820px) {
+            .auto-var-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .auto-var-grid label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+        .auto-var-grid input {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 12.5px;
+            box-sizing: border-box;
+            background: #ffffff;
+        }
     </style>
 </head>
 <body>
@@ -363,13 +440,116 @@
                         <div class="pf-card">
                             <div class="pf-card-title">
                                 <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Biến thể sản phẩm (Kích cỡ / Dung tích &amp; Màu sắc)</span>
-                                <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
-                                    + Thêm biến thể
-                                </button>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" class="btn" onclick="toggleAutoVariantPanel()"
+                                            style="font-size: 12px; padding: 6px 12px; background: #1e293b; border-color: #1e293b;">
+                                        ⚡ Tạo biến thể tự động
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="addVariantRow()" style="font-size: 12px; padding: 6px 12px;">
+                                        + Thêm 1 dòng thủ công
+                                    </button>
+                                </div>
                             </div>
                             <p style="font-size: 12px; color: #64748b; margin: -6px 0 10px 0;">
-                                Thiết lập các phiên bản kích thước (43", 55", 65" hoặc 1.0 HP, 1.5 HP, 519 Lít), màu sắc và giá bán riêng.
+                                Thiết lập thủ công từng dòng hoặc dùng công cụ <strong>Tạo biến thể tự động</strong> để tổ hợp nhanh ma trận Kích thước × Màu sắc, tự tăng giá theo dung tích &amp; sinh ảnh màu studio khi lưu.
                             </p>
+
+                            <!-- CÔNG CỤ TẠO BIẾN THỂ TỰ ĐỘNG (MA TRẬN KÍCH THƯỚC x MÀU SẮC) -->
+                            <div id="autoVariantPanel" class="auto-var-box" style="display: none;">
+                                <div class="auto-var-header">
+                                    <div>
+                                        <strong style="font-size: 13.5px; color: #991b1b;">⚡ Công cụ Tạo biến thể tự động (Kích thước × Màu sắc)</strong>
+                                        <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                                            Chọn bộ mẫu nhanh theo ngành hàng hoặc gõ tùy chọn — hệ thống tự tổ hợp toàn bộ biến thể, tự tạo SKU và bỏ qua biến thể đã có.
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="toggleAutoVariantPanel()"
+                                            style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 700; color: #475569;">
+                                        Thu gọn
+                                    </button>
+                                </div>
+
+                                <!-- Bộ gợi ý nhanh theo ngành hàng điện máy -->
+                                <div style="margin-top: 10px;">
+                                    <span style="font-size: 11.5px; font-weight: 800; color: #475569;">Mẫu kích thước nhanh theo ngành hàng:</span>
+                                    <div class="auto-var-chips">
+                                        <button type="button" class="auto-var-chip" onclick="applySizePreset('43 inch, 55 inch, 65 inch, 75 inch', 2500000)">📺 Tivi (43"–75")</button>
+                                        <button type="button" class="auto-var-chip" onclick="applySizePreset('350 Lít, 500 Lít, 635 Lít', 3000000)">🧊 Tủ lạnh (350L–635L)</button>
+                                        <button type="button" class="auto-var-chip" onclick="applySizePreset('9 Kg, 10.5 Kg, 12 Kg', 1800000)">🫧 Máy giặt (9–12 Kg)</button>
+                                        <button type="button" class="auto-var-chip" onclick="applySizePreset('1.0 HP, 1.5 HP, 2.0 HP', 2200000)">❄️ Điều hòa (1–2 HP)</button>
+                                        <button type="button" class="auto-var-chip" onclick="applySizePreset('Tiêu chuẩn, Cao cấp Pro', 1000000)">🏠 Gia dụng / Smart Home</button>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 10px;">
+                                    <label for="avSizesInput" style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                        1. Danh sách Kích thước / Phiên bản (cách nhau bằng dấu phẩy):
+                                    </label>
+                                    <input type="text" id="avSizesInput"
+                                           placeholder="VD: 55 inch, 65 inch, 75 inch (để trống nếu chỉ phân theo màu)"
+                                           style="width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                                </div>
+
+                                <div style="margin-top: 10px;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #334155;">2. Chọn Màu sắc điện tử (bấm để chọn nhiều màu):</span>
+                                    <div class="auto-var-chips" id="avColorChips">
+                                        <button type="button" class="auto-var-chip active" data-color="Đen Nhám" data-hex="#1f2937" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#1f2937;"></span> Đen Nhám
+                                        </button>
+                                        <button type="button" class="auto-var-chip active" data-color="Bạc Inox" data-hex="#cbd5e1" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#cbd5e1;"></span> Bạc Inox
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Xám Titan" data-hex="#64748b" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#64748b;"></span> Xám Titan
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Trắng Sứ" data-hex="#f8fafc" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#f8fafc;"></span> Trắng Sứ
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Đen Gương" data-hex="#0f172a" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#0f172a;"></span> Đen Gương
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Be Sáng" data-hex="#e7dec8" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#e7dec8;"></span> Be Sáng
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Xanh Than" data-hex="#1e3a5f" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#1e3a5f;"></span> Xanh Than
+                                        </button>
+                                        <button type="button" class="auto-var-chip" data-color="Vàng Champagne" data-hex="#d6c3a5" onclick="toggleAvColorChip(this)">
+                                            <span class="auto-var-swatch" style="background:#d6c3a5;"></span> Vàng Champagne
+                                        </button>
+                                    </div>
+                                    <input type="text" id="avCustomColorsInput"
+                                           placeholder="Hoặc gõ thêm màu khác (VD: Nâu Đậm, Xám Khói — cách nhau bằng dấu phẩy)"
+                                           style="width: 100%; margin-top: 7px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; box-sizing: border-box;">
+                                </div>
+
+                                <div class="auto-var-grid">
+                                    <div>
+                                        <label for="avBasePrice">Giá cơ bản (₫)</label>
+                                        <input type="number" id="avBasePrice" min="0" step="100000" placeholder="Lấy theo giá SP">
+                                    </div>
+                                    <div>
+                                        <label for="avSizeStep">Chênh giá mỗi cỡ (+₫)</label>
+                                        <input type="number" id="avSizeStep" min="0" step="100000" value="1500000">
+                                    </div>
+                                    <div>
+                                        <label for="avDefaultStock">Tồn kho mặc định / biến thể</label>
+                                        <input type="number" id="avDefaultStock" min="0" value="10">
+                                    </div>
+                                    <div>
+                                        <label for="avSkuPrefix">Tiền tố SKU (tùy chọn)</label>
+                                        <input type="text" id="avSkuPrefix" placeholder="Tự sinh từ tên SP">
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                                    <span id="avStatusMsg" style="font-size: 12px; font-weight: 700; color: #059669;"></span>
+                                    <button type="button" class="btn" onclick="generateAutoVariants()"
+                                            style="background: #d70018; border-color: #d70018; font-weight: 800; padding: 8px 16px; font-size: 13px;">
+                                        ⚡ Sinh biến thể tự động vào bảng
+                                    </button>
+                                </div>
+                            </div>
 
                             <div style="overflow-x: auto;">
                                 <table class="variant-table" id="variantTable">
@@ -597,26 +777,150 @@ function syncPreview() {
     }
 }
 
-function addVariantRow() {
+function addVariantRow(preset) {
     const tbody = document.getElementById('variantTableBody');
     const tr = document.createElement('tr');
+    const p = preset || {};
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     tr.innerHTML = `
         <td>
             <input type="hidden" name="variantIds" value="">
-            <input type="text" name="variantNames" required placeholder="VD: 55 inch - Đen Titan">
+            <input type="text" name="variantNames" value="${esc(p.name)}" required placeholder="VD: 55 inch - Đen Titan">
         </td>
-        <td><input type="text" name="attributeSizes" placeholder="VD: 55 inch / 1.5 HP"></td>
-        <td><input type="text" name="attributeColors" placeholder="VD: Đen Titan / Trắng Sứ"></td>
-        <td style="text-align: center;"><input type="color" name="colorHexes" value="#1e293b"></td>
-        <td><input type="number" name="variantPrices" step="any" min="0" required placeholder="Giá bán"></td>
-        <td><input type="number" name="variantStocks" min="0" required placeholder="10" oninput="syncPreview()"></td>
-        <td><input type="text" name="variantSkus" placeholder="Mã SKU (tự tạo nếu trống)"></td>
+        <td><input type="text" name="attributeSizes" value="${esc(p.size)}" placeholder="VD: 55 inch / 1.5 HP"></td>
+        <td><input type="text" name="attributeColors" value="${esc(p.color)}" placeholder="VD: Đen Titan / Trắng Sứ"></td>
+        <td style="text-align: center;"><input type="color" name="colorHexes" value="${esc(p.hex || '#1e293b')}"></td>
+        <td><input type="number" name="variantPrices" value="${esc(p.price)}" step="any" min="0" required placeholder="Giá bán"></td>
+        <td><input type="number" name="variantStocks" value="${esc(p.stock !== undefined ? p.stock : 10)}" min="0" required placeholder="10" oninput="syncPreview()"></td>
+        <td><input type="text" name="variantSkus" value="${esc(p.sku)}" placeholder="Mã SKU (tự tạo nếu trống)"></td>
         <td style="text-align: center;">
             <button type="button" onclick="removeVariantRow(this)" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer;">✕</button>
         </td>
     `;
     tbody.appendChild(tr);
     syncPreview();
+}
+
+function toggleAutoVariantPanel() {
+    const panel = document.getElementById('autoVariantPanel');
+    if (!panel) return;
+    const opening = panel.style.display === 'none';
+    panel.style.display = opening ? 'block' : 'none';
+    if (opening) {
+        const basePriceInput = document.getElementById('avBasePrice');
+        const mainPrice = document.getElementById('p-price');
+        if (basePriceInput && !basePriceInput.value && mainPrice && mainPrice.value) {
+            basePriceInput.value = mainPrice.value;
+        }
+    }
+}
+
+function applySizePreset(sizesText, stepPrice) {
+    const inp = document.getElementById('avSizesInput');
+    if (inp) inp.value = sizesText;
+    const stepInp = document.getElementById('avSizeStep');
+    if (stepInp && stepPrice !== undefined) stepInp.value = stepPrice;
+}
+
+function toggleAvColorChip(btn) {
+    if (btn) btn.classList.toggle('active');
+}
+
+function slugCode(text) {
+    return String(text || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/gi, 'd')
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .toUpperCase();
+}
+
+function guessHexForCustomColor(name) {
+    const n = String(name || '').toLowerCase();
+    if (n.includes('trắng') || n.includes('trang') || n.includes('sứ')) return '#f8fafc';
+    if (n.includes('bạc') || n.includes('bac') || n.includes('inox')) return '#cbd5e1';
+    if (n.includes('xám') || n.includes('xam') || n.includes('titan') || n.includes('khói')) return '#64748b';
+    if (n.includes('nâu') || n.includes('nau') || n.includes('đồng')) return '#78350f';
+    if (n.includes('xanh')) return '#1e3a5f';
+    if (n.includes('be') || n.includes('kem')) return '#e7dec8';
+    if (n.includes('vàng') || n.includes('vang') || n.includes('champagne')) return '#d6c3a5';
+    if (n.includes('đỏ') || n.includes('do')) return '#991b1b';
+    return '#1f2937';
+}
+
+function generateAutoVariants() {
+    const sizesRaw = (document.getElementById('avSizesInput')?.value || '').trim();
+    const sizes = sizesRaw ? sizesRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [''];
+
+    const colors = [];
+    document.querySelectorAll('#avColorChips .auto-var-chip.active').forEach(btn => {
+        colors.push({ name: btn.getAttribute('data-color'), hex: btn.getAttribute('data-hex') || '#1f2937' });
+    });
+    const customRaw = (document.getElementById('avCustomColorsInput')?.value || '').trim();
+    if (customRaw) {
+        customRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(cName => {
+            if (!colors.some(c => c.name.toLowerCase() === cName.toLowerCase())) {
+                colors.push({ name: cName, hex: guessHexForCustomColor(cName) });
+            }
+        });
+    }
+    if (colors.length === 0 && sizes.length === 1 && sizes[0] === '') {
+        alert('Vui lòng nhập ít nhất 1 kích thước/phiên bản hoặc chọn ít nhất 1 màu sắc!');
+        return;
+    }
+    const effectiveColors = colors.length > 0 ? colors : [{ name: '', hex: '#1f2937' }];
+
+    const basePrice = Number(document.getElementById('avBasePrice')?.value || document.getElementById('p-price')?.value || 0);
+    const sizeStep = Number(document.getElementById('avSizeStep')?.value || 0);
+    const defaultStock = Math.max(0, Number(document.getElementById('avDefaultStock')?.value || 10));
+    const skuPrefixRaw = (document.getElementById('avSkuPrefix')?.value || '').trim();
+    const prodNameRaw = (document.getElementById('p-name')?.value || 'SP').trim();
+    const prefix = slugCode(skuPrefixRaw || prodNameRaw.split(/\s+/).slice(0, 3).join('-')).slice(0, 14) || 'FH';
+
+    // Thu thập tên biến thể hiện có để chống trùng lặp
+    const existingKeys = new Set();
+    document.querySelectorAll('#variantTableBody tr').forEach(tr => {
+        const vn = (tr.querySelector('input[name="variantNames"]')?.value || '').trim().toLowerCase();
+        if (vn) existingKeys.add(vn);
+    });
+
+    let added = 0;
+    let skipped = 0;
+    sizes.forEach((sz, szIdx) => {
+        effectiveColors.forEach((cl, clIdx) => {
+            const vName = (sz && cl.name) ? (sz + ' - ' + cl.name) : (sz || cl.name);
+            const key = vName.trim().toLowerCase();
+            if (!key || existingKeys.has(key)) {
+                skipped++;
+                return;
+            }
+            existingKeys.add(key);
+            const price = Math.max(0, Math.round(basePrice + (szIdx * sizeStep)));
+            const skuParts = [prefix];
+            if (sz) skuParts.push(slugCode(sz).slice(0, 6));
+            if (cl.name) skuParts.push(slugCode(cl.name).slice(0, 6));
+            const sku = skuParts.join('-');
+
+            addVariantRow({
+                name: vName,
+                size: sz,
+                color: cl.name,
+                hex: cl.hex,
+                price: price,
+                stock: defaultStock,
+                sku: sku
+            });
+            added++;
+        });
+    });
+
+    const msgEl = document.getElementById('avStatusMsg');
+    if (msgEl) {
+        msgEl.style.color = added > 0 ? '#059669' : '#b45309';
+        msgEl.textContent = added > 0
+            ? '✓ Đã sinh tự động ' + added + ' biến thể mới' + (skipped > 0 ? ' (bỏ qua ' + skipped + ' biến thể trùng)' : '') + ' — bấm "Lưu thông tin sản phẩm" để lưu & tự sinh ảnh màu!'
+            : 'Tất cả tổ hợp biến thể đã tồn tại trong bảng (' + skipped + ' trùng lặp).';
+    }
 }
 
 function removeVariantRow(btn) {

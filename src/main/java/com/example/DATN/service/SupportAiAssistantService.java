@@ -90,6 +90,9 @@ public class SupportAiAssistantService {
     @Autowired
     private SupportMessageRepository messageRepository;
 
+    @Autowired(required = false)
+    private SupportAiOrderAgentService orderAgentService;
+
     @Value("${app.support.ai.enabled:true}")
     private boolean aiEnabled = true;
 
@@ -251,6 +254,16 @@ public class SupportAiAssistantService {
 
         BudgetFilter budget = extractBudget(normalized);
         List<Product> matchedProducts = matchProducts(activeProducts, normalized, padded, budget);
+
+        // Lớp 0 (AI Ordering Agent): Xử lý luồng tự động hỏi đầy đủ biến thể, số lượng, địa chỉ & tự lên đơn hàng thật
+        if (orderAgentService != null) {
+            var agentReply = orderAgentService.tryHandleOrderingFlow(
+                    ticket, customer, content, normalized, padded,
+                    activeProducts, matchedProducts, lastDiscussedProduct);
+            if (agentReply.isPresent()) {
+                return agentReply.get();
+            }
+        }
 
         LocalDecision localDecision = resolveLocalDecision(
                 ticket, customer, content, normalized, padded, store,

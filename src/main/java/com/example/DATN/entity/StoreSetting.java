@@ -29,6 +29,12 @@ public class StoreSetting {
     @Column(name = "map_embed_url", columnDefinition = "NVARCHAR(MAX)")
     private String mapEmbedUrl = "";
 
+    @Column(name = "auto_assign_orders")
+    private Boolean autoAssignOrders = true;
+
+    @Column(name = "auto_reassign_minutes")
+    private Integer autoReassignMinutes = 5;
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -96,5 +102,21 @@ public class StoreSetting {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Boolean getAutoAssignOrders() {
+        return autoAssignOrders;
+    }
+
+    public void setAutoAssignOrders(Boolean autoAssignOrders) {
+        this.autoAssignOrders = autoAssignOrders;
+    }
+
+    public Integer getAutoReassignMinutes() {
+        return autoReassignMinutes;
+    }
+
+    public void setAutoReassignMinutes(Integer autoReassignMinutes) {
+        this.autoReassignMinutes = autoReassignMinutes;
     }
 }

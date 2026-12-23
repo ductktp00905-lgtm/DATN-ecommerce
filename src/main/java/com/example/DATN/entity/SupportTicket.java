@@ -37,6 +37,28 @@ public class SupportTicket {
     @Column(name = "UpdatedAt", nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
 
+    // Trạng thái phiên AI Agent tự động hỗ trợ lên đơn hàng
+    @Column(name = "ai_order_state", length = 30)
+    private String aiOrderState;
+
+    @Column(name = "ai_order_product_id")
+    private Integer aiOrderProductId;
+
+    @Column(name = "ai_order_variant_id")
+    private Integer aiOrderVariantId;
+
+    @Column(name = "ai_order_quantity")
+    private Integer aiOrderQuantity;
+
+    @Column(name = "ai_order_phone", length = 30)
+    private String aiOrderPhone;
+
+    @Column(name = "ai_order_address", columnDefinition = "NVARCHAR(400)")
+    private String aiOrderAddress;
+
+    @Column(name = "ai_order_payment_method", length = 20)
+    private String aiOrderPaymentMethod;
+
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
     private List<SupportMessage> messages = new ArrayList<>();
@@ -67,4 +89,39 @@ public class SupportTicket {
 
     public List<SupportMessage> getMessages() { return messages; }
     public void setMessages(List<SupportMessage> messages) { this.messages = messages; }
+
+    public String getAiOrderState() { return aiOrderState; }
+    public void setAiOrderState(String aiOrderState) { this.aiOrderState = aiOrderState; }
+
+    public Integer getAiOrderProductId() { return aiOrderProductId; }
+    public void setAiOrderProductId(Integer aiOrderProductId) { this.aiOrderProductId = aiOrderProductId; }
+
+    public Integer getAiOrderVariantId() { return aiOrderVariantId; }
+    public void setAiOrderVariantId(Integer aiOrderVariantId) { this.aiOrderVariantId = aiOrderVariantId; }
+
+    public Integer getAiOrderQuantity() { return aiOrderQuantity; }
+    public void setAiOrderQuantity(Integer aiOrderQuantity) { this.aiOrderQuantity = aiOrderQuantity; }
+
+    public String getAiOrderPhone() { return aiOrderPhone; }
+    public void setAiOrderPhone(String aiOrderPhone) { this.aiOrderPhone = aiOrderPhone; }
+
+    public String getAiOrderAddress() { return aiOrderAddress; }
+    public void setAiOrderAddress(String aiOrderAddress) { this.aiOrderAddress = aiOrderAddress; }
+
+    public String getAiOrderPaymentMethod() { return aiOrderPaymentMethod; }
+    public void setAiOrderPaymentMethod(String aiOrderPaymentMethod) { this.aiOrderPaymentMethod = aiOrderPaymentMethod; }
+
+    public boolean hasActiveAiOrderDraft() {
+        return aiOrderState != null && !aiOrderState.isBlank() && !"NONE".equalsIgnoreCase(aiOrderState);
+    }
+
+    public void clearAiOrderDraft() {
+        this.aiOrderState = null;
+        this.aiOrderProductId = null;
+        this.aiOrderVariantId = null;
+        this.aiOrderQuantity = null;
+        this.aiOrderPhone = null;
+        this.aiOrderAddress = null;
+        this.aiOrderPaymentMethod = null;
+    }
 }

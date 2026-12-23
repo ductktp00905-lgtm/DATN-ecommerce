@@ -552,6 +552,9 @@
                 <svg class="fh-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 <span>Gợi ý SP</span>
             </button>
+            <button type="button" class="fh-chat-chip" data-quick-ask="Lên đơn giúp mình" style="border-color:#FECDD3;color:#D70018;background:#FFF5F5;font-weight:700;">
+                <span>⚡ AI Lên đơn</span>
+            </button>
             <button type="button" class="fh-chat-chip" data-quick-ask="Kiểm tra đơn hàng của tôi">
                 <span>Tra cứu đơn</span>
             </button>
@@ -873,8 +876,35 @@
                     }
                     var body = document.createElement('div');
                     body.style.cssText = 'white-space:pre-wrap;word-break:break-word;';
-                    body.textContent = m.content || '';
+                    var rawText = m.content || '';
+                    if (m.senderType === 'BOT') {
+                        var safeHtml = rawText
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                            .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                        body.innerHTML = safeHtml;
+                    } else {
+                        body.textContent = rawText;
+                    }
                     div.appendChild(body);
+                    if (m.senderType === 'BOT') {
+                        var orderLinkMatch = rawText.match(/\/orders\/(\d+)/);
+                        if (orderLinkMatch) {
+                            var ordBtn = document.createElement('a');
+                            ordBtn.href = '/orders/' + orderLinkMatch[1];
+                            ordBtn.textContent = '📦 Xem chi tiết đơn hàng #' + orderLinkMatch[1] + ' →';
+                            ordBtn.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#D70018;color:#FFFFFF !important;font-size:12px;font-weight:800;text-decoration:none;';
+                            div.appendChild(ordBtn);
+                        } else if (rawText.indexOf('/auth/login') !== -1) {
+                            var loginBtn = document.createElement('a');
+                            loginBtn.href = '/auth/login';
+                            loginBtn.textContent = '🔐 Đăng nhập để AI lên đơn →';
+                            loginBtn.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 12px;border-radius:8px;background:#1D4ED8;color:#FFFFFF !important;font-size:12px;font-weight:800;text-decoration:none;';
+                            div.appendChild(loginBtn);
+                        }
+                    }
                     if (m.product) {
                         div.appendChild(buildProductCardEl(m.product));
                     }

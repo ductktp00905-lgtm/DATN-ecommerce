@@ -54,6 +54,12 @@ public class Order {
     @JoinColumn(name = "AssignedStaffID")
     private User assignedStaff;
 
+    /**
+     * Thời điểm đơn hàng được phân công cho nhân viên hiện tại (dùng để kiểm tra quá hạn SLA tự động điều phối lại).
+     */
+    @Column(name = "assigned_at")
+    private LocalDateTime assignedAt;
+
     @ManyToOne
     @JoinColumn(name = "OrderedByUserID")
     private User orderedByUser;

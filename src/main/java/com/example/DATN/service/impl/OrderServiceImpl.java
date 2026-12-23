@@ -8,6 +8,7 @@ import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
@@ -53,6 +54,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private OrderStatusHistoryRepository orderStatusHistoryRepository;
+
+    @Autowired(required = false)
+    private StoreSettingRepository storeSettingRepository;
 
     @Override
     @Transactional
@@ -214,6 +218,7 @@ public class OrderServiceImpl implements OrderService {
         Order order = getById(orderId);
         if (staffId == null) {
             order.setAssignedStaff(null);
+            order.setAssignedAt(null);
             Order saved = orderRepository.save(order);
             saveHistory(saved, order.getStatus(), order.getStatus(), assignedBy,
                     "Gỡ phân công nhân viên", "Đơn hàng đã được đưa về trạng thái chưa phân công.");
@@ -225,6 +230,7 @@ public class OrderServiceImpl implements OrderService {
             throw new IllegalStateException("Người được chọn không phải là nhân viên/quản trị viên");
         }
         order.setAssignedStaff(staff);
+        order.setAssignedAt(LocalDateTime.now());
         Order saved = orderRepository.save(order);
         saveHistory(saved, order.getStatus(), order.getStatus(), assignedBy,
                 "Phân công xử lý đơn hàng", "Đơn hàng được giao cho nhân viên: " + displayName(staff));
@@ -263,6 +269,7 @@ public class OrderServiceImpl implements OrderService {
                     .orElse(staffList.get(0));
 
             order.setAssignedStaff(chosen);
+            order.setAssignedAt(LocalDateTime.now());
             orderRepository.save(order);
             workload.put(chosen.getUserID(), workload.getOrDefault(chosen.getUserID(), 0L) + 1);
 
@@ -271,6 +278,136 @@ public class OrderServiceImpl implements OrderService {
             distributed++;
         }
         return distributed;
+    }
+
+    @Override
+    @Transactional
+    public AutoDispatchResult autoDispatchAndRebalance(boolean ignoreSlaThreshold, String triggeredBy) {
+        StoreSetting setting = null;
+        if (storeSettingRepository != null) {
+            try {
+                setting = storeSettingRepository.findTopByOrderByIdAsc().orElse(null);
+            } catch (Exception ignored) {
+            }
+        }
+        boolean enabled = (setting == null || !Boolean.FALSE.equals(setting.getAutoAssignOrders()));
+        if (!ignoreSlaThreshold && !enabled) {
+            return new AutoDispatchResult(0, 0);
+        }
+        int slaMinutes = (setting != null && setting.getAutoReassignMinutes() != null && setting.getAutoReassignMinutes() >= 1)
+                ? setting.getAutoReassignMinutes()
+                : 5;
+
+        // Ưu tiên chia giữa các STAFF nếu có >= 2 nhân viên; nếu chỉ có <= 1 STAFF thì gồm cả ADMIN + STAFF
+        List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("STAFF"));
+        if (staffList.size() < 2) {
+            staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));
+        }
+        if (staffList.isEmpty()) {
+            return new AutoDispatchResult(0, 0);
+        }
+
+        List<Order> allVisible = orderRepository.findAllPrioritized().stream()
+                .filter(Order::isVisibleInAdmin)
+                .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
+                .toList();
+
+        Map<Integer, Long> workload = new HashMap<>();
+        for (User s : staffList) {
+            long c = allVisible.stream()
+                    .filter(o -> ACTIVE_STATUSES.contains(o.getStatus())
+                            && o.getAssignedStaff() != null
+                            && s.getUserID().equals(o.getAssignedStaff().getUserID()))
+                    .count();
+            workload.put(s.getUserID(), c);
+        }
+
+        String actor = (triggeredBy != null && !triggeredBy.isBlank()) ? triggeredBy : "Hệ thống Tự động điều phối";
+        LocalDateTime now = LocalDateTime.now();
+        int newlyAssigned = 0;
+
+        // Bước 1: Tự động chia ngay các đơn chưa phân công
+        List<Order> unassigned = allVisible.stream()
+                .filter(o -> o.getAssignedStaff() == null && ACTIVE_STATUSES.contains(o.getStatus()))
+                .toList();
+        for (Order o : unassigned) {
+            User chosen = staffList.stream()
+                    .min(Comparator.comparingLong((User u) -> workload.getOrDefault(u.getUserID(), 0L))
+                            .thenComparingInt(User::getUserID))
+                    .orElse(staffList.get(0));
+            o.setAssignedStaff(chosen);
+            o.setAssignedAt(now);
+            orderRepository.save(o);
+            workload.put(chosen.getUserID(), workload.getOrDefault(chosen.getUserID(), 0L) + 1);
+            saveHistory(o, o.getStatus(), o.getStatus(), actor,
+                    "Tự động chia đơn (24/7)",
+                    "Hệ thống tự động chia đơn mới cho " + displayName(chosen) + " (đang rảnh nhất).");
+            newlyAssigned++;
+        }
+
+        // Bước 2: Tự động điều phối lại đơn PENDING_CONFIRMATION bị chậm xử lý sang nhân viên đã rảnh / ít đơn hơn
+        int reassigned = 0;
+        if (staffList.size() >= 2) {
+            LocalDateTime slaCutoff = now.minusMinutes(slaMinutes);
+            List<Order> pendingConfirmOrders = allVisible.stream()
+                    .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus()) && o.getAssignedStaff() != null)
+                    .sorted(Comparator.comparing(o -> o.getAssignedAt() != null
+                            ? o.getAssignedAt()
+                            : (o.getOrderDate() != null ? o.getOrderDate() : now)))
+                    .toList();
+
+            for (Order o : pendingConfirmOrders) {
+                User currentOwner = o.getAssignedStaff();
+                if (currentOwner == null || currentOwner.getUserID() == null) continue;
+                long ownerLoad = workload.getOrDefault(currentOwner.getUserID(), 1L);
+
+                User bestCandidate = staffList.stream()
+                        .filter(u -> !u.getUserID().equals(currentOwner.getUserID()))
+                        .min(Comparator.comparingLong((User u) -> workload.getOrDefault(u.getUserID(), 0L))
+                                .thenComparingInt(User::getUserID))
+                        .orElse(null);
+                if (bestCandidate == null) continue;
+
+                long candidateLoad = workload.getOrDefault(bestCandidate.getUserID(), 0L);
+                if (candidateLoad >= ownerLoad) continue;
+
+                LocalDateTime assignedTime = o.getAssignedAt() != null
+                        ? o.getAssignedAt()
+                        : (o.getOrderDate() != null ? o.getOrderDate() : now);
+                boolean overdueSla = assignedTime.isBefore(slaCutoff);
+                boolean candidateCompletelyFreeAndOwnerBusy = (candidateLoad == 0 && ownerLoad >= 2);
+                boolean manualRebalanceGap = (ignoreSlaThreshold && (ownerLoad - candidateLoad) >= 2)
+                        || (ignoreSlaThreshold && candidateLoad == 0 && ownerLoad >= 1);
+
+                if (overdueSla || candidateCompletelyFreeAndOwnerBusy || manualRebalanceGap) {
+                    o.setAssignedStaff(bestCandidate);
+                    o.setAssignedAt(now);
+                    orderRepository.save(o);
+                    workload.put(currentOwner.getUserID(), Math.max(0L, ownerLoad - 1));
+                    workload.put(bestCandidate.getUserID(), candidateLoad + 1);
+
+                    String reason;
+                    if (overdueSla) {
+                        reason = displayName(currentOwner) + " chưa xác nhận quá " + slaMinutes + " phút trong khi "
+                                + displayName(bestCandidate) + " đang rảnh (" + candidateLoad + " đơn)";
+                    } else if (candidateCompletelyFreeAndOwnerBusy) {
+                        reason = displayName(bestCandidate) + " đã xử lý xong hết đơn (0 đơn) trong khi "
+                                + displayName(currentOwner) + " còn " + ownerLoad + " đơn đang chờ";
+                    } else {
+                        reason = "cân bằng tải thủ công từ " + displayName(currentOwner) + " (" + ownerLoad + " đơn) sang "
+                                + displayName(bestCandidate) + " (" + candidateLoad + " đơn)";
+                    }
+
+                    saveHistory(o, o.getStatus(), o.getStatus(), actor,
+                            "Tự động điều phối lại đơn hàng",
+                            "Chuyển đơn từ " + displayName(currentOwner) + " sang " + displayName(bestCandidate)
+                                    + " do " + reason + ".");
+                    reassigned++;
+                }
+            }
+        }
+
+        return new AutoDispatchResult(newlyAssigned, reassigned);
     }
 
     @Override
@@ -370,6 +507,14 @@ public class OrderServiceImpl implements OrderService {
         Order updated = orderRepository.save(order);
 
         saveHistory(updated, old, status, updatedBy, actionTitle, note);
+
+        // Khi nhân viên vừa hoàn thành / đóng 1 đơn → tự động kiểm tra kéo đơn đang bị tồn từ người chậm xử lý sang cho người vừa rảnh!
+        if (("COMPLETED".equals(status) || "CANCELLED".equals(status)) && storeSettingRepository != null) {
+            try {
+                autoDispatchAndRebalance(false, "Hệ thống Tự động điều phối");
+            } catch (Exception ignored) {
+            }
+        }
         return updated;
     }
 
@@ -434,6 +579,7 @@ public class OrderServiceImpl implements OrderService {
                 User autoStaff = pickLeastBusyStaff();
                 if (autoStaff != null) {
                     order.setAssignedStaff(autoStaff);
+                    order.setAssignedAt(LocalDateTime.now());
                 }
             }
             order = orderRepository.save(order);
@@ -780,6 +926,7 @@ public class OrderServiceImpl implements OrderService {
                 User autoStaff = pickLeastBusyStaff();
                 if (autoStaff != null) {
                     order.setAssignedStaff(autoStaff);
+                    order.setAssignedAt(LocalDateTime.now());
                 }
             }
             orderRepository.save(order);

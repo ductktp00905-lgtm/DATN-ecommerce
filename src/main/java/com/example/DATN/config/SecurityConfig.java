@@ -67,6 +67,8 @@ public class SecurityConfig {
                         "/admin/system/**",
                         "/admin/store-settings/**",
                         "/admin/orders/distribute",
+                        "/admin/orders/auto-dispatch-config",
+                        "/admin/orders/rebalance-now",
                         "/admin/orders/*/assign",
                         "/admin/products/new",
                         "/admin/products/edit/**",
