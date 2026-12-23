@@ -269,7 +269,10 @@
     <div class="body">
         <aside th:replace="~{layout/admin-shell :: sidebar('orders')}"></aside>
         
-        <main class="content" id="adminOrderDetailLive">
+        <main class="content" id="adminOrderDetailLive"
+              th:attr="data-order-status=${order.status},
+                       data-order-updated-ms=${orderUpdatedEpochMs},
+                       data-delay-minutes=${autoProcessDelayMinutes}">
             <!-- THANH ĐIỀU HƯỚNG VÀ HÀNH ĐỘNG TRÊN CÙNG -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                 <div>

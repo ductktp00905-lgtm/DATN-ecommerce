@@ -1,6 +1,8 @@
 package com.example.DATN.service;
 
+import com.example.DATN.controller.OrderController;
 import com.example.DATN.dto.Cart;
+import com.example.DATN.dto.CartItem;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Product;
@@ -8,6 +10,7 @@ import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.Voucher;
 import com.example.DATN.repository.OrderRepository;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.PaymentRepository;
@@ -15,7 +18,11 @@ import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.impl.OrderServiceImpl;
+import com.example.DATN.service.impl.VoucherServiceImpl;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -331,5 +338,84 @@ class AutoDispatchAndAiOrderAgentTest {
         assertTrue(res.get().replyText().contains("Điều Hòa Panasonic"));
         assertEquals(SupportAiOrderAgentService.STATE_AWAITING_PRODUCT, ticket.getAiOrderState());
         assertNull(ticket.getAiOrderProductId());
+    }
+
+    @Test
+    void findBestVoucher_picksHighestPublicVoucherAndProtectsOtherUsersPrivateVouchers() {
+        VoucherRepository voucherRepo = mock(VoucherRepository.class);
+        VoucherServiceImpl voucherSvc = new VoucherServiceImpl();
+        ReflectionTestUtils.setField(voucherSvc, "voucherRepository", voucherRepo);
+
+        OrderController ctrl = new OrderController();
+        ReflectionTestUtils.setField(ctrl, "voucherRepository", voucherRepo);
+        ReflectionTestUtils.setField(ctrl, "voucherService", voucherSvc);
+        ReflectionTestUtils.setField(ctrl, "userRepository", userRepository);
+
+        User cust = new User();
+        cust.setUserID(20);
+        cust.setUsername("khachdemo");
+        when(userRepository.findByUsername("khachdemo")).thenReturn(Optional.of(cust));
+
+        Voucher vPublicSmall = new Voucher();
+        vPublicSmall.setCode("SALE200K");
+        vPublicSmall.setDiscountType("AMOUNT");
+        vPublicSmall.setDiscountValue(new BigDecimal("200000"));
+        vPublicSmall.setMinOrderAmount(new BigDecimal("1000000"));
+        vPublicSmall.setQuantity(100);
+        vPublicSmall.setUsedCount(5);
+        vPublicSmall.setActive(true);
+
+        Voucher vPublicBig = new Voucher();
+        vPublicBig.setCode("GIAM10");
+        vPublicBig.setDiscountType("PERCENT");
+        vPublicBig.setDiscountValue(new BigDecimal("10"));
+        vPublicBig.setMaxDiscount(new BigDecimal("1000000"));
+        vPublicBig.setMinOrderAmount(new BigDecimal("5000000"));
+        vPublicBig.setQuantity(100);
+        vPublicBig.setUsedCount(1);
+        vPublicBig.setActive(true);
+
+        Voucher vOtherPrivate = new Voucher();
+        vOtherPrivate.setCode("TRADEIN-OTHER999");
+        vOtherPrivate.setDiscountType("AMOUNT");
+        vOtherPrivate.setDiscountValue(new BigDecimal("5000000"));
+        vOtherPrivate.setMinOrderAmount(BigDecimal.ZERO);
+        vOtherPrivate.setQuantity(1);
+        vOtherPrivate.setUsedCount(0);
+        vOtherPrivate.setActive(true);
+
+        when(voucherRepo.findAll()).thenReturn(List.of(vPublicSmall, vPublicBig, vOtherPrivate));
+
+        Cart cart = new Cart();
+        cart.addItem(new CartItem(1, 1, "Tivi 55 inch", "Đen", new BigDecimal("12000000"), 1, null));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("cart", cart);
+
+        var auth = new UsernamePasswordAuthenticationToken("khachdemo", "N/A");
+        var best = ctrl.findBestVoucher(session, auth);
+
+        assertEquals(Boolean.TRUE, best.get("found"));
+        assertEquals("GIAM10", best.get("code"));
+        assertEquals(new BigDecimal("1000000"), best.get("discount"));
+    }
+
+    @Test
+    void autoProcessPendingOrdersByAgent_givesCustomerFullMinuteGracePeriodToCancel() {
+        User staffA = staff(2, "staffA", "Ông A");
+        StoreSetting setting = new StoreSetting();
+        setting.setAutoProcessOrders(true);
+        setting.setAutoProcessDelayMinutes(1);
+        when(storeSettingRepository.findTopByOrderByIdAsc()).thenReturn(Optional.of(setting));
+
+        // Đơn mới đặt 50 giây trước -> CHƯA quá 75s dự phòng nên Agent KHÔNG được tự xác nhận sớm (để khách kịp hủy)
+        Order recentConfirm = pendingConfirmOrder(801, staffA, LocalDateTime.now().minusSeconds(50));
+        recentConfirm.setStatusUpdatedAt(LocalDateTime.now().minusSeconds(50));
+
+        when(orderRepository.findAllPrioritized()).thenReturn(List.of(recentConfirm));
+        List<OrderService.AgentOrderAction> actions =
+                orderServiceImpl.autoProcessPendingOrdersByAgent(false, "🤖 AI Agent FlareHub");
+
+        assertTrue(actions.isEmpty());
+        assertEquals("PENDING_CONFIRMATION", recentConfirm.getStatus());
     }
 }

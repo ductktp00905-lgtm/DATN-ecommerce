@@ -492,8 +492,15 @@ public class OrderServiceImpl implements OrderService {
                     ? o.getStatusUpdatedAt()
                     : (o.getOrderDate() != null ? o.getOrderDate() : now);
 
-            if (!ignoreDelay && !lastChange.isBefore(cutoff)) {
-                continue;
+            if (!ignoreDelay) {
+                // Với đơn Chờ xác nhận: luôn đợi tối thiểu >1 phút (delayMinutes*60 + 15s) để khách có gần 1 phút kịp hủy đơn nếu đổi ý
+                // và để trình duyệt Admin kịp chạy hết đồng hồ đếm ngược 55 giây trước khi lịch ngầm dự phòng can thiệp.
+                LocalDateTime effectiveCutoff = "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                        ? now.minusSeconds(Math.max(delayMinutes * 60L, 60L) + 15L)
+                        : cutoff;
+                if (!lastChange.isBefore(effectiveCutoff)) {
+                    continue;
+                }
             }
 
             String fromSt = o.getStatus();

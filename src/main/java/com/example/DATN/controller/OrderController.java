@@ -11,15 +11,20 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderDetail;
 import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
+import com.example.DATN.entity.PointTransaction;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.UserAddress;
 import com.example.DATN.entity.Voucher;
 import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.PaymentRepository;
+import com.example.DATN.repository.PointTransactionRepository;
 import com.example.DATN.repository.ProductReviewRepository;
+import com.example.DATN.repository.TradeInRequestRepository;
 import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.VnPayService;
 import com.example.DATN.service.VoucherService;
@@ -72,6 +77,15 @@ public class OrderController {
 
     @Autowired(required = false)
     private ProductReviewRepository productReviewRepository;
+
+    @Autowired(required = false)
+    private VoucherRepository voucherRepository;
+
+    @Autowired(required = false)
+    private TradeInRequestRepository tradeInRequestRepository;
+
+    @Autowired(required = false)
+    private PointTransactionRepository pointTransactionRepository;
 
     private User getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
@@ -382,7 +396,92 @@ public class OrderController {
         }
         return result;
     }
-    
+
+    /**
+     * Tự động tìm mã Voucher hợp lệ mang lại mức giảm giá cao nhất cho giỏ hàng hiện tại
+     * (dùng cho AI Agent tự động điền mã ưu đãi trên trang Thanh toán).
+     * Chỉ lấy các mã công khai của shop hoặc mã cá nhân (TRADEIN- / FMEM- / WHEEL-) thuộc chính khách hàng đang đăng nhập.
+     */
+    @GetMapping("/voucher/best")
+    @ResponseBody
+    public Map<String, Object> findBestVoucher(HttpSession session, Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        Cart cart = resolveCheckoutCart(session);
+        if (cart.getItems().isEmpty() || voucherRepository == null) {
+            res.put("found", false);
+            return res;
+        }
+
+        BigDecimal total = cart.getTotalAmount() != null ? cart.getTotalAmount() : BigDecimal.ZERO;
+        if (total.compareTo(BigDecimal.ZERO) <= 0) {
+            res.put("found", false);
+            return res;
+        }
+
+        User user = (authentication != null)
+                ? userRepository.findByUsername(authentication.getName()).orElse(null)
+                : null;
+        java.util.Set<String> personalCodes = new java.util.HashSet<>();
+        if (user != null && user.getUserID() != null) {
+            if (tradeInRequestRepository != null) {
+                for (TradeInRequest ti : tradeInRequestRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
+                    if (ti.getGeneratedVoucherCode() != null && !ti.getGeneratedVoucherCode().isBlank()) {
+                        personalCodes.add(ti.getGeneratedVoucherCode().trim().toUpperCase(java.util.Locale.ROOT));
+                    }
+                }
+            }
+            if (pointTransactionRepository != null) {
+                for (PointTransaction tx : pointTransactionRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
+                    String desc = tx.getDescription() != null ? tx.getDescription().toUpperCase(java.util.Locale.ROOT) : "";
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b(FMEM|WHEEL|TRADEIN)-[A-Z0-9]+\\b").matcher(desc);
+                    while (m.find()) {
+                        personalCodes.add(m.group());
+                    }
+                }
+            }
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        Voucher bestVoucher = null;
+        BigDecimal bestDiscount = BigDecimal.ZERO;
+
+        for (Voucher v : voucherRepository.findAll()) {
+            if (v == null || !Boolean.TRUE.equals(v.getActive()) || v.getCode() == null) continue;
+            if (v.getStartDate() != null && now.isBefore(v.getStartDate())) continue;
+            if (v.getEndDate() != null && now.isAfter(v.getEndDate())) continue;
+            int used = v.getUsedCount() != null ? v.getUsedCount() : 0;
+            int qty = v.getQuantity() != null ? v.getQuantity() : 0;
+            if (used >= qty) continue;
+            if (v.getMinOrderAmount() != null && total.compareTo(v.getMinOrderAmount()) < 0) continue;
+
+            String upperCode = v.getCode().trim().toUpperCase(java.util.Locale.ROOT);
+            boolean isPrivateCode = upperCode.startsWith("TRADEIN-")
+                    || upperCode.startsWith("FMEM-")
+                    || upperCode.startsWith("WHEEL-");
+            if (isPrivateCode && !personalCodes.contains(upperCode)) {
+                continue;
+            }
+
+            BigDecimal disc = voucherService.calculateDiscount(v, total);
+            if (disc != null && disc.compareTo(bestDiscount) > 0) {
+                bestDiscount = disc;
+                bestVoucher = v;
+            }
+        }
+
+        if (bestVoucher == null || bestDiscount.compareTo(BigDecimal.ZERO) <= 0) {
+            res.put("found", false);
+            return res;
+        }
+
+        res.put("found", true);
+        res.put("code", bestVoucher.getCode().trim().toUpperCase(java.util.Locale.ROOT));
+        res.put("discount", bestDiscount);
+        res.put("message", "Tìm thấy mã ưu đãi tốt nhất " + bestVoucher.getCode()
+                + " (giảm " + String.format("%,.0f", bestDiscount) + " ₫)");
+        return res;
+    }
+
     @GetMapping("/confirm/{id}")
     public String confirmCheckoutPage(@PathVariable Integer id,
                                       Authentication authentication,

@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,6 +109,14 @@ public class AdminOrderController {
         res.put("latestOrderId", latestOrderId);
         res.put("allCount", visibleOrders.size());
         res.put("pendingConfirmationCount", pendingConfirmCount);
+        if (orderId != null) {
+            String targetStatus = visibleOrders.stream()
+                    .filter(o -> orderId.equals(o.getOrderID()))
+                    .map(Order::getStatus)
+                    .findFirst()
+                    .orElse("");
+            res.put("orderStatus", targetStatus);
+        }
 
         // Thông tin thao tác tự động gần nhất của AI Agent để phát hiệu ứng con trỏ chuột Agent trên trang quản trị
         int latestAgentHistoryId = 0;
@@ -331,9 +340,11 @@ public class AdminOrderController {
             return res;
         }
 
-        // Trình duyệt bắt đơn sớm hơn lịch ngầm server 15 giây để hiển thị con trỏ Agent thao tác từng bước thật trên giao diện
-        long browserThresholdSeconds = Math.max(30L, delayMinutes * 60L - 15L);
-        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(browserThresholdSeconds);
+        // Với đơn Chờ xác nhận (PENDING_CONFIRMATION): trình duyệt mở chi tiết sớm hơn ~48s để hiển thị đồng hồ đếm ngược
+        // đợi khách gần 1 phút (55 giây) kịp hủy đơn nếu muốn; với PENDING/SHIPPING bắt sớm hơn 20s để thao tác từng bước tự nhiên.
+        long pendingConfirmTriggerSec = (delayMinutes > 1) ? Math.max(10L, delayMinutes * 60L - 55L) : 10L;
+        long otherStepsTriggerSec = Math.max(20L, delayMinutes * 60L - 20L);
+        LocalDateTime now = LocalDateTime.now();
 
         List<Order> candidates = orderService.getAllPrioritized().stream()
                 .filter(Order::isVisibleInAdmin)
@@ -343,6 +354,9 @@ public class AdminOrderController {
                 .filter(o -> {
                     if (ignoreDelay) return true;
                     LocalDateTime lastTouch = o.getStatusUpdatedAt() != null ? o.getStatusUpdatedAt() : o.getOrderDate();
+                    long thresholdSec = "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                            ? pendingConfirmTriggerSec : otherStepsTriggerSec;
+                    LocalDateTime cutoff = now.minusSeconds(thresholdSec);
                     return lastTouch != null && !lastTouch.isAfter(cutoff);
                 })
                 .toList();
@@ -455,12 +469,24 @@ public class AdminOrderController {
             }
         }
 
+        LocalDateTime lastTouch = order.getStatusUpdatedAt() != null ? order.getStatusUpdatedAt() : order.getOrderDate();
+        long orderUpdatedEpochMs = lastTouch != null
+                ? lastTouch.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                : System.currentTimeMillis();
+        StoreSetting setting = (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+        int autoDelayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1)
+                ? setting.getAutoProcessDelayMinutes() : 1;
+
         model.addAttribute("order", order);
         model.addAttribute("payment", payment);
         model.addAttribute("histories", histories);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("staffList", staffList);
         model.addAttribute("isAdmin", isAdmin(authentication));
+        model.addAttribute("orderUpdatedEpochMs", orderUpdatedEpochMs);
+        model.addAttribute("autoProcessDelayMinutes", autoDelayMinutes);
 
         return "admin/order-detail";
     }
