@@ -7,6 +7,7 @@ package com.example.DATN.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -65,6 +66,15 @@ public class User {
     @Column(name = "lifetime_points")
     private Integer lifetimePoints = 0;
 
+    @Column(name = "last_checkin_date")
+    private LocalDate lastCheckInDate;
+
+    @Column(name = "checkin_streak")
+    private Integer checkInStreak = 0;
+
+    @Column(name = "last_spin_date")
+    private LocalDate lastSpinDate;
+
     @Transient
     public int getSafeLoyaltyPoints() {
         return loyaltyPoints != null ? Math.max(0, loyaltyPoints) : 0;
@@ -73,6 +83,35 @@ public class User {
     @Transient
     public int getSafeLifetimePoints() {
         return lifetimePoints != null ? Math.max(0, lifetimePoints) : 0;
+    }
+
+    @Transient
+    public int getSafeCheckInStreak() {
+        return checkInStreak != null ? Math.max(0, checkInStreak) : 0;
+    }
+
+    @Transient
+    public boolean isCheckedInToday() {
+        return lastCheckInDate != null && lastCheckInDate.equals(LocalDate.now());
+    }
+
+    @Transient
+    public boolean isFreeSpinAvailableToday() {
+        return lastSpinDate == null || !lastSpinDate.equals(LocalDate.now());
+    }
+
+    /**
+     * Ưu đãi giảm giá trực tiếp theo hạng thẻ VIP F-Member (chuẩn Smember):
+     * F-New: 0% | F-Silver: 1% | F-Gold: 2% | F-Diamond: 3%
+     */
+    @Transient
+    public int getMemberDiscountPercent() {
+        return switch (getMemberTier()) {
+            case "F-Diamond" -> 3;
+            case "F-Gold" -> 2;
+            case "F-Silver" -> 1;
+            default -> 0;
+        };
     }
 
     @Transient
@@ -136,5 +175,6 @@ public class User {
         if (deletionRequested == null) deletionRequested = false;
         if (loyaltyPoints == null) loyaltyPoints = 0;
         if (lifetimePoints == null) lifetimePoints = 0;
+        if (checkInStreak == null) checkInStreak = 0;
     }
 }

@@ -71,7 +71,7 @@
                     <li th:each="cat : ${globalCategories}">
                         <a th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'" th:text="${cat.categoryName}">Danh mục</a>
                     </li>
-                    <li><a th:href="@{/info/thu-cu-doi-moi}" style="color: #15803D !important; font-weight: 700;">Thu cũ đổi mới trợ giá 2.5tr</a></li>
+                    <li><a th:href="@{/trade-in}" style="color: #15803D !important; font-weight: 700;">♻️ Thu cũ đổi mới trợ giá đến 2tr</a></li>
                     <li><a th:href="@{/info/tra-gop}" style="color: #1D4ED8 !important; font-weight: 700;">Mua trả góp 0% lãi suất</a></li>
                 </ul>
             </div>
@@ -82,7 +82,8 @@
                 <ul>
                     <li><a th:href="@{/warranty}" style="color: #D70018 !important; font-weight: 700;">Tra cứu bảo hành điện tử &amp; Đổi 1-1</a></li>
                     <li><a th:href="@{/installation}" style="color: #059669 !important; font-weight: 700;">Đặt lịch Lắp đặt &amp; Bảo trì tận nhà</a></li>
-                    <li><a th:href="@{/loyalty}" style="color: #B45309 !important; font-weight: 700;">Tích điểm F-Member VIP &amp; Đổi Voucher</a></li>
+                    <li><a th:href="@{/trade-in}" style="color: #15803D !important; font-weight: 700;">Định giá Thu cũ đổi mới trực tuyến</a></li>
+                    <li><a th:href="@{/loyalty}" style="color: #B45309 !important; font-weight: 700;">Tích điểm F-Member VIP · Điểm danh &amp; Vòng quay</a></li>
                     <li><a th:href="@{/info/chinh-sach-bao-hanh}">Chính sách bảo hành 12 - 24 tháng</a></li>
                     <li><a th:href="@{/info/chinh-sach-doi-tra}">Chính sách 1 đổi 1 trong 30 ngày</a></li>
                     <li><a th:href="@{/info/giao-hang-lap-dat}">Chính sách giao hàng siêu tốc 2h</a></li>

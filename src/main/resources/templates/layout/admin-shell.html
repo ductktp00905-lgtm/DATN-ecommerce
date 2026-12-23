@@ -99,6 +99,11 @@
             <span class="t">Lịch lắp đặt</span>
             <span id="fhNavInstallBadge" style="display:none;margin-left:auto;background:#059669;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;" title="Lịch lắp đặt / bảo trì chờ xác nhận">0</span>
         </a>
+        <a th:href="@{/admin/trade-in}" title="Thu cũ đổi mới (Trade-in)" th:classappend="${active == 'tradein'} ? 'active'">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span class="t">Thu cũ đổi mới</span>
+            <span id="fhNavTradeInBadge" style="display:none;margin-left:auto;background:#D97706;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;" title="Hồ sơ thu cũ đổi mới chờ thẩm định">0</span>
+        </a>
     </nav>
 
     <div class="label">Hệ thống</div>
@@ -219,6 +224,16 @@
                         insBadge.style.display = 'inline-block';
                     } else {
                         insBadge.style.display = 'none';
+                    }
+                }
+                var tiBadge = document.getElementById('fhNavTradeInBadge');
+                if (tiBadge) {
+                    var pendingTi = Number(d.pendingTradeInCount || 0);
+                    if (pendingTi > 0) {
+                        tiBadge.textContent = pendingTi;
+                        tiBadge.style.display = 'inline-block';
+                    } else {
+                        tiBadge.style.display = 'none';
                     }
                 }
             }
@@ -406,6 +421,22 @@
                                     actionLabel: 'Xếp KTV ngay →',
                                     actionUrl: '/admin/installations?status=PENDING',
                                     duration: 8500
+                                }
+                            );
+                        }
+                    }
+
+                    // 11. Có hồ sơ Thu cũ đổi mới mới
+                    if ((d.latestTradeInId || 0) > (prev.latestTradeInId || 0)) {
+                        if (path.indexOf('/admin/trade-in') !== 0 && window.fhToast) {
+                            window.fhToast(
+                                (d.latestTradeInCustomer || 'Khách hàng') + ' vừa gửi hồ sơ thu cũ #' + d.latestTradeInId + ' (' + (d.latestTradeInDevice || 'Thiết bị cũ') + ').',
+                                'info',
+                                {
+                                    title: '♻️ Hồ sơ Thu cũ đổi mới',
+                                    actionLabel: 'Thẩm định ngay →',
+                                    actionUrl: '/admin/trade-in?status=PENDING',
+                                    duration: 9000
                                 }
                             );
                         }

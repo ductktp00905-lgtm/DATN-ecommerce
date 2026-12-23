@@ -145,10 +145,25 @@ public class OrderServiceImpl implements OrderService {
         }
 
         applyVoucherIfPresent(order, voucherCode, total);
-        if (order.getDiscountAmount() != null) {
-            total = total.subtract(order.getDiscountAmount());
+        BigDecimal voucherDiscount = order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO;
+        BigDecimal afterVoucher = total.subtract(voucherDiscount).max(BigDecimal.ZERO);
+
+        // Ưu đãi giảm giá trực tiếp theo hạng thẻ VIP F-Member (F-Silver -1%, F-Gold -2%, F-Diamond -3%)
+        BigDecimal vipDiscount = BigDecimal.ZERO;
+        int vipPct = placingUser != null ? placingUser.getMemberDiscountPercent() : 0;
+        if (vipPct > 0 && afterVoucher.compareTo(BigDecimal.ZERO) > 0) {
+            vipDiscount = afterVoucher.multiply(BigDecimal.valueOf(vipPct))
+                    .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP);
+            // Làm tròn theo bội số 1.000đ cho đẹp
+            BigDecimal thousand = new BigDecimal("1000");
+            vipDiscount = vipDiscount.divide(thousand, 0, java.math.RoundingMode.HALF_UP).multiply(thousand);
+            if (vipDiscount.compareTo(afterVoucher) > 0) {
+                vipDiscount = afterVoucher;
+            }
         }
-        order.setTotalAmount(total.max(BigDecimal.ZERO));
+        order.setVipDiscountAmount(vipDiscount);
+        order.setDiscountAmount(voucherDiscount.add(vipDiscount));
+        order.setTotalAmount(total.subtract(order.getDiscountAmount()).max(BigDecimal.ZERO));
         order.setOrderDetails(details);
 
         // Chưa phân công nhân viên khi khách chưa ấn xác nhận hoàn tất đặt hàng (tránh tạo đơn sớm ở Admin/Staff)
@@ -1094,6 +1109,17 @@ public class OrderServiceImpl implements OrderService {
         history.setNote(note);
         history.setCreatedAt(LocalDateTime.now());
         orderStatusHistoryRepository.save(history);
+    }
+
+    @Override
+    @Transactional
+    public void updateVatInvoice(Integer orderId, String companyName, String taxCode, String vatEmail) {
+        if (orderId == null) return;
+        Order order = getById(orderId);
+        order.setVatCompanyName(companyName != null ? companyName.trim() : null);
+        order.setVatTaxCode(taxCode != null ? taxCode.trim() : null);
+        order.setVatEmail(vatEmail != null ? vatEmail.trim() : null);
+        orderRepository.save(order);
     }
 
     private String displayName(User user) {

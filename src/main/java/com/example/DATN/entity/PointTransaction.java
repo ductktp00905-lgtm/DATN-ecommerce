@@ -53,6 +53,8 @@ public class PointTransaction {
         return switch (transactionType.toUpperCase()) {
             case "EARN_ORDER" -> "Tích điểm mua hàng";
             case "EARN_REVIEW" -> "Thưởng đánh giá SP";
+            case "DAILY_CHECKIN" -> "Điểm danh hằng ngày";
+            case "LUCKY_SPIN" -> "Vòng quay may mắn";
             case "REDEEM_VOUCHER" -> "Đổi Voucher giảm giá";
             case "ADMIN_ADJUST" -> "Quản trị viên điều chỉnh";
             default -> transactionType;

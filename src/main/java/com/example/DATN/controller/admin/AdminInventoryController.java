@@ -5,10 +5,12 @@ import com.example.DATN.dto.BestSellerStockDTO;
 import com.example.DATN.entity.ImportReceipt;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.entity.RestockSubscription;
 import com.example.DATN.entity.StockHistory;
 import com.example.DATN.repository.ImportReceiptRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductVariantRepository;
+import com.example.DATN.repository.RestockSubscriptionRepository;
 import com.example.DATN.repository.StockHistoryRepository;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.util.PaginationUtil;
@@ -67,6 +69,32 @@ public class AdminInventoryController {
 
     @Autowired(required = false)
     private ImportReceiptRepository importReceiptRepository;
+
+    @Autowired(required = false)
+    private RestockSubscriptionRepository restockSubscriptionRepository;
+
+    private int notifyRestockSubscribers(Integer productId, Integer variantId) {
+        if (restockSubscriptionRepository == null || productId == null) return 0;
+        List<RestockSubscription> waiting = (variantId != null)
+                ? restockSubscriptionRepository.findByProduct_ProductIDAndVariantIdAndNotifiedFalse(productId, variantId)
+                : restockSubscriptionRepository.findByProduct_ProductIDAndNotifiedFalse(productId);
+        if (waiting == null || waiting.isEmpty()) {
+            // Fallback kiểm tra cả đăng ký cấp sản phẩm (variantId == null)
+            if (variantId != null) {
+                waiting = restockSubscriptionRepository.findByProduct_ProductIDAndNotifiedFalse(productId).stream()
+                        .filter(s -> s.getVariantId() == null || variantId.equals(s.getVariantId()))
+                        .toList();
+            }
+        }
+        if (waiting == null || waiting.isEmpty()) return 0;
+        LocalDateTime now = LocalDateTime.now();
+        for (RestockSubscription s : waiting) {
+            s.setNotified(true);
+            s.setNotifiedAt(now);
+            restockSubscriptionRepository.save(s);
+        }
+        return waiting.size();
+    }
 
     @Autowired
     private CategoryService categoryService;
@@ -480,11 +508,15 @@ public class AdminInventoryController {
             recordHistory(product, target, "RESTOCK", addQuantity, current, updatedVarStock,
                     "Nhập thêm +" + addQuantity + " chiếc cho biến thể " + target.getVariantName() + receiptTag);
 
+            int notifiedCount = (current <= 0 && updatedVarStock > 0)
+                    ? notifyRestockSubscribers(product.getProductID(), target.getVariantID()) : 0;
+            String notifyTag = notifiedCount > 0 ? (" · Đã gửi thông báo có hàng cho " + notifiedCount + " khách chờ") : "";
+
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
                             + " — \"" + product.getName() + "\" (" + target.getVariantName() + "): "
                             + current + " → " + updatedVarStock + " chiếc (Tổng tồn SP #"
-                            + product.getProductID() + ": " + product.getStock() + " chiếc)" + receiptTag + ".");
+                            + product.getProductID() + ": " + product.getStock() + " chiếc)" + receiptTag + notifyTag + ".");
             ra.addFlashAttribute("updatedSummary",
                     "Vừa nhập thêm +" + addQuantity + " (" + target.getVariantName() + ": " + current + " → " + updatedVarStock + ")");
             if (receipt != null && receipt.getReceiptID() != null) {
@@ -505,9 +537,13 @@ public class AdminInventoryController {
             recordHistory(product, null, "RESTOCK", addQuantity, current, updatedStock,
                     "Nhập thêm +" + addQuantity + " chiếc vào kho" + receiptTag);
 
+            int notifiedCount = (current <= 0 && updatedStock > 0)
+                    ? notifyRestockSubscribers(product.getProductID(), null) : 0;
+            String notifyTag = notifiedCount > 0 ? (" · Đã gửi thông báo có hàng cho " + notifiedCount + " khách chờ") : "";
+
             ra.addFlashAttribute("successMessage",
                     "Đã nhập thêm +" + addQuantity + " chiếc cho sản phẩm #" + product.getProductID()
-                            + " — \"" + product.getName() + "\": " + current + " → " + updatedStock + " chiếc" + receiptTag + ".");
+                            + " — \"" + product.getName() + "\": " + current + " → " + updatedStock + " chiếc" + receiptTag + notifyTag + ".");
             ra.addFlashAttribute("updatedSummary",
                     "Vừa nhập thêm +" + addQuantity + " (" + current + " → " + updatedStock + " chiếc)");
             if (receipt != null && receipt.getReceiptID() != null) {

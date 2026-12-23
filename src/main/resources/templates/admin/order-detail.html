@@ -391,11 +391,17 @@
 
                         <div class="cost-summary-row" th:if="${order.discountAmount != null and order.discountAmount > 0}">
                             <span class="info-label" style="color: #16a34a;">
-                                <svg class="fh-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg> Giảm giá Voucher (<span th:text="${order.voucher != null ? order.voucher.code : 'CODE'}"></span>):
+                                <svg class="fh-ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg> Tổng giảm giá (Voucher<span th:if="${order.voucher != null}" th:text="' ' + ${order.voucher.code}"></span><span th:if="${order.vipDiscountAmount != null and order.vipDiscountAmount > 0}"> + 👑 VIP F-Member</span>):
                             </span>
                             <span class="info-value" style="color: #16a34a; font-weight: 800;">
                                 - <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                             </span>
+                        </div>
+                        <div th:if="${order.vatCompanyName != null and !order.vatCompanyName.isEmpty()}"
+                             style="margin: 10px 0; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; font-size: 12.5px; color: #1E3A8A;">
+                            <strong>🧾 Khách yêu cầu xuất Hóa đơn đỏ VAT Doanh nghiệp:</strong><br>
+                            Đơn vị: <strong th:text="${order.vatCompanyName}"></strong> · MST: <strong th:text="${order.vatTaxCode}"></strong>
+                            <span th:if="${order.vatEmail != null and !order.vatEmail.isEmpty()}"> · Email HĐĐT: <strong th:text="${order.vatEmail}"></strong></span>
                         </div>
 
                         <div class="cost-summary-row">

@@ -84,6 +84,86 @@
             border-radius: 12px;
             padding: 14px;
         }
+        .loy-engage-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) { .loy-engage-grid { grid-template-columns: 1fr; } }
+        .loy-panel {
+            background: #FFFFFF;
+            border: 1.5px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        }
+        .loy-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 14px 0 16px;
+        }
+        @media (max-width: 640px) { .loy-days-grid { grid-template-columns: repeat(4, 1fr); } }
+        .loy-day-tile {
+            border: 1.5px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            background: #F9FAFB;
+        }
+        .loy-day-tile.done {
+            background: #ECFDF5;
+            border-color: #34D399;
+        }
+        .loy-day-tile.today {
+            background: #FEF2F2;
+            border-color: #D70018;
+            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.14);
+        }
+        .wheel-wrap {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 10px auto 14px;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 11px solid transparent;
+            border-right: 11px solid transparent;
+            border-top: 22px solid #111827;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        .wheel-disc {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #111827;
+            box-shadow: 0 10px 26px rgba(215, 0, 24, 0.22);
+            transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            overflow: hidden;
+        }
+        .wheel-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px; height: 54px;
+            border-radius: 50%;
+            background: #111827;
+            color: #FDE047;
+            border: 3px solid #FDE047;
+            font-weight: 900;
+            font-size: 11px;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 4;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -150,24 +230,102 @@
             </div>
             <div th:if="${errorMessage}" class="alert alert-danger" style="border-radius: 10px; margin-bottom: 16px;" th:text="${errorMessage}"></div>
 
+            <!-- ĐIỂM DANH 7 NGÀY & VÒNG QUAY MAY MẮN -->
+            <section class="loy-engage-grid">
+                <!-- Điểm danh 7 ngày -->
+                <div class="loy-panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <h2 style="font-size:1.1rem;font-weight:900;color:#111827;margin:0;">📅 Điểm danh nhận điểm mỗi ngày</h2>
+                            <span th:if="${member != null}" style="background:#FEF3C7;color:#92400E;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;"
+                                  th:text="'Chuỗi hiện tại: ' + ${member.safeCheckInStreak} + '/7 ngày'">Chuỗi 0/7</span>
+                        </div>
+                        <p style="font-size:12.5px;color:#4B5563;margin:6px 0 0;">Điểm danh liên tục 7 ngày để mở khóa mốc thưởng lớn <strong>+50 điểm F-Member</strong> vào Ngày 7!</p>
+                        <div class="loy-days-grid">
+                            <div th:each="pts, iter : ${checkInRewards}"
+                                 class="loy-day-tile"
+                                 th:classappend="${member != null and iter.count <= member.safeCheckInStreak} ? ' done' : (${member != null and !member.checkedInToday and iter.count == ((member.safeCheckInStreak % 7) + 1)} ? ' today' : '')">
+                                <div style="font-size:11px;font-weight:700;color:#6B7280;" th:text="'Ngày ' + ${iter.count}">Ngày 1</div>
+                                <div style="font-size:15px;font-weight:900;color:#D70018;margin:4px 0;" th:text="'+' + ${pts} + 'đ'">+5đ</div>
+                                <div style="font-size:11px;font-weight:800;"
+                                     th:text="${member != null and iter.count <= member.safeCheckInStreak} ? '✓ Đã nhận' : (${iter.count == 7} ? '🎁 VIP' : 'Chờ')">Chờ</div>
+                            </div>
+                        </div>
+                    </div>
+                    <form th:action="@{/loyalty/checkin}" method="post" style="margin:0;">
+                        <button type="submit"
+                                th:disabled="${member == null or member.checkedInToday}"
+                                style="width:100%;padding:12px;border:none;border-radius:11px;font-size:14px;font-weight:900;cursor:pointer;"
+                                th:styleappend="${member != null and !member.checkedInToday} ? 'background:linear-gradient(135deg,#D70018,#B91C1C);color:#fff;box-shadow:0 6px 14px rgba(215,0,24,0.25);' : 'background:#E5E7EB;color:#6B7280;cursor:not-allowed;'"
+                                th:text="${member == null} ? 'Đăng nhập để điểm danh nhận điểm' : (${member.checkedInToday} ? '✓ Bạn đã điểm danh hôm nay — Hẹn ngày mai!' : '✨ Điểm danh ngay hôm nay')">
+                            Điểm danh ngay
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Vòng quay may mắn -->
+                <div class="loy-panel" style="text-align:center;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <h2 style="font-size:1.1rem;font-weight:900;color:#111827;margin:0;">🎡 Vòng quay may mắn</h2>
+                        <span id="fhSpinCostBadge" style="background:#ECFDF5;color:#065F46;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;"
+                              th:text="${member == null} ? 'Miễn phí 1 lượt/ngày' : (${member.freeSpinAvailableToday} ? '🎁 Miễn phí 1 lượt hôm nay' : 'Quay thêm: ' + ${extraSpinCost} + ' điểm/lượt')">
+                            Miễn phí 1 lượt/ngày
+                        </span>
+                    </div>
+
+                    <div class="wheel-wrap">
+                        <div class="wheel-pointer"></div>
+                        <div class="wheel-disc" id="fhLuckyWheel">
+                            <svg viewBox="0 0 240 240" width="240" height="240">
+                                <!-- 6 ô đều nhau 60 độ, bắt đầu từ đỉnh (-90 độ) -->
+                                <g transform="translate(120,120)">
+                                    <!-- Ô 0: +10đ -->
+                                    <path d="M0,0 L0,-120 A120,120 0 0,1 103.92,-60 Z" fill="#D70018"/>
+                                    <text x="42" y="-66" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(30 42 -66)">+10 điểm</text>
+                                    <!-- Ô 1: Voucher 30K -->
+                                    <path d="M0,0 L103.92,-60 A120,120 0 0,1 103.92,60 Z" fill="#FDE047"/>
+                                    <text x="78" y="4" fill="#111827" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(90 78 4)">Voucher 30K</text>
+                                    <!-- Ô 2: +30đ -->
+                                    <path d="M0,0 L103.92,60 A120,120 0 0,1 0,120 Z" fill="#EA580C"/>
+                                    <text x="42" y="72" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(150 42 72)">+30 điểm</text>
+                                    <!-- Ô 3: Voucher 100K -->
+                                    <path d="M0,0 L0,120 A120,120 0 0,1 -103.92,60 Z" fill="#111827"/>
+                                    <text x="-42" y="72" fill="#FDE047" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(-150 -42 72)">Voucher 100K</text>
+                                    <!-- Ô 4: +50đ -->
+                                    <path d="M0,0 L-103.92,60 A120,120 0 0,1 -103.92,-60 Z" fill="#059669"/>
+                                    <text x="-78" y="4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(-90 -78 4)">+50 điểm</text>
+                                    <!-- Ô 5: +5đ an ủi -->
+                                    <path d="M0,0 L-103.92,-60 A120,120 0 0,1 0,-120 Z" fill="#FFF1F2"/>
+                                    <text x="-42" y="-66" fill="#991B1B" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(-30 -42 -66)">An ủi +5đ</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <button type="button" class="wheel-center" id="fhSpinBtn" th:disabled="${member == null}" onclick="triggerLuckySpin()">QUAY</button>
+                    </div>
+
+                    <div id="fhSpinResultBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;font-size:12.5px;font-weight:700;color:#92400E;"></div>
+                    <p th:if="${member == null}" style="font-size:12px;color:#6B7280;margin:6px 0 0;">Đăng nhập để nhận 1 lượt quay trúng Voucher thật miễn phí mỗi ngày!</p>
+                </div>
+            </section>
+
             <!-- 4 HẠNG THÀNH VIÊN -->
-            <h2 style="font-size: 1.15rem; font-weight: 900; color: #111827; margin: 0 0 12px;">🏆 Đặc quyền 4 hạng Thành viên FlareHub</h2>
+            <h2 style="font-size: 1.15rem; font-weight: 900; color: #111827; margin: 0 0 12px;">🏆 Đặc quyền 4 hạng Thành viên FlareHub (Giảm trực tiếp vào giá)</h2>
             <div class="loy-tier-grid">
                 <div class="loy-tier-box" style="border-top: 3px solid #94A3B8;">
                     <strong style="color: #334155;">F-New (0 – 199 điểm)</strong>
-                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Tích điểm mọi đơn hàng &amp; nhận +20 điểm mỗi lượt đánh giá sản phẩm.</div>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Tích điểm mọi đơn hàng, điểm danh 7 ngày &amp; quay Vòng quay may mắn miễn phí.</div>
                 </div>
                 <div class="loy-tier-box" style="border-top: 3px solid #64748B;">
                     <strong style="color: #475569;">🥈 F-Silver (Từ 200 điểm)</strong>
-                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Đổi Voucher giảm đến 350.000₫ + Ưu tiên lịch lắp đặt trong ngày.</div>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;"><strong>Giảm thẳng 1% mọi đơn hàng</strong> + Đổi Voucher giảm đến 350.000₫.</div>
                 </div>
                 <div class="loy-tier-box" style="border-top: 3px solid #F59E0B;">
                     <strong style="color: #B45309;">🥇 F-Gold (Từ 1.000 điểm)</strong>
-                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Miễn phí giao siêu tốc 2H + Đổi Voucher VIP 800.000₫.</div>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;"><strong>Giảm thẳng 2% mọi đơn hàng</strong> + Miễn phí giao siêu tốc 2H + Đổi Voucher 800K.</div>
                 </div>
                 <div class="loy-tier-box" style="border-top: 3px solid #2563EB;">
                     <strong style="color: #1D4ED8;">💎 F-Diamond (Từ 5.000 điểm)</strong>
-                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Tặng thêm 12 tháng Bảo hành Vàng + Tổng đài kỹ thuật VIP riêng.</div>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;"><strong>Giảm thẳng 3% mọi đơn hàng</strong> + Tặng thêm 12 tháng Bảo hành Vàng VIP.</div>
                 </div>
             </div>
 
@@ -234,5 +392,89 @@
 
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
+    <script>
+        (function () {
+            var currentDeg = 0;
+            var spinning = false;
+            window.triggerLuckySpin = function () {
+                if (spinning) return;
+                var wheel = document.getElementById('fhLuckyWheel');
+                var btn = document.getElementById('fhSpinBtn');
+                var box = document.getElementById('fhSpinResultBox');
+                if (!wheel || !btn) return;
+                spinning = true;
+                btn.disabled = true;
+                btn.textContent = '...';
+                if (box) box.style.display = 'none';
+
+                fetch('/loyalty/spin', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !data.success) {
+                        spinning = false;
+                        btn.disabled = false;
+                        btn.textContent = 'QUAY';
+                        if (box) {
+                            box.style.display = 'block';
+                            box.style.background = '#FEF2F2';
+                            box.style.borderColor = '#FCA5A5';
+                            box.style.color = '#991B1B';
+                            box.textContent = (data && data.message) ? data.message : 'Không thể quay lúc này.';
+                        }
+                        return;
+                    }
+                    // Mỗi ô rộng 60 độ, tâm ô i nằm ở góc (i * 60 + 30). Để đưa tâm ô i về đỉnh (0 độ): xoay (360 - (i*60 + 30))
+                    var targetOffset = (360 - ((data.prizeIndex * 60) + 30)) % 360;
+                    var baseTurns = Math.floor(currentDeg / 360) * 360 + (360 * 5);
+                    currentDeg = baseTurns + targetOffset;
+                    wheel.style.transform = 'rotate(' + currentDeg + 'deg)';
+
+                    setTimeout(function () {
+                        spinning = false;
+                        btn.disabled = false;
+                        btn.textContent = 'QUAY';
+                        var badge = document.getElementById('fhSpinCostBadge');
+                        if (badge) {
+                            badge.textContent = 'Quay thêm: 30 điểm/lượt';
+                            badge.style.background = '#FEF3C7';
+                            badge.style.color = '#92400E';
+                        }
+                        if (box) {
+                            box.style.display = 'block';
+                            box.style.background = '#ECFDF5';
+                            box.style.borderColor = '#34D399';
+                            box.style.color = '#065F46';
+                            box.innerHTML = data.message + ' · Số dư mới: <strong>' + data.newBalance + ' điểm</strong>';
+                            if (data.voucherCode) {
+                                var cp = document.createElement('button');
+                                cp.type = 'button';
+                                cp.textContent = '📋 Copy ' + data.voucherCode;
+                                cp.style.cssText = 'margin-left:8px;background:#D70018;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;';
+                                cp.onclick = function () {
+                                    navigator.clipboard && navigator.clipboard.writeText(data.voucherCode);
+                                    cp.textContent = '✓ Đã copy!';
+                                };
+                                box.appendChild(cp);
+                            }
+                        }
+                        // Cập nhật nhanh số điểm trên hero nếu có
+                        var bigPts = document.querySelector('.loy-points-big span');
+                        if (bigPts && data.newBalance !== undefined) {
+                            bigPts.textContent = data.newBalance;
+                        }
+                    }, 4300);
+                })
+                .catch(function () {
+                    spinning = false;
+                    btn.disabled = false;
+                    btn.textContent = 'QUAY';
+                });
+            };
+        })();
+    </script>
 </body>
 </html>

@@ -2,12 +2,14 @@ package com.example.DATN.controller;
 
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.OrderStatusHistory;
+import com.example.DATN.entity.RestockSubscription;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.WarrantyRequest;
 import com.example.DATN.repository.OrderStatusHistoryRepository;
 import com.example.DATN.repository.ProductReviewRepository;
+import com.example.DATN.repository.RestockSubscriptionRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
@@ -56,6 +58,9 @@ public class CustomerLiveNotificationController {
 
     @Autowired(required = false)
     private OrderStatusHistoryRepository orderStatusHistoryRepository;
+
+    @Autowired(required = false)
+    private RestockSubscriptionRepository restockSubscriptionRepository;
 
     @GetMapping
     public Map<String, Object> pollCustomerNotifications(Authentication auth, HttpSession session) {
@@ -163,6 +168,25 @@ public class CustomerLiveNotificationController {
         res.put("latestAgentHistoryId", latestAgentHistoryId);
         res.put("latestAgentOrderId", latestAgentOrderId);
         res.put("latestAgentAction", latestAgentAction);
+
+        // 6. Thông báo sản phẩm khách đăng ký chờ vừa có hàng trở lại (Back-in-Stock)
+        int latestRestockSubId = 0;
+        int latestRestockProductId = 0;
+        String latestRestockProductName = "";
+        if (customer != null && restockSubscriptionRepository != null) {
+            List<RestockSubscription> notifiedSubs = restockSubscriptionRepository
+                    .findByUser_UserIDAndNotifiedTrueOrderByNotifiedAtDesc(customer.getUserID());
+            if (!notifiedSubs.isEmpty()) {
+                RestockSubscription s = notifiedSubs.get(0);
+                latestRestockSubId = s.getSubscriptionID() != null ? s.getSubscriptionID() : 0;
+                latestRestockProductId = s.getProduct() != null && s.getProduct().getProductID() != null ? s.getProduct().getProductID() : 0;
+                latestRestockProductName = (s.getProduct() != null && s.getProduct().getName() != null ? s.getProduct().getName() : "Sản phẩm")
+                        + (s.getVariantName() != null && !s.getVariantName().isBlank() ? (" (" + s.getVariantName() + ")") : "");
+            }
+        }
+        res.put("latestRestockSubId", latestRestockSubId);
+        res.put("latestRestockProductId", latestRestockProductId);
+        res.put("latestRestockProductName", latestRestockProductName);
 
         return res;
     }

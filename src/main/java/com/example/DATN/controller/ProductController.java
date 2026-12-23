@@ -385,6 +385,22 @@ public class ProductController {
         model.addAttribute("productSpecs", extractProductSpecs(product));
         model.addAttribute("productBrand", detectBrand(product));
 
+        // Gợi ý Combo "Mua kèm giảm thêm 5%" (ưu tiên thiết bị bổ trợ còn hàng khác sản phẩm hiện tại)
+        List<Product> comboCandidates = productService.getAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .filter(p -> !product.getProductID().equals(p.getProductID()))
+                .filter(p -> p.getTotalVariantStock() > 0)
+                .sorted(Comparator
+                        .comparingInt((Product p) -> (p.getCategory() != null && product.getCategory() != null
+                                && !p.getCategory().getCategoryID().equals(product.getCategory().getCategoryID())) ? 0 : 1)
+                        .thenComparing(p -> p.getMinPrice() != null ? p.getMinPrice() : BigDecimal.ZERO))
+                .limit(3)
+                .toList();
+        model.addAttribute("comboProducts", comboCandidates);
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            model.addAttribute("currentMember", userRepository.findByUsername(auth.getName()).orElse(null));
+        }
+
         // Flash Sale hiện hành của sản phẩm (nếu có)
         FlashSale activeFlashSale = null;
         if (flashSaleRepository != null) {

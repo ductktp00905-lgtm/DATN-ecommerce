@@ -92,6 +92,7 @@ public class GlobalControllerAdvice {
             model.addAttribute("pendingDeliveryConfirmCount", 0);
             model.addAttribute("memberLoyaltyPoints", 0);
             model.addAttribute("memberTier", "F-New");
+            model.addAttribute("memberDiscountPercent", 0);
             return;
         }
         try {
@@ -103,6 +104,7 @@ public class GlobalControllerAdvice {
             model.addAttribute("pendingDeliveryConfirmCount", pending.size());
             model.addAttribute("memberLoyaltyPoints", userOpt.map(u -> u.getSafeLoyaltyPoints()).orElse(0));
             model.addAttribute("memberTier", userOpt.map(u -> u.getMemberTier()).orElse("F-New"));
+            model.addAttribute("memberDiscountPercent", userOpt.map(u -> u.getMemberDiscountPercent()).orElse(0));
         } catch (Exception e) {
             model.addAttribute("pendingDeliveryOrders", Collections.emptyList());
             model.addAttribute("pendingDeliveryConfirmCount", 0);

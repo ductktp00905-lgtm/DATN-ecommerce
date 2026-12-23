@@ -13,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Nghiệp vụ Tích điểm Thành viên & Hạng F-Member VIP:
@@ -30,8 +32,22 @@ public class LoyaltyPointService {
 
     public static final BigDecimal VND_PER_POINT = new BigDecimal("100000");
     public static final int REVIEW_REWARD_POINTS = 20;
+    public static final int EXTRA_SPIN_COST_POINTS = 30;
+    public static final int[] CHECKIN_REWARDS = {5, 10, 15, 20, 25, 30, 50};
 
     public record RedeemOption(String code, String title, int costPoints, BigDecimal discountValue, BigDecimal minOrderAmount) {}
+    public record CheckInResult(int streakDay, int pointsEarned, int newBalance) {}
+    public record SpinPrize(int index, String label, int rewardPoints, BigDecimal voucherDiscount, BigDecimal voucherMinOrder, int weight) {}
+    public record SpinResult(int prizeIndex, String prizeLabel, int pointsDelta, String voucherCode, int newBalance, boolean freeSpinUsed, String message) {}
+
+    public static final List<SpinPrize> WHEEL_PRIZES = List.of(
+            new SpinPrize(0, "+10 điểm F-Member", 10, null, null, 28),
+            new SpinPrize(1, "Voucher 30.000 ₫", 0, new BigDecimal("30000"), new BigDecimal("300000"), 18),
+            new SpinPrize(2, "+30 điểm F-Member", 30, null, null, 20),
+            new SpinPrize(3, "Voucher 100.000 ₫", 0, new BigDecimal("100000"), new BigDecimal("1000000"), 10),
+            new SpinPrize(4, "+50 điểm F-Member", 50, null, null, 12),
+            new SpinPrize(5, "Quà an ủi +5 điểm", 5, null, null, 12)
+    );
 
     public static final List<RedeemOption> REDEEM_OPTIONS = List.of(
             new RedeemOption("V50K", "Voucher giảm 50.000 ₫", 100, new BigDecimal("50000"), new BigDecimal("500000")),
@@ -188,5 +204,128 @@ public class LoyaltyPointService {
         tx.setDescription(cleanReason + " (bởi " + (adminName != null ? adminName : "admin") + ")");
         tx.setCreatedAt(LocalDateTime.now());
         return pointTransactionRepository.save(tx);
+    }
+
+    /**
+     * Điểm danh hằng ngày theo chuỗi 7 ngày (+5, +10, +15, +20, +25, +30, +50 điểm).
+     */
+    @Transactional
+    public CheckInResult dailyCheckIn(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản người dùng."));
+
+        LocalDate today = LocalDate.now();
+        if (user.getLastCheckInDate() != null && user.getLastCheckInDate().equals(today)) {
+            throw new IllegalStateException("Bạn đã điểm danh nhận điểm hôm nay rồi! Hãy quay lại vào ngày mai nhé.");
+        }
+
+        int nextStreak;
+        if (user.getLastCheckInDate() != null && user.getLastCheckInDate().equals(today.minusDays(1))) {
+            nextStreak = (user.getSafeCheckInStreak() % 7) + 1;
+        } else {
+            nextStreak = 1;
+        }
+        int reward = CHECKIN_REWARDS[nextStreak - 1];
+        int newBalance = user.getSafeLoyaltyPoints() + reward;
+        int newLifetime = user.getSafeLifetimePoints() + reward;
+
+        user.setLastCheckInDate(today);
+        user.setCheckInStreak(nextStreak);
+        user.setLoyaltyPoints(newBalance);
+        user.setLifetimePoints(newLifetime);
+        userRepository.save(user);
+
+        PointTransaction tx = new PointTransaction();
+        tx.setUser(user);
+        tx.setPointsChange(reward);
+        tx.setBalanceAfter(newBalance);
+        tx.setTransactionType("DAILY_CHECKIN");
+        tx.setReferenceCode("CHK-" + today);
+        tx.setDescription("Điểm danh Ngày " + nextStreak + "/7 — Nhận +" + reward + " điểm F-Member");
+        tx.setCreatedAt(LocalDateTime.now());
+        pointTransactionRepository.save(tx);
+
+        return new CheckInResult(nextStreak, reward, newBalance);
+    }
+
+    /**
+     * Vòng quay may mắn F-Member:
+     * - Mỗi ngày miễn phí 1 lượt đầu tiên.
+     * - Quay thêm tốn 30 điểm / lượt.
+     * - Nếu trúng ô Voucher sẽ phát hành mã giảm giá thật (SPIN-XXXXXX, HSD 30 ngày).
+     */
+    @Transactional
+    public SpinResult spinLuckyWheel(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản người dùng."));
+
+        LocalDate today = LocalDate.now();
+        boolean isFree = user.getLastSpinDate() == null || !user.getLastSpinDate().equals(today);
+        int cost = isFree ? 0 : EXTRA_SPIN_COST_POINTS;
+
+        int current = user.getSafeLoyaltyPoints();
+        if (current < cost) {
+            throw new IllegalStateException("Bạn đã hết lượt quay miễn phí hôm nay và cần " + EXTRA_SPIN_COST_POINTS
+                    + " điểm để quay thêm (hiện có " + current + " điểm).");
+        }
+
+        int totalWeight = WHEEL_PRIZES.stream().mapToInt(SpinPrize::weight).sum();
+        int roll = ThreadLocalRandom.current().nextInt(totalWeight);
+        SpinPrize picked = WHEEL_PRIZES.get(0);
+        int acc = 0;
+        for (SpinPrize p : WHEEL_PRIZES) {
+            acc += p.weight();
+            if (roll < acc) {
+                picked = p;
+                break;
+            }
+        }
+
+        int delta = picked.rewardPoints() - cost;
+        int newBalance = Math.max(0, current + delta);
+        user.setLoyaltyPoints(newBalance);
+        if (picked.rewardPoints() > 0) {
+            user.setLifetimePoints(user.getSafeLifetimePoints() + picked.rewardPoints());
+        }
+        if (isFree) {
+            user.setLastSpinDate(today);
+        }
+        userRepository.save(user);
+
+        String voucherCode = null;
+        if (picked.voucherDiscount() != null && picked.voucherDiscount().compareTo(BigDecimal.ZERO) > 0) {
+            voucherCode = "SPIN-" + UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase(Locale.ROOT);
+            Voucher v = new Voucher();
+            v.setCode(voucherCode);
+            v.setDiscountType("AMOUNT");
+            v.setDiscountValue(picked.voucherDiscount());
+            v.setMinOrderAmount(picked.voucherMinOrder() != null ? picked.voucherMinOrder() : BigDecimal.ZERO);
+            v.setQuantity(1);
+            v.setUsedCount(0);
+            v.setStartDate(LocalDateTime.now().minusMinutes(1));
+            v.setEndDate(LocalDateTime.now().plusDays(30));
+            v.setActive(true);
+            voucherRepository.save(v);
+        }
+
+        String desc = "Vòng quay may mắn" + (isFree ? " (Miễn phí)" : " (-" + cost + "đ)")
+                + ": Trúng " + picked.label()
+                + (voucherCode != null ? (" — Mã: " + voucherCode) : "");
+
+        PointTransaction tx = new PointTransaction();
+        tx.setUser(user);
+        tx.setPointsChange(delta);
+        tx.setBalanceAfter(newBalance);
+        tx.setTransactionType("LUCKY_SPIN");
+        tx.setReferenceCode(voucherCode != null ? voucherCode : ("SPIN-" + today));
+        tx.setDescription(desc);
+        tx.setCreatedAt(LocalDateTime.now());
+        pointTransactionRepository.save(tx);
+
+        String msg = voucherCode != null
+                ? ("🎉 Chúc mừng bạn trúng " + picked.label() + "! Mã giảm giá thật của bạn: " + voucherCode)
+                : ("🎉 Chúc mừng bạn quay trúng " + picked.label() + "!");
+
+        return new SpinResult(picked.index(), picked.label(), delta, voucherCode, newBalance, isFree, msg);
     }
 }

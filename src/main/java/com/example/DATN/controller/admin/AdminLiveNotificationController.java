@@ -6,12 +6,14 @@ import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductReview;
 import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
+import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.WarrantyRequest;
 import com.example.DATN.repository.InstallationBookingRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
+import com.example.DATN.repository.TradeInRequestRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.repository.WarrantyRequestRepository;
 import com.example.DATN.service.OrderService;
@@ -56,6 +58,9 @@ public class AdminLiveNotificationController {
 
     @Autowired(required = false)
     private InstallationBookingRepository installationBookingRepository;
+
+    @Autowired(required = false)
+    private TradeInRequestRepository tradeInRequestRepository;
 
     private String customerDisplay(Order o) {
         if (o == null || o.getUser() == null) return "Khách hàng";
@@ -257,6 +262,28 @@ public class AdminLiveNotificationController {
         res.put("latestInstallId", latestInstallId);
         res.put("latestInstallCustomer", latestInstallCustomer);
         res.put("latestInstallService", latestInstallService);
+
+        // 8. Hồ sơ Thu cũ đổi mới mới nhất
+        long pendingTradeInCount = 0;
+        int latestTradeInId = 0;
+        String latestTradeInCustomer = "";
+        String latestTradeInDevice = "";
+        if (tradeInRequestRepository != null) {
+            List<TradeInRequest> allTradeIns = tradeInRequestRepository.findAllByOrderByCreatedAtDesc();
+            pendingTradeInCount = allTradeIns.stream()
+                    .filter(t -> "PENDING".equalsIgnoreCase(t.getStatus()))
+                    .count();
+            if (!allTradeIns.isEmpty()) {
+                TradeInRequest t = allTradeIns.get(0);
+                latestTradeInId = t.getTradeInID() != null ? t.getTradeInID() : 0;
+                latestTradeInCustomer = t.getCustomerName() != null ? t.getCustomerName() : "Khách hàng";
+                latestTradeInDevice = t.getOldDeviceName() != null ? t.getOldDeviceName() : "Thiết bị cũ";
+            }
+        }
+        res.put("pendingTradeInCount", pendingTradeInCount);
+        res.put("latestTradeInId", latestTradeInId);
+        res.put("latestTradeInCustomer", latestTradeInCustomer);
+        res.put("latestTradeInDevice", latestTradeInDevice);
 
         return res;
     }

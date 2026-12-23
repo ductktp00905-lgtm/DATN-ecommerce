@@ -117,4 +117,56 @@ class LoyaltyPointServiceTest {
 
         assertThrows(IllegalStateException.class, () -> loyaltyService.redeemPointsForVoucher(8, "V50K"));
     }
+
+    @Test
+    void dailyCheckIn_advancesStreakAndBlocksDuplicateSameDay() {
+        User u = new User();
+        u.setUserID(9);
+        u.setLoyaltyPoints(10);
+        u.setLifetimePoints(10);
+        u.setCheckInStreak(1);
+        u.setLastCheckInDate(java.time.LocalDate.now().minusDays(1));
+        when(userRepository.findById(9)).thenReturn(Optional.of(u));
+
+        LoyaltyPointService.CheckInResult res = loyaltyService.dailyCheckIn(9);
+
+        assertEquals(2, res.streakDay());
+        assertEquals(10, res.pointsEarned()); // Day 2 = +10 pts
+        assertEquals(20, res.newBalance());
+        assertTrue(u.isCheckedInToday());
+
+        // Không được điểm danh lần 2 trong cùng 1 ngày
+        assertThrows(IllegalStateException.class, () -> loyaltyService.dailyCheckIn(9));
+    }
+
+    @Test
+    void spinLuckyWheel_grantsFreeDailySpinThenChargesPoints() {
+        User u = new User();
+        u.setUserID(10);
+        u.setLoyaltyPoints(5);
+        u.setLifetimePoints(5);
+        when(userRepository.findById(10)).thenReturn(Optional.of(u));
+        lenient().when(voucherRepository.save(any(Voucher.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        LoyaltyPointService.SpinResult first = loyaltyService.spinLuckyWheel(10);
+        assertTrue(first.freeSpinUsed());
+        assertFalse(u.isFreeSpinAvailableToday());
+
+        // Đưa điểm về 10 -> lần quay thứ 2 cùng ngày phải bị chặn do không đủ 30 điểm
+        u.setLoyaltyPoints(10);
+        assertThrows(IllegalStateException.class, () -> loyaltyService.spinLuckyWheel(10));
+    }
+
+    @Test
+    void memberDiscountPercent_matchesVipTiers() {
+        User u = new User();
+        u.setLifetimePoints(0);
+        assertEquals(0, u.getMemberDiscountPercent());
+        u.setLifetimePoints(250);
+        assertEquals(1, u.getMemberDiscountPercent());
+        u.setLifetimePoints(1200);
+        assertEquals(2, u.getMemberDiscountPercent());
+        u.setLifetimePoints(5500);
+        assertEquals(3, u.getMemberDiscountPercent());
+    }
 }

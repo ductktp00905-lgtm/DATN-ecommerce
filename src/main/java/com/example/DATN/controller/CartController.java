@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -137,6 +139,61 @@ public class CartController {
                 "cartCount", cartCount,
                 "distinctCount", cart.getItems().size(),
                 "message", "Đã thêm sản phẩm vào giỏ hàng!"
+        ));
+    }
+
+    /**
+     * Thêm Combo "Mua kèm giảm thêm 5%" vào giỏ hàng chỉ với 1 click.
+     */
+    @PostMapping("/add-bundle")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> addBundleToCart(@RequestParam Integer primaryProductId,
+                                                               @RequestParam(required = false) Integer primaryVariantId,
+                                                               @RequestParam(defaultValue = "1") Integer primaryQuantity,
+                                                               @RequestParam(required = false) List<Integer> companionIds,
+                                                               HttpSession session) {
+        String err = tryAddToCart(primaryProductId, primaryVariantId, primaryQuantity, null, null, session);
+        if (err != null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", err));
+        }
+
+        int addedCount = 1;
+        Cart cart = getCart(session);
+        if (companionIds != null) {
+            for (Integer cid : companionIds) {
+                if (cid == null || cid.equals(primaryProductId)) continue;
+                try {
+                    Product comp = productService.getById(cid);
+                    if (comp == null || Boolean.FALSE.equals(comp.getIsActive())) continue;
+                    ProductVariant v = null;
+                    Integer vId = null;
+                    if (comp.getVariants() != null && !comp.getVariants().isEmpty()) {
+                        v = comp.getVariants().stream()
+                                .filter(pv -> pv.getStock() != null && pv.getStock() > 0)
+                                .findFirst().orElse(null);
+                        if (v == null) continue;
+                        vId = v.getVariantID();
+                    } else if (comp.getStock() == null || comp.getStock() <= 0) {
+                        continue;
+                    }
+                    BigDecimal origPrice = (v != null && v.getPrice() != null) ? v.getPrice() : comp.getPrice();
+                    BigDecimal discounted = origPrice.multiply(new BigDecimal("0.95"))
+                            .divide(new BigDecimal("1000"), 0, RoundingMode.HALF_UP)
+                            .multiply(new BigDecimal("1000"));
+                    String vLabel = (v != null ? v.getVariantName() + " · " : "") + "Combo -5%";
+                    String img = (v != null && v.getImageURL() != null && !v.getImageURL().isBlank())
+                            ? v.getImageURL() : comp.getImageURL();
+                    cart.addItem(new CartItem(comp.getProductID(), vId, comp.getName(), vLabel, discounted, 1, img));
+                    addedCount++;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "cartCount", cart.getTotalItems(),
+                "addedCount", addedCount,
+                "message", "🎉 Đã thêm Combo " + addedCount + " sản phẩm (giảm thêm 5% sản phẩm mua kèm) vào giỏ hàng!"
         ));
     }
 

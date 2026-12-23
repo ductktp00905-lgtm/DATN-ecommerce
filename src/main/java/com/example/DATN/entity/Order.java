@@ -43,6 +43,18 @@ public class Order {
     @Column(precision = 18, scale = 2)
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
+    @Column(name = "vip_discount_amount", precision = 18, scale = 2)
+    private BigDecimal vipDiscountAmount = BigDecimal.ZERO;
+
+    @Column(name = "vat_company_name", columnDefinition = "NVARCHAR(200)")
+    private String vatCompanyName;
+
+    @Column(name = "vat_tax_code", length = 40)
+    private String vatTaxCode;
+
+    @Column(name = "vat_email", length = 120)
+    private String vatEmail;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderDetail> orderDetails;
 

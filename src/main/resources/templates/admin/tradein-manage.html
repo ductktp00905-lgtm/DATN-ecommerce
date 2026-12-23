@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Thu cũ đổi mới · FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .ti-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        @media (max-width: 900px) { .ti-kpis { grid-template-columns: repeat(2, 1fr); } }
+        .ti-kpi { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 16px 18px; }
+        .ti-kpi .lbl { font-size: 12px; color: #6B7280; font-weight: 700; }
+        .ti-kpi .val { font-size: 26px; font-weight: 900; color: #111827; margin-top: 4px; }
+        .ti-inline-form { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+        .ti-inline-form input, .ti-inline-form select {
+            padding: 6px 8px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 12px;
+        }
+        .ti-inline-form button {
+            background: #D70018; color: #fff; border: none; border-radius: 8px;
+            padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+    </style>
+</head>
+<body class="admin-body">
+<div th:replace="~{layout/admin-shell :: titlebar}"></div>
+<div class="admin-layout">
+    <div th:replace="~{layout/admin-shell :: sidebar('tradein')}"></div>
+    <main class="admin-main">
+        <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+            <div>
+                <h1 style="margin:0;font-size:22px;font-weight:900;color:#111827;">♻️ Quản lý Thu Cũ Đổi Mới (Trade-in)</h1>
+                <p style="margin:4px 0 0;font-size:13px;color:#6B7280;">Thẩm định thiết bị cũ, duyệt mức trợ giá lên đời và tự động cấp mã Voucher giảm giá cho khách</p>
+            </div>
+            <a th:href="@{/trade-in}" target="_blank" class="btn" style="background:#111827;color:#fff;padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;">Mở trang khách hàng ↗</a>
+        </div>
+
+        <div th:if="${successMessage}" style="background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-weight:700;font-size:13px;" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-weight:700;font-size:13px;" th:text="${errorMessage}"></div>
+
+        <div class="ti-kpis">
+            <div class="ti-kpi">
+                <div class="lbl">Tổng hồ sơ thu cũ</div>
+                <div class="val" th:text="${totalCount}">0</div>
+            </div>
+            <div class="ti-kpi" style="border-left:4px solid #D97706;">
+                <div class="lbl">Chờ thẩm định</div>
+                <div class="val" style="color:#D97706;" th:text="${pendingCount}">0</div>
+            </div>
+            <div class="ti-kpi" style="border-left:4px solid #059669;">
+                <div class="lbl">Đã duyệt &amp; cấp mã</div>
+                <div class="val" style="color:#059669;" th:text="${approvedCount}">0</div>
+            </div>
+            <div class="ti-kpi" style="border-left:4px solid #2563EB;">
+                <div class="lbl">Hoàn tất lên đời</div>
+                <div class="val" style="color:#2563EB;" th:text="${completedCount}">0</div>
+            </div>
+        </div>
+
+        <!-- Bộ lọc -->
+        <div class="card" style="padding:14px 16px;margin-bottom:16px;background:#fff;border:1px solid #E5E7EB;border-radius:14px;">
+            <form th:action="@{/admin/trade-in}" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm mã hồ sơ, tên khách, SĐT, tên máy cũ, mã Voucher..."
+                       style="flex:1;min-width:220px;padding:8px 12px;border:1px solid #D1D5DB;border-radius:9px;font-size:13px;">
+                <select name="status" style="padding:8px 12px;border:1px solid #D1D5DB;border-radius:9px;font-size:13px;">
+                    <option value="ALL" th:selected="${statusFilter == 'ALL'}">Tất cả trạng thái</option>
+                    <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">Chờ thẩm định</option>
+                    <option value="APPROVED" th:selected="${statusFilter == 'APPROVED'}">Đã duyệt &amp; cấp mã</option>
+                    <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">Hoàn tất lên đời</option>
+                    <option value="REJECTED" th:selected="${statusFilter == 'REJECTED'}">Từ chối</option>
+                </select>
+                <button type="submit" style="background:#D70018;color:#fff;border:none;padding:8px 16px;border-radius:9px;font-weight:700;cursor:pointer;">Lọc</button>
+                <a th:href="@{/admin/trade-in}" style="padding:8px 14px;border-radius:9px;background:#F3F4F6;color:#374151;text-decoration:none;font-weight:700;font-size:13px;">Đặt lại</a>
+            </form>
+        </div>
+
+        <!-- Bảng hồ sơ -->
+        <div class="card" style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                <tr style="background:#F9FAFB;border-bottom:2px solid #E5E7EB;text-align:left;color:#4B5563;">
+                    <th style="padding:12px 10px;">Mã &amp; Khách</th>
+                    <th style="padding:12px 10px;">Thiết bị cũ &amp; Tình trạng</th>
+                    <th style="padding:12px 10px;">Sản phẩm lên đời</th>
+                    <th style="padding:12px 10px;">Định giá &amp; Mã Voucher</th>
+                    <th style="padding:12px 10px;">Cập nhật &amp; Duyệt</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${requests == null or requests.isEmpty()}">
+                    <td colspan="5" style="text-align:center;padding:28px;color:#6B7280;">Chưa có hồ sơ thu cũ đổi mới nào khớp bộ lọc.</td>
+                </tr>
+                <tr th:each="r : ${requests}" style="border-bottom:1px solid #F3F4F6;vertical-align:top;">
+                    <td style="padding:12px 10px;">
+                        <strong style="color:#D70018;">#<span th:text="${r.tradeInID}"></span></strong>
+                        <div style="font-weight:800;color:#111827;" th:text="${r.customerName}"></div>
+                        <div style="font-size:12px;color:#4B5563;" th:text="${r.customerPhone}"></div>
+                        <div style="font-size:11px;color:#9CA3AF;margin-top:3px;" th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                    </td>
+                    <td style="padding:12px 10px;">
+                        <div style="font-weight:800;color:#111827;" th:text="${r.oldDeviceName}"></div>
+                        <div style="font-size:12px;color:#4B5563;" th:text="${r.oldDeviceCategory}"></div>
+                        <div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:2px;" th:text="${r.conditionLabel}"></div>
+                        <div th:if="${r.oldDeviceNote != null and !r.oldDeviceNote.isEmpty()}"
+                             style="font-size:11.5px;color:#6B7280;margin-top:4px;font-style:italic;" th:text="'“' + ${r.oldDeviceNote} + '”'"></div>
+                    </td>
+                    <td style="padding:12px 10px;">
+                        <div th:if="${r.targetProduct != null}">
+                            <strong th:text="${r.targetProduct.name}"></strong>
+                            <div style="font-size:12px;color:#6B7280;">Giá: <span th:text="${#numbers.formatDecimal(r.targetProductPrice, 0, 'POINT', 0, 'POINT')} + ' ₫'"></span></div>
+                            <div style="font-size:12px;color:#059669;font-weight:700;">Bù thêm: <span th:text="${#numbers.formatDecimal(r.estimatedTopUp, 0, 'POINT', 0, 'POINT')} + ' ₫'"></span></div>
+                        </div>
+                        <span th:if="${r.targetProduct == null}" style="color:#6B7280;">Chưa chọn máy mới</span>
+                    </td>
+                    <td style="padding:12px 10px;">
+                        <div style="font-size:12px;color:#6B7280;">Thu máy: <strong th:text="${#numbers.formatDecimal(r.estimatedTradeInValue, 0, 'POINT', 0, 'POINT')} + ' ₫'"></strong></div>
+                        <div style="font-size:12px;color:#059669;">Trợ giá: +<strong th:text="${#numbers.formatDecimal(r.subsidyBonus, 0, 'POINT', 0, 'POINT')} + ' ₫'"></strong></div>
+                        <div style="font-size:14px;font-weight:900;color:#D70018;margin-top:3px;">Tổng: <span th:text="${#numbers.formatDecimal(r.totalTradeInOffer, 0, 'POINT', 0, 'POINT')} + ' ₫'"></span></div>
+                        <div style="margin-top:6px;">
+                            <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;"
+                                  th:styleappend="'background:' + ${r.statusBadgeColor}"
+                                  th:text="${r.statusLabel}"></span>
+                        </div>
+                        <div th:if="${r.generatedVoucherCode != null and !r.generatedVoucherCode.isEmpty()}"
+                             style="margin-top:6px;display:inline-block;background:#FEF3C7;color:#92400E;border:1px dashed #F59E0B;padding:3px 8px;border-radius:7px;font-weight:800;font-size:11.5px;">
+                            🎟 <span th:text="${r.generatedVoucherCode}"></span>
+                        </div>
+                    </td>
+                    <td style="padding:12px 10px;">
+                        <form th:action="@{/admin/trade-in/{id}/update(id=${r.tradeInID})}" method="post" class="ti-inline-form">
+                            <select name="status">
+                                <option value="PENDING" th:selected="${r.status == 'PENDING'}">Chờ thẩm định</option>
+                                <option value="APPROVED" th:selected="${r.status == 'APPROVED'}">✅ Duyệt &amp; Tự tạo Voucher</option>
+                                <option value="COMPLETED" th:selected="${r.status == 'COMPLETED'}">🎉 Đã hoàn tất lên đời</option>
+                                <option value="REJECTED" th:selected="${r.status == 'REJECTED'}">❌ Từ chối</option>
+                            </select>
+                            <input type="number" name="customOffer" step="10000" min="0"
+                                   th:placeholder="'Chốt lại mức ưu đãi (mặc định ' + ${r.totalTradeInOffer.intValue()} + ')'">
+                            <input type="text" name="adminNote" th:value="${r.adminNote}" placeholder="Ghi chú cho khách hàng...">
+                            <button type="submit">Lưu cập nhật</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

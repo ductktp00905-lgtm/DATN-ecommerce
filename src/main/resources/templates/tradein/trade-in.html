@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thu cũ đổi mới — Lên đời thiết bị trợ giá đến 2 Triệu · FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .ti-hero {
+            background: linear-gradient(135deg, #B91C1C 0%, #D70018 55%, #EA580C 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin: 22px 0 24px;
+            box-shadow: 0 14px 30px rgba(215, 0, 24, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .ti-hero h1 { font-size: 26px; font-weight: 900; margin: 0 0 8px; letter-spacing: -0.02em; }
+        .ti-hero p { margin: 0; font-size: 14px; color: rgba(255,255,255,0.92); max-width: 620px; line-height: 1.55; }
+        .ti-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+        .ti-badge { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .ti-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; margin-bottom: 28px; }
+        @media (max-width: 960px) { .ti-grid { grid-template-columns: 1fr; } }
+        .ti-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
+        .ti-card h2 { font-size: 17px; font-weight: 800; color: #111827; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+        .ti-field { margin-bottom: 14px; }
+        .ti-field label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        .ti-field input, .ti-field select, .ti-field textarea {
+            width: 100%; padding: 10px 12px; border: 1.5px solid #D1D5DB; border-radius: 10px;
+            font-size: 13.5px; color: #111827; background: #fff; box-sizing: border-box;
+        }
+        .ti-field input:focus, .ti-field select:focus, .ti-field textarea:focus {
+            outline: none; border-color: #D70018; box-shadow: 0 0 0 3px rgba(215, 0, 24, 0.1);
+        }
+        .ti-grade-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (max-width: 640px) { .ti-grade-list { grid-template-columns: 1fr; } }
+        .ti-grade-opt {
+            border: 2px solid #E5E7EB; border-radius: 12px; padding: 12px; cursor: pointer;
+            transition: all 0.16s ease; background: #F9FAFB; display: block;
+        }
+        .ti-grade-opt input { display: none; }
+        .ti-grade-opt.active { border-color: #D70018; background: #FEF2F2; box-shadow: 0 4px 12px rgba(215, 0, 24, 0.12); }
+        .ti-grade-title { font-size: 13px; font-weight: 800; color: #111827; display: block; margin-bottom: 4px; }
+        .ti-grade-desc { font-size: 11.5px; color: #4B5563; line-height: 1.4; display: block; }
+        .ti-quote-box {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+            border: 2px solid #FDE68A; border-radius: 16px; padding: 20px 22px;
+        }
+        .ti-quote-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px dashed #E5E7EB; font-size: 13.5px; color: #374151; }
+        .ti-quote-row strong { font-size: 15px; color: #111827; }
+        .ti-quote-total {
+            margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+            background: #FEF2F2; border: 1px solid #FECACA;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .ti-quote-total span { font-size: 13.5px; font-weight: 800; color: #991B1B; }
+        .ti-quote-total strong { font-size: 21px; font-weight: 900; color: #D70018; }
+        .ti-topup-box {
+            margin-top: 10px; padding: 12px 16px; border-radius: 12px;
+            background: #ECFDF5; border: 1px solid #A7F3D0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .ti-submit-btn {
+            width: 100%; padding: 13px 18px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, #D70018 0%, #B91C1C 100%);
+            color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+            box-shadow: 0 8px 18px rgba(215, 0, 24, 0.25); transition: transform 0.15s;
+        }
+        .ti-submit-btn:hover { transform: translateY(-1px); }
+        .ti-voucher-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #FEF3C7; color: #92400E; border: 1px dashed #F59E0B;
+            padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 12.5px;
+        }
+        .ti-copy-btn {
+            background: #D70018; color: #fff; border: none; border-radius: 6px;
+            padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<main class="container" style="padding-bottom: 48px;">
+    <section class="ti-hero">
+        <div>
+            <h1>♻️ Thu Cũ Đổi Mới — Lên Đời Điện Máy Thông Minh</h1>
+            <p>Định giá thiết bị cũ online minh bạch chỉ trong 30 giây, trợ giá lên đời thêm tới <strong>2.000.000 ₫</strong>. Duyệt hồ sơ là nhận ngay mã Voucher giảm thẳng vào đơn hàng mới!</p>
+            <div class="ti-badges">
+                <span class="ti-badge">✓ Định giá tức thì</span>
+                <span class="ti-badge">✓ Trợ giá lên đời đến 2.000.000 ₫</span>
+                <span class="ti-badge">✓ Kỹ thuật viên thu máy tận nhà</span>
+                <span class="ti-badge">✓ Xuất mã trợ giá dùng ngay</span>
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <a th:href="@{/products}" style="display:inline-block;background:#fff;color:#D70018;font-weight:800;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:13.5px;">← Xem thêm sản phẩm mới</a>
+        </div>
+    </section>
+
+    <div th:if="${tradeInSuccess}" style="background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;padding:14px 18px;border-radius:12px;margin-bottom:18px;font-weight:700;font-size:14px;">
+        ✅ <span th:text="${tradeInSuccess}"></span>
+    </div>
+    <div th:if="${tradeInError}" style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;padding:14px 18px;border-radius:12px;margin-bottom:18px;font-weight:700;font-size:14px;">
+        ⚠️ <span th:text="${tradeInError}"></span>
+    </div>
+
+    <div class="ti-grid">
+        <!-- Form định giá & gửi hồ sơ -->
+        <div class="ti-card">
+            <h2>📋 Bước 1: Chọn thiết bị cũ &amp; sản phẩm muốn lên đời</h2>
+            <form th:action="@{/trade-in/submit}" method="post" id="tradeInForm">
+                <div class="ti-field">
+                    <label for="oldDeviceCategory">Loại thiết bị cũ bạn muốn thu lại</label>
+                    <select id="oldDeviceCategory" name="oldDeviceCategory" required>
+                        <option th:each="cat : ${deviceCategories}" th:value="${cat}" th:text="${cat}"></option>
+                    </select>
+                </div>
+
+                <div class="ti-field">
+                    <label for="oldDeviceName">Tên / Model thiết bị cũ <span style="color:#D70018;">*</span></label>
+                    <input type="text" id="oldDeviceName" name="oldDeviceName" required
+                           placeholder="Ví dụ: Tivi Samsung 50 inch 2021, Tủ lạnh Panasonic 255L, Máy lạnh Daikin 1HP...">
+                </div>
+
+                <div class="ti-field">
+                    <label>Tình trạng thực tế của thiết bị cũ</label>
+                    <div class="ti-grade-list" id="gradeList">
+                        <label class="ti-grade-opt active" data-grade="GRADE_1">
+                            <input type="radio" name="conditionGrade" value="GRADE_1" checked>
+                            <span class="ti-grade-title">⭐ Loại 1 (Đẹp 95–99%)</span>
+                            <span class="ti-grade-desc">Ngoại hình đẹp, chưa sửa chữa, mọi chức năng hoạt động hoàn hảo.</span>
+                        </label>
+                        <label class="ti-grade-opt" data-grade="GRADE_2">
+                            <input type="radio" name="conditionGrade" value="GRADE_2">
+                            <span class="ti-grade-title">👍 Loại 2 (Trầy nhẹ)</span>
+                            <span class="ti-grade-desc">Có trầy xước nhẹ theo thời gian, máy vẫn chạy êm và ổn định.</span>
+                        </label>
+                        <label class="ti-grade-opt" data-grade="GRADE_3">
+                            <input type="radio" name="conditionGrade" value="GRADE_3">
+                            <span class="ti-grade-title">🔧 Loại 3 (Cũ / lỗi nhẹ)</span>
+                            <span class="ti-grade-desc">Ngoại hình xuống cấp, móp nhẹ hoặc cần kỹ thuật kiểm tra trực tiếp.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="ti-field">
+                    <label for="targetProductId">Sản phẩm mới muốn lên đời tại FlareHub</label>
+                    <select id="targetProductId" name="targetProductId">
+                        <option value="">-- Chỉ định giá thiết bị cũ / Chọn máy mới sau --</option>
+                        <option th:each="p : ${products}"
+                                th:value="${p.productID}"
+                                th:selected="${selectedProduct != null and selectedProduct.productID == p.productID}"
+                                th:text="${p.name + ' — ' + #numbers.formatDecimal(p.minPrice != null ? p.minPrice : p.price, 0, 'POINT', 0, 'POINT') + ' ₫'}">
+                        </option>
+                    </select>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="ti-field">
+                        <label for="customerName">Họ và tên <span style="color:#D70018;">*</span></label>
+                        <input type="text" id="customerName" name="customerName" required
+                               th:value="${currentUser != null ? (currentUser.fullName != null and !currentUser.fullName.isEmpty() ? currentUser.fullName : currentUser.username) : ''}"
+                               placeholder="Nhập họ tên của bạn">
+                    </div>
+                    <div class="ti-field">
+                        <label for="customerPhone">Số điện thoại liên hệ <span style="color:#D70018;">*</span></label>
+                        <input type="text" id="customerPhone" name="customerPhone" required
+                               th:value="${currentUser != null ? currentUser.phone : ''}"
+                               placeholder="09xx xxx xxx">
+                    </div>
+                </div>
+
+                <div class="ti-field">
+                    <label for="oldDeviceNote">Mô tả thêm (phụ kiện đi kèm, thời gian đã dùng, địa chỉ thu máy...)</label>
+                    <textarea id="oldDeviceNote" name="oldDeviceNote" rows="2"
+                              placeholder="Ví dụ: Còn đủ remote zin, đã dùng 2 năm, muốn kỹ thuật viên đến thu tận nhà tại Quận 1..."></textarea>
+                </div>
+
+                <button type="submit" class="ti-submit-btn">♻️ Gửi Hồ Sơ Thẩm Định &amp; Nhận Mã Trợ Giá</button>
+            </form>
+        </div>
+
+        <!-- Khung bảng dự tính giá trực tiếp -->
+        <div>
+            <div class="ti-quote-box">
+                <h2 style="font-size:17px;font-weight:900;color:#92400E;margin:0 0 12px;">💰 Bảng Định Giá Ước Tính Tức Thì</h2>
+                <div class="ti-quote-row">
+                    <span>Giá thu mua máy cũ dự kiến</span>
+                    <strong id="qTradeInVal" th:text="${#numbers.formatDecimal(initialQuote.estimatedTradeInValue(), 0, 'POINT', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+                <div class="ti-quote-row">
+                    <span>🎁 Trợ giá lên đời FlareHub</span>
+                    <strong id="qSubsidyVal" style="color:#059669;" th:text="'+ ' + ${#numbers.formatDecimal(initialQuote.subsidyBonus(), 0, 'POINT', 0, 'POINT')} + ' ₫'">+ 0 ₫</strong>
+                </div>
+                <div class="ti-quote-total">
+                    <span>TỔNG ƯU ĐÃI TRỪ THẲNG</span>
+                    <strong id="qTotalOffer" th:text="${#numbers.formatDecimal(initialQuote.totalTradeInOffer(), 0, 'POINT', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+                <div class="ti-quote-row" id="qTargetRow" th:style="${initialQuote.targetProductPrice().signum() > 0} ? '' : 'display:none;'">
+                    <span>Giá sản phẩm mới đã chọn</span>
+                    <strong id="qTargetPrice" th:text="${#numbers.formatDecimal(initialQuote.targetProductPrice(), 0, 'POINT', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+                <div class="ti-topup-box" id="qTopUpBox" th:style="${initialQuote.targetProductPrice().signum() > 0} ? '' : 'display:none;'">
+                    <span style="font-size:13px;font-weight:800;color:#065F46;">Số tiền dự kiến chỉ cần bù thêm</span>
+                    <strong id="qTopUpVal" style="font-size:19px;font-weight:900;color:#047857;" th:text="${#numbers.formatDecimal(initialQuote.estimatedTopUp(), 0, 'POINT', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+                <p style="font-size:12px;color:#6B7280;margin:12px 0 0;line-height:1.5;">
+                    * Sau khi Admin thẩm định và duyệt hồ sơ, hệ thống sẽ <strong>tự động cấp mã Voucher (TRADEIN-...)</strong> hiển thị ngay trong danh sách bên dưới để bạn dán vào trang Thanh toán.
+                </p>
+            </div>
+
+            <!-- Tra cứu bằng SĐT nếu chưa đăng nhập -->
+            <div class="ti-card" style="margin-top:16px;" sec:authorize="isAnonymous()">
+                <h2 style="font-size:15px;">🔍 Tra cứu hồ sơ Thu cũ theo SĐT</h2>
+                <form th:action="@{/trade-in}" method="get" style="display:flex;gap:8px;">
+                    <input type="text" name="phone" th:value="${lookupPhone}" placeholder="Nhập SĐT đã gửi hồ sơ..."
+                           style="flex:1;padding:9px 12px;border:1.5px solid #D1D5DB;border-radius:10px;font-size:13px;">
+                    <button type="submit" style="background:#111827;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;">Tra cứu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách hồ sơ Thu cũ đổi mới của khách -->
+    <section class="ti-card">
+        <h2>📜 Hồ sơ Thu cũ đổi mới của bạn</h2>
+        <div th:if="${myRequests == null or myRequests.isEmpty()}" style="text-align:center;padding:24px;color:#6B7280;font-size:13.5px;">
+            Chưa có hồ sơ thu cũ đổi mới nào. Hãy gửi yêu cầu định giá ở khung phía trên để nhận trợ giá lên đời ngay!
+        </div>
+        <div th:if="${myRequests != null and !myRequests.isEmpty()}" style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                <tr style="background:#F9FAFB;border-bottom:2px solid #E5E7EB;text-align:left;color:#4B5563;">
+                    <th style="padding:10px;">Mã hồ sơ</th>
+                    <th style="padding:10px;">Thiết bị cũ</th>
+                    <th style="padding:10px;">Máy muốn lên đời</th>
+                    <th style="padding:10px;">Tổng ưu đãi</th>
+                    <th style="padding:10px;">Trạng thái</th>
+                    <th style="padding:10px;">Mã trợ giá (Voucher)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${myRequests}" style="border-bottom:1px solid #F3F4F6;">
+                    <td style="padding:11px 10px;font-weight:800;">
+                        #<span th:text="${r.tradeInID}"></span>
+                        <div style="font-size:11px;color:#6B7280;font-weight:500;" th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                    </td>
+                    <td style="padding:11px 10px;">
+                        <strong th:text="${r.oldDeviceName}"></strong>
+                        <div style="font-size:11.5px;color:#6B7280;" th:text="${r.oldDeviceCategory + ' · ' + r.conditionLabel}"></div>
+                    </td>
+                    <td style="padding:11px 10px;">
+                        <a th:if="${r.targetProduct != null}" th:href="@{/products/{id}(id=${r.targetProduct.productID})}"
+                           style="color:#D70018;font-weight:700;text-decoration:none;" th:text="${r.targetProduct.name}"></a>
+                        <span th:if="${r.targetProduct == null}" style="color:#6B7280;">Chọn sau</span>
+                    </td>
+                    <td style="padding:11px 10px;font-weight:800;color:#D70018;"
+                        th:text="${#numbers.formatDecimal(r.totalTradeInOffer, 0, 'POINT', 0, 'POINT')} + ' ₫'"></td>
+                    <td style="padding:11px 10px;">
+                        <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fff;"
+                              th:styleappend="'background:' + ${r.statusBadgeColor}"
+                              th:text="${r.statusLabel}"></span>
+                        <div th:if="${r.adminNote != null and !r.adminNote.isEmpty()}"
+                             style="font-size:11.5px;color:#4B5563;margin-top:4px;" th:text="'Ghi chú: ' + ${r.adminNote}"></div>
+                    </td>
+                    <td style="padding:11px 10px;">
+                        <div th:if="${r.generatedVoucherCode != null and !r.generatedVoucherCode.isEmpty()}" class="ti-voucher-pill">
+                            <span th:text="${r.generatedVoucherCode}">TRADEIN-ABC123</span>
+                            <button type="button" class="ti-copy-btn" th:attr="data-code=${r.generatedVoucherCode}" onclick="copyTradeInCode(this)">Copy</button>
+                        </div>
+                        <span th:if="${r.generatedVoucherCode == null or r.generatedVoucherCode.isEmpty()}" style="color:#9CA3AF;font-size:12px;">Cấp khi duyệt</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script>
+    function fmtVnd(n) {
+        return Number(n || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+    function copyTradeInCode(btn) {
+        var code = btn.getAttribute('data-code');
+        if (!code) return;
+        navigator.clipboard.writeText(code).then(function () {
+            btn.textContent = 'Đã copy!';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        });
+    }
+    (function () {
+        var catEl = document.getElementById('oldDeviceCategory');
+        var prodEl = document.getElementById('targetProductId');
+        var gradeOpts = document.querySelectorAll('#gradeList .ti-grade-opt');
+
+        function currentGrade() {
+            var checked = document.querySelector('#gradeList input[name="conditionGrade"]:checked');
+            return checked ? checked.value : 'GRADE_1';
+        }
+
+        function refreshQuote() {
+            var params = new URLSearchParams();
+            if (prodEl && prodEl.value) params.set('targetProductId', prodEl.value);
+            if (catEl && catEl.value) params.set('oldDeviceCategory', catEl.value);
+            params.set('conditionGrade', currentGrade());
+
+            fetch('/trade-in/estimate?' + params.toString(), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (q) {
+                    if (!q) return;
+                    document.getElementById('qTradeInVal').textContent = fmtVnd(q.estimatedTradeInValue);
+                    document.getElementById('qSubsidyVal').textContent = '+ ' + fmtVnd(q.subsidyBonus);
+                    document.getElementById('qTotalOffer').textContent = fmtVnd(q.totalTradeInOffer);
+                    var hasTarget = Number(q.targetProductPrice || 0) > 0;
+                    document.getElementById('qTargetRow').style.display = hasTarget ? 'flex' : 'none';
+                    document.getElementById('qTopUpBox').style.display = hasTarget ? 'flex' : 'none';
+                    if (hasTarget) {
+                        document.getElementById('qTargetPrice').textContent = fmtVnd(q.targetProductPrice);
+                        document.getElementById('qTopUpVal').textContent = fmtVnd(q.estimatedTopUp);
+                    }
+                })
+                .catch(function () {});
+        }
+
+        gradeOpts.forEach(function (opt) {
+            opt.addEventListener('click', function () {
+                gradeOpts.forEach(function (o) { o.classList.remove('active'); });
+                opt.classList.add('active');
+                var radio = opt.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+                refreshQuote();
+            });
+        });
+        if (catEl) catEl.addEventListener('change', refreshQuote);
+        if (prodEl) prodEl.addEventListener('change', refreshQuote);
+    })();
+</script>
+</body>
+</html>

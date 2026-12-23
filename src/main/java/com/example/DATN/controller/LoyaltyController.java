@@ -15,9 +15,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Trung tâm Tích điểm Thành viên & Đổi quà F-Member VIP cho khách hàng.
@@ -51,8 +54,56 @@ public class LoyaltyController {
 
         model.addAttribute("member", user);
         model.addAttribute("redeemOptions", LoyaltyPointService.REDEEM_OPTIONS);
+        model.addAttribute("checkInRewards", LoyaltyPointService.CHECKIN_REWARDS);
+        model.addAttribute("wheelPrizes", LoyaltyPointService.WHEEL_PRIZES);
+        model.addAttribute("extraSpinCost", LoyaltyPointService.EXTRA_SPIN_COST_POINTS);
         model.addAttribute("transactions", transactions);
         return "loyalty/loyalty";
+    }
+
+    @PostMapping("/checkin")
+    public String dailyCheckIn(Authentication auth, RedirectAttributes ra) {
+        User user = resolveCurrentUser(auth);
+        if (user == null) {
+            ra.addFlashAttribute("errorMessage", "Vui lòng đăng nhập để điểm danh nhận điểm F-Member mỗi ngày.");
+            return "redirect:/auth/login";
+        }
+        try {
+            LoyaltyPointService.CheckInResult res = loyaltyPointService.dailyCheckIn(user.getUserID());
+            ra.addFlashAttribute("successMessage",
+                    "🎉 Điểm danh Ngày " + res.streakDay() + "/7 thành công! Bạn vừa nhận +" + res.pointsEarned()
+                            + " điểm F-Member (Số dư hiện tại: " + res.newBalance() + " điểm).");
+        } catch (IllegalStateException ex) {
+            ra.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/loyalty";
+    }
+
+    @PostMapping("/spin")
+    @ResponseBody
+    public Map<String, Object> spinLuckyWheel(Authentication auth) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        User user = resolveCurrentUser(auth);
+        if (user == null) {
+            res.put("success", false);
+            res.put("message", "Vui lòng đăng nhập để tham gia Vòng quay may mắn!");
+            return res;
+        }
+        try {
+            LoyaltyPointService.SpinResult sr = loyaltyPointService.spinLuckyWheel(user.getUserID());
+            res.put("success", true);
+            res.put("prizeIndex", sr.prizeIndex());
+            res.put("prizeLabel", sr.prizeLabel());
+            res.put("pointsDelta", sr.pointsDelta());
+            res.put("voucherCode", sr.voucherCode());
+            res.put("newBalance", sr.newBalance());
+            res.put("freeSpinUsed", sr.freeSpinUsed());
+            res.put("message", sr.message());
+        } catch (IllegalStateException ex) {
+            res.put("success", false);
+            res.put("message", ex.getMessage());
+        }
+        return res;
     }
 
     @PostMapping("/redeem")

@@ -703,6 +703,25 @@
                                     </div>
                                 </label>
                             </div>
+
+                            <!-- YÊU CẦU XUẤT HÓA ĐƠN ĐỎ VAT DOANH NGHIỆP -->
+                            <div style="margin-top: 16px; padding: 14px 16px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 800; color: #1E293B; margin: 0;">
+                                    <input type="checkbox" id="fhRequestVatChk" name="requestVat" value="true"
+                                           onchange="document.getElementById('fhVatFields').style.display = this.checked ? 'grid' : 'none';"
+                                           style="width: 16px; height: 16px; accent-color: #D70018;">
+                                    <span>🧾 Yêu cầu xuất hóa đơn đỏ VAT (Công ty / Doanh nghiệp)</span>
+                                </label>
+                                <div id="fhVatFields" style="display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+                                    <input type="text" name="vatCompanyName" placeholder="Tên công ty / Đơn vị *"
+                                           style="grid-column: span 2; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                    <input type="text" name="vatTaxCode" placeholder="Mã số thuế (MST) *"
+                                           style="padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                    <input type="email" name="vatEmail" placeholder="Email nhận hóa đơn điện tử"
+                                           th:value="${currentUser != null ? currentUser.email : ''}"
+                                           style="padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                </div>
+                            </div>
                         </div>
 
                         <!-- 4. KHỐI TỔNG KẾT & NÚT ĐẶT HÀNG -->
@@ -721,10 +740,16 @@
                                 <span>Voucher giảm giá:</span>
                                 <span>- <span id="discountValue">0</span> ₫</span>
                             </div>
+                            <div class="summary-line" id="vipDiscountRow"
+                                 th:if="${vipDiscountPreview != null and vipDiscountPreview.signum() > 0}"
+                                 style="color: #B45309; font-weight: 800;">
+                                <span>👑 Ưu đãi VIP <span th:text="${memberTier}">F-Gold</span> (-<span th:text="${memberDiscountPercent}">2</span>%):</span>
+                                <span>- <span id="vipDiscountValue" th:text="${#numbers.formatDecimal(vipDiscountPreview, 0, 'POINT', 0, 'COMMA')}">0</span> ₫</span>
+                            </div>
                             <div class="summary-line total-line">
                                 <span>Tổng thanh toán:</span>
                                 <div class="final-price-text">
-                                    <span id="finalTotal" th:text="${#numbers.formatDecimal(cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                                    <span id="finalTotal" th:text="${#numbers.formatDecimal(checkoutFinalPreview != null ? checkoutFinalPreview : cart.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
                                 </div>
                             </div>
 
@@ -951,6 +976,10 @@
                         msg.textContent = data.message;
                         discountValue.textContent = fmt(data.discount);
                         discountRow.style.display = 'flex';
+                        var vipEl = document.getElementById('vipDiscountValue');
+                        if (vipEl && data.vipDiscount !== undefined) {
+                            vipEl.textContent = fmt(data.vipDiscount);
+                        }
                         finalTotal.textContent = fmt(data.finalTotal);
                     } else {
                         msg.style.color = '#dc2626';

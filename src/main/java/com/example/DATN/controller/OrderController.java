@@ -155,6 +155,16 @@ public class OrderController {
         model.addAttribute("checkoutToken", checkoutToken);
         model.addAttribute("cart", checkoutCart);
         model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
+        int vipPct = user != null ? user.getMemberDiscountPercent() : 0;
+        BigDecimal vipPreview = BigDecimal.ZERO;
+        if (vipPct > 0 && checkoutCart.getTotalAmount() != null) {
+            vipPreview = checkoutCart.getTotalAmount().multiply(BigDecimal.valueOf(vipPct))
+                    .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP)
+                    .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP)
+                    .multiply(new BigDecimal("1000"));
+        }
+        model.addAttribute("vipDiscountPreview", vipPreview);
+        model.addAttribute("checkoutFinalPreview", checkoutCart.getTotalAmount().subtract(vipPreview).max(BigDecimal.ZERO));
         return "order/checkout";
     }
 
@@ -238,6 +248,10 @@ public class OrderController {
                              @RequestParam(required = false) String behalfCustomerIdentifier,
                              @RequestParam(required = false) String behalfRecipientName,
                              @RequestParam(required = false) String behalfRecipientPhone,
+                             @RequestParam(defaultValue = "false") boolean requestVat,
+                             @RequestParam(required = false) String vatCompanyName,
+                             @RequestParam(required = false) String vatTaxCode,
+                             @RequestParam(required = false) String vatEmail,
                              HttpServletRequest request,
                              HttpSession session, Authentication authentication, Model model) {
         Cart cart = resolveCheckoutCart(session);
@@ -272,6 +286,10 @@ public class OrderController {
             Order order = orderService.checkout(
                     user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
+            if (requestVat && vatCompanyName != null && !vatCompanyName.trim().isEmpty()
+                    && vatTaxCode != null && !vatTaxCode.trim().isEmpty()) {
+                orderService.updateVatInvoice(order.getOrderID(), vatCompanyName, vatTaxCode, vatEmail);
+            }
             session.setAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID, order.getOrderID());
             session.setAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS, new java.util.ArrayList<>(cart.getItems().keySet()));
             if ("VNPAY".equals(paymentMethod)) {
@@ -320,7 +338,7 @@ public class OrderController {
 
     @GetMapping("/voucher/check")
     @ResponseBody
-    public Map<String, Object> checkVoucher(@RequestParam String code, HttpSession session) {
+    public Map<String, Object> checkVoucher(@RequestParam String code, HttpSession session, Authentication authentication) {
         Map<String, Object> result = new HashMap<>();
         Cart cart = resolveCheckoutCart(session);
         if (cart.getItems().isEmpty()) {
@@ -332,10 +350,23 @@ public class OrderController {
             BigDecimal total = cart.getTotalAmount();
             Voucher v = voucherService.validate(code, total);
             BigDecimal discount = voucherService.calculateDiscount(v, total);
+            BigDecimal afterVoucher = total.subtract(discount).max(BigDecimal.ZERO);
+            BigDecimal vipDiscount = BigDecimal.ZERO;
+            if (authentication != null) {
+                User u = userRepository.findByUsername(authentication.getName()).orElse(null);
+                int vipPct = u != null ? u.getMemberDiscountPercent() : 0;
+                if (vipPct > 0 && afterVoucher.compareTo(BigDecimal.ZERO) > 0) {
+                    vipDiscount = afterVoucher.multiply(BigDecimal.valueOf(vipPct))
+                            .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP)
+                            .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP)
+                            .multiply(new BigDecimal("1000"));
+                }
+            }
             result.put("valid", true);
             result.put("message", "Áp dụng mã " + v.getCode() + " thành công");
             result.put("discount", discount);
-            result.put("finalTotal", total.subtract(discount));
+            result.put("vipDiscount", vipDiscount);
+            result.put("finalTotal", afterVoucher.subtract(vipDiscount).max(BigDecimal.ZERO));
         } catch (IllegalStateException e) {
             result.put("valid", false);
             result.put("message", e.getMessage());
