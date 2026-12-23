@@ -798,6 +798,16 @@
                                     </svg>
                                     <span>Đánh giá sản phẩm</span>
                                 </button>
+
+                                <!-- Nút Yêu cầu bảo hành điện tử / Đổi 1-1 30 ngày -->
+                                <a th:href="@{/warranty(query=${order.orderID})}"
+                                   style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; font-weight: 700; font-size: 13px; text-decoration: none; transition: all 0.15s ease;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        <path d="m9 12 2 2 4-4"/>
+                                    </svg>
+                                    <span>Bảo hành / Đổi trả</span>
+                                </a>
                             </th:block>
 
                             <!-- Nút Xem chi tiết hóa đơn (Chuẩn Shopee) -->

@@ -180,7 +180,15 @@
                                       th:text="${#numbers.formatDecimal(ratings[product.productID].avg, 1, 1)}">5.0</span>
                                 <span th:unless="${ratings != null and ratings[product.productID] != null}" style="color: #9CA3AF; font-size: 11px; font-weight: normal;">Chưa có đánh giá</span>
                             </div>
-                            <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiết &rarr;</span>
+                            <span role="button" tabindex="0"
+                                  class="fh-compare-pill"
+                                  th:attr="data-compare-id=${product.productID},
+                                           data-compare-name=${product.name},
+                                           data-compare-price=${product.minPrice},
+                                           data-compare-image=${product.imageURL}"
+                                  onclick="event.preventDefault(); event.stopPropagation(); if(window.fhToggleCompare) window.fhToggleCompare(this);">
+                                <span class="fh-cmp-label">⇄ So sánh</span>
+                            </span>
                         </div>
                     </a>
                 </div>
@@ -214,7 +222,7 @@
                         <span class="catalog-badge-count"
                               th:text="${pageResult != null ? pageResult.totalItems + ' sản phẩm' : (#lists.size(products) + ' sản phẩm')}">
                         </span>
-                        <a th:if="${selectedCategoryId != null or (keyword != null and keyword != '') or minPrice != null or maxPrice != null}"
+                        <a th:if="${selectedCategoryId != null or (keyword != null and keyword != '') or minPrice != null or maxPrice != null or (selectedBrand != null and selectedBrand != '') or (selectedSort != null and selectedSort != 'default')}"
                            th:href="@{/products#productCatalog}"
                            style="font-size: 11.5px; color: #6B7280; text-decoration: underline;">
                             (Xóa bộ lọc)
@@ -232,7 +240,8 @@
 
                 <!-- BỘ LỌC TÌM KIẾM SẢN PHẨM -->
                 <div class="card" style="padding: 16px 20px; background: white; border-radius: var(--cps-radius); margin-bottom: 24px; border: 1px solid var(--cps-border);">
-                    <form th:action="@{/products#productCatalog}" method="get" style="display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1.2fr auto auto; gap: 12px; align-items: flex-end;">
+                    <form th:action="@{/products#productCatalog}" method="get" style="display: grid; grid-template-columns: 1.8fr 1.3fr 1fr 1fr 1.2fr auto auto; gap: 10px; align-items: flex-end;">
+                    <input type="hidden" name="brand" th:value="${selectedBrand}">
                     
                     <div>
                         <label for="filter-kw" style="font-size: 12px; font-weight: 700; color: #374151;">Tìm kiếm thiết bị</label>
@@ -281,9 +290,19 @@
                     </div>
 
                     <div>
+                        <label for="filter-sort" style="font-size: 12px; font-weight: 700; color: #374151;">Sắp xếp</label>
+                        <select id="filter-sort" name="sort" style="height: 38px; font-size: 13px;">
+                            <option value="default" th:selected="${selectedSort == null or selectedSort == 'default'}">Nổi bật nhất</option>
+                            <option value="price_asc" th:selected="${selectedSort == 'price_asc'}">Giá thấp &rarr; cao</option>
+                            <option value="price_desc" th:selected="${selectedSort == 'price_desc'}">Giá cao &rarr; thấp</option>
+                            <option value="newest" th:selected="${selectedSort == 'newest'}">Mới nhất</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <button type="submit" class="btn btn-primary btn-block" style="height: 38px; font-size: 12.5px; font-weight: 800; background: var(--cps-red); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <span>Lọc giá</span>
+                            <span>Lọc</span>
                         </button>
                     </div>
 
@@ -293,6 +312,47 @@
                         </a>
                     </div>
                 </form>
+
+                <!-- DẢI LỌC NHANH THEO THƯƠNG HIỆU & KHOẢNG GIÁ (CHUẨN SIÊU THỊ ĐIỆN MÁY) -->
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E5E7EB; display: flex; flex-direction: column; gap: 8px;">
+                    <div th:if="${availableBrands != null and !availableBrands.isEmpty()}" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #6B7280; margin-right: 4px;">Thương hiệu:</span>
+                        <a th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           th:style="${selectedBrand == null or selectedBrand == ''} ? 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;text-decoration:none;background:#D70018;color:#fff;border:1px solid #D70018;' : 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#F8FAFC;color:#374151;border:1px solid #E2E8F0;'">
+                            Tất cả
+                        </a>
+                        <a th:each="b : ${availableBrands}"
+                           th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, brand=${b}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           th:style="${selectedBrand != null and #strings.equalsIgnoreCase(selectedBrand, b)} ? 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;text-decoration:none;background:#D70018;color:#fff;border:1px solid #D70018;' : 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#F8FAFC;color:#374151;border:1px solid #E2E8F0;'"
+                           th:text="${b}">Brand</a>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #6B7280; margin-right: 4px;">Khoảng giá nhanh:</span>
+                        <a th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, maxPrice=5000000, brand=${selectedBrand}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#FFF5F5;color:#B91C1C;border:1px solid #FECDD3;">
+                            Dưới 5 triệu
+                        </a>
+                        <a th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, minPrice=5000000, maxPrice=10000000, brand=${selectedBrand}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#FFF5F5;color:#B91C1C;border:1px solid #FECDD3;">
+                            5 – 10 triệu
+                        </a>
+                        <a th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, minPrice=10000000, maxPrice=20000000, brand=${selectedBrand}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#FFF5F5;color:#B91C1C;border:1px solid #FECDD3;">
+                            10 – 20 triệu
+                        </a>
+                        <a th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword}, minPrice=20000000, brand=${selectedBrand}, sort=${selectedSort})} + '#productCatalog'"
+                           class="fh-quick-filter-chip"
+                           style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;text-decoration:none;background:#FFF5F5;color:#B91C1C;border:1px solid #FECDD3;">
+                            Trên 20 triệu
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <!-- THÔNG BÁO KHÔNG CÓ SẢN PHẨM -->
@@ -368,12 +428,28 @@
                                 (<span th:text="${product.stock}"></span> tồn)
                             </span>
                         </div>
-                        <span style="color: var(--cps-red); font-weight: 700;">Xem chi tiết &rarr;</span>
+                        <span role="button" tabindex="0"
+                              class="fh-compare-pill"
+                              th:attr="data-compare-id=${product.productID},
+                                       data-compare-name=${product.name},
+                                       data-compare-price=${product.minPrice},
+                                       data-compare-image=${product.imageURL}"
+                              onclick="event.preventDefault(); event.stopPropagation(); if(window.fhToggleCompare) window.fhToggleCompare(this);">
+                            <span class="fh-cmp-label">⇄ So sánh</span>
+                        </span>
                     </div>
                 </a>
             </div>
             <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
             </div> <!-- /#productCatalog -->
+
+            <!-- SẢN PHẨM BẠN VỪA XEM GẦN ĐÂY -->
+            <section id="fhListRecentSection" style="display: none; margin-top: 32px;">
+                <h2 style="font-size: 1.2rem; font-weight: 900; color: #111827; margin-bottom: 14px; text-transform: uppercase;">
+                    Sản phẩm bạn vừa xem gần đây
+                </h2>
+                <div id="fhListRecentGrid" class="cps-product-grid"></div>
+            </section>
 
         </div>
     </main>
@@ -728,14 +804,27 @@
                     });
                 }
 
-                // 4. Nút Xóa bộ lọc
-                var clearLinks = document.querySelectorAll('#productCatalog a[href*="/products#productCatalog"], #productCatalog a[href="/products"]');
+                // 4. Nút Xóa bộ lọc & chip lọc nhanh Thương hiệu / Khoảng giá
+                var clearLinks = document.querySelectorAll('#productCatalog a[href*="/products#productCatalog"], #productCatalog a[href="/products"], #productCatalog a.fh-quick-filter-chip');
                 clearLinks.forEach(function (link) {
                     link.addEventListener('click', function (e) {
                         e.preventDefault();
                         loadCatalogAjax(link.getAttribute('href'), true, true);
                     });
                 });
+
+                // 5. Đổi kiểu sắp xếp tự động lọc ngay
+                var sortSel = document.getElementById('filter-sort');
+                if (sortSel && filterForm) {
+                    sortSel.addEventListener('change', function () {
+                        filterForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                    });
+                }
+
+                // 6. Đồng bộ lại trạng thái nút So sánh sau khi nạp AJAX
+                if (window.fhSyncCompareButtons) {
+                    window.fhSyncCompareButtons();
+                }
             }
 
             // Gắn sự kiện cho menu danh mục (Sidebar & Header dropdown)
@@ -800,6 +889,11 @@
                         floatingBtn.classList.remove('show');
                     }
                 }, { passive: true });
+            }
+
+            // Hiển thị kệ "Sản phẩm bạn vừa xem gần đây" từ localStorage
+            if (window.fhRenderRecentlyViewed) {
+                window.fhRenderRecentlyViewed('fhListRecentSection', 'fhListRecentGrid', null);
             }
 
             // Tự động đồng bộ danh sách sản phẩm & danh mục khi Admin thêm/sửa sản phẩm hoặc biến thể

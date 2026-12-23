@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>So sánh sản phẩm điện máy — FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
+    <style>
+        .cmp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .cmp-header h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #111827;
+        }
+        .cmp-add-bar {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .cmp-table-wrap {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            overflow-x: auto;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        }
+        .cmp-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+        }
+        .cmp-table th, .cmp-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #E5E7EB;
+            border-right: 1px solid #F1F5F9;
+            vertical-align: top;
+            font-size: 13.5px;
+        }
+        .cmp-table th:first-child, .cmp-table td:first-child {
+            width: 210px;
+            background: #F8FAFC;
+            font-weight: 800;
+            color: #374151;
+        }
+        .cmp-table tr:nth-child(even) td:not(:first-child) {
+            background: #FCFDFF;
+        }
+        .cmp-prod-head {
+            text-align: center;
+            position: relative;
+            min-width: 220px;
+        }
+        .cmp-remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid #E5E7EB;
+            background: #FFFFFF;
+            color: #6B7280;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .cmp-remove-btn:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+            border-color: #FECACA;
+        }
+        .cmp-prod-img {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            margin: 6px auto 10px;
+            display: block;
+        }
+        .cmp-best-badge {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #15803D;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .cmp-price {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #D70018;
+            margin: 6px 0;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container" style="padding-top: 18px; padding-bottom: 48px;">
+            <div class="cmp-header">
+                <div>
+                    <h1>⇄ So sánh sản phẩm điện máy</h1>
+                    <div style="font-size: 13px; color: #6B7280; margin-top: 2px;">
+                        Đặt tối đa 3 sản phẩm cạnh nhau để so sánh giá bán, phiên bản, công nghệ và bảo hành chính hãng
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <a th:href="@{/products#productCatalog}" class="btn btn-plain btn-sm" style="border-radius: 8px;">
+                        &larr; Quay lại danh mục sản phẩm
+                    </a>
+                    <button th:if="${!#lists.isEmpty(compareProducts)}"
+                            type="button"
+                            onclick="fhClearCompareAndReload()"
+                            class="btn btn-plain btn-sm"
+                            style="border-radius: 8px; color: #DC2626; border-color: #FECACA;">
+                        Xóa tất cả so sánh
+                    </button>
+                </div>
+            </div>
+
+            <!-- THANH THÊM NHANH SẢN PHẨM VÀO BẢNG SO SÁNH -->
+            <div class="cmp-add-bar" th:if="${#lists.size(compareProducts) < 3}">
+                <strong style="font-size: 13px; color: #111827; white-space: nowrap;">
+                    + Thêm sản phẩm để so sánh (<span th:text="${#lists.size(compareProducts)}">0</span>/3):
+                </strong>
+                <select id="cmpAddSelect" style="flex: 1; min-width: 240px; height: 38px; border-radius: 8px; border: 1px solid #D1D5DB; padding: 0 10px; font-size: 13px;">
+                    <option value="">-- Chọn sản phẩm cần thêm vào bảng so sánh --</option>
+                    <option th:each="opt : ${catalogOptions}"
+                            th:value="${opt.productID}"
+                            th:attr="data-name=${opt.name},data-price=${opt.minPrice},data-image=${opt.imageURL}"
+                            th:text="${opt.name} + ' — ' + ${#numbers.formatDecimal(opt.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">
+                    </option>
+                </select>
+                <button type="button" onclick="fhAddSelectedToCompare()" class="btn btn-primary btn-sm"
+                        style="background: #D70018; height: 38px; border-radius: 8px; font-weight: 800; padding: 0 16px;">
+                    Thêm so sánh
+                </button>
+            </div>
+
+            <!-- TRẠNG THÁI CHƯA CHỌN SẢN PHẨM -->
+            <div th:if="${#lists.isEmpty(compareProducts)}"
+                 style="background: #FFFFFF; border: 1px dashed #D1D5DB; border-radius: 14px; padding: 48px 20px; text-align: center;">
+                <h3 style="margin: 0 0 8px; color: #111827;">Chưa có sản phẩm nào trong bảng so sánh</h3>
+                <p style="font-size: 13.5px; color: #6B7280; margin-bottom: 18px;">
+                    Chọn sản phẩm ở ô phía trên hoặc bấm nút <strong>⇄ So sánh</strong> trên từng thẻ sản phẩm ở trang chủ.
+                </p>
+                <a th:href="@{/products#productCatalog}" class="btn btn-primary" style="background: #D70018; border-radius: 8px;">
+                    Chọn sản phẩm ngay
+                </a>
+            </div>
+
+            <!-- BẢNG SO SÁNH -->
+            <div class="cmp-table-wrap" th:unless="${#lists.isEmpty(compareProducts)}">
+                <table class="cmp-table">
+                    <thead>
+                        <tr>
+                            <th>Tiêu chí so sánh</th>
+                            <th th:each="p : ${compareProducts}" class="cmp-prod-head">
+                                <button type="button"
+                                        class="cmp-remove-btn"
+                                        title="Bỏ khỏi so sánh"
+                                        th:attr="onclick='fhRemoveCompareId(' + ${p.productID} + ')'">&times;</button>
+                                <div th:if="${lowestPriceId != null and lowestPriceId == p.productID}">
+                                    <span class="cmp-best-badge">✓ Giá tốt nhất</span>
+                                </div>
+                                <a th:href="@{/products/{id}(id=${p.productID})}" style="text-decoration: none; color: inherit;">
+                                    <img th:if="${p.imageURL != null and !p.imageURL.isEmpty()}"
+                                         th:src="${p.imageURL}" th:alt="${p.name}" class="cmp-prod-img">
+                                    <div style="font-size: 14px; font-weight: 800; color: #111827; line-height: 1.35;" th:text="${p.name}"></div>
+                                </a>
+                                <div class="cmp-price">
+                                    <span th:text="${#numbers.formatDecimal(p.minPrice, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
+                                </div>
+                                <div style="font-size: 12px; color: #6B7280; margin-bottom: 10px;">
+                                    <span th:if="${compareRatings != null and compareRatings[p.productID] != null}" style="color: #F59E0B; font-weight: 800;">
+                                        ★ <span th:text="${#numbers.formatDecimal(compareRatings[p.productID].avg, 1, 1)}">5.0</span>/5
+                                        (<span th:text="${compareRatings[p.productID].count}">0</span> đánh giá)
+                                    </span>
+                                    <span th:unless="${compareRatings != null and compareRatings[p.productID] != null}">
+                                        Chưa có đánh giá
+                                    </span>
+                                </div>
+                                <a th:href="@{/products/{id}(id=${p.productID})}"
+                                   class="btn btn-primary btn-sm"
+                                   style="background: #D70018; border-radius: 8px; font-weight: 800; width: 100%; display: inline-block; box-sizing: border-box;">
+                                    Xem chi tiết &amp; Mua ngay
+                                </a>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="key : ${specKeys}">
+                            <td th:text="${key}">Tiêu chí</td>
+                            <td th:each="p : ${compareProducts}">
+                                <span th:text="${compareSpecs[p.productID] != null and compareSpecs[p.productID][key] != null ? compareSpecs[p.productID][key] : '—'}"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Mô tả nổi bật</td>
+                            <td th:each="p : ${compareProducts}" style="font-size: 12.5px; color: #4B5563; line-height: 1.6;">
+                                <span th:text="${p.description != null and !p.description.isEmpty() ? (#strings.length(p.description) > 220 ? #strings.substring(p.description, 0, 220) + '...' : p.description) : 'Sản phẩm điện máy chính hãng phân phối tại FlareHub.'}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+    <script th:inline="javascript">
+        var currentIdsStr = /*[[${currentIdsParam}]]*/ '';
+        function getCurrentIds() {
+            return currentIdsStr ? currentIdsStr.split(',').filter(Boolean) : [];
+        }
+        function fhAddSelectedToCompare() {
+            var sel = document.getElementById('cmpAddSelect');
+            if (!sel || !sel.value) return;
+            var opt = sel.options[sel.selectedIndex];
+            var ids = getCurrentIds();
+            if (ids.indexOf(sel.value) === -1 && ids.length < 3) {
+                ids.push(sel.value);
+            }
+            if (window.fhAddCompareItem) {
+                window.fhAddCompareItem({
+                    id: Number(sel.value),
+                    name: opt.getAttribute('data-name') || opt.textContent,
+                    price: Number(opt.getAttribute('data-price') || 0),
+                    image: opt.getAttribute('data-image') || ''
+                });
+            }
+            window.location.href = '/products/compare?ids=' + ids.join(',');
+        }
+        function fhRemoveCompareId(id) {
+            var ids = getCurrentIds().filter(function (x) { return String(x) !== String(id); });
+            if (window.fhRemoveCompareItem) window.fhRemoveCompareItem(id);
+            window.location.href = ids.length ? ('/products/compare?ids=' + ids.join(',')) : '/products/compare';
+        }
+        function fhClearCompareAndReload() {
+            if (window.fhClearCompareItems) window.fhClearCompareItems();
+            window.location.href = '/products/compare';
+        }
+    </script>
+</body>
+</html>

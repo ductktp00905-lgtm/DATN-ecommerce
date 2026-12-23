@@ -26,7 +26,15 @@ import java.util.Map;
 import java.util.Set;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.NumberFormat;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Controller
 @RequestMapping("/products")
@@ -59,6 +67,88 @@ public class ProductController {
 
     @Value("${app.review.recommend-min-reviews:1}")
     private long recommendMinReviews;
+
+    private static final List<String> KNOWN_BRANDS = List.of(
+            "Samsung", "LG", "Sony", "Daikin", "Panasonic", "Bosch", "Electrolux",
+            "Philips", "Xiaomi", "Dyson", "Toshiba", "Hitachi", "Casper", "Dreame",
+            "Roborock", "Cuckoo", "DeLonghi", "Karofi", "Kaadas", "Ezviz", "Aqara",
+            "Sanaky", "AO Smith", "Sharp", "Apple", "Sunhouse", "Kangaroo"
+    );
+
+    private static final Pattern CAPACITY_OR_SIZE_PATTERN = Pattern.compile(
+            "(\\d+(?:[.,]\\d+)?\\s*(?:inch|lít|lit|l\\b|kg|hp|w\\b|btu|ngăn|cánh))",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+    );
+
+    public static String detectBrand(Product product) {
+        if (product == null || product.getName() == null) return "Chính hãng FlareHub";
+        String haystack = (product.getName() + " " + (product.getDescription() != null ? product.getDescription() : ""))
+                .toLowerCase(Locale.ROOT);
+        for (String b : KNOWN_BRANDS) {
+            if (haystack.contains(b.toLowerCase(Locale.ROOT))) {
+                return b;
+            }
+        }
+        return "Chính hãng FlareHub";
+    }
+
+    public static Map<String, String> extractProductSpecs(Product product) {
+        Map<String, String> specs = new LinkedHashMap<>();
+        if (product == null) return specs;
+
+        specs.put("Thương hiệu", detectBrand(product));
+        specs.put("Danh mục", product.getCategory() != null ? product.getCategory().getCategoryName() : "Điện máy & Gia dụng");
+
+        // Kích thước / dung tích từ biến thể hoặc tên sản phẩm
+        List<String> sizes = product.getUniqueSizes();
+        if (sizes != null && !sizes.isEmpty()) {
+            specs.put("Phiên bản / Dung tích", String.join(", ", sizes));
+        } else {
+            String text = (product.getName() != null ? product.getName() : "") + " "
+                    + (product.getDescription() != null ? product.getDescription() : "");
+            Matcher m = CAPACITY_OR_SIZE_PATTERN.matcher(text);
+            Set<String> found = new LinkedHashSet<>();
+            while (m.find() && found.size() < 3) {
+                found.add(m.group(1).trim());
+            }
+            specs.put("Phiên bản / Dung tích", found.isEmpty() ? "Tiêu chuẩn chính hãng" : String.join(" · ", found));
+        }
+
+        // Màu sắc
+        List<String> colors = product.getUniqueColors();
+        if (colors != null && !colors.isEmpty()) {
+            specs.put("Màu sắc có sẵn", String.join(", ", colors));
+        }
+
+        // Công nghệ nổi bật trích xuất từ tên & mô tả
+        String hay = ((product.getName() != null ? product.getName() : "") + " "
+                + (product.getDescription() != null ? product.getDescription() : "")).toLowerCase(Locale.ROOT);
+        List<String> techTags = new ArrayList<>();
+        if (hay.contains("inverter")) techTags.add("Inverter tiết kiệm điện");
+        if (hay.contains("oled")) techTags.add("Màn hình OLED tự phát sáng");
+        else if (hay.contains("qled") || hay.contains("mini led")) techTags.add("Màn hình QLED / Mini LED");
+        else if (hay.contains("4k") || hay.contains("uhd")) techTags.add("Độ phân giải 4K UHD");
+        if (hay.contains("ai dd") || hay.contains("ai ")) techTags.add("Cảm biến thông minh AI");
+        if (hay.contains("heat pump") || hay.contains("bơm nhiệt")) techTags.add("Sấy bơm nhiệt Heat Pump");
+        if (hay.contains("hepa")) techTags.add("Màng lọc bụi mịn HEPA");
+        if (hay.contains("ro")) techTags.add("Công nghệ lọc thẩm thấu ngược RO");
+        if (hay.contains("cao tần") || hay.contains("ih")) techTags.add("Gia nhiệt cao tần IH");
+        if (hay.contains("wi-fi") || hay.contains("wifi") || hay.contains("smart") || hay.contains("thông minh")) {
+            techTags.add("Điều khiển thông minh qua App");
+        }
+        specs.put("Công nghệ nổi bật", techTags.isEmpty() ? "Tiết kiệm điện · Vận hành êm ái" : String.join(" · ", techTags));
+
+        BigDecimal minP = product.getMinPrice() != null ? product.getMinPrice() : BigDecimal.ZERO;
+        BigDecimal monthly = minP.divide(BigDecimal.valueOf(12), 0, RoundingMode.HALF_UP);
+        NumberFormat vnFmt = NumberFormat.getInstance(Locale.forLanguageTag("vi-VN"));
+        specs.put("Trả góp 0%", "Chỉ từ " + vnFmt.format(monthly) + " ₫/tháng (kỳ hạn 12 tháng)");
+        specs.put("Bảo hành điện tử", "24 tháng chính hãng tại nhà");
+        specs.put("Đổi trả", "1 đổi 1 trong 30 ngày nếu lỗi NSX");
+        int stockVal = product.getStock() != null ? product.getStock() : 0;
+        specs.put("Tình trạng kho", stockVal > 0 ? ("Còn hàng (" + stockVal + " chiếc)") : "Tạm hết hàng");
+
+        return specs;
+    }
 
     /**
      * Endpoint nhẹ giúp trang Sản phẩm & Chi tiết sản phẩm tự đồng bộ khi Admin thêm/sửa sản phẩm, biến thể, giá hoặc tồn kho.
@@ -113,11 +203,53 @@ public class ProductController {
                         @RequestParam(required = false) Integer categoryId,
                         @RequestParam(required = false) BigDecimal minPrice,
                         @RequestParam(required = false) BigDecimal maxPrice,
+                        @RequestParam(required = false) String brand,
+                        @RequestParam(required = false, defaultValue = "default") String sort,
                         @RequestParam(defaultValue = "1") int page,
                         @RequestParam(defaultValue = "12") int size,
                         Model model) {
 
-        List<Product> allProducts = productService.filter(keyword, categoryId, minPrice, maxPrice);
+        List<Product> filteredBase = productService.filter(keyword, categoryId, minPrice, maxPrice);
+
+        // Danh sách thương hiệu hiện có trong danh mục/kết quả để hiển thị pill lọc nhanh
+        Set<String> availableBrandSet = new LinkedHashSet<>();
+        List<Product> brandSource = categoryId != null
+                ? productService.filter(null, categoryId, null, null)
+                : productService.getAll();
+        for (Product p : brandSource) {
+            if (Boolean.FALSE.equals(p.getIsActive())) continue;
+            String detected = detectBrand(p);
+            if (!"Chính hãng FlareHub".equals(detected)) {
+                availableBrandSet.add(detected);
+            }
+        }
+
+        String cleanBrand = brand != null ? brand.trim() : "";
+        List<Product> allProducts = new ArrayList<>(filteredBase);
+        if (!cleanBrand.isEmpty()) {
+            String lowerBrand = cleanBrand.toLowerCase(Locale.ROOT);
+            allProducts = new ArrayList<>(allProducts.stream()
+                    .filter(p -> {
+                        String n = p.getName() != null ? p.getName().toLowerCase(Locale.ROOT) : "";
+                        String d = p.getDescription() != null ? p.getDescription().toLowerCase(Locale.ROOT) : "";
+                        return n.contains(lowerBrand) || d.contains(lowerBrand);
+                    })
+                    .toList());
+        }
+
+        String cleanSort = sort != null ? sort.trim().toLowerCase(Locale.ROOT) : "default";
+        switch (cleanSort) {
+            case "price_asc" -> allProducts.sort(Comparator.comparing(
+                    p -> p.getMinPrice() != null ? p.getMinPrice() : BigDecimal.ZERO));
+            case "price_desc" -> allProducts.sort(Comparator.comparing(
+                    (Product p) -> p.getMinPrice() != null ? p.getMinPrice() : BigDecimal.ZERO).reversed());
+            case "newest" -> allProducts.sort(Comparator.comparing(
+                    (Product p) -> p.getProductID() != null ? p.getProductID() : 0).reversed());
+            default -> {
+                // giữ nguyên thứ tự mặc định
+            }
+        }
+
         PaginationUtil.PageResult<Product> pageResult = PaginationUtil.paginate(allProducts, page, size);
         List<Product> products = pageResult.content();
 
@@ -127,7 +259,10 @@ public class ProductController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("minPrice", minPrice);
-        model.addAttribute("maxPrice", maxPrice);        // Top bán chạy + sản phẩm có điểm đánh giá cao (chưa nằm trong top)
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("selectedBrand", cleanBrand.isEmpty() ? null : cleanBrand);
+        model.addAttribute("selectedSort", cleanSort);
+        model.addAttribute("availableBrands", new ArrayList<>(availableBrandSet));        // Top bán chạy + sản phẩm có điểm đánh giá cao (chưa nằm trong top)
         List<Product> featured = new ArrayList<>(productService.getBestSellingProducts());
         Set<Integer> seen = new HashSet<>();
         featured.forEach(p -> seen.add(p.getProductID()));
@@ -188,8 +323,85 @@ public class ProductController {
                 productService.getRelatedProducts(
                         product.getCategory().getCategoryID(),
                         product.getProductID()));
+        model.addAttribute("productSpecs", extractProductSpecs(product));
+        model.addAttribute("productBrand", detectBrand(product));
 
         return "product/detail";
+    }
+
+    /**
+     * Trang So sánh thông số 2–3 sản phẩm điện máy cạnh nhau (giống Điện Máy Xanh / CellphoneS).
+     */
+    @GetMapping("/compare")
+    public String compare(@RequestParam(required = false) String ids, Model model) {
+        List<Product> compareProducts = new ArrayList<>();
+        Set<Integer> uniqueIds = new LinkedHashSet<>();
+
+        if (ids != null && !ids.isBlank()) {
+            for (String token : ids.split(",")) {
+                if (uniqueIds.size() >= 3) break;
+                try {
+                    Integer pid = Integer.valueOf(token.trim());
+                    if (uniqueIds.add(pid)) {
+                        Product p = productService.getById(pid);
+                        if (p != null && !Boolean.FALSE.equals(p.getIsActive())) {
+                            compareProducts.add(p);
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        Map<Integer, Map<String, String>> compareSpecs = new LinkedHashMap<>();
+        List<String> specKeys = List.of(
+                "Thương hiệu",
+                "Danh mục",
+                "Phiên bản / Dung tích",
+                "Màu sắc có sẵn",
+                "Công nghệ nổi bật",
+                "Trả góp 0%",
+                "Bảo hành điện tử",
+                "Đổi trả",
+                "Tình trạng kho"
+        );
+        for (Product p : compareProducts) {
+            compareSpecs.put(p.getProductID(), extractProductSpecs(p));
+        }
+
+        Map<Integer, RatingStatDTO> compareRatings = new HashMap<>();
+        if (!compareProducts.isEmpty() && reviewRepository != null) {
+            List<Integer> pids = compareProducts.stream().map(Product::getProductID).toList();
+            for (RatingStatDTO stat : reviewRepository.findRatingStats(pids)) {
+                compareRatings.put(stat.productId(), stat);
+            }
+        }
+
+        Integer lowestPriceId = null;
+        if (compareProducts.size() >= 2) {
+            lowestPriceId = compareProducts.stream()
+                    .filter(p -> p.getMinPrice() != null)
+                    .min(Comparator.comparing(Product::getMinPrice))
+                    .map(Product::getProductID)
+                    .orElse(null);
+        }
+
+        List<Product> catalogOptions = productService.getAll().stream()
+                .filter(p -> !Boolean.FALSE.equals(p.getIsActive()))
+                .filter(p -> !uniqueIds.contains(p.getProductID()))
+                .toList();
+
+        model.addAttribute("compareProducts", compareProducts);
+        model.addAttribute("compareSpecs", compareSpecs);
+        model.addAttribute("specKeys", specKeys);
+        model.addAttribute("compareRatings", compareRatings);
+        model.addAttribute("lowestPriceId", lowestPriceId);
+        model.addAttribute("catalogOptions", catalogOptions);
+        model.addAttribute("currentIdsParam", compareProducts.stream()
+                .map(p -> String.valueOf(p.getProductID()))
+                .reduce((a, b) -> a + "," + b)
+                .orElse(""));
+        return "product/compare";
     }
 
     /**

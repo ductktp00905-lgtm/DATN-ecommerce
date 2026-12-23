@@ -4,10 +4,12 @@ import com.example.DATN.entity.Order;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.WarrantyRequest;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.WarrantyRequestRepository;
 import com.example.DATN.service.OrderService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,9 @@ public class CustomerLiveNotificationController {
 
     @Autowired(required = false)
     private ProductReviewRepository reviewRepository;
+
+    @Autowired(required = false)
+    private WarrantyRequestRepository warrantyRequestRepository;
 
     @GetMapping
     public Map<String, Object> pollCustomerNotifications(Authentication auth, HttpSession session) {
@@ -120,6 +125,17 @@ public class CustomerLiveNotificationController {
                     .count();
         }
         res.put("myReviewCount", myReviewCount);
+
+        // 4. Trạng thái phiếu bảo hành điện tử của khách
+        Map<String, String> warrantyStatuses = new LinkedHashMap<>();
+        if (customer != null && warrantyRequestRepository != null) {
+            for (WarrantyRequest wr : warrantyRequestRepository.findByUser_UserIDOrderByCreatedAtDesc(customer.getUserID())) {
+                if (wr.getWarrantyID() != null && wr.getStatus() != null) {
+                    warrantyStatuses.put(String.valueOf(wr.getWarrantyID()), wr.getStatus());
+                }
+            }
+        }
+        res.put("warrantyStatuses", warrantyStatuses);
 
         return res;
     }

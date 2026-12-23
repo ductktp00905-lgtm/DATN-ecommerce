@@ -80,6 +80,7 @@
             <div class="cps-footer-col">
                 <h4>Chính sách bán hàng</h4>
                 <ul>
+                    <li><a th:href="@{/warranty}" style="color: #D70018 !important; font-weight: 700;">Tra cứu bảo hành điện tử &amp; Đổi 1-1</a></li>
                     <li><a th:href="@{/info/chinh-sach-bao-hanh}">Chính sách bảo hành 12 - 24 tháng</a></li>
                     <li><a th:href="@{/info/chinh-sach-doi-tra}">Chính sách 1 đổi 1 trong 30 ngày</a></li>
                     <li><a th:href="@{/info/giao-hang-lap-dat}">Chính sách giao hàng siêu tốc 2h</a></li>
@@ -996,6 +997,279 @@
             if (new URLSearchParams(window.location.search).get('openChat') === '1') {
                 openChat();
             }
+        })();
+    </script>
+
+    <!-- KHAY SO SÁNH SẢN PHẨM NỔI (TỐI ĐA 3 SẢN PHẨM) + SẢN PHẨM VỪA XEM -->
+    <style>
+        .fh-compare-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #F8FAFC;
+            color: #334155;
+            border: 1px solid #CBD5E1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .fh-compare-pill:hover {
+            border-color: #2563EB;
+            color: #1D4ED8;
+            background: #EFF6FF;
+        }
+        .fh-compare-pill.active {
+            background: #1D4ED8;
+            color: #FFFFFF;
+            border-color: #1D4ED8;
+        }
+        #fhCompareTray {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 9950;
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-top: 3px solid #D70018;
+            border-radius: 14px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+            padding: 10px 14px;
+            max-width: calc(100vw - 220px);
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        #fhCompareTray.open { display: flex; }
+        .fh-cmp-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 4px 8px 4px 5px;
+            max-width: 190px;
+        }
+        .fh-cmp-chip img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            background: #FFFFFF;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .fh-cmp-chip-name {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #111827;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 115px;
+        }
+        .fh-cmp-chip-x {
+            border: none;
+            background: transparent;
+            color: #6B7280;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 0 2px;
+            font-size: 14px;
+            line-height: 1;
+        }
+        .fh-cmp-chip-x:hover { color: #DC2626; }
+        @media (max-width: 720px) {
+            #fhCompareTray {
+                left: 10px;
+                right: 10px;
+                bottom: 76px;
+                max-width: none;
+            }
+        }
+    </style>
+
+    <div id="fhCompareTray" aria-label="Khay so sánh sản phẩm">
+        <div id="fhCompareTrayItems" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <a id="fhCompareGoBtn" href="/products/compare"
+               style="background: #D70018; color: #FFFFFF !important; text-decoration: none; padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap;">
+                ⇄ So sánh ngay
+            </a>
+            <button type="button" onclick="window.fhClearCompareItems()"
+                    style="background: #F3F4F6; color: #4B5563; border: 1px solid #D1D5DB; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                Xóa
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var CMP_KEY = 'fh_compare_items_v1';
+            var RECENT_KEY = 'fh_recently_viewed_v1';
+
+            function readList(key) {
+                try {
+                    var raw = localStorage.getItem(key);
+                    var arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            }
+            function writeList(key, arr) {
+                try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+            }
+            function fmtMoney(v) {
+                return Number(v || 0).toLocaleString('vi-VN') + ' ₫';
+            }
+
+            function renderCompareTray() {
+                var tray = document.getElementById('fhCompareTray');
+                var itemsWrap = document.getElementById('fhCompareTrayItems');
+                var goBtn = document.getElementById('fhCompareGoBtn');
+                var items = readList(CMP_KEY);
+
+                // Đồng bộ trạng thái các nút So sánh trên trang
+                document.querySelectorAll('[data-compare-id]').forEach(function (btn) {
+                    var id = Number(btn.getAttribute('data-compare-id'));
+                    var selected = items.some(function (it) { return Number(it.id) === id; });
+                    btn.classList.toggle('active', selected);
+                    var lbl = btn.querySelector('.fh-cmp-label');
+                    if (lbl) lbl.textContent = selected ? '✓ Đã chọn so sánh' : '⇄ So sánh';
+                });
+
+                if (!tray || !itemsWrap || !goBtn) return;
+                if (window.location.pathname.indexOf('/products/compare') === 0 || items.length === 0) {
+                    tray.classList.remove('open');
+                    return;
+                }
+
+                itemsWrap.innerHTML = '';
+                items.forEach(function (it) {
+                    var chip = document.createElement('div');
+                    chip.className = 'fh-cmp-chip';
+                    if (it.image) {
+                        var img = document.createElement('img');
+                        img.src = it.image;
+                        img.alt = it.name || '';
+                        chip.appendChild(img);
+                    }
+                    var name = document.createElement('span');
+                    name.className = 'fh-cmp-chip-name';
+                    name.title = it.name || '';
+                    name.textContent = it.name || ('SP #' + it.id);
+                    chip.appendChild(name);
+
+                    var rm = document.createElement('button');
+                    rm.type = 'button';
+                    rm.className = 'fh-cmp-chip-x';
+                    rm.innerHTML = '&times;';
+                    rm.title = 'Bỏ khỏi so sánh';
+                    rm.addEventListener('click', function () { window.fhRemoveCompareItem(it.id); });
+                    chip.appendChild(rm);
+
+                    itemsWrap.appendChild(chip);
+                });
+
+                var ids = items.map(function (it) { return it.id; }).join(',');
+                goBtn.href = '/products/compare?ids=' + ids;
+                goBtn.textContent = '⇄ So sánh ngay (' + items.length + '/3)';
+                tray.classList.add('open');
+            }
+
+            window.fhAddCompareItem = function (item) {
+                var items = readList(CMP_KEY);
+                if (items.some(function (it) { return Number(it.id) === Number(item.id); })) {
+                    renderCompareTray();
+                    return true;
+                }
+                if (items.length >= 3) {
+                    if (window.fhToast) {
+                        window.fhToast('Bạn chỉ có thể so sánh tối đa 3 sản phẩm cùng lúc. Hãy bỏ bớt 1 sản phẩm!', 'info');
+                    }
+                    return false;
+                }
+                items.push({ id: Number(item.id), name: item.name || '', price: Number(item.price || 0), image: item.image || '' });
+                writeList(CMP_KEY, items);
+                renderCompareTray();
+                return true;
+            };
+
+            window.fhRemoveCompareItem = function (id) {
+                var items = readList(CMP_KEY).filter(function (it) { return Number(it.id) !== Number(id); });
+                writeList(CMP_KEY, items);
+                renderCompareTray();
+            };
+
+            window.fhClearCompareItems = function () {
+                writeList(CMP_KEY, []);
+                renderCompareTray();
+            };
+
+            window.fhToggleCompare = function (el) {
+                if (!el) return;
+                var id = Number(el.getAttribute('data-compare-id'));
+                if (!id) return;
+                var items = readList(CMP_KEY);
+                var exists = items.some(function (it) { return Number(it.id) === id; });
+                if (exists) {
+                    window.fhRemoveCompareItem(id);
+                } else {
+                    window.fhAddCompareItem({
+                        id: id,
+                        name: el.getAttribute('data-compare-name') || '',
+                        price: Number(el.getAttribute('data-compare-price') || 0),
+                        image: el.getAttribute('data-compare-image') || ''
+                    });
+                }
+            };
+
+            window.fhTrackRecentlyViewed = function (item) {
+                if (!item || !item.id) return;
+                var list = readList(RECENT_KEY).filter(function (x) { return Number(x.id) !== Number(item.id); });
+                list.unshift({
+                    id: Number(item.id),
+                    name: item.name || '',
+                    price: Number(item.price || 0),
+                    image: item.image || ''
+                });
+                writeList(RECENT_KEY, list.slice(0, 6));
+            };
+
+            window.fhRenderRecentlyViewed = function (sectionId, gridId, excludeId) {
+                var section = document.getElementById(sectionId);
+                var grid = document.getElementById(gridId);
+                if (!section || !grid) return;
+                var list = readList(RECENT_KEY).filter(function (x) {
+                    return !excludeId || Number(x.id) !== Number(excludeId);
+                });
+                if (!list.length) {
+                    section.style.display = 'none';
+                    return;
+                }
+                grid.innerHTML = '';
+                list.slice(0, 5).forEach(function (it) {
+                    var a = document.createElement('a');
+                    a.href = '/products/' + it.id;
+                    a.className = 'cps-product-card';
+                    a.style.padding = '12px';
+                    a.innerHTML =
+                        '<div class="cps-card-img-wrap" style="height:120px;margin-bottom:8px;">' +
+                        (it.image ? '<img src="' + it.image.replace(/"/g, '&quot;') + '" alt="" loading="lazy" style="max-height:110px;">' : '') +
+                        '</div>' +
+                        '<div class="cps-card-title" style="font-size:12.5px;min-height:34px;margin-bottom:4px;"></div>' +
+                        '<div class="cps-card-price" style="font-size:14px;">' + fmtMoney(it.price) + '</div>';
+                    a.querySelector('.cps-card-title').textContent = it.name || ('Sản phẩm #' + it.id);
+                    grid.appendChild(a);
+                });
+                section.style.display = 'block';
+            };
+
+            window.fhSyncCompareButtons = renderCompareTray;
+            document.addEventListener('DOMContentLoaded', renderCompareTray);
         })();
     </script>
 </footer>

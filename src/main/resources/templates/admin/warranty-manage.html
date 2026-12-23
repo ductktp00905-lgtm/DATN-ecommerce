@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý bảo hành &amp; đổi trả — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .wr-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 1024px) {
+            .wr-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .wr-kpi {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        .wr-kpi-label { font-size: 12px; color: #6B7280; font-weight: 700; margin-bottom: 4px; }
+        .wr-kpi-val { font-size: 24px; font-weight: 900; color: #111827; }
+        .wr-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .wr-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            background: #FFFFFF;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+        }
+        .wr-tab.active {
+            background: #111827;
+            color: #FFFFFF;
+            border-color: #111827;
+        }
+        .wr-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .wr-b-pending { background: #FEF3C7; color: #B45309; }
+        .wr-b-processing { background: #DBEAFE; color: #1D4ED8; }
+        .wr-b-approved { background: #E0E7FF; color: #4338CA; }
+        .wr-b-completed { background: #DCFCE7; color: #15803D; }
+        .wr-b-rejected { background: #FEE2E2; color: #B91C1C; }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('warranties')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>Quản lý Bảo hành điện tử &amp; Đổi trả 1-1</h1>
+                    <div class="sub">
+                        Tiếp nhận phiếu bảo hành chính hãng 24 tháng và yêu cầu đổi mới 1-1 trong 30 ngày từ khách hàng
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <!-- KPI TỔNG QUAN -->
+            <div class="wr-kpi-grid">
+                <div class="wr-kpi">
+                    <div class="wr-kpi-label">Tổng phiếu bảo hành</div>
+                    <div class="wr-kpi-val" th:text="${totalCount}">0</div>
+                </div>
+                <div class="wr-kpi" style="border-left: 4px solid #F59E0B;">
+                    <div class="wr-kpi-label">Chờ tiếp nhận</div>
+                    <div class="wr-kpi-val" style="color: #D97706;" th:text="${pendingCount}">0</div>
+                </div>
+                <div class="wr-kpi" style="border-left: 4px solid #3B82F6;">
+                    <div class="wr-kpi-label">Đang kiểm tra / sửa</div>
+                    <div class="wr-kpi-val" style="color: #2563EB;" th:text="${processingCount}">0</div>
+                </div>
+                <div class="wr-kpi" style="border-left: 4px solid #6366F1;">
+                    <div class="wr-kpi-label">Đã duyệt bảo hành</div>
+                    <div class="wr-kpi-val" style="color: #4F46E5;" th:text="${approvedCount}">0</div>
+                </div>
+                <div class="wr-kpi" style="border-left: 4px solid #16A34A;">
+                    <div class="wr-kpi-label">Đã hoàn tất trả máy</div>
+                    <div class="wr-kpi-val" style="color: #15803D;" th:text="${completedCount}">0</div>
+                </div>
+            </div>
+
+            <!-- TABS TRẠNG THÁI -->
+            <div class="wr-tabs">
+                <a th:href="@{/admin/warranties(status='ALL', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'ALL'} ? ' active'">
+                    Tất cả (<span th:text="${totalCount}">0</span>)
+                </a>
+                <a th:href="@{/admin/warranties(status='PENDING', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'PENDING'} ? ' active'">
+                    Chờ tiếp nhận (<span th:text="${pendingCount}">0</span>)
+                </a>
+                <a th:href="@{/admin/warranties(status='PROCESSING', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'PROCESSING'} ? ' active'">
+                    Đang xử lý (<span th:text="${processingCount}">0</span>)
+                </a>
+                <a th:href="@{/admin/warranties(status='APPROVED', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'APPROVED'} ? ' active'">
+                    Đã duyệt (<span th:text="${approvedCount}">0</span>)
+                </a>
+                <a th:href="@{/admin/warranties(status='COMPLETED', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'COMPLETED'} ? ' active'">
+                    Hoàn tất (<span th:text="${completedCount}">0</span>)
+                </a>
+                <a th:href="@{/admin/warranties(status='REJECTED', type=${selectedType}, keyword=${keyword})}"
+                   class="wr-tab" th:classappend="${selectedStatus == 'REJECTED'} ? ' active'">
+                    Từ chối (<span th:text="${rejectedCount}">0</span>)
+                </a>
+            </div>
+
+            <!-- BỘ LỌC -->
+            <section class="panel" style="padding: 14px 18px; margin-bottom: 18px;">
+                <form method="get" th:action="@{/admin/warranties}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="hidden" name="status" th:value="${selectedStatus}">
+                    <input type="text" name="keyword" th:value="${keyword}"
+                           placeholder="Tìm mã phiếu, mã đơn, SĐT, tên KH hoặc sản phẩm..."
+                           style="flex: 1; min-width: 240px; padding: 7px 11px;">
+                    <select name="type" style="width: 210px; padding: 7px 10px;">
+                        <option value="ALL" th:selected="${selectedType == 'ALL'}">-- Mọi loại yêu cầu --</option>
+                        <option value="WARRANTY" th:selected="${selectedType == 'WARRANTY'}">Bảo hành chính hãng</option>
+                        <option value="EXCHANGE_30D" th:selected="${selectedType == 'EXCHANGE_30D'}">Đổi mới 1-1 (30 ngày)</option>
+                    </select>
+                    <button type="submit" class="btn">Lọc</button>
+                    <a th:href="@{/admin/warranties}" class="btn btn-plain">Đặt lại</a>
+                </form>
+            </section>
+
+            <!-- DANH SÁCH PHIẾU BẢO HÀNH -->
+            <section class="panel" style="padding: 0; overflow-x: auto;">
+                <table class="tbl" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th>Phiếu / Đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Thiết bị &amp; Lỗi báo</th>
+                            <th>Loại &amp; Trạng thái</th>
+                            <th style="min-width: 290px;">Xử lý &amp; Phản hồi kỹ thuật</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(warranties)}">
+                            <td colspan="5" style="text-align: center; padding: 34px; color: #6B7280;">
+                                Chưa có phiếu bảo hành / đổi trả nào khớp bộ lọc.
+                            </td>
+                        </tr>
+                        <tr th:each="w : ${warranties}">
+                            <td style="white-space: nowrap;">
+                                <strong style="color: #D70018;">#<span th:text="${w.warrantyID}"></span></strong>
+                                <div style="font-size: 12px; color: #374151; margin-top: 2px;">
+                                    Đơn <a th:href="@{/admin/orders/{id}(id=${w.order.orderID})}" style="font-weight: 700; color: #1D4ED8;" th:text="'#' + ${w.order.orderID}"></a>
+                                </div>
+                                <div style="font-size: 11px; color: #6B7280; margin-top: 2px;"
+                                     th:text="${#temporals.format(w.createdAt, 'HH:mm dd/MM/yyyy')}"></div>
+                            </td>
+                            <td>
+                                <strong th:text="${w.customerName}">Khách hàng</strong>
+                                <div style="font-size: 12.5px; color: #1D4ED8; font-weight: 700;" th:text="${w.customerPhone}"></div>
+                                <div th:if="${w.handledBy != null and !w.handledBy.isEmpty()}"
+                                     style="font-size: 11px; color: #6B7280; margin-top: 3px;">
+                                    Phụ trách: <strong th:text="${w.handledBy}"></strong>
+                                </div>
+                            </td>
+                            <td style="max-width: 320px;">
+                                <div style="font-weight: 700; color: #111827;" th:text="${w.product != null ? w.product.name : 'Thiết bị'}"></div>
+                                <div th:if="${w.variantInfo != null and !w.variantInfo.isEmpty()}"
+                                     style="font-size: 11.5px; color: #1D4ED8; font-weight: 600;" th:text="${w.variantInfo}"></div>
+                                <div style="font-size: 12.5px; color: #4B5563; margin-top: 4px; background: #F8FAFC; padding: 6px 8px; border-radius: 6px; border: 1px solid #E2E8F0;"
+                                     th:text="${w.issueDescription}"></div>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <div style="margin-bottom: 6px;">
+                                    <span class="wr-badge"
+                                          th:style="${w.requestType == 'EXCHANGE_30D'} ? 'background:#EFF6FF;color:#1D4ED8;' : 'background:#F1F5F9;color:#334155;'"
+                                          th:text="${w.requestTypeLabel}"></span>
+                                </div>
+                                <span class="wr-badge"
+                                      th:classappend="${w.status == 'PENDING'} ? ' wr-b-pending' : (${w.status == 'PROCESSING'} ? ' wr-b-processing' : (${w.status == 'APPROVED'} ? ' wr-b-approved' : (${w.status == 'COMPLETED'} ? ' wr-b-completed' : ' wr-b-rejected')))"
+                                      th:text="${w.statusLabel}"></span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/warranties/{id}/update(id=${w.warrantyID})}" method="post"
+                                      style="display: flex; flex-direction: column; gap: 6px; margin: 0;">
+                                    <input type="hidden" name="returnStatus" th:value="${selectedStatus}">
+                                    <select name="status" style="padding: 6px 8px; font-size: 12.5px; font-weight: 700;">
+                                        <option value="PENDING" th:selected="${w.status == 'PENDING'}">Chờ tiếp nhận</option>
+                                        <option value="PROCESSING" th:selected="${w.status == 'PROCESSING'}">Đang kiểm tra / sửa chữa</option>
+                                        <option value="APPROVED" th:selected="${w.status == 'APPROVED'}">Đã duyệt bảo hành / đổi mới</option>
+                                        <option value="COMPLETED" th:selected="${w.status == 'COMPLETED'}">Đã hoàn tất trả máy</option>
+                                        <option value="REJECTED" th:selected="${w.status == 'REJECTED'}">Từ chối bảo hành</option>
+                                    </select>
+                                    <input type="text" name="adminNote" th:value="${w.adminNote}" maxlength="380"
+                                           placeholder="Ghi chú kỹ thuật / hẹn lịch trả máy cho khách..."
+                                           style="padding: 6px 8px; font-size: 12.5px;">
+                                    <button type="submit" class="btn" style="padding: 6px 12px; font-size: 12px; align-self: flex-start;">
+                                        Lưu cập nhật
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

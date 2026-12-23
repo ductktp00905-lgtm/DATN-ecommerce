@@ -24,6 +24,11 @@
                     <span>VÀO TRANG QUẢN TRỊ ADMIN</span>
                 </a>
                 <span sec:authorize="hasAnyRole('ADMIN', 'STAFF')" style="opacity: 0.6;">|</span>
+                <a th:href="@{/warranty}" style="color: #FFFFFF; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Tra cứu bảo hành</span>
+                </a>
+                <span style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
             </div>
         </div>
@@ -179,6 +184,19 @@
                             <span>Trả góp 0%</span>
                         </div>
                         <span class="cps-cat-badge" style="background: #FEE2E2; color: #DC2626;">Duyệt 5p</span>
+                    </a>
+
+                    <!-- Tra cứu bảo hành điện tử -->
+                    <a th:href="@{/warranty}" class="cps-cat-item" style="color: #1D4ED8 !important;">
+                        <div class="cps-cat-item-left">
+                            <span class="cat-icon" style="background: #DBEAFE; color: #1D4ED8;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                                </svg>
+                            </span>
+                            <span>Tra cứu bảo hành điện tử</span>
+                        </div>
+                        <span class="cps-cat-badge" style="background: #DBEAFE; color: #1D4ED8;">24T</span>
                     </a>
                 </div>
             </div>
@@ -460,6 +478,31 @@
                             );
                         }
                     }
+
+                    // 4. Admin / Nhân viên vừa cập nhật phiếu Bảo hành / Đổi trả 1-1
+                    var curWr = d.warrantyStatuses || {};
+                    var prevWr = prev.warrantyStatuses || {};
+                    var wrLabels = {
+                        PROCESSING: 'Đang kiểm tra / sửa chữa',
+                        APPROVED: 'Đã duyệt bảo hành / đổi mới',
+                        COMPLETED: 'Đã hoàn tất trả máy',
+                        REJECTED: 'Từ chối bảo hành'
+                    };
+                    Object.keys(curWr).forEach(function (wid) {
+                        var nSt = curWr[wid];
+                        var oSt = prevWr[wid];
+                        if (oSt && nSt && oSt !== nSt && window.fhToast) {
+                            window.fhToast(
+                                'Phiếu bảo hành #' + wid + ' vừa chuyển sang trạng thái: ' + (wrLabels[nSt] || nSt) + '.',
+                                nSt === 'REJECTED' ? 'error' : 'success',
+                                {
+                                    title: '🛡 Cập nhật bảo hành điện tử',
+                                    actionLabel: 'Xem chi tiết →',
+                                    actionUrl: '/warranty'
+                                }
+                            );
+                        }
+                    });
 
                     saveSnap(d);
                 })

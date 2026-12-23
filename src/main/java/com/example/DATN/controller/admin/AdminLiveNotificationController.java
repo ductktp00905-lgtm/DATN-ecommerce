@@ -6,10 +6,12 @@ import com.example.DATN.entity.ProductReview;
 import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.WarrantyRequest;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.WarrantyRequestRepository;
 import com.example.DATN.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +48,9 @@ public class AdminLiveNotificationController {
 
     @Autowired(required = false)
     private ProductRepository productRepository;
+
+    @Autowired(required = false)
+    private WarrantyRequestRepository warrantyRequestRepository;
 
     private String customerDisplay(Order o) {
         if (o == null || o.getUser() == null) return "Khách hàng";
@@ -173,6 +178,32 @@ public class AdminLiveNotificationController {
         }
         res.put("lowStockAlertCount", lowStockAlertCount);
         res.put("outOfStockAlertCount", outOfStockAlertCount);
+
+        // 5. Yêu cầu bảo hành điện tử & Đổi mới 1-1 mới nhất
+        long pendingWarrantyCount = 0;
+        int latestWarrantyId = 0;
+        String latestWarrantyCustomer = "";
+        String latestWarrantyProduct = "";
+        String latestWarrantyType = "";
+        if (warrantyRequestRepository != null) {
+            List<WarrantyRequest> allWarranties = warrantyRequestRepository.findAllByOrderByCreatedAtDesc();
+            pendingWarrantyCount = allWarranties.stream()
+                    .filter(w -> "PENDING".equalsIgnoreCase(w.getStatus()))
+                    .count();
+            if (!allWarranties.isEmpty()) {
+                WarrantyRequest latestW = allWarranties.get(0);
+                latestWarrantyId = latestW.getWarrantyID() != null ? latestW.getWarrantyID() : 0;
+                latestWarrantyCustomer = latestW.getCustomerName() != null ? latestW.getCustomerName() : "Khách hàng";
+                latestWarrantyProduct = latestW.getProduct() != null && latestW.getProduct().getName() != null
+                        ? latestW.getProduct().getName() : "Sản phẩm";
+                latestWarrantyType = latestW.getRequestTypeLabel();
+            }
+        }
+        res.put("pendingWarrantyCount", pendingWarrantyCount);
+        res.put("latestWarrantyId", latestWarrantyId);
+        res.put("latestWarrantyCustomer", latestWarrantyCustomer);
+        res.put("latestWarrantyProduct", latestWarrantyProduct);
+        res.put("latestWarrantyType", latestWarrantyType);
 
         return res;
     }

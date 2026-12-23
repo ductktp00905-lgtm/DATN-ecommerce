@@ -241,8 +241,11 @@
                                     <span style="font-size: 12px; color: #6B7280; font-weight: 500;">
                                         Đã bao gồm thuế VAT &amp; Miễn phí vận chuyển
                                     </span>
-                                    <span class="fh-installment-pill" id="installmentEstimate">
-                                        Trả góp 0% chỉ từ <strong id="monthlyInstallment" th:text="${#numbers.formatDecimal(product.minPrice / 12, 0, 'POINT', 0, 'COMMA')}">707.500</strong> ₫/tháng
+                                    <span class="fh-installment-pill" id="installmentEstimate"
+                                          onclick="openInstallmentModal()"
+                                          style="cursor: pointer;"
+                                          title="Bấm để mở bảng tính trả góp 0% chi tiết theo tháng">
+                                        Trả góp 0% chỉ từ <strong id="monthlyInstallment" th:text="${#numbers.formatDecimal(product.minPrice / 12, 0, 'POINT', 0, 'COMMA')}">707.500</strong> ₫/tháng <u>(Tính chi tiết)</u>
                                     </span>
                                 </div>
                             </div>
@@ -379,6 +382,26 @@
                             <a th:href="@{/reviews(productId=${product.productID})}" class="btn btn-secondary btn-sm" style="border-radius: var(--cps-radius-sm); font-size: 12px;">
                                 <span th:text="${reviewCount != null and reviewCount > 0} ? '⭐ Xem đánh giá (' + ${reviewCount} + ')' : '⭐ Xem đánh giá khách hàng'">⭐ Xem đánh giá khách hàng</span>
                             </a>
+
+                            <!-- So sánh sản phẩm -->
+                            <button type="button"
+                                    class="fh-compare-pill"
+                                    style="padding: 7px 12px; font-size: 12px; border-radius: var(--cps-radius-sm);"
+                                    th:attr="data-compare-id=${product.productID},
+                                             data-compare-name=${product.name},
+                                             data-compare-price=${product.minPrice},
+                                             data-compare-image=${product.imageURL}"
+                                    onclick="window.fhToggleCompare(this)">
+                                <span class="fh-cmp-label">⇄ So sánh</span>
+                            </button>
+
+                            <!-- Tính trả góp 0% -->
+                            <button type="button"
+                                    onclick="openInstallmentModal()"
+                                    class="btn btn-plain btn-sm"
+                                    style="border-radius: var(--cps-radius-sm); font-size: 12px; color: #1D4ED8; border-color: #BFDBFE; background: #EFF6FF; font-weight: 700;">
+                                💳 Tính trả góp 0%
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -401,35 +424,9 @@
                         <div style="background: white; border: 1px solid var(--cps-border); border-radius: var(--cps-radius); overflow: hidden;">
                             <table class="spec-table">
                                 <tbody>
-                                    <tr>
-                                        <td>Danh mục</td>
-                                        <td th:text="${product.category != null ? product.category.categoryName : 'Điện máy'}">Điện máy</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Thương hiệu / Xuất xứ</td>
-                                        <td>Chính hãng phân phối tại Việt Nam</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Bảo hành</td>
-                                        <td>24 tháng chính hãng tại nhà</td>
-                                    </tr>
-                                    <tr th:if="${product.variants != null and !product.variants.isEmpty()}">
-                                        <td>Các tùy chọn kích thước</td>
-                                        <td>
-                                            <span th:each="s, sStat : ${product.uniqueSizes}"
-                                                  th:text="${s} + (${sStat.last} ? '' : ', ')"></span>
-                                        </td>
-                                    </tr>
-                                    <tr th:if="${product.variants != null and !product.variants.isEmpty()}">
-                                        <td>Màu sắc có sẵn</td>
-                                        <td>
-                                            <span th:each="c, cStat : ${product.uniqueColors}"
-                                                  th:text="${c} + (${cStat.last} ? '' : ', ')"></span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Tình trạng hàng</td>
-                                        <td>Mới 100% nguyên hộp</td>
+                                    <tr th:each="entry : ${productSpecs}">
+                                        <td th:text="${entry.key}">Thông số</td>
+                                        <td th:text="${entry.value}">Giá trị</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -474,8 +471,93 @@
                 </div>
             </section>
 
+            <!-- SẢN PHẨM BẠN VỪA XEM -->
+            <section id="fhPdpRecentSection" style="display: none; margin-top: 32px;">
+                <h3 style="font-size: 1.2rem; font-weight: 900; color: #111827; margin-bottom: 14px; text-transform: uppercase;">
+                    Sản phẩm bạn vừa xem gần đây
+                </h3>
+                <div id="fhPdpRecentGrid" class="cps-product-grid"></div>
+            </section>
+
         </div>
     </main>
+
+    <!-- MODAL TÍNH TRẢ GÓP 0% LÃI SUẤT -->
+    <div id="fhInstallmentModal"
+         style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); z-index: 9998; align-items: center; justify-content: center; padding: 16px;"
+         onclick="if (event.target === this) closeInstallmentModal()">
+        <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 900; color: #111827;">💳 Bảng tính Trả góp 0% FlareHub</h3>
+                <button type="button" onclick="closeInstallmentModal()"
+                        style="background: #F3F4F6; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer; font-weight: 800;">&times;</button>
+            </div>
+
+            <div style="background: #FFF5F5; border: 1px solid #FECDD3; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span style="font-size: 12.5px; color: #4B5563; font-weight: 600;">Giá phiên bản đang chọn:</span>
+                <strong id="instBasePrice" style="font-size: 1.15rem; color: #D70018;">0 ₫</strong>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                <div>
+                    <label for="instPlanType" style="display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px;">Hình thức trả góp</label>
+                    <select id="instPlanType" onchange="recalcInstallment()" style="width: 100%; height: 38px; border-radius: 8px; border: 1px solid #D1D5DB; padding: 0 10px; font-size: 13px;">
+                        <option value="CARD_0">Thẻ tín dụng (0% lãi suất)</option>
+                        <option value="FINANCE">Công ty tài chính (1.5%/tháng)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="instDownPct" style="display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px;">Trả trước</label>
+                    <select id="instDownPct" onchange="recalcInstallment()" style="width: 100%; height: 38px; border-radius: 8px; border: 1px solid #D1D5DB; padding: 0 10px; font-size: 13px;">
+                        <option value="0">0% (Không cần trả trước)</option>
+                        <option value="20" selected>20% giá máy</option>
+                        <option value="30">30% giá máy</option>
+                        <option value="50">50% giá máy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label style="display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px;">Kỳ hạn thanh toán</label>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;" id="instTermBtns">
+                    <button type="button" data-term="3" onclick="setInstTerm(3)" class="btn btn-plain btn-sm" style="border-radius: 8px; font-weight: 700;">3 tháng</button>
+                    <button type="button" data-term="6" onclick="setInstTerm(6)" class="btn btn-plain btn-sm" style="border-radius: 8px; font-weight: 700;">6 tháng</button>
+                    <button type="button" data-term="9" onclick="setInstTerm(9)" class="btn btn-plain btn-sm" style="border-radius: 8px; font-weight: 700;">9 tháng</button>
+                    <button type="button" data-term="12" onclick="setInstTerm(12)" class="btn btn-primary btn-sm" style="border-radius: 8px; font-weight: 800; background: #D70018;">12 tháng</button>
+                </div>
+            </div>
+
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.9;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #4B5563;">Số tiền trả trước:</span>
+                    <strong id="instDownAmt">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #4B5563;">Khoản vay / góp còn lại:</span>
+                    <strong id="instFinancedAmt">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px dashed #CBD5E1; margin-top: 6px; padding-top: 6px;">
+                    <span style="font-weight: 800; color: #111827;">Góp mỗi tháng:</span>
+                    <strong id="instMonthlyAmt" style="font-size: 1.15rem; color: #D70018;">0 ₫/tháng</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #4B5563;">Tổng tiền thanh toán:</span>
+                    <strong id="instTotalAmt" style="color: #111827;">0 ₫</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span style="color: #6B7280;">Chênh lệch so với trả thẳng:</span>
+                    <strong id="instDiffAmt" style="color: #15803D;">0 ₫ (Lãi suất 0%)</strong>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                <a th:href="@{/info/tra-gop}" class="btn btn-plain btn-sm" style="border-radius: 8px;">Xem thủ tục trả góp</a>
+                <button type="button" onclick="closeInstallmentModal()" class="btn btn-primary btn-sm" style="background: #D70018; border-radius: 8px; font-weight: 800;">
+                    Đóng &amp; Tiếp tục mua
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- LIGHTBOX PHÓNG TO ẢNH SẢN PHẨM -->
     <div id="fhImageLightbox" class="fh-lightbox" onclick="if (event.target === this) closeImageLightbox()">
@@ -524,8 +606,58 @@
     }
 
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeImageLightbox();
+        if (e.key === 'Escape') {
+            closeImageLightbox();
+            closeInstallmentModal();
+        }
     });
+
+    window.__fhActiveVariantPrice = 0;
+    var __fhInstTerm = 12;
+
+    function openInstallmentModal() {
+        var modal = document.getElementById('fhInstallmentModal');
+        if (!modal) return;
+        recalcInstallment();
+        modal.style.display = 'flex';
+    }
+    function closeInstallmentModal() {
+        var modal = document.getElementById('fhInstallmentModal');
+        if (modal) modal.style.display = 'none';
+    }
+    function setInstTerm(months) {
+        __fhInstTerm = months;
+        document.querySelectorAll('#instTermBtns button').forEach(function (b) {
+            var active = Number(b.getAttribute('data-term')) === months;
+            b.className = active ? 'btn btn-primary btn-sm' : 'btn btn-plain btn-sm';
+            b.style.background = active ? '#D70018' : '';
+            b.style.fontWeight = active ? '800' : '700';
+        });
+        recalcInstallment();
+    }
+    function recalcInstallment() {
+        var basePrice = Number(window.__fhActiveVariantPrice || 0);
+        if (!basePrice) {
+            var priceText = (document.getElementById('displayPrice') || {}).textContent || '0';
+            basePrice = Number(priceText.replace(/[^0-9]/g, '')) || 0;
+        }
+        var plan = (document.getElementById('instPlanType') || {}).value || 'CARD_0';
+        var downPct = Number((document.getElementById('instDownPct') || {}).value || 0);
+        var downAmt = Math.round(basePrice * downPct / 100);
+        var financed = Math.max(0, basePrice - downAmt);
+        var ratePerMonth = (plan === 'FINANCE') ? 0.015 : 0;
+        var totalInterest = Math.round(financed * ratePerMonth * __fhInstTerm);
+        var totalPayable = downAmt + financed + totalInterest;
+        var monthly = Math.round((financed + totalInterest) / __fhInstTerm);
+
+        var setTxt = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('instBasePrice', formatMoney(basePrice) + ' ₫');
+        setTxt('instDownAmt', formatMoney(downAmt) + ' ₫');
+        setTxt('instFinancedAmt', formatMoney(financed) + ' ₫');
+        setTxt('instMonthlyAmt', formatMoney(monthly) + ' ₫/tháng');
+        setTxt('instTotalAmt', formatMoney(totalPayable) + ' ₫');
+        setTxt('instDiffAmt', totalInterest === 0 ? '0 ₫ (Ưu đãi 0% lãi suất)' : ('+' + formatMoney(totalInterest) + ' ₫'));
+    }
 
     function switchGalleryImage(thumbElement) {
         const src = thumbElement.getAttribute('data-src');
@@ -579,6 +711,9 @@
         }
 
         // Cập nhật giá & ước tính trả góp 0% (12 tháng)
+        if (!isNaN(price)) {
+            window.__fhActiveVariantPrice = price;
+        }
         const priceEl = document.getElementById('displayPrice');
         if (priceEl && !isNaN(price)) {
             priceEl.textContent = formatMoney(price);
@@ -997,6 +1132,21 @@
                     }
                 });
             });
+        }
+
+        // Lưu sản phẩm vào lịch sử "Sản phẩm bạn vừa xem" & hiển thị danh sách đã xem
+        var cmpBtn = document.querySelector('[data-compare-id]');
+        if (cmpBtn && window.fhTrackRecentlyViewed) {
+            var curId = Number(cmpBtn.getAttribute('data-compare-id'));
+            window.fhTrackRecentlyViewed({
+                id: curId,
+                name: cmpBtn.getAttribute('data-compare-name') || '',
+                price: Number(cmpBtn.getAttribute('data-compare-price') || 0),
+                image: cmpBtn.getAttribute('data-compare-image') || ''
+            });
+            if (window.fhRenderRecentlyViewed) {
+                window.fhRenderRecentlyViewed('fhPdpRecentSection', 'fhPdpRecentGrid', curId);
+            }
         }
 
         // Tự động đồng bộ nếu Admin vừa cập nhật giá, tồn kho hoặc thêm biến thể mới cho sản phẩm này

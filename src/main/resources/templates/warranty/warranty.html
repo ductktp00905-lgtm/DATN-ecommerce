@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tra cứu bảo hành điện tử &amp; Đổi trả 1-1 — FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
+    <style>
+        .wr-hero {
+            background: linear-gradient(135deg, #B91C1C 0%, #D70018 55%, #EF4444 100%);
+            color: #FFFFFF;
+            border-radius: 16px;
+            padding: 28px 28px 26px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 28px rgba(215, 0, 24, 0.18);
+        }
+        .wr-hero h1 {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #FFFFFF;
+        }
+        .wr-hero p {
+            margin: 0 0 18px;
+            font-size: 13.5px;
+            color: rgba(255,255,255,0.92);
+            max-width: 720px;
+        }
+        .wr-search-box {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            max-width: 660px;
+        }
+        .wr-search-box input {
+            flex: 1;
+            min-width: 220px;
+            height: 44px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.4);
+            padding: 0 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            background: #FFFFFF;
+        }
+        .wr-search-box button {
+            height: 44px;
+            padding: 0 22px;
+            border-radius: 10px;
+            border: none;
+            background: #111827;
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .wr-search-box button:hover {
+            background: #1F2937;
+            transform: translateY(-1px);
+        }
+        .wr-policy-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) {
+            .wr-policy-strip { grid-template-columns: 1fr; }
+        }
+        .wr-policy-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .wr-policy-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #FEF2F2;
+            color: #D70018;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .wr-section-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #111827;
+            margin: 0 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .wr-device-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .wr-device-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            min-width: 260px;
+        }
+        .wr-device-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            border: 1px solid #E5E7EB;
+            background: #F8FAFC;
+            object-fit: contain;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+        .wr-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+        .wr-pill-green { background: #DCFCE7; color: #15803D; }
+        .wr-pill-blue { background: #DBEAFE; color: #1D4ED8; }
+        .wr-pill-amber { background: #FEF3C7; color: #B45309; }
+        .wr-pill-red { background: #FEE2E2; color: #B91C1C; }
+        .wr-pill-gray { background: #F1F5F9; color: #475569; }
+
+        .wr-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .wr-modal-backdrop.open { display: flex; }
+        .wr-modal-box {
+            background: #FFFFFF;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 540px;
+            padding: 22px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+        }
+        .wr-field { margin-bottom: 12px; }
+        .wr-field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+        .wr-field input, .wr-field select, .wr-field textarea {
+            width: 100%;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13.5px;
+            color: #111827;
+            box-sizing: border-box;
+        }
+        .wr-field textarea { min-height: 92px; resize: vertical; }
+        .wr-req-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container" style="padding-top: 18px; padding-bottom: 48px;">
+
+            <!-- HERO TRA CỨU BẢO HÀNH ĐIỆN TỬ -->
+            <section class="wr-hero">
+                <h1>🛡 Trung Tâm Bảo Hành Điện Tử &amp; Đổi Trả 1-1 FlareHub</h1>
+                <p>
+                    Kích hoạt bảo hành chính hãng 24 tháng tự động theo hóa đơn điện tử. Nhập <strong>Mã đơn hàng</strong> (VD: <code>4159</code>) hoặc <strong>Số điện thoại mua hàng</strong> để kiểm tra thời hạn bảo hành và gửi yêu cầu sửa chữa / đổi mới tận nhà.
+                </p>
+                <form th:action="@{/warranty}" method="get" class="wr-search-box">
+                    <input type="text"
+                           name="query"
+                           th:value="${query}"
+                           placeholder="Nhập mã đơn hàng (VD: 4159) hoặc số điện thoại (VD: 0987...)"
+                           aria-label="Tra cứu bảo hành">
+                    <button type="submit">Tra cứu bảo hành</button>
+                    <a th:if="${hasSearched}" th:href="@{/warranty}"
+                       style="display:inline-flex;align-items:center;padding:0 16px;height:44px;border-radius:10px;background:rgba(255,255,255,0.18);color:#fff;font-weight:700;font-size:13px;text-decoration:none;">
+                        Xóa lọc
+                    </a>
+                </form>
+            </section>
+
+            <!-- FLASH MESSAGES -->
+            <div th:if="${successMessage}" class="alert alert-success" style="border-radius: 10px; margin-bottom: 16px;" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" style="border-radius: 10px; margin-bottom: 16px;" th:text="${errorMessage}"></div>
+
+            <!-- 3 CAM KẾT BẢO HÀNH ĐIỆN MÁY -->
+            <div class="wr-policy-strip">
+                <div class="wr-policy-card">
+                    <div class="wr-policy-ico">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13.5px; color: #111827; display: block;">Bảo hành điện tử 24 tháng</strong>
+                        <span style="font-size: 12px; color: #6B7280;">Không cần giữ giấy — tra cứu theo Mã đơn hoặc SĐT bất cứ lúc nào.</span>
+                    </div>
+                </div>
+                <div class="wr-policy-card">
+                    <div class="wr-policy-ico" style="background: #EFF6FF; color: #2563EB;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13.5px; color: #111827; display: block;">1 Đổi 1 trong 30 ngày đầu</strong>
+                        <span style="font-size: 12px; color: #6B7280;">Đổi ngay máy mới nguyên seal nếu phát sinh lỗi kỹ thuật từ nhà sản xuất.</span>
+                    </div>
+                </div>
+                <div class="wr-policy-card">
+                    <div class="wr-policy-ico" style="background: #ECFDF5; color: #059669;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13.5px; color: #111827; display: block;">Kỹ thuật hỗ trợ tận nhà</strong>
+                        <span style="font-size: 12px; color: #6B7280;">Miễn phí kiểm tra tại nhà với Tivi, Tủ lạnh, Máy giặt, Điều hòa — Hotline 1800.2064.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KẾT QUẢ THIẾT BỊ ĐÃ MUA & THỜI HẠN BẢO HÀNH -->
+            <section style="margin-bottom: 28px;">
+                <h2 class="wr-section-title">
+                    <span>📋 Thiết bị đã kích hoạt bảo hành điện tử</span>
+                    <span class="wr-pill wr-pill-gray" th:text="${#lists.size(devices)} + ' thiết bị'">0 thiết bị</span>
+                </h2>
+
+                <div th:if="${#lists.isEmpty(devices)}"
+                     style="background: #FFFFFF; border: 1px dashed #D1D5DB; border-radius: 12px; padding: 32px 20px; text-align: center; color: #6B7280;">
+                    <div th:if="${hasSearched}">
+                        <strong style="color: #111827; font-size: 15px; display: block; margin-bottom: 6px;">
+                            Không tìm thấy đơn hàng hoàn thành khớp với "<span th:text="${query}"></span>"
+                        </strong>
+                        <span style="font-size: 13px;">Lưu ý: Bảo hành điện tử chỉ kích hoạt sau khi đơn hàng chuyển sang trạng thái <strong>Hoàn thành</strong>.</span>
+                    </div>
+                    <div th:unless="${hasSearched}">
+                        <strong style="color: #111827; font-size: 15px; display: block; margin-bottom: 6px;">
+                            <span th:if="${loggedInUser != null}">Tài khoản của bạn chưa có đơn hàng hoàn thành nào.</span>
+                            <span th:if="${loggedInUser == null}">Nhập Mã đơn hàng hoặc Số điện thoại ở ô phía trên để tra cứu bảo hành.</span>
+                        </strong>
+                        <span style="font-size: 13px;">
+                            Hoặc <a th:if="${loggedInUser == null}" th:href="@{/auth/login}" style="color: #D70018; font-weight: 700;">đăng nhập</a>
+                            <span th:if="${loggedInUser == null}"> để tự động hiện toàn bộ thiết bị đã mua tại FlareHub.</span>
+                            <a th:if="${loggedInUser != null}" th:href="@{/products}" style="color: #D70018; font-weight: 700;">Khám phá sản phẩm điện máy ngay &rarr;</a>
+                        </span>
+                    </div>
+                </div>
+
+                <div th:each="item : ${devices}" class="wr-device-card">
+                    <div class="wr-device-left">
+                        <img th:if="${item.productImage != null and !item.productImage.isEmpty()}"
+                             th:src="${item.productImage}" th:alt="${item.productName}" class="wr-device-img">
+                        <div style="min-width: 0;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                                <span style="font-size: 12px; font-weight: 800; color: #D70018;">Đơn #<span th:text="${item.orderId}"></span></span>
+                                <span class="wr-pill wr-pill-green" th:if="${item.underWarranty}">
+                                    ✓ Còn bảo hành (<span th:text="${item.remainingWarrantyDays}">700</span> ngày)
+                                </span>
+                                <span class="wr-pill wr-pill-red" th:unless="${item.underWarranty}">
+                                    Hết hạn bảo hành
+                                </span>
+                                <span class="wr-pill wr-pill-blue" th:if="${item.exchange30Eligible}">
+                                    ↻ Đủ điều kiện Đổi 1-1 (<span th:text="${item.remainingExchangeDays}">20</span> ngày)
+                                </span>
+                            </div>
+                            <a th:href="@{/products/{id}(id=${item.productId})}"
+                               style="font-size: 15px; font-weight: 800; color: #111827; text-decoration: none; display: block; margin-bottom: 4px;"
+                               th:text="${item.productName}">Tên sản phẩm</a>
+                            <div style="font-size: 12.5px; color: #4B5563; display: flex; flex-wrap: wrap; gap: 12px;">
+                                <span th:if="${item.variantInfo != null and !item.variantInfo.isEmpty()}">
+                                    Phân loại: <strong th:text="${item.variantInfo}"></strong>
+                                </span>
+                                <span>Ngày kích hoạt: <strong th:text="${#temporals.format(item.purchaseDate, 'dd/MM/yyyy')}"></strong></span>
+                                <span>Hạn bảo hành (24T): <strong style="color: #059669;" th:text="${#temporals.format(item.warrantyExpiry, 'dd/MM/yyyy')}"></strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button"
+                                class="btn btn-primary btn-sm"
+                                style="background: #D70018; border-radius: 8px; font-weight: 800; padding: 9px 14px;"
+                                th:attr="data-order-id=${item.orderId},
+                                         data-product-id=${item.productId},
+                                         data-product-name=${item.productName},
+                                         data-variant-info=${item.variantInfo != null ? item.variantInfo : ''},
+                                         data-customer-name=${item.customerName},
+                                         data-customer-phone=${item.customerPhone},
+                                         data-exchange-ok=${item.exchange30Eligible}"
+                                onclick="openWarrantyModal(this)">
+                            🛡 Gửi yêu cầu bảo hành / Đổi trả
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LỊCH SỬ PHIẾU BẢO HÀNH ĐÃ GỬI -->
+            <section th:if="${warrantyRequests != null and !warrantyRequests.isEmpty()}">
+                <h2 class="wr-section-title">
+                    <span>📄 Phiếu bảo hành &amp; đổi trả đã gửi</span>
+                    <span class="wr-pill wr-pill-blue" th:text="${#lists.size(warrantyRequests)} + ' phiếu'">0 phiếu</span>
+                </h2>
+
+                <div th:each="wr : ${warrantyRequests}" class="wr-req-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <div>
+                            <strong style="font-size: 14px; color: #111827;">
+                                Phiếu #<span th:text="${wr.warrantyID}">1</span> —
+                                <span th:text="${wr.product != null ? wr.product.name : 'Thiết bị'}"></span>
+                            </strong>
+                            <div style="font-size: 12px; color: #6B7280; margin-top: 2px;">
+                                Đơn #<span th:text="${wr.order != null ? wr.order.orderID : ''}"></span>
+                                <span th:if="${wr.variantInfo != null and !wr.variantInfo.isEmpty()}" th:text="' · ' + ${wr.variantInfo}"></span>
+                                · Gửi lúc <span th:text="${#temporals.format(wr.createdAt, 'HH:mm dd/MM/yyyy')}"></span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                            <span class="wr-pill wr-pill-blue" th:text="${wr.requestTypeLabel}">Bảo hành</span>
+                            <span class="wr-pill"
+                                  th:classappend="${wr.status == 'PENDING'} ? ' wr-pill-amber' : (${wr.status == 'PROCESSING' or wr.status == 'APPROVED'} ? ' wr-pill-blue' : (${wr.status == 'COMPLETED'} ? ' wr-pill-green' : ' wr-pill-red'))"
+                                  th:text="${wr.statusLabel}">Chờ tiếp nhận</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 13px; color: #374151; background: #F8FAFC; padding: 10px 12px; border-radius: 8px; border: 1px solid #E2E8F0;">
+                        <strong>Mô tả sự cố:</strong> <span th:text="${wr.issueDescription}"></span>
+                    </div>
+                    <div th:if="${wr.adminNote != null and !wr.adminNote.isEmpty()}"
+                         style="margin-top: 8px; font-size: 13px; color: #065F46; background: #ECFDF5; padding: 10px 12px; border-radius: 8px; border: 1px solid #A7F3D0;">
+                        <strong>Phản hồi kỹ thuật viên<span th:if="${wr.handledBy != null and !wr.handledBy.isEmpty()}" th:text="' (' + ${wr.handledBy} + ')'"></span>:</strong>
+                        <span th:text="${wr.adminNote}"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL GỬI YÊU CẦU BẢO HÀNH / ĐỔI MỚI 1-1 -->
+    <div id="fhWarrantyModal" class="wr-modal-backdrop" onclick="if (event.target === this) closeWarrantyModal()">
+        <div class="wr-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 900; color: #111827;">
+                    🛡 Đăng ký Bảo hành / Đổi mới 1-1
+                </h3>
+                <button type="button" onclick="closeWarrantyModal()"
+                        style="background: #F3F4F6; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer; font-weight: 800;">
+                    &times;
+                </button>
+            </div>
+
+            <div id="wrModalProductSummary"
+                 style="background: #FFF5F5; border: 1px solid #FECDD3; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: #991B1B; margin-bottom: 14px;">
+            </div>
+
+            <form th:action="@{/warranty/submit}" method="post">
+                <input type="hidden" name="orderId" id="wrOrderId">
+                <input type="hidden" name="productId" id="wrProductId">
+                <input type="hidden" name="variantInfo" id="wrVariantInfo">
+
+                <div class="wr-field">
+                    <label for="wrRequestType">Hình thức yêu cầu</label>
+                    <select name="requestType" id="wrRequestType" required>
+                        <option value="WARRANTY">Bảo hành sửa chữa chính hãng (24 tháng)</option>
+                        <option value="EXCHANGE_30D" id="wrExchangeOpt">Đổi mới 1-1 trong 30 ngày (lỗi NSX)</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="wr-field">
+                        <label for="wrCustomerName">Họ tên liên hệ *</label>
+                        <input type="text" name="customerName" id="wrCustomerName" required maxlength="120" placeholder="VD: Nguyễn Văn A">
+                    </div>
+                    <div class="wr-field">
+                        <label for="wrCustomerPhone">Số điện thoại *</label>
+                        <input type="text" name="customerPhone" id="wrCustomerPhone" required maxlength="25" placeholder="VD: 0987654321">
+                    </div>
+                </div>
+
+                <div class="wr-field">
+                    <label for="wrIssueDesc">Mô tả tình trạng lỗi thiết bị *</label>
+                    <textarea name="issueDescription" id="wrIssueDesc" required maxlength="580"
+                              placeholder="VD: Máy chạy có tiếng kêu lớn ở ngăn đông, màn hình chớp nháy khi bật nguồn, điều hòa không lạnh sâu..."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                    <button type="button" onclick="closeWarrantyModal()" class="btn btn-plain" style="border-radius: 8px;">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="background: #D70018; border-radius: 8px; font-weight: 800;">
+                        Gửi yêu cầu bảo hành
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        function openWarrantyModal(btn) {
+            document.getElementById('wrOrderId').value = btn.getAttribute('data-order-id') || '';
+            document.getElementById('wrProductId').value = btn.getAttribute('data-product-id') || '';
+            var vInfo = btn.getAttribute('data-variant-info') || '';
+            document.getElementById('wrVariantInfo').value = vInfo;
+            document.getElementById('wrCustomerName').value = btn.getAttribute('data-customer-name') || '';
+            document.getElementById('wrCustomerPhone').value = btn.getAttribute('data-customer-phone') || '';
+            var prodName = btn.getAttribute('data-product-name') || '';
+            var oid = btn.getAttribute('data-order-id') || '';
+            document.getElementById('wrModalProductSummary').textContent =
+                'Đơn #' + oid + ' · ' + prodName + (vInfo ? ' (' + vInfo + ')' : '');
+
+            var exOpt = document.getElementById('wrExchangeOpt');
+            var exOk = btn.getAttribute('data-exchange-ok') === 'true';
+            if (exOpt) {
+                exOpt.disabled = !exOk;
+                exOpt.textContent = exOk
+                    ? 'Đổi mới 1-1 trong 30 ngày (lỗi NSX)'
+                    : 'Đổi mới 1-1 (Đã quá hạn 30 ngày kể từ ngày mua)';
+            }
+            document.getElementById('wrRequestType').value = 'WARRANTY';
+            document.getElementById('fhWarrantyModal').classList.add('open');
+        }
+        function closeWarrantyModal() {
+            document.getElementById('fhWarrantyModal').classList.remove('open');
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeWarrantyModal();
+        });
+    </script>
+</body>
+</html>

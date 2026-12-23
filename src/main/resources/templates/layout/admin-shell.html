@@ -77,6 +77,11 @@
             <span class="t">Hỗ trợ KH</span>
             <span id="fhNavSupportDot" style="display:none;margin-left:auto;background:#D70018;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;">Mới</span>
         </a>
+        <a th:href="@{/admin/warranties}" title="Bảo hành &amp; Đổi trả" th:classappend="${active == 'warranties'} ? 'active'">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="t">Bảo hành</span>
+            <span id="fhNavWarrantyBadge" style="display:none;margin-left:auto;background:#2563EB;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;" title="Phiếu bảo hành / đổi trả chờ tiếp nhận">0</span>
+        </a>
     </nav>
 
     <div class="label">Hệ thống</div>
@@ -164,6 +169,16 @@
                         invBadge.style.display = 'inline-block';
                     } else {
                         invBadge.style.display = 'none';
+                    }
+                }
+                var wrBadge = document.getElementById('fhNavWarrantyBadge');
+                if (wrBadge) {
+                    var pendingWr = Number(d.pendingWarrantyCount || 0);
+                    if (pendingWr > 0) {
+                        wrBadge.textContent = pendingWr;
+                        wrBadge.style.display = 'inline-block';
+                    } else {
+                        wrBadge.style.display = 'none';
                     }
                 }
             }
@@ -301,6 +316,22 @@
                                     actionLabel: 'Vào nhập kho →',
                                     actionUrl: '/admin/inventory#restockSection',
                                     duration: 8500
+                                }
+                            );
+                        }
+                    }
+
+                    // 8. Có phiếu Bảo hành điện tử / Đổi trả 1-1 mới từ khách hàng
+                    if ((d.latestWarrantyId || 0) > (prev.latestWarrantyId || 0)) {
+                        if (path.indexOf('/admin/warranties') !== 0 && window.fhToast) {
+                            window.fhToast(
+                                (d.latestWarrantyCustomer || 'Khách hàng') + ' vừa gửi phiếu #' + d.latestWarrantyId + ' (' + (d.latestWarrantyType || 'Bảo hành') + ') cho "' + (d.latestWarrantyProduct || 'sản phẩm') + '".',
+                                'info',
+                                {
+                                    title: '🛡 Yêu cầu bảo hành mới',
+                                    actionLabel: 'Xử lý ngay →',
+                                    actionUrl: '/admin/warranties?status=PENDING',
+                                    duration: 9000
                                 }
                             );
                         }
