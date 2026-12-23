@@ -55,7 +55,8 @@ public class AdminInventoryController {
             String sku,
             int currentStock,
             int totalProductStock,
-            int suggestedQty
+            int suggestedQty,
+            BigDecimal defaultUnitImportPrice
     ) {}
 
     @Autowired
@@ -222,6 +223,20 @@ public class AdminInventoryController {
         return price.multiply(BigDecimal.valueOf(stock));
     }
 
+    private BigDecimal computeDefaultImportPrice(Product p, ProductVariant v) {
+        BigDecimal sellPrice = (v != null && v.getPrice() != null)
+                ? v.getPrice()
+                : (p != null && p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO);
+        if (sellPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return new BigDecimal("100000");
+        }
+        BigDecimal unit = new BigDecimal("10000");
+        BigDecimal est = sellPrice.multiply(new BigDecimal("0.75"))
+                .divide(unit, 0, RoundingMode.HALF_UP)
+                .multiply(unit);
+        return est.compareTo(unit) < 0 ? unit : est;
+    }
+
     private List<RestockItem> buildRestockCandidates(List<Product> products, int threshold) {
         List<RestockItem> items = new ArrayList<>();
         for (Product p : products) {
@@ -243,7 +258,8 @@ public class AdminInventoryController {
                                 v.getSku(),
                                 vStock,
                                 totalStock,
-                                suggested
+                                suggested,
+                                computeDefaultImportPrice(p, v)
                         ));
                     }
                 }
@@ -258,7 +274,8 @@ public class AdminInventoryController {
                         null,
                         totalStock,
                         totalStock,
-                        suggested
+                        suggested,
+                        computeDefaultImportPrice(p, null)
                 ));
             }
         }

@@ -60,6 +60,12 @@ public class SupportAiOrderAgentService {
     @Autowired(required = false)
     private SupportTicketRepository ticketRepository;
 
+    public boolean isConfirmIntent(String rawContent) {
+        if (rawContent == null || rawContent.isBlank()) return false;
+        String norm = normalizeText(rawContent);
+        return isConfirmOrderIntent(norm, " " + norm + " ");
+    }
+
     public Optional<SupportAiAssistantService.AiReplyResult> tryHandleOrderingFlow(
             SupportTicket ticket,
             User customer,

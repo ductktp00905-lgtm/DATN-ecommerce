@@ -8,8 +8,8 @@
     <style>
         .ac-grid-3 {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
             margin-bottom: 18px;
         }
         @media (max-width: 1024px) {
@@ -80,7 +80,7 @@
             <div class="toolbar">
                 <div>
                     <h1>🤖 Trung tâm Điều hành AI Agent 24/7</h1>
-                    <div class="sub">Quản trị tập trung toàn bộ trợ lý tự động hóa: Xử lý hóa đơn, Chia &amp; Cân tải đơn theo SLA, và AI Chat lên đơn</div>
+                    <div class="sub">Quản trị tập trung trợ lý tự động hóa: AI Agent xử lý hóa đơn 24/7 theo quy trình thực tế và AI Chat tự động lên đơn cho khách hàng</div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <a th:href="@{/admin/orders}" class="btn btn-plain">Mở trang Đơn hàng &rarr;</a>
@@ -120,37 +120,7 @@
                     </form>
                 </div>
 
-                <!-- AGENT 2: TỰ ĐỘNG CHIA & CÂN TẢI ĐƠN SLA -->
-                <div class="ac-card" style="border-top: 3px solid #2563eb;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-                            <strong style="font-size: 14.5px; color: #111827;">⚡ Agent Chia &amp; Cân tải đơn</strong>
-                            <span th:if="${autoAssignEnabled}" class="ac-pill-on">● ĐANG CHẠY</span>
-                            <span th:unless="${autoAssignEnabled}" class="ac-pill-off">⏸ TẠM TẮT</span>
-                        </div>
-                        <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px; line-height: 1.55;">
-                            Tự chia đơn mới cho nhân viên rảnh nhất &amp; tự chuyển đơn quá hạn <strong th:text="${autoReassignMinutes} + ' phút'">5 phút</strong> từ nhân viên chậm xử lý sang người đã làm xong.
-                        </p>
-                        <div style="font-size: 12px; color: #64748b;">
-                            Đã điều phối: <strong style="color: #1d4ed8; font-size: 15px;" th:text="${autoDispatchActionsCount}">0</strong> lượt chia/chuyển
-                        </div>
-                    </div>
-                    <form th:action="@{/admin/orders/auto-dispatch-config}" method="post" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0; padding-top: 10px; border-top: 1px solid #f1f5f9;">
-                        <label style="font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin: 0;">
-                            <input type="checkbox" name="autoAssignOrders" value="true" th:checked="${autoAssignEnabled}"> Bật
-                        </label>
-                        <select name="autoReassignMinutes" style="padding: 4px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
-                            <option value="1" th:selected="${autoReassignMinutes == 1}">1 phút</option>
-                            <option value="3" th:selected="${autoReassignMinutes == 3}">3 phút</option>
-                            <option value="5" th:selected="${autoReassignMinutes == 5}">5 phút</option>
-                            <option value="10" th:selected="${autoReassignMinutes == 10}">10 phút</option>
-                            <option value="15" th:selected="${autoReassignMinutes == 15}">15 phút</option>
-                        </select>
-                        <button type="submit" class="btn" style="padding: 5px 10px; font-size: 11.5px;">Lưu</button>
-                    </form>
-                </div>
-
-                <!-- AGENT 3: AI CHAT TƯ VẤN & TỰ LÊN ĐƠN -->
+                <!-- AGENT 2: AI CHAT TƯ VẤN & TỰ LÊN ĐƠN -->
                 <div class="ac-card" style="border-top: 3px solid #16a34a;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">

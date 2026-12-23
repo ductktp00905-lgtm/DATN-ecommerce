@@ -15,6 +15,7 @@ import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.SupportAiAssistantService;
+import com.example.DATN.service.SupportAiOrderAgentService;
 import com.example.DATN.service.SupportChatService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,9 @@ public class SupportChatController {
 
     @Autowired
     private SupportAiAssistantService aiAssistantService;
+
+    @Autowired(required = false)
+    private SupportAiOrderAgentService orderAgentService;
 
     @Autowired
     private SupportMessageRepository messageRepository;
@@ -169,8 +173,49 @@ public class SupportChatController {
         }
         User customer = resolveCurrentUser(auth);
         String sessionKey = resolveSessionKey(session, customer);
+
+        // Nếu đang ở bước chờ xác nhận lên đơn từ trình duyệt web -> trả về agentOrderPlan để AI Agent
+        // tự thao tác từng bước thật trên UI (Mở SP -> Chọn biến thể -> Thêm giỏ -> Giỏ hàng -> Thanh toán -> Xác nhận)
+        if (customer != null && orderAgentService != null && orderAgentService.isConfirmIntent(content)) {
+            SupportTicket existing = supportChatService.getOrCreateOpenTicket(sessionKey, customer);
+            if (SupportAiOrderAgentService.STATE_AWAITING_CONFIRM.equals(existing.getAiOrderState())
+                    && existing.getAiOrderProductId() != null) {
+                Map<String, Object> plan = supportChatService.startBrowserAgentOrderFlow(existing, customer, content);
+                if (plan != null) {
+                    Product p = productRepository.findById((Integer) plan.get("productId")).orElse(null);
+                    if (p != null) {
+                        plan.put("productName", p.getName());
+                        if (plan.get("variantId") != null && p.getVariants() != null) {
+                            Integer vid = (Integer) plan.get("variantId");
+                            p.getVariants().stream()
+                                    .filter(v -> vid.equals(v.getVariantID()))
+                                    .findFirst()
+                                    .ifPresent(v -> {
+                                        plan.put("variantName", v.getVariantName());
+                                        plan.put("variantSize", v.getAttributeSize());
+                                        plan.put("variantColor", v.getAttributeColor());
+                                    });
+                        }
+                    }
+                    Map<String, Object> payload = toPayload(existing);
+                    payload.put("agentOrderPlan", plan);
+                    return ResponseEntity.ok(payload);
+                }
+            }
+        }
+
         SupportTicket ticket = supportChatService.sendCustomerMessage(sessionKey, customer, customerName, content);
         return ResponseEntity.ok(toPayload(ticket));
+    }
+
+    @PostMapping("/agent-order-done")
+    public ResponseEntity<Map<String, Object>> markAgentOrderDone(@RequestParam Integer orderId,
+                                                                  HttpSession session,
+                                                                  Authentication auth) {
+        User customer = resolveCurrentUser(auth);
+        String sessionKey = resolveSessionKey(session, customer);
+        supportChatService.appendAgentOrderCompletedMessage(sessionKey, customer, orderId);
+        return ResponseEntity.ok(Map.of("ok", true, "orderId", orderId));
     }
 
     @GetMapping("/cart")

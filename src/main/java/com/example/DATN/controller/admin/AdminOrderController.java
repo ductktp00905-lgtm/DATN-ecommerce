@@ -313,6 +313,57 @@ public class AdminOrderController {
         return "redirect:/admin/orders";
     }
 
+    @GetMapping("/agent-next-target")
+    @ResponseBody
+    public Map<String, Object> getNextAgentOrderTarget(@RequestParam(defaultValue = "false") boolean ignoreDelay) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        StoreSetting setting = (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+        boolean enabled = !Boolean.FALSE.equals(setting.getAutoProcessOrders());
+        int delayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1)
+                ? setting.getAutoProcessDelayMinutes() : 1;
+
+        res.put("enabled", enabled);
+        res.put("delayMinutes", delayMinutes);
+        if (!ignoreDelay && !enabled) {
+            res.put("found", false);
+            return res;
+        }
+
+        // Trình duyệt bắt đơn sớm hơn lịch ngầm server 15 giây để hiển thị con trỏ Agent thao tác từng bước thật trên giao diện
+        long browserThresholdSeconds = Math.max(30L, delayMinutes * 60L - 15L);
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(browserThresholdSeconds);
+
+        List<Order> candidates = orderService.getAllPrioritized().stream()
+                .filter(Order::isVisibleInAdmin)
+                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
+                        || "PENDING".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> {
+                    if (ignoreDelay) return true;
+                    LocalDateTime lastTouch = o.getStatusUpdatedAt() != null ? o.getStatusUpdatedAt() : o.getOrderDate();
+                    return lastTouch != null && !lastTouch.isAfter(cutoff);
+                })
+                .toList();
+
+        if (candidates.isEmpty()) {
+            res.put("found", false);
+            res.put("message", "Hiện không có đơn Chờ xác nhận hoặc Chờ xử lý nào cần AI Agent thao tác.");
+            return res;
+        }
+
+        Order next = candidates.get(0);
+        res.put("found", true);
+        res.put("orderId", next.getOrderID());
+        res.put("status", next.getStatus());
+        res.put("remainingCount", candidates.size());
+        res.put("customerName", next.getUser() != null
+                ? (next.getUser().getFullName() != null && !next.getUser().getFullName().isBlank()
+                ? next.getUser().getFullName() : next.getUser().getUsername())
+                : "Khách hàng");
+        return res;
+    }
+
     @PostMapping("/agent-process-now")
     public Object runAgentProcessNow(Authentication authentication,
                                      HttpServletRequest request,
@@ -418,12 +469,17 @@ public class AdminOrderController {
                                @RequestParam String status,
                                @RequestParam(required = false) String note,
                                @RequestParam(required = false, defaultValue = "ALL") String currentFilter,
+                               @RequestParam(defaultValue = "false") boolean agentActor,
                                Principal principal,
                                RedirectAttributes ra) {
-        String adminUser = principal != null ? principal.getName() : "admin";
+        String adminUser = agentActor
+                ? "🤖 AI Agent FlareHub"
+                : (principal != null ? principal.getName() : "admin");
         try {
             orderService.updateStatus(id, status, adminUser, note);
-            ra.addFlashAttribute("successMessage", "Đã cập nhật trạng thái đơn hàng #" + id + " thành công!");
+            ra.addFlashAttribute("successMessage", agentActor
+                    ? ("🤖 AI Agent đã tự động cập nhật trạng thái đơn hàng #" + id + " thành công!")
+                    : ("Đã cập nhật trạng thái đơn hàng #" + id + " thành công!"));
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }

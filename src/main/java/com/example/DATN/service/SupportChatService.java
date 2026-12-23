@@ -140,6 +140,79 @@ public class SupportChatService {
     }
 
     @Transactional
+    public java.util.Map<String, Object> startBrowserAgentOrderFlow(SupportTicket ticket, User customer, String rawCustomerContent) {
+        java.util.Map<String, Object> plan = new java.util.LinkedHashMap<>();
+        if (ticket == null || customer == null || ticket.getAiOrderProductId() == null) {
+            return null;
+        }
+
+        String cName = displayName(customer);
+        String phone = ticket.getAiOrderPhone() != null ? ticket.getAiOrderPhone().trim() : "";
+        String addr = ticket.getAiOrderAddress() != null ? ticket.getAiOrderAddress().trim() : "";
+        String fullShippingAddress = (!phone.isEmpty() && addr.contains(phone))
+                ? addr
+                : (cName + (phone.isEmpty() ? "" : (" (" + phone + ")")) + " - " + addr);
+        String paymentMethod = "VNPAY".equalsIgnoreCase(ticket.getAiOrderPaymentMethod()) ? "VNPAY" : "CASH";
+        int qty = (ticket.getAiOrderQuantity() != null && ticket.getAiOrderQuantity() > 0)
+                ? ticket.getAiOrderQuantity() : 1;
+
+        plan.put("productId", ticket.getAiOrderProductId());
+        plan.put("variantId", ticket.getAiOrderVariantId());
+        plan.put("quantity", qty);
+        plan.put("phone", phone);
+        plan.put("address", addr);
+        plan.put("fullShippingAddress", fullShippingAddress);
+        plan.put("paymentMethod", paymentMethod);
+        plan.put("customerName", cName);
+
+        // Lưu tin nhắn xác nhận của khách
+        SupportMessage custMsg = new SupportMessage();
+        custMsg.setTicket(ticket);
+        custMsg.setSenderType("CUSTOMER");
+        custMsg.setSenderName(cName);
+        custMsg.setContent(rawCustomerContent != null ? rawCustomerContent.trim() : "Xác nhận lên đơn");
+        custMsg.setCreatedAt(LocalDateTime.now());
+        messageRepository.save(custMsg);
+
+        // Lưu phản hồi AI bắt đầu tự thao tác trực quan từng bước trên giao diện
+        SupportMessage botMsg = new SupportMessage();
+        botMsg.setTicket(ticket);
+        botMsg.setSenderType("BOT");
+        botMsg.setSenderName("Trợ lý AI FlareHub");
+        botMsg.setContent("🤖 **AI Agent đã tiếp nhận lệnh đặt hàng của bạn!**\n"
+                + "Mình đang tự động thao tác từng bước trực tiếp trên màn hình giống người thật:\n"
+                + "1️⃣ Mở trang sản phẩm & chọn đúng phiên bản/biến thể\n"
+                + "2️⃣ Nhập số lượng (**" + qty + "**) & bấm **Thêm vào giỏ hàng**\n"
+                + "3️⃣ Mở **Giỏ hàng** → bấm **Tiến hành đặt hàng**\n"
+                + "4️⃣ Điền địa chỉ giao & chọn **" + ("VNPAY".equals(paymentMethod) ? "VNPay" : "COD") + "** → **Xác nhận hoàn tất đơn**!\n"
+                + "*(Bạn cứ theo dõi con trỏ **🤖 Agent tự động** thao tác nhé — có thể bấm Dừng bất kỳ lúc nào)*");
+        botMsg.setCreatedAt(LocalDateTime.now().plusNanos(1_000_000));
+        messageRepository.save(botMsg);
+
+        ticket.clearAiOrderDraft();
+        ticket.setUpdatedAt(LocalDateTime.now());
+        ticketRepository.save(ticket);
+        return plan;
+    }
+
+    @Transactional
+    public void appendAgentOrderCompletedMessage(String sessionKey, User customer, Integer orderId) {
+        if (orderId == null) return;
+        SupportTicket ticket = getOrCreateOpenTicket(sessionKey, customer);
+        SupportMessage botMsg = new SupportMessage();
+        botMsg.setTicket(ticket);
+        botMsg.setSenderType("BOT");
+        botMsg.setSenderName("Trợ lý AI FlareHub");
+        botMsg.setContent("🎉 **AI Agent đã hoàn tất toàn bộ quy trình đặt hàng thay cho bạn!**\n"
+                + "• Đơn hàng thật đã được tạo & xác nhận: **#" + orderId + "**\n"
+                + "• Xem chi tiết hóa đơn tại: /orders/" + orderId);
+        botMsg.setCreatedAt(LocalDateTime.now());
+        messageRepository.save(botMsg);
+        ticket.setUpdatedAt(LocalDateTime.now());
+        ticketRepository.save(ticket);
+    }
+
+    @Transactional
     public SupportTicket sendCustomerMessage(String sessionKey, User customer, String customerName, String content) {
         SupportTicket ticket = getOrCreateOpenTicket(sessionKey, customer);
         if (customer == null && customerName != null && !customerName.isBlank()) {

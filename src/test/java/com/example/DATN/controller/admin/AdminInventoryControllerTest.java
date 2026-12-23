@@ -98,10 +98,12 @@ class AdminInventoryControllerTest {
         // Out of stock (0) sorted first
         assertEquals(2, restockItems.get(0).productId());
         assertEquals(0, restockItems.get(0).currentStock());
+        assertEquals(new BigDecimal("3000000"), restockItems.get(0).defaultUnitImportPrice());
         // Low stock variant (3) sorted second
         assertEquals(1, restockItems.get(1).productId());
         assertEquals(12, restockItems.get(1).variantId());
         assertEquals(3, restockItems.get(1).currentStock());
+        assertEquals(new BigDecimal("10500000"), restockItems.get(1).defaultUnitImportPrice());
     }
 
     @Test

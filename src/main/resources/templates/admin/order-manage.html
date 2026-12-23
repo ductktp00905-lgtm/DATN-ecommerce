@@ -119,36 +119,31 @@
                             <svg class="fh-ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> Chia đều đơn hàng (<span th:text="${unassignedActiveCount}">0</span> chưa chia)
                         </button>
                     </form>
-                    <form th:action="@{/admin/orders/rebalance-now}" method="post" style="margin: 0;">
-                        <button type="submit" class="btn btn-plain"
-                                style="background: #ecfdf5; color: #047857; border-color: #a7f3d0; font-weight: 700;"
-                                title="Chủ động cân bằng lại đơn đang chờ từ nhân viên còn nhiều đơn sang nhân viên đã rảnh">
-                            ⚡ Điều phối cân tải ngay
-                        </button>
-                    </form>
                     <button type="button" id="fhRunAgentProcessBtn"
                             onclick="triggerAiAgentProcessNow(this)"
                             class="btn"
                             style="background: linear-gradient(135deg, #111827 0%, #d70018 100%); color: #ffffff; border: none; font-weight: 800;"
-                            title="Cho AI Agent tự động thao tác xác nhận / bàn giao vận chuyển ngay với hiệu ứng con trỏ Agent">
+                            title="Cho AI Agent tự động mở chi tiết từng đơn và bấm xác nhận / bàn giao vận chuyển theo đúng quy trình người thật">
                         🤖 Agent tự xử lý đơn ngay
                     </button>
                 </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN AI AGENT TỰ ĐỘNG XỬ LÝ TRẠNG THÁI HÓA ĐƠN 24/7 -->
-            <div class="panel" style="padding: 12px 16px; margin-bottom: 12px; background: linear-gradient(90deg, #fff5f5 0%, #fef2f2 100%); border-color: #fecdd3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <!-- THANH ĐIỀU KHIỂN AI AGENT TỰ ĐỘNG XỬ LÝ HÓA ĐƠN 24/7 -->
+            <div class="panel" id="fhAdminAgentConfigBar"
+                 th:attr="data-auto-enabled=${autoProcessEnabled}, data-delay-minutes=${autoProcessDelayMinutes}"
+                 style="padding: 12px 16px; margin-bottom: 14px; background: linear-gradient(90deg, #fff5f5 0%, #fef2f2 100%); border-color: #fecdd3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span th:if="${autoProcessEnabled}"
                           style="display: inline-flex; align-items: center; gap: 6px; background: #d70018; color: #ffffff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        🤖 AI Agent xử lý hóa đơn 24/7: ĐANG BẬT
+                        🤖 AI Agent tự động xử lý đơn 24/7: ĐANG BẬT
                     </span>
                     <span th:unless="${autoProcessEnabled}"
                           style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        ⏸ AI Agent xử lý hóa đơn: ĐANG TẮT
+                        ⏸ AI Agent tự động xử lý đơn: ĐANG TẮT
                     </span>
                     <span style="font-size: 12.5px; color: #334155;">
-                        Nếu nhân viên/Admin chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động thao tác xác nhận &amp; bàn giao vận chuyển (hiển thị con trỏ <strong>🤖 Agent tự động</strong> khi đang theo dõi).
+                        Khi có đơn mới chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động mở chi tiết đơn &amp; thao tác <strong>Xác nhận → Bàn giao giao hàng</strong> theo đúng quy trình người thật (không cần điều phối thủ công).
                     </span>
                 </div>
                 <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-agent-config}" method="post"
@@ -167,41 +162,6 @@
                         <option value="10" th:selected="${autoProcessDelayMinutes == 10}">10 phút</option>
                     </select>
                     <button type="submit" class="btn" style="padding: 5px 12px; font-size: 12px;">Lưu</button>
-                </form>
-            </div>
-
-            <!-- THANH ĐIỀU KHIỂN TỰ ĐỘNG CHIA & ĐIỀU PHỐI ĐƠN 24/7 (KHI ADMIN KHÔNG NGỒI MÁY) -->
-            <div class="panel" style="padding: 12px 16px; margin-bottom: 14px; background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%); border-color: #bfdbfe; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <span th:if="${autoAssignEnabled}"
-                          style="display: inline-flex; align-items: center; gap: 6px; background: #dcfce7; color: #15803d; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        🤖 Tự động điều phối 24/7: ĐANG BẬT
-                    </span>
-                    <span th:unless="${autoAssignEnabled}"
-                          style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        ⏸ Tự động điều phối 24/7: ĐANG TẮT
-                    </span>
-                    <span style="font-size: 12.5px; color: #334155;">
-                        Tự chia đơn mới &amp; chuyển đơn quá hạn <strong th:text="${autoReassignMinutes} + ' phút'">5 phút</strong> từ nhân viên chậm xử lý sang nhân viên đã làm xong/rảnh hơn.
-                    </span>
-                </div>
-                <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-dispatch-config}" method="post"
-                      style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
-                    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; margin: 0;">
-                        <input type="checkbox" name="autoAssignOrders" value="true" th:checked="${autoAssignEnabled}">
-                        Bật tự động
-                    </label>
-                    <label for="autoReassignMinutesSel" style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">Ngưỡng chuyển đơn:</label>
-                    <select id="autoReassignMinutesSel" name="autoReassignMinutes"
-                            style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700;">
-                        <option value="1" th:selected="${autoReassignMinutes == 1}">1 phút (Demo nhanh)</option>
-                        <option value="3" th:selected="${autoReassignMinutes == 3}">3 phút</option>
-                        <option value="5" th:selected="${autoReassignMinutes == 5}">5 phút (Khuyên dùng)</option>
-                        <option value="10" th:selected="${autoReassignMinutes == 10}">10 phút</option>
-                        <option value="15" th:selected="${autoReassignMinutes == 15}">15 phút</option>
-                        <option value="30" th:selected="${autoReassignMinutes == 30}">30 phút</option>
-                    </select>
-                    <button type="submit" class="btn" style="padding: 5px 12px; font-size: 12px;">Lưu cấu hình</button>
                 </form>
             </div>
 
@@ -469,60 +429,25 @@
                 btn.disabled = true;
                 btn.textContent = '🤖 Agent đang kiểm tra đơn...';
             }
-            var params = new URLSearchParams();
-            var csrf = getCsrfValue();
-            if (csrf) params.append('_csrf', csrf);
-
-            fetch('/admin/orders/agent-process-now', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                credentials: 'same-origin',
-                body: params
-            })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (res) {
-                if (!res || !res.ok) {
-                    if (window.fhToast) window.fhToast((res && res.message) ? res.message : 'Không thể kích hoạt AI Agent.', 'error');
-                    if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
-                    return;
-                }
-                var actions = res.actions || [];
-                if (!actions.length) {
-                    if (window.fhToast) window.fhToast(res.message || 'Chưa có đơn chờ cần AI Agent xử lý.', 'info');
-                    if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
-                    return;
-                }
-                var steps = actions.slice(0, 4).map(function (a) {
-                    var stepText = (a.toStatus === 'PENDING')
-                        ? ('Đang xác nhận đơn #' + a.orderId + '...')
-                        : ('Đang chuyển giao hàng đơn #' + a.orderId + '...');
-                    return {
-                        target: findOrderTargetElement(a.orderId),
-                        title: '🤖 Agent tự động',
-                        label: stepText,
-                        click: true,
-                        holdMs: 700
-                    };
-                });
-                if (window.fhRunAgentCursor) {
-                    window.fhRunAgentCursor(steps, function () {
-                        lastSignature = null;
-                        refreshOrdersLive(0, false);
-                        if (window.fhToast) {
-                            window.fhToast(res.message, 'success', { title: '🤖 AI Agent tự động thao tác' });
+            if (window.fhStartAdminOrderAgent) {
+                window.fhStartAdminOrderAgent({
+                    ignoreDelay: true,
+                    silentEmpty: false,
+                    onDoneCheck: function (data) {
+                        if (!data || !data.found) {
+                            if (btn) {
+                                btn.disabled = false;
+                                btn.textContent = '🤖 Agent tự xử lý đơn ngay';
+                            }
                         }
-                    });
-                } else {
-                    refreshOrdersLive(0, false);
-                }
-            })
-            .catch(function () {
-                if (btn) { btn.disabled = false; btn.textContent = '🤖 Agent tự xử lý đơn ngay'; }
-            });
+                    }
+                });
+                return;
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🤖 Agent tự xử lý đơn ngay';
+            }
         };
 
         function isUserInteractingWithForm() {
@@ -629,6 +554,15 @@
 
         pollOrdersSignature();
         setInterval(pollOrdersSignature, 2000);
+        // Nếu bật AI Agent 24/7 và đang mở trang Đơn hàng -> tự động kích hoạt quy trình click từng bước khi có đơn đến hạn
+        setInterval(function () {
+            if (document.hidden || isUserInteractingWithForm()) return;
+            var cfg = document.getElementById('fhAdminAgentConfigBar');
+            if (!cfg || cfg.getAttribute('data-auto-enabled') !== 'true') return;
+            if (window.fhStartAdminOrderAgent) {
+                window.fhStartAdminOrderAgent({ ignoreDelay: false, silentEmpty: true });
+            }
+        }, 4000);
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden) pollOrdersSignature();
         });

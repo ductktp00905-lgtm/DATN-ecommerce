@@ -337,18 +337,25 @@
                                     <span th:if="${item.currentStock > 0}" class="badge badge-pending">Sắp hết hàng</span>
                                 </td>
                                 <td>
-                                    <form th:action="@{/admin/inventory/restock}" method="post" class="inv-inline-form" style="flex-wrap: wrap; gap: 6px;">
+                                    <form th:action="@{/admin/inventory/restock}" method="post" class="inv-inline-form inv-calc-form" style="flex-wrap: wrap; gap: 6px;">
                                         <input type="hidden" name="productId" th:value="${item.productId}">
                                         <input th:if="${item.variantId != null}" type="hidden" name="variantId" th:value="${item.variantId}">
                                         <input type="hidden" name="threshold" th:value="${threshold}">
                                         <input type="number" name="addQuantity" th:value="${item.suggestedQty}" min="1" max="100000" required
-                                               class="inv-qty-input" title="Số lượng hàng nhập thêm về kho">
+                                               class="inv-qty-input inv-calc-qty" title="Số lượng hàng nhập thêm về kho">
                                         <input type="text" name="supplierName" placeholder="Nhà cung cấp (tự điền nếu trống)"
                                                style="width: 155px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;">
-                                        <input type="number" name="unitImportPrice" min="0" step="10000" placeholder="Giá nhập (₫)"
-                                               style="width: 115px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px;"
-                                               title="Đơn giá nhập (để trống = tự tính 75% giá bán)">
+                                        <input type="number" name="unitImportPrice" min="0" step="10000"
+                                               th:value="${item.defaultUnitImportPrice != null ? item.defaultUnitImportPrice.longValue() : 100000}"
+                                               class="inv-calc-unit"
+                                               style="width: 125px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700; color: #0f172a; background: #f8fafc;"
+                                               title="Đơn giá nhập tự điền sẵn (có thể sửa trực tiếp)">
                                         <button type="submit" class="inv-btn-restock">+ Nhập &amp; Xuất HĐ</button>
+                                        <div style="flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 5px 10px; background: #fff7ed; border: 1px dashed #fdba74; border-radius: 7px; font-size: 12px;">
+                                            <span style="color: #9a3412; font-weight: 700;">💰 Thành tiền nhập:</span>
+                                            <strong class="inv-calc-total" style="color: #d70018; font-size: 13.5px; font-weight: 900;">0 ₫</strong>
+                                            <span class="inv-calc-expr" style="color: #64748b; font-size: 11px;"></span>
+                                        </div>
                                     </form>
                                 </td>
                             </tr>
@@ -439,15 +446,21 @@
                                     <span th:if="${effStock > threshold}" class="badge badge-completed">Đủ hàng</span>
                                 </td>
                                 <td>
-                                    <form method="post" th:action="@{/admin/inventory/restock}" class="inv-inline-form">
+                                    <form method="post" th:action="@{/admin/inventory/restock}" class="inv-inline-form inv-calc-form" style="flex-wrap: wrap; gap: 6px;">
                                         <input type="hidden" name="productId" th:value="${p.productID}">
                                         <input type="hidden" name="threshold" th:value="${threshold}">
-                                        <select th:if="${p.variants != null and !p.variants.isEmpty()}" name="variantId" class="inv-var-select">
+                                        <select th:if="${p.variants != null and !p.variants.isEmpty()}" name="variantId" class="inv-var-select inv-calc-variant">
                                             <option th:each="v : ${p.variants}" th:value="${v.variantID}"
+                                                    th:attr="data-sell-price=${v.price != null ? v.price.longValue() : (p.price != null ? p.price.longValue() : 0)}"
                                                     th:text="${v.variantName} + ' (tồn ' + ${v.stock != null ? v.stock : 0} + ')'"></option>
                                         </select>
                                         <input type="number" name="quantity" value="5" min="1" max="100000" required
-                                               class="inv-qty-input" title="Gõ số lượng cần nhập thêm (+ Nhập kho) hoặc trừ bớt (- Xuất kho)">
+                                               class="inv-qty-input inv-calc-qty" title="Gõ số lượng cần nhập thêm (+ Nhập kho) hoặc trừ bớt (- Xuất kho)">
+                                        <input type="number" name="unitImportPrice" min="0" step="10000"
+                                               th:value="${p.price != null ? T(java.lang.Math).max(10000L, T(java.lang.Math).round((p.price.doubleValue() * 0.75) / 10000.0) * 10000L) : 100000}"
+                                               class="inv-calc-unit"
+                                               style="width: 118px; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700; color: #0f172a; background: #f8fafc;"
+                                               title="Đơn giá nhập tự điền theo biến thể (75% giá bán)">
                                         <button type="submit" th:formaction="@{/admin/inventory/restock}" class="inv-btn-restock"
                                                 title="Cộng thêm số lượng này vào tồn kho">+ Nhập kho</button>
                                         <button type="submit" th:formaction="@{/admin/inventory/export}" class="inv-btn-export"
@@ -456,6 +469,11 @@
                                                 th:attr="data-pid=${p.productID}"
                                                 onclick="openStockHistoryModal(this.getAttribute('data-pid'))"
                                                 title="Xem lịch sử nhập / xuất kho của sản phẩm này">Lịch sử</button>
+                                        <div style="flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin-top: 1px; font-size: 11.5px; color: #475569;">
+                                            <span>💰 Thành tiền nhập dự kiến:</span>
+                                            <strong class="inv-calc-total" style="color: #d70018; font-size: 12.5px; font-weight: 900;">0 ₫</strong>
+                                            <span class="inv-calc-expr" style="color: #94a3b8;"></span>
+                                        </div>
                                     </form>
                                 </td>
                             </tr>
@@ -875,6 +893,59 @@
                 }, 60);
             }
         }
+
+        // Tự động tính & cập nhật Thành tiền nhập kho ngay khi thay đổi số lượng, đơn giá hoặc biến thể
+        function fmtVndInv(n) {
+            return Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' ₫';
+        }
+        function roundImportPrice(sellPrice) {
+            var raw = Number(sellPrice || 0) * 0.75;
+            if (!isFinite(raw) || raw <= 0) return 100000;
+            return Math.max(10000, Math.round(raw / 10000) * 10000);
+        }
+        function updateCalcForm(form) {
+            var qtyEl = form.querySelector('.inv-calc-qty');
+            var unitEl = form.querySelector('.inv-calc-unit');
+            var totalEl = form.querySelector('.inv-calc-total');
+            var exprEl = form.querySelector('.inv-calc-expr');
+            if (!qtyEl || !unitEl || !totalEl) return;
+            var qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+            var unit = Math.max(0, parseFloat(unitEl.value) || 0);
+            var total = qty * unit;
+            totalEl.textContent = fmtVndInv(total);
+            if (exprEl) {
+                exprEl.textContent = '(' + qty + ' × ' + fmtVndInv(unit) + ')';
+            }
+        }
+        document.querySelectorAll('form.inv-calc-form').forEach(function (form) {
+            var qtyEl = form.querySelector('.inv-calc-qty');
+            var unitEl = form.querySelector('.inv-calc-unit');
+            var varSel = form.querySelector('.inv-calc-variant');
+            if (varSel && unitEl) {
+                var syncVarPrice = function () {
+                    var opt = varSel.options[varSel.selectedIndex];
+                    if (opt) {
+                        var sp = opt.getAttribute('data-sell-price');
+                        if (sp && Number(sp) > 0) {
+                            unitEl.value = roundImportPrice(sp);
+                        }
+                    }
+                    updateCalcForm(form);
+                };
+                varSel.addEventListener('change', syncVarPrice);
+                syncVarPrice();
+            } else {
+                updateCalcForm(form);
+            }
+            if (qtyEl) {
+                qtyEl.addEventListener('input', function () { updateCalcForm(form); });
+                qtyEl.addEventListener('change', function () { updateCalcForm(form); });
+            }
+            if (unitEl) {
+                unitEl.addEventListener('input', function () { updateCalcForm(form); });
+                unitEl.addEventListener('change', function () { updateCalcForm(form); });
+            }
+        });
     });
 </script>
 </body>

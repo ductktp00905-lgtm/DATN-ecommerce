@@ -9,9 +9,11 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Bộ lập lịch chạy ngầm 24/7 (ngay cả khi Admin/STAFF không ngồi máy, và vẫn hoạt động song song khi đang ngồi máy theo dõi):
- * 1. Tự động chia đơn mới & điều phối lại đơn quá hạn SLA từ nhân viên chậm xử lý sang nhân viên đã rảnh.
- * 2. AI Agent tự động xử lý trạng thái hóa đơn (Chờ xác nhận -> Chuẩn bị hàng -> Đang giao) sau 1-2 phút nếu nhân viên/Admin chưa kịp thao tác.
+ * Bộ lập lịch chạy ngầm 24/7 (dự phòng khi Admin/STAFF tắt trình duyệt hoặc không ngồi máy):
+ * - AI Agent trực tiếp xử lý trạng thái hóa đơn (Chờ xác nhận -> Chuẩn bị hàng -> Đang giao)
+ *   mà không cần bước điều phối qua lại giữa nhân viên khi không có người trực.
+ * - Khi Admin đang mở trình duyệt tại trang Đơn hàng, trình duyệt sẽ chủ động cho con trỏ
+ *   🤖 Agent tự động thao tác từng bước thật trên giao diện trước khi lịch ngầm này chạy.
  */
 @Component
 public class OrderAutoDispatchScheduler {
@@ -21,19 +23,8 @@ public class OrderAutoDispatchScheduler {
     @Autowired
     private OrderService orderService;
 
-    @Scheduled(fixedDelay = 20_000, initialDelay = 12_000)
+    @Scheduled(fixedDelay = 25_000, initialDelay = 15_000)
     public void runAutoDispatchAndAgentOrderProcessing() {
-        try {
-            OrderService.AutoDispatchResult res = orderService.autoDispatchAndRebalance(
-                    false, "Hệ thống Tự động điều phối (24/7)");
-            if (res != null && res.totalMoved() > 0) {
-                log.info("Auto-Dispatch 24/7: chia mới {} đơn, điều phối lại {} đơn quá hạn/cân tải.",
-                        res.newlyAssignedCount(), res.reassignedCount());
-            }
-        } catch (Exception ex) {
-            log.warn("Auto-Dispatch scheduler skipped cycle: {}", ex.getMessage());
-        }
-
         try {
             List<OrderService.AgentOrderAction> actions = orderService.autoProcessPendingOrdersByAgent(
                     false, "🤖 AI Agent FlareHub");

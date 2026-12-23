@@ -539,34 +539,652 @@
                     hideTimer = setTimeout(function () {
                         el.classList.remove('visible');
                         if (typeof onComplete === 'function') onComplete();
-                    }, 750);
+                    }, 650);
                     return;
                 }
                 var st = steps[idx++];
-                var pos = resolveCoords(st.target);
-                if (labelEl) labelEl.textContent = st.title || '🤖 Agent tự động';
-                if (subEl) subEl.textContent = st.label || 'Đang thao tác tự động...';
-
-                el.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
+                var targetEl = (typeof st.target === 'string') ? document.querySelector(st.target) : (st.target && st.target.getBoundingClientRect ? st.target : null);
+                if (targetEl && targetEl.scrollIntoView) {
+                    try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+                }
                 setTimeout(function () {
-                    if (st.click !== false) {
-                        el.classList.add('clicking');
-                        spawnRipple(pos.x, pos.y);
-                        if (pos.el) {
-                            pos.el.classList.add('fh-agent-target-glow');
-                            setTimeout(function () {
-                                if (pos.el) pos.el.classList.remove('fh-agent-target-glow');
-                            }, 900);
+                    var pos = resolveCoords(targetEl || st.target);
+                    if (labelEl) labelEl.textContent = st.title || '🤖 Agent tự động';
+                    if (subEl) subEl.textContent = st.label || 'Đang thao tác tự động...';
+
+                    el.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
+                    setTimeout(function () {
+                        if (st.click !== false) {
+                            el.classList.add('clicking');
+                            spawnRipple(pos.x, pos.y);
+                            if (pos.el) {
+                                pos.el.classList.add('fh-agent-target-glow');
+                                setTimeout(function () {
+                                    if (pos.el) pos.el.classList.remove('fh-agent-target-glow');
+                                }, 900);
+                            }
+                            setTimeout(function () { el.classList.remove('clicking'); }, 200);
                         }
-                        setTimeout(function () { el.classList.remove('clicking'); }, 200);
-                    }
-                    if (typeof st.onArrive === 'function') {
-                        try { st.onArrive(pos.el); } catch (e) {}
-                    }
-                    setTimeout(nextStep, st.holdMs || 650);
-                }, 700);
+                        if (typeof st.onArrive === 'function') {
+                            try { st.onArrive(pos.el); } catch (e) {}
+                        }
+                        setTimeout(nextStep, st.holdMs || 650);
+                    }, 700);
+                }, targetEl ? 220 : 10);
             }
             requestAnimationFrame(nextStep);
         };
+    })();
+
+    // ======================================================================
+    // 8. ENGINE THAO TÁC THỰC TẾ TỪNG BƯỚC NHƯ NGƯỜI THẬT (KHÁCH HÀNG & ADMIN)
+    // ======================================================================
+    (function initRealStepByStepAgentWorkflow() {
+        var ADMIN_FLOW_KEY = 'fh_agent_admin_flow_v1';
+        var CUST_FLOW_KEY = 'fh_agent_customer_flow_v1';
+        var MAX_FLOW_AGE_MS = 5 * 60 * 1000;
+
+        function readJson(key) {
+            try {
+                var raw = sessionStorage.getItem(key);
+                if (!raw) return null;
+                var obj = JSON.parse(raw);
+                if (!obj || !obj.active || (Date.now() - (obj.startedAt || 0) > MAX_FLOW_AGE_MS)) {
+                    sessionStorage.removeItem(key);
+                    return null;
+                }
+                return obj;
+            } catch (e) {
+                return null;
+            }
+        }
+        function saveJson(key, obj) {
+            try { sessionStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+        }
+        function clearAllFlows() {
+            try {
+                sessionStorage.removeItem(ADMIN_FLOW_KEY);
+                sessionStorage.removeItem(CUST_FLOW_KEY);
+            } catch (e) {}
+            removeStatusBar();
+        }
+
+        function showStatusBar(text) {
+            var bar = document.getElementById('fhAgentWorkflowBanner');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'fhAgentWorkflowBanner';
+                bar.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10060;background:linear-gradient(135deg,#111827 0%,#B91C1C 100%);color:#FFFFFF;padding:9px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,0.85);box-shadow:0 12px 28px rgba(15,23,42,0.34);display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:800;max-width:92vw;';
+                bar.innerHTML =
+                    '<span style="width:9px;height:9px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,0.35);flex-shrink:0;"></span>' +
+                    '<span id="fhAgentBannerText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>' +
+                    '<button type="button" id="fhStopAgentBtn" style="background:rgba(255,255,255,0.2);color:#FFFFFF;border:1px solid rgba(255,255,255,0.45);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">✕ Dừng</button>';
+                document.body.appendChild(bar);
+                var stopBtn = document.getElementById('fhStopAgentBtn');
+                if (stopBtn) {
+                    stopBtn.addEventListener('click', function () {
+                        clearAllFlows();
+                        if (window.fhToast) window.fhToast('Đã dừng AI Agent thao tác tự động.', 'info');
+                    });
+                }
+            }
+            var txt = document.getElementById('fhAgentBannerText');
+            if (txt) txt.textContent = text;
+        }
+
+        function removeStatusBar() {
+            var bar = document.getElementById('fhAgentWorkflowBanner');
+            if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+        }
+
+        function getCsrfParam() {
+            var inp = document.querySelector('input[name="_csrf"]');
+            return inp ? inp.value : '';
+        }
+
+        // ------------------------------------------------------------------
+        // A. LUỒNG QUẢN TRỊ (ADMIN): MỞ CHI TIẾT ĐƠN -> XÁC NHẬN -> GIAO HÀNG
+        // ------------------------------------------------------------------
+        function executeAdminStep() {
+            var state = readJson(ADMIN_FLOW_KEY);
+            if (!state) return;
+
+            var path = window.location.pathname || '';
+
+            // Đang ở trang danh sách /admin/orders
+            if (path === '/admin/orders' || path === '/admin/orders/') {
+                if (state.orderId) {
+                    var targetId = state.orderId;
+                    showStatusBar('🤖 Agent tự động: Đang tìm & mở chi tiết đơn #' + targetId + '...');
+                    var detailLink = document.querySelector('a[href="/admin/orders/' + targetId + '"]');
+                    var orderRow = detailLink ? detailLink.closest('tr') : null;
+                    if (detailLink) {
+                        var steps = [];
+                        if (orderRow) {
+                            steps.push({
+                                target: orderRow,
+                                title: '🤖 Agent tự động',
+                                label: 'Phát hiện đơn hàng #' + targetId + ' cần xử lý',
+                                click: false,
+                                holdMs: 650
+                            });
+                        }
+                        steps.push({
+                            target: detailLink,
+                            title: '🤖 Agent tự động',
+                            label: 'Bấm "Xem chi tiết" đơn hàng #' + targetId + '...',
+                            click: true,
+                            holdMs: 600,
+                            onArrive: function (el) {
+                                setTimeout(function () {
+                                    if (!readJson(ADMIN_FLOW_KEY)) return;
+                                    if (el && el.href) window.location.href = el.href;
+                                }, 450);
+                            }
+                        });
+                        window.fhRunAgentCursor(steps);
+                    } else {
+                        // Đơn nằm ở trang phân trang khác -> mở trực tiếp trang chi tiết
+                        setTimeout(function () {
+                            if (!readJson(ADMIN_FLOW_KEY)) return;
+                            window.location.href = '/admin/orders/' + targetId;
+                        }, 600);
+                    }
+                    return;
+                }
+
+                // Vừa xử lý xong 1 đơn -> kiểm tra còn đơn tiếp theo cần xử lý không
+                showStatusBar('🤖 Agent tự động: Đang kiểm tra đơn chờ tiếp theo...');
+                fetch('/admin/orders/agent-next-target?ignoreDelay=' + (state.ignoreDelay ? 'true' : 'false'), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (next) {
+                    var cur = readJson(ADMIN_FLOW_KEY);
+                    if (!cur) return;
+                    var doneList = cur.processedIds || [];
+                    if (next && next.found && next.orderId && doneList.indexOf(next.orderId) === -1) {
+                        cur.orderId = next.orderId;
+                        cur.startedAt = Date.now();
+                        saveJson(ADMIN_FLOW_KEY, cur);
+                        executeAdminStep();
+                    } else {
+                        var totalDone = doneList.length;
+                        clearAllFlows();
+                        if (window.fhToast) {
+                            window.fhToast(
+                                totalDone > 0
+                                    ? ('AI Agent đã tự động mở chi tiết, xác nhận & bàn giao giao hàng xong ' + totalDone + ' đơn hàng theo đúng quy trình!')
+                                    : 'Không còn đơn hàng chờ nào cần AI Agent xử lý.',
+                                'success',
+                                { title: '🤖 AI Agent hoàn tất quy trình' }
+                            );
+                        }
+                    }
+                })
+                .catch(function () { clearAllFlows(); });
+                return;
+            }
+
+            // Đang ở trang chi tiết hóa đơn /admin/orders/{id}
+            var detailMatch = path.match(/^\/admin\/orders\/(\d+)$/);
+            if (detailMatch) {
+                var curOrderId = parseInt(detailMatch[1], 10);
+                if (state.orderId && curOrderId !== state.orderId) {
+                    return;
+                }
+                state.orderId = curOrderId;
+                saveJson(ADMIN_FLOW_KEY, state);
+
+                // Tìm form Xác nhận đơn (PENDING_CONFIRMATION -> PENDING)
+                var confirmStatusInput = document.querySelector('form input[name="status"][value="PENDING"]');
+                var shipStatusInput = document.querySelector('form input[name="status"][value="SHIPPING"]');
+                var targetForm = null;
+                var actionLabel = '';
+                var actionNote = '';
+
+                if (confirmStatusInput && confirmStatusInput.form) {
+                    targetForm = confirmStatusInput.form;
+                    actionLabel = 'Bấm "Xác nhận đơn hàng" #' + curOrderId;
+                    actionNote = '🤖 AI Agent đã kiểm tra chi tiết hóa đơn & tự động bấm Xác nhận đơn hàng theo quy trình chuẩn.';
+                } else if (shipStatusInput && shipStatusInput.form) {
+                    targetForm = shipStatusInput.form;
+                    actionLabel = 'Bấm "Xác nhận & Bàn giao giao hàng" #' + curOrderId;
+                    actionNote = '🤖 AI Agent đã kiểm tra kho & tự động bấm Bàn giao kỹ thuật viên đi giao tận nơi.';
+                }
+
+                if (targetForm) {
+                    var submitBtn = targetForm.querySelector('button[type="submit"]');
+                    var productCard = document.querySelector('#adminOrderDetailLive .detail-card');
+                    showStatusBar('🤖 Agent tự động (Đơn #' + curOrderId + '): ' + actionLabel + '...');
+
+                    var steps = [];
+                    if (productCard && confirmStatusInput) {
+                        steps.push({
+                            target: productCard,
+                            title: '🤖 Agent tự động',
+                            label: 'Đang kiểm tra sản phẩm & thông tin đơn #' + curOrderId + '...',
+                            click: false,
+                            holdMs: 750
+                        });
+                    }
+                    steps.push({
+                        target: submitBtn || targetForm,
+                        title: '🤖 Agent tự động',
+                        label: actionLabel,
+                        click: true,
+                        holdMs: 650,
+                        onArrive: function () {
+                            setTimeout(function () {
+                                if (!readJson(ADMIN_FLOW_KEY)) return;
+                                var noteInp = targetForm.querySelector('input[name="note"]');
+                                if (noteInp) noteInp.value = actionNote;
+                                var actorInp = targetForm.querySelector('input[name="agentActor"]');
+                                if (!actorInp) {
+                                    actorInp = document.createElement('input');
+                                    actorInp.type = 'hidden';
+                                    actorInp.name = 'agentActor';
+                                    targetForm.appendChild(actorInp);
+                                }
+                                actorInp.value = 'true';
+                                if (submitBtn) submitBtn.click();
+                                else targetForm.submit();
+                            }, 500);
+                        }
+                    });
+                    window.fhRunAgentCursor(steps);
+                } else {
+                    // Đơn này đã chuyển sang SHIPPING hoặc hoàn tất -> quay về danh sách đơn hàng
+                    var done = state.processedIds || [];
+                    if (done.indexOf(curOrderId) === -1) done.push(curOrderId);
+                    state.processedIds = done;
+                    state.orderId = null;
+                    state.startedAt = Date.now();
+                    saveJson(ADMIN_FLOW_KEY, state);
+
+                    showStatusBar('🤖 Agent tự động: Đã xử lý xong đơn #' + curOrderId + '! Quay lại danh sách đơn...');
+                    var backLink = document.querySelector('a[href="/admin/orders"]');
+                    window.fhRunAgentCursor([{
+                        target: backLink || '#adminOrderDetailLive',
+                        title: '🤖 Agent tự động',
+                        label: 'Xong đơn #' + curOrderId + ' (Đang giao) → Quay lại danh sách',
+                        click: true,
+                        holdMs: 750,
+                        onArrive: function () {
+                            setTimeout(function () {
+                                if (!readJson(ADMIN_FLOW_KEY)) return;
+                                window.location.href = '/admin/orders';
+                            }, 550);
+                        }
+                    }]);
+                }
+            }
+        }
+
+        window.fhStartAdminOrderAgent = function (opts) {
+            opts = opts || {};
+            if (readJson(ADMIN_FLOW_KEY)) return; // Đang chạy rồi
+            var ignoreDelay = !!opts.ignoreDelay;
+            fetch('/admin/orders/agent-next-target?ignoreDelay=' + (ignoreDelay ? 'true' : 'false'), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (typeof opts.onDoneCheck === 'function') opts.onDoneCheck(data);
+                if (!data || !data.found || !data.orderId) {
+                    if (!opts.silentEmpty && window.fhToast) {
+                        window.fhToast((data && data.message) ? data.message : 'Chưa có đơn hàng chờ nào cần AI Agent xử lý.', 'info');
+                    }
+                    return;
+                }
+                saveJson(ADMIN_FLOW_KEY, {
+                    active: true,
+                    ignoreDelay: ignoreDelay,
+                    orderId: data.orderId,
+                    processedIds: [],
+                    startedAt: Date.now()
+                });
+                executeAdminStep();
+            })
+            .catch(function () {
+                if (typeof opts.onDoneCheck === 'function') opts.onDoneCheck(null);
+            });
+        };
+
+        // ------------------------------------------------------------------
+        // B. LUỒNG KHÁCH HÀNG (TỪ CHAT AI): MỞ SP -> CHỌN BIẾN THỂ -> GIỎ HÀNG -> THANH TOÁN -> XÁC NHẬN ĐƠN
+        // ------------------------------------------------------------------
+        function findVariantClickTargets(plan) {
+            var targets = [];
+            var rawBtn = plan.variantId ? document.querySelector('#variantButtonsContainer button.variant-pill-btn[data-id="' + plan.variantId + '"]') : null;
+            var matrixWrap = document.getElementById('shopeeVariantGroups');
+            var matrixVisible = matrixWrap && matrixWrap.style.display !== 'none' && matrixWrap.children.length > 0;
+
+            if (matrixVisible && rawBtn) {
+                var wantSize = (rawBtn.getAttribute('data-size') || '').trim();
+                var wantColor = (rawBtn.getAttribute('data-color') || '').trim();
+                var pills = Array.prototype.slice.call(matrixWrap.querySelectorAll('button'));
+                if (wantSize) {
+                    var sizePill = pills.find(function (b) { return (b.textContent || '').trim() === wantSize && !b.disabled; });
+                    if (sizePill) targets.push({ el: sizePill, label: 'Chọn phiên bản: ' + wantSize });
+                }
+                if (wantColor) {
+                    var colorPill = pills.find(function (b) { return (b.textContent || '').trim().indexOf(wantColor) !== -1 && !b.disabled; });
+                    if (colorPill) targets.push({ el: colorPill, label: 'Chọn màu sắc: ' + wantColor });
+                }
+            }
+            if (!targets.length && rawBtn && !rawBtn.disabled) {
+                targets.push({ el: rawBtn, label: 'Chọn biến thể: ' + (plan.variantName || rawBtn.getAttribute('data-name') || '') });
+            }
+            return targets;
+        }
+
+        function executeCustomerStep() {
+            var state = readJson(CUST_FLOW_KEY);
+            if (!state || !state.plan) return;
+            var plan = state.plan;
+            var path = window.location.pathname || '';
+
+            // Bước 1: Mở trang sản phẩm, chọn biến thể, nhập số lượng, bấm Thêm vào giỏ hàng
+            if (state.stage === 'PRODUCT') {
+                var targetProductPath = '/products/' + plan.productId;
+                if (path !== targetProductPath) {
+                    showStatusBar('🤖 Agent tự động: Đang mở trang sản phẩm "' + (plan.productName || ('#' + plan.productId)) + '"...');
+                    setTimeout(function () {
+                        if (!readJson(CUST_FLOW_KEY)) return;
+                        window.location.href = targetProductPath;
+                    }, 550);
+                    return;
+                }
+
+                showStatusBar('🤖 Agent tự động: Bước 1/4 — Chọn biến thể, nhập số lượng & Thêm vào giỏ hàng...');
+                setTimeout(function () {
+                    if (!readJson(CUST_FLOW_KEY)) return;
+                    var steps = [];
+                    var varTargets = findVariantClickTargets(plan);
+                    varTargets.forEach(function (vt) {
+                        steps.push({
+                            target: vt.el,
+                            title: '🤖 Agent tự động',
+                            label: vt.label,
+                            click: true,
+                            holdMs: 700,
+                            onArrive: function (el) {
+                                if (el && !el.disabled) el.click();
+                            }
+                        });
+                    });
+
+                    var qtyInput = document.getElementById('quantity');
+                    if (qtyInput) {
+                        steps.push({
+                            target: qtyInput,
+                            title: '🤖 Agent tự động',
+                            label: 'Nhập số lượng đặt mua: ' + (plan.quantity || 1) + ' chiếc',
+                            click: true,
+                            holdMs: 650,
+                            onArrive: function (el) {
+                                if (el) {
+                                    el.focus();
+                                    el.value = String(plan.quantity || 1);
+                                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                            }
+                        });
+                    }
+
+                    var addBtn = document.getElementById('addToCartBtn');
+                    steps.push({
+                        target: addBtn || '#addToCartForm',
+                        title: '🤖 Agent tự động',
+                        label: 'Bấm "THÊM VÀO GIỎ HÀNG"...',
+                        click: true,
+                        holdMs: 1000,
+                        onArrive: function (el) {
+                            if (el && el.click) el.click();
+                        }
+                    });
+
+                    var cartHeaderBtn = document.querySelector('header a[href="/cart"]') || document.querySelector('a[href="/cart"]');
+                    steps.push({
+                        target: cartHeaderBtn || '#addToCartBtn',
+                        title: '🤖 Agent tự động',
+                        label: 'Mở Giỏ hàng để tiến hành thanh toán...',
+                        click: true,
+                        holdMs: 600,
+                        onArrive: function () {
+                            state.stage = 'CART';
+                            state.startedAt = Date.now();
+                            saveJson(CUST_FLOW_KEY, state);
+                            setTimeout(function () {
+                                if (!readJson(CUST_FLOW_KEY)) return;
+                                window.location.href = '/cart';
+                            }, 550);
+                        }
+                    });
+
+                    window.fhRunAgentCursor(steps);
+                }, 650);
+                return;
+            }
+
+            // Bước 2: Trang Giỏ hàng (/cart) -> chọn đúng sản phẩm vừa thêm & bấm Tiến hành đặt hàng
+            if (state.stage === 'CART' && path === '/cart') {
+                showStatusBar('🤖 Agent tự động: Bước 2/4 — Kiểm tra Giỏ hàng & bấm Tiến hành đặt hàng...');
+                var checks = Array.prototype.slice.call(document.querySelectorAll('.fh-cart-item-check'));
+                var exactKey = String(plan.productId) + (plan.variantId ? ('_' + plan.variantId) : '');
+                var targetChk = checks.find(function (c) { return c.getAttribute('data-key') === exactKey; })
+                    || checks.find(function (c) {
+                        var k = c.getAttribute('data-key') || '';
+                        return k === String(plan.productId) || k.indexOf(String(plan.productId) + '_') === 0;
+                    })
+                    || checks[0];
+
+                var targetRow = targetChk ? targetChk.closest('tr') : null;
+                var proceedBtn = document.getElementById('fhProceedCheckoutBtn');
+                if (!proceedBtn) {
+                    clearAllFlows();
+                    return;
+                }
+
+                window.fhRunAgentCursor([
+                    {
+                        target: targetRow || '#fhSelectAllCart',
+                        title: '🤖 Agent tự động',
+                        label: 'Tích chọn đúng sản phẩm bạn muốn đặt mua',
+                        click: true,
+                        holdMs: 750,
+                        onArrive: function () {
+                            if (targetChk) {
+                                checks.forEach(function (c) {
+                                    var shouldCheck = (c === targetChk);
+                                    if (c.checked !== shouldCheck) {
+                                        c.checked = shouldCheck;
+                                        c.dispatchEvent(new Event('change', { bubbles: true }));
+                                    }
+                                });
+                            }
+                        }
+                    },
+                    {
+                        target: proceedBtn,
+                        title: '🤖 Agent tự động',
+                        label: 'Bấm "TIẾN HÀNH ĐẶT HÀNG →"...',
+                        click: true,
+                        holdMs: 650,
+                        onArrive: function (el) {
+                            state.stage = 'CHECKOUT';
+                            state.startedAt = Date.now();
+                            saveJson(CUST_FLOW_KEY, state);
+                            setTimeout(function () {
+                                if (!readJson(CUST_FLOW_KEY)) return;
+                                if (el) el.click();
+                            }, 450);
+                        }
+                    }
+                ]);
+                return;
+            }
+
+            // Bước 3: Trang Thanh toán (/orders/checkout) -> Điền địa chỉ, chọn COD/VNPay & bấm Đặt hàng ngay
+            if (state.stage === 'CHECKOUT' && path === '/orders/checkout') {
+                showStatusBar('🤖 Agent tự động: Bước 3/4 — Điền địa chỉ, chọn thanh toán & bấm Đặt hàng ngay...');
+                var addrCard = document.querySelector('.shopee-address-card') || document.querySelector('.address-detail-row');
+                var isVnPay = (plan.paymentMethod || '').toUpperCase() === 'VNPAY';
+                var payCard = document.getElementById(isVnPay ? 'optCardVnPay' : 'optCardCash');
+                var submitBtn = document.querySelector('.btn-shopee-checkout');
+
+                if (!submitBtn) {
+                    clearAllFlows();
+                    return;
+                }
+
+                window.fhRunAgentCursor([
+                    {
+                        target: addrCard || submitBtn,
+                        title: '🤖 Agent tự động',
+                        label: 'Áp dụng địa chỉ giao: ' + (plan.address || ''),
+                        click: true,
+                        holdMs: 850,
+                        onArrive: function () {
+                            var addrInp = document.getElementById('shippingAddressInput');
+                            if (addrInp && plan.fullShippingAddress) {
+                                addrInp.value = plan.fullShippingAddress;
+                            }
+                            var recEl = document.getElementById('displayRecipientText');
+                            if (recEl && plan.customerName) {
+                                recEl.textContent = plan.customerName + (plan.phone ? (' ' + plan.phone) : '');
+                            }
+                            var detEl = document.getElementById('displayAddressDetail');
+                            if (detEl && plan.address) {
+                                detEl.textContent = plan.address;
+                            } else if (!detEl && addrCard && plan.fullShippingAddress) {
+                                var row = addrCard.querySelector('.address-detail-row');
+                                if (row) {
+                                    row.innerHTML = '<div style="font-weight:800;color:#111827;font-size:13.5px;">📍 ' + plan.fullShippingAddress.replace(/</g, '&lt;') + '</div>';
+                                }
+                            }
+                        }
+                    },
+                    {
+                        target: payCard || submitBtn,
+                        title: '🤖 Agent tự động',
+                        label: isVnPay ? 'Chọn thanh toán Online VNPay / VietQR' : 'Chọn thanh toán khi nhận hàng (COD)',
+                        click: true,
+                        holdMs: 750,
+                        onArrive: function () {
+                            if (typeof window.updatePaymentSelect === 'function') {
+                                window.updatePaymentSelect(isVnPay ? 'VNPAY' : 'CASH');
+                            } else if (payCard) {
+                                payCard.click();
+                            }
+                        }
+                    },
+                    {
+                        target: submitBtn,
+                        title: '🤖 Agent tự động',
+                        label: 'Bấm "ĐẶT HÀNG NGAY"...',
+                        click: true,
+                        holdMs: 650,
+                        onArrive: function (el) {
+                            state.stage = isVnPay ? 'DONE' : 'CONFIRM';
+                            state.startedAt = Date.now();
+                            saveJson(CUST_FLOW_KEY, state);
+                            setTimeout(function () {
+                                if (!readJson(CUST_FLOW_KEY)) return;
+                                if (el) el.click();
+                            }, 450);
+                        }
+                    }
+                ]);
+                return;
+            }
+
+            // Bước 4: Trang Xác nhận hoàn tất COD (/orders/confirm/{id}) -> bấm Xác nhận hoàn tất đặt hàng
+            if (state.stage === 'CONFIRM' && /^\/orders\/confirm\/\d+$/.test(path)) {
+                showStatusBar('🤖 Agent tự động: Bước 4/4 — Xác nhận hoàn tất đơn hàng...');
+                var infoBox = document.querySelector('.confirm-info-box');
+                var completeBtn = document.querySelector('#fhCompleteConfirmForm button.btn-complete-cod');
+                if (!completeBtn) {
+                    clearAllFlows();
+                    return;
+                }
+                window.fhRunAgentCursor([
+                    {
+                        target: infoBox || completeBtn,
+                        title: '🤖 Agent tự động',
+                        label: 'Đối chiếu lại tổng tiền & địa chỉ giao hàng...',
+                        click: false,
+                        holdMs: 750
+                    },
+                    {
+                        target: completeBtn,
+                        title: '🤖 Agent tự động',
+                        label: 'Bấm "✓ Xác nhận hoàn tất đặt hàng"...',
+                        click: true,
+                        holdMs: 650,
+                        onArrive: function (el) {
+                            state.stage = 'DONE';
+                            state.startedAt = Date.now();
+                            saveJson(CUST_FLOW_KEY, state);
+                            setTimeout(function () {
+                                if (!readJson(CUST_FLOW_KEY)) return;
+                                if (el) el.click();
+                            }, 450);
+                        }
+                    }
+                ]);
+                return;
+            }
+
+            // Hoàn tất trên trang chi tiết đơn hàng /orders/{id}
+            var ordMatch = path.match(/^\/orders\/(\d+)$/);
+            if (ordMatch) {
+                var finishedOrderId = parseInt(ordMatch[1], 10);
+                clearAllFlows();
+                var params = new URLSearchParams();
+                params.append('orderId', String(finishedOrderId));
+                var csrf = getCsrfParam();
+                if (csrf) params.append('_csrf', csrf);
+                fetch('/support/chat/agent-order-done', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    credentials: 'same-origin',
+                    body: params
+                }).catch(function () {});
+
+                if (window.fhToast) {
+                    window.fhToast(
+                        'AI Agent đã tự thao tác trọn vẹn từ chọn sản phẩm → thêm giỏ hàng → thanh toán → xác nhận xong đơn hàng #' + finishedOrderId + '!',
+                        'success',
+                        { title: '🎉 AI Agent đã đặt hàng thành công!', duration: 9000 }
+                    );
+                }
+            }
+        }
+
+        window.fhStartCustomerOrderAgent = function (plan) {
+            if (!plan || !plan.productId) return;
+            saveJson(CUST_FLOW_KEY, {
+                active: true,
+                stage: 'PRODUCT',
+                plan: plan,
+                startedAt: Date.now()
+            });
+            executeCustomerStep();
+        };
+
+        window.fhStopAgentWorkflow = clearAllFlows;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (readJson(ADMIN_FLOW_KEY)) {
+                setTimeout(executeAdminStep, 450);
+            } else if (readJson(CUST_FLOW_KEY)) {
+                setTimeout(executeCustomerStep, 450);
+            }
+        });
     })();
 })();
