@@ -1,5 +1,6 @@
 package com.example.DATN.controller.admin;
 
+import com.example.DATN.entity.InstallationBooking;
 import com.example.DATN.entity.Order;
 import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductReview;
@@ -7,6 +8,7 @@ import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.WarrantyRequest;
+import com.example.DATN.repository.InstallationBookingRepository;
 import com.example.DATN.repository.ProductRepository;
 import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.SupportMessageRepository;
@@ -51,6 +53,9 @@ public class AdminLiveNotificationController {
 
     @Autowired(required = false)
     private WarrantyRequestRepository warrantyRequestRepository;
+
+    @Autowired(required = false)
+    private InstallationBookingRepository installationBookingRepository;
 
     private String customerDisplay(Order o) {
         if (o == null || o.getUser() == null) return "Khách hàng";
@@ -230,6 +235,28 @@ public class AdminLiveNotificationController {
         res.put("latestUserId", latestUserId);
         res.put("latestUserName", latestUserName);
         res.put("latestUserUsername", latestUserUsername);
+
+        // 7. Lịch đặt Lắp đặt & Bảo trì tận nhà mới nhất
+        long pendingInstallCount = 0;
+        int latestInstallId = 0;
+        String latestInstallCustomer = "";
+        String latestInstallService = "";
+        if (installationBookingRepository != null) {
+            List<InstallationBooking> allInstalls = installationBookingRepository.findAllByOrderByCreatedAtDesc();
+            pendingInstallCount = allInstalls.stream()
+                    .filter(b -> "PENDING".equalsIgnoreCase(b.getStatus()))
+                    .count();
+            if (!allInstalls.isEmpty()) {
+                InstallationBooking b = allInstalls.get(0);
+                latestInstallId = b.getBookingID() != null ? b.getBookingID() : 0;
+                latestInstallCustomer = b.getCustomerName() != null ? b.getCustomerName() : "Khách hàng";
+                latestInstallService = b.getServiceTypeLabel();
+            }
+        }
+        res.put("pendingInstallCount", pendingInstallCount);
+        res.put("latestInstallId", latestInstallId);
+        res.put("latestInstallCustomer", latestInstallCustomer);
+        res.put("latestInstallService", latestInstallService);
 
         return res;
     }

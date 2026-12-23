@@ -196,10 +196,10 @@
                                 <div style="font-size: 18px; margin-bottom: 2px;"><svg class="fh-ico" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
                                 <span>1 đổi 1 30 ngày</span>
                             </div>
-                            <div style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151;">
+                            <a th:href="@{/installation(device=${product.name})}" style="background: #F8FAFC; border: 1px solid var(--cps-border); border-radius: var(--cps-radius-sm); padding: 10px; text-align: center; font-size: 11px; font-weight: 700; color: #374151; text-decoration: none; display: block;">
                                 <div style="font-size: 18px; margin-bottom: 2px;"><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
-                                <span>Giao &amp; Lắp tận nơi</span>
-                            </div>
+                                <span>Đặt lịch lắp tận nơi &rarr;</span>
+                            </a>
                         </div>
                     </div>
 
@@ -229,6 +229,21 @@
                                     ☆ Chưa có đánh giá — Xem mục đánh giá
                                 </span>
                             </a>
+                        </div>
+
+                        <!-- Dải thông báo Flash Sale nếu sản phẩm đang giảm giá giờ vàng -->
+                        <div th:if="${activeFlashSale != null}"
+                             style="background: linear-gradient(90deg, #B91C1C 0%, #D70018 100%); color: #FFFFFF; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div>
+                                <strong style="font-size: 13px;">⚡ ĐANG FLASH SALE GIỜ VÀNG -<span th:text="${activeFlashSale.discountPercent}">15</span>%</strong>
+                                <div style="font-size: 11.5px; opacity: 0.92;">
+                                    Giá Flash Sale tham khảo: <strong style="color: #FDE047;" th:text="${#numbers.formatDecimal(activeFlashSale.salePrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+                                    · Đã bán <span th:text="${activeFlashSale.soldSlots} + '/' + ${activeFlashSale.slotLimit}"></span> suất
+                                </div>
+                            </div>
+                            <span style="background: #FDE047; color: #111827; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px;">
+                                Kết thúc <span th:text="${#temporals.format(activeFlashSale.endTime, 'HH:mm dd/MM')}"></span>
+                            </span>
                         </div>
 
                         <!-- Hộp giá CellphoneS tự động đổi theo biến thể -->
@@ -431,6 +446,67 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+
+                <!-- HỎI VÀ ĐÁP KỸ THUẬT VỀ SẢN PHẨM (Q&A CÔNG KHAI CHUẨN SIÊU THỊ ĐIỆN MÁY) -->
+                <div id="productQaSection" style="border-top: 1px solid var(--cps-border); margin-top: 32px; padding-top: 26px;">
+                    <h3 style="font-size: 1.2rem; font-weight: 900; color: #111827; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+                        <span>💬 Hỏi và Đáp kỹ thuật về sản phẩm</span>
+                        <span style="background: #F1F5F9; color: #475569; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;"
+                              th:text="${productQuestions != null ? #lists.size(productQuestions) : 0} + ' câu hỏi'">0 câu hỏi</span>
+                    </h3>
+                    <p style="font-size: 12.5px; color: #6B7280; margin: 0 0 14px;">
+                        Đặt câu hỏi về kích thước lắp đặt, công suất điện, tính năng kết nối — kỹ thuật viên FlareHub sẽ giải đáp công khai tại đây.
+                    </p>
+
+                    <form th:action="@{/products/{id}/questions(id=${product.productID})}" method="post"
+                          style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <input type="text" name="askerName" placeholder="Họ tên của bạn (tùy chọn nếu đã đăng nhập)"
+                                   style="flex: 0 1 260px; padding: 8px 11px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; background: #FFFFFF;">
+                            <input type="text" name="questionText" required maxlength="560"
+                                   placeholder="Nhập câu hỏi kỹ thuật (VD: Máy này có hỗ trợ lắp đặt miễn phí và kết nối Wi-Fi không?)..."
+                                   style="flex: 1 1 320px; padding: 8px 11px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; background: #FFFFFF;">
+                            <button type="submit" class="btn btn-primary btn-sm" style="background: #D70018; border-radius: 8px; font-weight: 800; padding: 0 16px;">
+                                Gửi câu hỏi
+                            </button>
+                        </div>
+                    </form>
+
+                    <div th:if="${productQuestions == null or productQuestions.isEmpty()}"
+                         style="font-size: 13px; color: #6B7280; padding: 14px; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 10px; text-align: center;">
+                        Chưa có câu hỏi nào cho sản phẩm này. Hãy là người đầu tiên đặt câu hỏi!
+                    </div>
+
+                    <div th:each="q : ${productQuestions}"
+                         style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px;">
+                            <strong style="font-size: 13px; color: #111827;" th:text="${q.askerName}">Khách hàng</strong>
+                            <span style="font-size: 11.5px; color: #9CA3AF;" th:text="${#temporals.format(q.createdAt, 'HH:mm dd/MM/yyyy')}"></span>
+                        </div>
+                        <div style="font-size: 13.5px; color: #374151; line-height: 1.55;" th:text="${q.questionText}"></div>
+
+                        <div th:if="${q.answerText != null and !q.answerText.isEmpty()}"
+                             style="margin-top: 10px; padding: 10px 12px; background: #FFF5F5; border-left: 3px solid #D70018; border-radius: 0 8px 8px 0;">
+                            <div style="font-size: 12px; font-weight: 800; color: #D70018; margin-bottom: 3px;">
+                                <span th:text="${q.answeredBy != null ? q.answeredBy : 'Kỹ thuật viên FlareHub'}">FlareHub</span>
+                                <span style="background: #D70018; color: #FFFFFF; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 4px;">QTV</span>
+                            </div>
+                            <div style="font-size: 13px; color: #1F2937; line-height: 1.55;" th:text="${q.answerText}"></div>
+                        </div>
+
+                        <form th:if="${isStaffOrAdmin and (q.answerText == null or q.answerText.isEmpty())}"
+                              th:action="@{/products/{pid}/questions/{qid}/answer(pid=${product.productID}, qid=${q.questionID})}"
+                              method="post"
+                              style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <input type="text" name="answerText" required maxlength="950"
+                                   placeholder="Nhập câu trả lời tư vấn từ Quản trị viên / Kỹ thuật viên..."
+                                   style="flex: 1; min-width: 240px; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px;">
+                            <button type="submit" class="btn btn-primary btn-sm" style="background: #111827; border-radius: 8px; font-size: 12px;">
+                                Trả lời khách
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>

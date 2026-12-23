@@ -1,12 +1,18 @@
 package com.example.DATN.controller;
 
+import com.example.DATN.entity.FlashSale;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.ProductQuestion;
 import com.example.DATN.entity.ProductVariant;
+import com.example.DATN.entity.User;
+import com.example.DATN.repository.FlashSaleRepository;
+import com.example.DATN.repository.ProductQuestionRepository;
 import com.example.DATN.repository.ProductVariantRepository;
-import com.example.DATN.repository.UserRepository;       // SỬA: thêm import
-import com.example.DATN.repository.WishlistRepository;   // SỬA: thêm import
-import org.springframework.security.authentication.AnonymousAuthenticationToken; // SỬA
-import org.springframework.security.core.Authentication; // SỬA
+import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.WishlistRepository;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.DATN.service.CategoryService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.VariantImageColorizerService;
@@ -28,6 +34,8 @@ import java.util.Set;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -59,8 +67,14 @@ public class ProductController {
     @Autowired
     private VariantImageColorizerService variantImageColorizerService;
     
-        @Autowired
+    @Autowired
     private ProductReviewRepository reviewRepository;
+
+    @Autowired(required = false)
+    private FlashSaleRepository flashSaleRepository;
+
+    @Autowired(required = false)
+    private ProductQuestionRepository productQuestionRepository;
 
     @Value("${app.review.recommend-min-rating:4.0}")
     private double recommendMinRating;
@@ -285,7 +299,52 @@ public class ProductController {
             }
         }
         model.addAttribute("ratings", ratings);
+
+        // Nạp danh sách Flash Sale Giờ Vàng đang chạy (tự khởi tạo 4 deal mẫu thực tế nếu DB chưa có)
+        List<FlashSale> runningFlashSales = loadRunningFlashSales(brandSource);
+        long flashSaleEndEpochMs = runningFlashSales.stream()
+                .map(FlashSale::getEndTime)
+                .filter(t -> t != null && t.isAfter(LocalDateTime.now()))
+                .min(Comparator.naturalOrder())
+                .map(t -> t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+                .orElse(0L);
+        model.addAttribute("flashSales", runningFlashSales);
+        model.addAttribute("flashSaleEndEpochMs", flashSaleEndEpochMs);
         return "product/list";
+    }
+
+    private List<FlashSale> loadRunningFlashSales(List<Product> fallbackProducts) {
+        if (flashSaleRepository == null) return List.of();
+        try {
+            List<FlashSale> allSales = flashSaleRepository.findAllByOrderByCreatedAtDesc();
+            if (allSales.isEmpty() && fallbackProducts != null && !fallbackProducts.isEmpty()) {
+                List<Product> activePool = fallbackProducts.stream()
+                        .filter(p -> !Boolean.FALSE.equals(p.getIsActive()) && p.getTotalVariantStock() > 0)
+                        .limit(4)
+                        .toList();
+                int[] discounts = {15, 18, 12, 20};
+                int[] soldSamples = {11, 14, 7, 16};
+                for (int i = 0; i < activePool.size(); i++) {
+                    FlashSale fs = new FlashSale();
+                    fs.setProduct(activePool.get(i));
+                    fs.setDiscountPercent(discounts[i % discounts.length]);
+                    fs.setSlotLimit(20);
+                    fs.setSoldSlots(soldSamples[i % soldSamples.length]);
+                    fs.setStartTime(LocalDateTime.now().minusHours(1));
+                    fs.setEndTime(LocalDateTime.now().plusHours(8));
+                    fs.setActive(true);
+                    fs.setCreatedAt(LocalDateTime.now());
+                    flashSaleRepository.save(fs);
+                }
+            }
+            return flashSaleRepository.findByActiveTrueOrderByEndTimeAsc().stream()
+                    .filter(FlashSale::isCurrentlyRunning)
+                    .filter(fs -> fs.getProduct() != null && !Boolean.FALSE.equals(fs.getProduct().getIsActive()))
+                    .limit(4)
+                    .toList();
+        } catch (Exception ignored) {
+            return List.of();
+        }
     }
 
     // SỬA: thêm tham số Authentication và tính inWishlist
@@ -326,7 +385,99 @@ public class ProductController {
         model.addAttribute("productSpecs", extractProductSpecs(product));
         model.addAttribute("productBrand", detectBrand(product));
 
+        // Flash Sale hiện hành của sản phẩm (nếu có)
+        FlashSale activeFlashSale = null;
+        if (flashSaleRepository != null) {
+            activeFlashSale = flashSaleRepository.findByProduct_ProductIDAndActiveTrue(product.getProductID()).stream()
+                    .filter(FlashSale::isCurrentlyRunning)
+                    .findFirst()
+                    .orElse(null);
+        }
+        model.addAttribute("activeFlashSale", activeFlashSale);
+
+        // Hỏi đáp kỹ thuật công khai (Q&A) của sản phẩm
+        List<ProductQuestion> questions = (productQuestionRepository != null)
+                ? productQuestionRepository.findByProduct_ProductIDOrderByCreatedAtDesc(product.getProductID())
+                : List.of();
+        boolean isStaffOrAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_STAFF".equals(a.getAuthority()));
+        model.addAttribute("productQuestions", questions);
+        model.addAttribute("isStaffOrAdmin", isStaffOrAdmin);
+
         return "product/detail";
+    }
+
+    /**
+     * Khách hàng đặt câu hỏi kỹ thuật công khai (Q&A) ngay dưới trang chi tiết sản phẩm.
+     */
+    @PostMapping("/{id}/questions")
+    public String askProductQuestion(@PathVariable Integer id,
+                                     @RequestParam(required = false) String askerName,
+                                     @RequestParam String questionText,
+                                     Authentication auth,
+                                     RedirectAttributes ra) {
+        if (productQuestionRepository == null) {
+            return "redirect:/products/" + id;
+        }
+        String cleanQ = questionText != null ? questionText.trim() : "";
+        if (cleanQ.length() < 4) {
+            ra.addFlashAttribute("errorMessage", "Vui lòng nhập câu hỏi tối thiểu 4 ký tự.");
+            return "redirect:/products/" + id + "#productQaSection";
+        }
+        Product product = productService.getById(id);
+        User currentUser = null;
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            currentUser = userRepository.findByUsername(auth.getName()).orElse(null);
+        }
+        String name = (askerName != null && !askerName.trim().isEmpty())
+                ? askerName.trim()
+                : (currentUser != null && currentUser.getFullName() != null && !currentUser.getFullName().isBlank()
+                ? currentUser.getFullName()
+                : (currentUser != null ? currentUser.getUsername() : "Khách hàng quan tâm"));
+
+        ProductQuestion pq = new ProductQuestion();
+        pq.setProduct(product);
+        pq.setUser(currentUser);
+        pq.setAskerName(name.length() > 110 ? name.substring(0, 110) : name);
+        pq.setQuestionText(cleanQ.length() > 580 ? cleanQ.substring(0, 580) : cleanQ);
+        pq.setCreatedAt(LocalDateTime.now());
+        productQuestionRepository.save(pq);
+
+        ra.addFlashAttribute("successMessage", "Đã gửi câu hỏi về sản phẩm! Kỹ thuật viên FlareHub sẽ phản hồi sớm nhất.");
+        return "redirect:/products/" + id + "#productQaSection";
+    }
+
+    /**
+     * Admin / Nhân viên phản hồi trực tiếp câu hỏi Q&A ngay dưới trang chi tiết sản phẩm.
+     */
+    @PostMapping("/{id}/questions/{questionId}/answer")
+    public String answerProductQuestion(@PathVariable Integer id,
+                                        @PathVariable Integer questionId,
+                                        @RequestParam String answerText,
+                                        Authentication auth,
+                                        RedirectAttributes ra) {
+        boolean isStaffOrAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_STAFF".equals(a.getAuthority()));
+        if (!isStaffOrAdmin || productQuestionRepository == null) {
+            return "redirect:/products/" + id + "#productQaSection";
+        }
+        String cleanAns = answerText != null ? answerText.trim() : "";
+        if (cleanAns.isEmpty()) {
+            ra.addFlashAttribute("errorMessage", "Nội dung câu trả lời không được để trống.");
+            return "redirect:/products/" + id + "#productQaSection";
+        }
+        ProductQuestion pq = productQuestionRepository.findById(questionId).orElse(null);
+        if (pq != null) {
+            User actor = userRepository.findByUsername(auth.getName()).orElse(null);
+            String actorLabel = (actor != null && actor.getFullName() != null && !actor.getFullName().isBlank())
+                    ? actor.getFullName() : auth.getName();
+            pq.setAnswerText(cleanAns.length() > 980 ? cleanAns.substring(0, 980) : cleanAns);
+            pq.setAnsweredBy(actorLabel + " · FlareHub");
+            pq.setAnsweredAt(LocalDateTime.now());
+            productQuestionRepository.save(pq);
+            ra.addFlashAttribute("successMessage", "Đã đăng câu trả lời tư vấn cho khách hàng!");
+        }
+        return "redirect:/products/" + id + "#productQaSection";
     }
 
     /**

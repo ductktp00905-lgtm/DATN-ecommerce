@@ -60,7 +60,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/error", "/error/**").permitAll()
-                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
+                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/installation", "/installation/**", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/live-signature").permitAll()
                 .requestMatchers(
                         "/admin/users/**",
@@ -68,6 +68,7 @@ public class SecurityConfig {
                         "/admin/store-settings/**",
                         "/admin/revenue/**",
                         "/admin/agent-center/**",
+                        "/admin/flash-sales/**",
                         "/admin/orders/distribute",
                         "/admin/orders/auto-dispatch-config",
                         "/admin/orders/rebalance-now",

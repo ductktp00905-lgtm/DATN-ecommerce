@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý Flash Sale Giờ Vàng — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('flashsales')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>⚡ Quản lý Flash Sale Giờ Vàng</h1>
+                    <div class="sub">
+                        Thiết lập sản phẩm giảm giá sốc có đồng hồ đếm ngược &amp; giới hạn suất bán trên trang chủ ·
+                        Đang chạy: <strong style="color: #d70018;" th:text="${runningCount}">0</strong> /
+                        Tổng: <strong th:text="${totalCount}">0</strong> chương trình
+                    </div>
+                </div>
+                <a th:href="@{/products}" target="_blank" class="btn btn-plain">Xem trên trang chủ &rarr;</a>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- TẠO FLASH SALE MỚI -->
+            <section class="panel" style="padding: 16px 20px; margin-bottom: 18px; background: linear-gradient(90deg, #fff5f5 0%, #ffffff 100%); border-color: #fecdd3;">
+                <h2 style="margin: 0 0 12px; padding: 0; border: 0; color: #b91c1c;">+ Tạo chương trình Flash Sale mới</h2>
+                <form th:action="@{/admin/flash-sales/create}" method="post"
+                      style="display: grid; grid-template-columns: 2.2fr 0.8fr 0.8fr 0.9fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Chọn sản phẩm điện máy *</label>
+                        <select name="productId" required style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;">
+                            <option value="">-- Chọn sản phẩm cần Flash Sale --</option>
+                            <option th:each="p : ${activeProducts}"
+                                    th:value="${p.productID}"
+                                    th:text="'#' + ${p.productID} + ' · ' + ${p.name} + ' (' + ${#numbers.formatDecimal(p.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫)'"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Giảm giá (%)</label>
+                        <input type="number" name="discountPercent" value="15" min="5" max="60" required
+                               style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Giới hạn suất</label>
+                        <input type="number" name="slotLimit" value="20" min="1" max="500" required
+                               style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Thời lượng (giờ)</label>
+                        <select name="durationHours" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;">
+                            <option value="2">2 giờ</option>
+                            <option value="6">6 giờ</option>
+                            <option value="12" selected>12 giờ</option>
+                            <option value="24">24 giờ</option>
+                            <option value="48">48 giờ</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" style="background: #d70018; border-color: #d70018; padding: 8px 16px; font-weight: 800;">
+                        ⚡ Phát Flash Sale
+                    </button>
+                </form>
+            </section>
+
+            <!-- DANH SÁCH FLASH SALE -->
+            <section class="panel" style="padding: 0; overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sản phẩm</th>
+                            <th>Giá gốc &rarr; Giá Flash Sale</th>
+                            <th>Suất bán</th>
+                            <th>Khung giờ</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align: center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="fs : ${flashSales}">
+                            <td><strong th:text="'#' + ${fs.flashSaleID}">#1</strong></td>
+                            <td>
+                                <strong th:text="${fs.product != null ? fs.product.name : 'SP'}">SP</strong>
+                            </td>
+                            <td>
+                                <div style="font-size: 12px; color: #64748b; text-decoration: line-through;"
+                                     th:text="${#numbers.formatDecimal(fs.product.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></div>
+                                <div style="font-weight: 900; color: #d70018; font-size: 14px;">
+                                    <span th:text="${#numbers.formatDecimal(fs.salePrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+                                    <span class="badge badge-cancelled" style="margin-left: 4px;" th:text="'-' + ${fs.discountPercent} + '%'">-15%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong th:text="${fs.soldSlots} + ' / ' + ${fs.slotLimit}">0 / 20</strong>
+                                <div style="font-size: 11px; color: #64748b;" th:text="${fs.soldPercent} + '% đã đặt'"></div>
+                            </td>
+                            <td style="font-size: 12px;">
+                                <div>BĐ: <strong th:text="${#temporals.format(fs.startTime, 'HH:mm dd/MM')}"></strong></div>
+                                <div>KT: <strong style="color: #d70018;" th:text="${#temporals.format(fs.endTime, 'HH:mm dd/MM')}"></strong></div>
+                            </td>
+                            <td>
+                                <span th:if="${fs.currentlyRunning}" class="badge badge-completed">⚡ Đang chạy</span>
+                                <span th:unless="${fs.currentlyRunning}" class="badge badge-cancelled"
+                                      th:text="${fs.active} ? 'Hết giờ / Hết suất' : 'Đã tắt'">Đã tắt</span>
+                            </td>
+                            <td style="text-align: center; white-space: nowrap;">
+                                <form th:action="@{/admin/flash-sales/{id}/toggle(id=${fs.flashSaleID})}" method="post" style="display: inline; margin: 0;">
+                                    <button type="submit" class="btn btn-plain" style="padding: 5px 10px; font-size: 12px;"
+                                            th:text="${fs.active} ? 'Tắt' : 'Bật lại'">Tắt</button>
+                                </form>
+                                <form th:action="@{/admin/flash-sales/{id}/delete(id=${fs.flashSaleID})}" method="post" style="display: inline; margin: 0;"
+                                      onsubmit="return confirm('Xóa chương trình Flash Sale này?')">
+                                    <button type="submit" class="btn btn-plain" style="padding: 5px 10px; font-size: 12px; color: #dc2626; border-color: #fecaca;">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(flashSales)}">
+                            <td colspan="7" style="text-align: center; padding: 28px; color: #64748b;">Chưa có chương trình Flash Sale nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

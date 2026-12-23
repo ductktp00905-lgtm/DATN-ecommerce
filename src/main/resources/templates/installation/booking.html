@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đặt lịch Lắp đặt &amp; Bảo trì Điện máy tận nhà — FlareHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
+    <style>
+        .ins-hero {
+            background: linear-gradient(135deg, #0F172A 0%, #B91C1C 62%, #D70018 100%);
+            color: #FFFFFF;
+            border-radius: 16px;
+            padding: 26px 28px;
+            margin-bottom: 22px;
+        }
+        .ins-hero h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 900; color: #FFFFFF; }
+        .ins-hero p { margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.9); max-width: 760px; }
+        .ins-services {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        @media (max-width: 960px) { .ins-services { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .ins-services { grid-template-columns: 1fr; } }
+        .ins-svc-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .ins-svc-card:hover { border-color: #D70018; transform: translateY(-2px); }
+        .ins-svc-price { font-size: 14px; font-weight: 900; color: #D70018; margin-top: 6px; }
+        .ins-layout {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 900px) { .ins-layout { grid-template-columns: 1fr; } }
+        .ins-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            padding: 20px 22px;
+        }
+        .ins-field { margin-bottom: 12px; }
+        .ins-field label { display: block; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+        .ins-field input, .ins-field select, .ins-field textarea {
+            width: 100%;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13.5px;
+            box-sizing: border-box;
+        }
+        .ins-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 560px) { .ins-grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container" style="padding-top: 18px; padding-bottom: 48px;">
+
+            <section class="ins-hero">
+                <h1>🔧 Dịch Vụ Lắp Đặt, Bảo Trì &amp; Vệ Sinh Điện Máy Tận Nhà</h1>
+                <p>
+                    Đội ngũ kỹ thuật viên FlareHub Tận Tâm phục vụ đúng hẹn trong ngày — Miễn phí công lắp đặt cho đơn hàng mua tại FlareHub, bảo hành kỹ thuật 90 ngày sau lắp đặt.
+                </p>
+            </section>
+
+            <div th:if="${successMessage}" class="alert alert-success" style="border-radius: 10px; margin-bottom: 16px;" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" style="border-radius: 10px; margin-bottom: 16px;" th:text="${errorMessage}"></div>
+
+            <!-- 4 GÓI DỊCH VỤ PHỔ BIẾN -->
+            <div class="ins-services">
+                <div class="ins-svc-card" onclick="pickService('INSTALL_TV_FRIDGE_WASHER')">
+                    <strong style="font-size: 13.5px; color: #111827;">📺 Lắp Tivi / Tủ lạnh / Máy giặt</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Khoan treo tường, cân bằng chống rung, đi đường nước chuẩn hãng.</div>
+                    <div class="ins-svc-price">Miễn phí (đơn FlareHub)</div>
+                </div>
+                <div class="ins-svc-card" onclick="pickService('INSTALL_AC')">
+                    <strong style="font-size: 13.5px; color: #111827;">❄️ Lắp đặt Điều hòa / Máy lạnh</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Hút chân không tiêu chuẩn, kiểm tra áp suất gas &amp; chạy thử lạnh sâu.</div>
+                    <div class="ins-svc-price">Từ 250.000 ₫ (Miễn phí đơn mới)</div>
+                </div>
+                <div class="ins-svc-card" onclick="pickService('CLEAN_AC_WASHER')">
+                    <strong style="font-size: 13.5px; color: #111827;">🫧 Vệ sinh Điều hòa / Máy giặt</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Xịt rửa lồng giặt, dàn lạnh khử khuẩn, kiểm tra gas miễn phí.</div>
+                    <div class="ins-svc-price">Chỉ từ 180.000 ₫ / máy</div>
+                </div>
+                <div class="ins-svc-card" onclick="pickService('WATER_FILTER')">
+                    <strong style="font-size: 13.5px; color: #111827;">💧 Thay lõi lọc nước RO định kỳ</strong>
+                    <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Đo chỉ số TDS nước sạch miễn phí, thay lõi chính hãng Karofi / AO Smith.</div>
+                    <div class="ins-svc-price">Chỉ từ 150.000 ₫</div>
+                </div>
+            </div>
+
+            <div class="ins-layout">
+                <!-- FORM ĐẶT LỊCH -->
+                <div class="ins-card">
+                    <h2 style="margin: 0 0 14px; font-size: 1.2rem; font-weight: 900; color: #111827;">📅 Đặt lịch kỹ thuật viên tới nhà</h2>
+                    <form th:action="@{/installation/book}" method="post">
+                        <div class="ins-field">
+                            <label for="insServiceType">Loại dịch vụ *</label>
+                            <select id="insServiceType" name="serviceType" required>
+                                <option value="INSTALL_TV_FRIDGE_WASHER">Lắp đặt Tivi / Tủ lạnh / Máy giặt</option>
+                                <option value="INSTALL_AC">Lắp đặt Điều hòa / Máy lạnh tận nhà</option>
+                                <option value="CLEAN_AC_WASHER">Vệ sinh &amp; Bảo dưỡng Điều hòa / Máy giặt</option>
+                                <option value="WATER_FILTER">Thay lõi lọc nước RO định kỳ</option>
+                            </select>
+                        </div>
+
+                        <div class="ins-grid-2">
+                            <div class="ins-field">
+                                <label for="insDevice">Tên thiết bị cần hỗ trợ *</label>
+                                <input type="text" id="insDevice" name="deviceInfo" th:value="${prefillDevice}" required
+                                       placeholder="VD: Điều hòa Daikin 1.5 HP, Tivi 65 inch...">
+                            </div>
+                            <div class="ins-field">
+                                <label for="insOrderId">Mã đơn hàng FlareHub (nếu có)</label>
+                                <input type="number" id="insOrderId" name="orderId" th:value="${prefillOrderId}" placeholder="VD: 4159">
+                            </div>
+                        </div>
+
+                        <div class="ins-grid-2">
+                            <div class="ins-field">
+                                <label for="insName">Họ và tên *</label>
+                                <input type="text" id="insName" name="customerName" required
+                                       th:value="${loggedInUser != null ? (loggedInUser.fullName != null and !loggedInUser.fullName.isEmpty() ? loggedInUser.fullName : loggedInUser.username) : ''}"
+                                       placeholder="Nguyễn Văn A">
+                            </div>
+                            <div class="ins-field">
+                                <label for="insPhone">Số điện thoại liên hệ *</label>
+                                <input type="text" id="insPhone" name="customerPhone" required
+                                       th:value="${loggedInUser != null and loggedInUser.phone != null ? loggedInUser.phone : ''}"
+                                       placeholder="0987654321">
+                            </div>
+                        </div>
+
+                        <div class="ins-field">
+                            <label for="insAddr">Địa chỉ lắp đặt / bảo trì *</label>
+                            <input type="text" id="insAddr" name="address" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP...">
+                        </div>
+
+                        <div class="ins-grid-2">
+                            <div class="ins-field">
+                                <label for="insDate">Ngày hẹn *</label>
+                                <input type="date" id="insDate" name="preferredDate" th:min="${minDate}" th:value="${defaultDate}" required>
+                            </div>
+                            <div class="ins-field">
+                                <label for="insSlot">Khung giờ mong muốn *</label>
+                                <select id="insSlot" name="timeSlot" required>
+                                    <option value="08:00 - 10:00">Sáng (08:00 - 10:00)</option>
+                                    <option value="10:00 - 12:00">Trưa (10:00 - 12:00)</option>
+                                    <option value="14:00 - 16:00">Chiều (14:00 - 16:00)</option>
+                                    <option value="16:00 - 18:00">Chiều muộn (16:00 - 18:00)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="ins-field">
+                            <label for="insNote">Ghi chú thêm cho kỹ thuật viên</label>
+                            <textarea id="insNote" name="note" rows="2" placeholder="VD: Nhà chung cư tầng 12 cần mang thang chữ A, hoặc gọi trước 30 phút..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" style="background: #D70018; height: 44px; font-weight: 800; border-radius: 10px;">
+                            ✓ Xác nhận đặt lịch kỹ thuật viên
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TRA CỨU LỊCH HẸN CỦA BẠN -->
+                <div class="ins-card">
+                    <h2 style="margin: 0 0 10px; font-size: 1.15rem; font-weight: 900; color: #111827;">📋 Tra cứu lịch hẹn lắp đặt</h2>
+                    <form th:action="@{/installation}" method="get" style="display: flex; gap: 8px; margin-bottom: 14px;">
+                        <input type="text" name="phone" th:value="${lookupPhone}" placeholder="Nhập SĐT đã đặt lịch..."
+                               style="flex: 1; border: 1px solid #D1D5DB; border-radius: 8px; padding: 8px 10px; font-size: 13px;">
+                        <button type="submit" class="btn btn-primary btn-sm" style="background: #111827; border-radius: 8px;">Tra cứu</button>
+                    </form>
+
+                    <div th:if="${#lists.isEmpty(bookings)}" style="text-align: center; padding: 26px 12px; color: #6B7280; font-size: 13px;">
+                        Chưa có lịch hẹn nào được tìm thấy. Đặt lịch ở biểu mẫu bên cạnh để kỹ thuật viên FlareHub hỗ trợ tận nơi!
+                    </div>
+
+                    <div th:each="b : ${bookings}" style="border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #F8FAFC;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+                            <strong style="color: #D70018; font-size: 13px;" th:text="'Lịch #' + ${b.bookingID} + ' · ' + ${b.serviceTypeLabel}"></strong>
+                            <span style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #DBEAFE; color: #1D4ED8;"
+                                  th:text="${b.statusLabel}"></span>
+                        </div>
+                        <div style="font-size: 12.5px; color: #111827; font-weight: 700;" th:text="${b.deviceInfo}"></div>
+                        <div style="font-size: 12px; color: #4B5563; margin-top: 3px;">
+                            ⏰ <strong th:text="${b.timeSlot} + ' · ' + ${#temporals.format(b.preferredDate, 'dd/MM/yyyy')}"></strong><br>
+                            📍 <span th:text="${b.address}"></span>
+                        </div>
+                        <div th:if="${b.technicianName != null and !b.technicianName.isEmpty()}" style="font-size: 12px; color: #059669; margin-top: 4px; font-weight: 700;">
+                            👨‍🔧 Kỹ thuật viên phụ trách: <span th:text="${b.technicianName}"></span>
+                        </div>
+                        <div th:if="${b.adminNote != null and !b.adminNote.isEmpty()}" style="font-size: 12px; color: #374151; margin-top: 3px; font-style: italic;"
+                             th:text="'Ghi chú: ' + ${b.adminNote}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/footer :: footer}"></div>
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        function pickService(code) {
+            var sel = document.getElementById('insServiceType');
+            if (sel) {
+                sel.value = code;
+                sel.focus();
+            }
+        }
+    </script>
+</body>
+</html>

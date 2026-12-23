@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý Lịch lắp đặt &amp; Bảo trì — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('installations')}"></aside>
+
+        <main class="content">
+            <div class="toolbar">
+                <div>
+                    <h1>🔧 Quản lý Lịch Lắp đặt &amp; Bảo trì tận nhà</h1>
+                    <div class="sub">
+                        Tổng: <strong th:text="${totalCount}">0</strong> lịch ·
+                        Chờ xác nhận: <strong style="color: #d97706;" th:text="${pendingCount}">0</strong> ·
+                        Đã xếp KTV: <strong style="color: #2563eb;" th:text="${assignedCount}">0</strong> ·
+                        Đang làm: <strong style="color: #7c3aed;" th:text="${inProgressCount}">0</strong> ·
+                        Hoàn tất: <strong style="color: #15803d;" th:text="${completedCount}">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- LỌC -->
+            <section class="panel" style="padding: 12px 16px; margin-bottom: 16px;">
+                <form method="get" th:action="@{/admin/installations}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0;">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm mã lịch, tên/SĐT khách, thiết bị..."
+                           style="flex: 1; min-width: 220px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <select name="status" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        <option value="ALL" th:selected="${selectedStatus == 'ALL'}">-- Mọi trạng thái --</option>
+                        <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Chờ xác nhận lịch</option>
+                        <option value="ASSIGNED" th:selected="${selectedStatus == 'ASSIGNED'}">Đã xếp kỹ thuật viên</option>
+                        <option value="IN_PROGRESS" th:selected="${selectedStatus == 'IN_PROGRESS'}">Đang lắp đặt / bảo trì</option>
+                        <option value="COMPLETED" th:selected="${selectedStatus == 'COMPLETED'}">Hoàn tất dịch vụ</option>
+                        <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">Đã hủy lịch</option>
+                    </select>
+                    <button type="submit" class="btn">Lọc</button>
+                    <a th:href="@{/admin/installations}" class="btn btn-plain">Đặt lại</a>
+                </form>
+            </section>
+
+            <!-- DANH SÁCH LỊCH HẸN -->
+            <section class="panel" style="padding: 0; overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã / Thời gian hẹn</th>
+                            <th>Khách hàng &amp; Địa chỉ</th>
+                            <th>Dịch vụ &amp; Thiết bị</th>
+                            <th>Trạng thái</th>
+                            <th style="min-width: 280px;">Phân công KTV &amp; Cập nhật</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${bookings}">
+                            <td style="white-space: nowrap;">
+                                <strong style="color: #d70018;" th:text="'#' + ${b.bookingID}">#1</strong>
+                                <div style="font-size: 12.5px; font-weight: 800; color: #0f172a; margin-top: 2px;"
+                                     th:text="${#temporals.format(b.preferredDate, 'dd/MM/yyyy')}"></div>
+                                <div style="font-size: 11.5px; color: #1d4ed8; font-weight: 700;" th:text="${b.timeSlot}"></div>
+                                <div th:if="${b.orderId != null}" style="font-size: 11px; color: #64748b;">
+                                    Đơn <a th:href="@{/admin/orders/{id}(id=${b.orderId})}" th:text="'#' + ${b.orderId}"></a>
+                                </div>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <strong th:text="${b.customerName}">Khách</strong> ·
+                                <strong style="color: #1d4ed8;" th:text="${b.customerPhone}"></strong>
+                                <div style="font-size: 12px; color: #475569; margin-top: 2px;" th:text="${b.address}"></div>
+                            </td>
+                            <td style="max-width: 250px;">
+                                <div style="font-size: 12px; font-weight: 800; color: #059669;" th:text="${b.serviceTypeLabel}"></div>
+                                <div style="font-weight: 700; color: #111827; font-size: 13px; margin-top: 2px;" th:text="${b.deviceInfo}"></div>
+                                <div th:if="${b.note != null and !b.note.isEmpty()}" style="font-size: 11.5px; color: #64748b; margin-top: 2px;" th:text="'Ghi chú KH: ' + ${b.note}"></div>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <span class="badge"
+                                      th:classappend="${b.status == 'PENDING'} ? ' badge-pending' : (${b.status == 'COMPLETED'} ? ' badge-completed' : (${b.status == 'CANCELLED'} ? ' badge-cancelled' : ''))"
+                                      th:style="${b.status == 'ASSIGNED' or b.status == 'IN_PROGRESS'} ? 'background:#dbeafe;color:#1d4ed8;' : ''"
+                                      th:text="${b.statusLabel}"></span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/installations/{id}/update(id=${b.bookingID})}" method="post"
+                                      style="display: flex; flex-direction: column; gap: 6px; margin: 0;">
+                                    <input type="hidden" name="returnStatus" th:value="${selectedStatus}">
+                                    <select name="status" style="padding: 5px 8px; font-size: 12px; font-weight: 700;">
+                                        <option value="PENDING" th:selected="${b.status == 'PENDING'}">Chờ xác nhận lịch</option>
+                                        <option value="ASSIGNED" th:selected="${b.status == 'ASSIGNED'}">Đã xếp kỹ thuật viên</option>
+                                        <option value="IN_PROGRESS" th:selected="${b.status == 'IN_PROGRESS'}">Đang lắp đặt / bảo trì</option>
+                                        <option value="COMPLETED" th:selected="${b.status == 'COMPLETED'}">Hoàn tất dịch vụ</option>
+                                        <option value="CANCELLED" th:selected="${b.status == 'CANCELLED'}">Đã hủy lịch</option>
+                                    </select>
+                                    <input type="text" name="technicianName" th:value="${b.technicianName}" placeholder="Tên kỹ thuật viên phụ trách..."
+                                           style="padding: 5px 8px; font-size: 12px;">
+                                    <input type="text" name="adminNote" th:value="${b.adminNote}" placeholder="Ghi chú hẹn giờ / vật tư..."
+                                           style="padding: 5px 8px; font-size: 12px;">
+                                    <button type="submit" class="btn" style="padding: 5px 12px; font-size: 12px; align-self: flex-start;">Lưu cập nhật</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(bookings)}">
+                            <td colspan="5" style="text-align: center; padding: 28px; color: #64748b;">Chưa có lịch hẹn lắp đặt / bảo trì nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <div th:replace="~{layout/pagination :: pagination(${pageResult})}"></div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

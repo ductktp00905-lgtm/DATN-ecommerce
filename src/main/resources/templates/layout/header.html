@@ -26,7 +26,12 @@
                 <span sec:authorize="hasAnyRole('ADMIN', 'STAFF')" style="opacity: 0.6;">|</span>
                 <a th:href="@{/warranty}" style="color: #FFFFFF; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <span>Tra cứu bảo hành</span>
+                    <span>Bảo hành</span>
+                </a>
+                <span style="opacity: 0.6;">|</span>
+                <a th:href="@{/installation}" style="color: #FFFFFF; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    <span>Lắp đặt &amp; Bảo trì</span>
                 </a>
                 <span style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
