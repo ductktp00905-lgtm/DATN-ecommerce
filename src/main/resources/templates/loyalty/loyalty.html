@@ -407,12 +407,32 @@
                 btn.textContent = '...';
                 if (box) box.style.display = 'none';
 
+                var csrf = window.fhGetCsrf ? window.fhGetCsrf() : {
+                    token: (document.querySelector('input[name="_csrf"]') || {}).value || '',
+                    headerName: 'X-CSRF-TOKEN',
+                    paramName: '_csrf'
+                };
+                var spinParams = new URLSearchParams();
+                if (csrf.token) spinParams.append(csrf.paramName, csrf.token);
+                var spinHeaders = {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+                if (csrf.token) spinHeaders[csrf.headerName] = csrf.token;
+
                 fetch('/loyalty/spin', {
                     method: 'POST',
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin'
+                    headers: spinHeaders,
+                    credentials: 'same-origin',
+                    body: spinParams.toString()
                 })
-                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    if (r.redirected && r.url && r.url.indexOf('/auth/login') !== -1) {
+                        throw new Error('AUTH_REQUIRED');
+                    }
+                    return r.json();
+                })
                 .then(function (data) {
                     if (!data || !data.success) {
                         spinning = false;
@@ -461,17 +481,30 @@
                                 box.appendChild(cp);
                             }
                         }
-                        // Cập nhật nhanh số điểm trên hero nếu có
+                        // Cập nhật nhanh số điểm trên hero và thanh header nếu có
                         var bigPts = document.querySelector('.loy-points-big span');
                         if (bigPts && data.newBalance !== undefined) {
                             bigPts.textContent = data.newBalance;
                         }
+                        var hdrPts = document.getElementById('fhHeaderLoyaltyPts');
+                        if (hdrPts && data.newBalance !== undefined) {
+                            hdrPts.textContent = '(' + data.newBalance + 'đ)';
+                        }
                     }, 4300);
                 })
-                .catch(function () {
+                .catch(function (err) {
                     spinning = false;
                     btn.disabled = false;
                     btn.textContent = 'QUAY';
+                    if (box) {
+                        box.style.display = 'block';
+                        box.style.background = '#FEF2F2';
+                        box.style.borderColor = '#FCA5A5';
+                        box.style.color = '#991B1B';
+                        box.textContent = (err && err.message === 'AUTH_REQUIRED')
+                            ? 'Vui lòng đăng nhập để tham gia Vòng quay may mắn!'
+                            : 'Không thể kết nối máy chủ, vui lòng thử lại.';
+                    }
                 });
             };
             document.addEventListener('DOMContentLoaded', function () {

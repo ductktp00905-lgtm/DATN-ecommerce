@@ -3,6 +3,20 @@
  * Đảm bảo tương thích mọi trình duyệt, không phụ thuộc thư viện ngoài.
  */
 (function () {
+    // Helper lấy CSRF token thống nhất cho mọi yêu cầu fetch POST
+    window.fhGetCsrf = function () {
+        var el = document.getElementById('fhGlobalCsrfToken')
+            || document.querySelector('input[name="_csrf"]');
+        if (el && el.value) {
+            return {
+                token: el.value,
+                headerName: el.getAttribute('data-header') || 'X-CSRF-TOKEN',
+                paramName: el.getAttribute('data-param') || '_csrf'
+            };
+        }
+        return { token: '', headerName: 'X-CSRF-TOKEN', paramName: '_csrf' };
+    };
+
     // ======================================================================
     // 1. TOAST NOTIFICATION (250-350ms slide từ góc phải màn hình)
     // ======================================================================

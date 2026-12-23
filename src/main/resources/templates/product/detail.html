@@ -1397,15 +1397,34 @@
             params.append('companionIds', cb.value);
         });
 
+        var csrf = window.fhGetCsrf ? window.fhGetCsrf() : {
+            token: (document.querySelector('input[name="_csrf"]') || {}).value || '',
+            headerName: 'X-CSRF-TOKEN',
+            paramName: '_csrf'
+        };
+        if (csrf.token) params.append(csrf.paramName, csrf.token);
+
+        var headers = {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+        if (csrf.token) headers[csrf.headerName] = csrf.token;
+
         var btn = document.getElementById('fhAddComboBtn');
         if (btn) { btn.disabled = true; btn.textContent = 'Đang thêm Combo...'; }
         fetch('/cart/add-bundle', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            headers: headers,
             credentials: 'same-origin',
             body: params.toString()
         })
-        .then(function (r) { return r.json(); })
+        .then(function (r) {
+            if (r.redirected && r.url && r.url.indexOf('/auth/login') !== -1) {
+                throw new Error('AUTH_REQUIRED');
+            }
+            return r.json();
+        })
         .then(function (data) {
             if (data && data.success) {
                 if (window.fhUpdateHeaderCartBadge && data.cartCount !== undefined) {
@@ -1422,8 +1441,14 @@
                 if (window.fhToast) window.fhToast((data && data.message) || 'Không thể thêm Combo', 'error');
             }
         })
-        .catch(function () {
-            if (window.fhToast) window.fhToast('Vui lòng đăng nhập để thêm Combo vào giỏ hàng!', 'error', { actionLabel: 'Đăng nhập →', actionUrl: '/auth/login' });
+        .catch(function (err) {
+            if (window.fhToast) {
+                if (err && err.message === 'AUTH_REQUIRED') {
+                    window.fhToast('Vui lòng đăng nhập để thêm Combo vào giỏ hàng!', 'error', { actionLabel: 'Đăng nhập →', actionUrl: '/auth/login' });
+                } else {
+                    window.fhToast('Không thể thêm Combo vào giỏ hàng lúc này. Vui lòng thử lại!', 'error');
+                }
+            }
         })
         .finally(function () {
             if (btn) { btn.disabled = false; btn.textContent = '🛒 Thêm Combo vào giỏ ngay'; }
@@ -1444,9 +1469,23 @@
         if (phoneEl && phoneEl.value) params.append('phone', phoneEl.value.trim());
         if (emailEl && emailEl.value) params.append('email', emailEl.value.trim());
 
+        var csrf = window.fhGetCsrf ? window.fhGetCsrf() : {
+            token: (document.querySelector('input[name="_csrf"]') || {}).value || '',
+            headerName: 'X-CSRF-TOKEN',
+            paramName: '_csrf'
+        };
+        if (csrf.token) params.append(csrf.paramName, csrf.token);
+
+        var headers = {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+        if (csrf.token) headers[csrf.headerName] = csrf.token;
+
         fetch('/api/restock-alerts/subscribe', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+            headers: headers,
             credentials: 'same-origin',
             body: params.toString()
         })

@@ -3,6 +3,11 @@
         th:fragment="header"
         class="cps-header-wrapper">
 
+    <!-- CSRF token toàn cục cho mọi yêu cầu AJAX POST (Combo, Vòng quay may mắn, Báo hàng về...) -->
+    <input type="hidden" id="fhGlobalCsrfToken" th:if="${_csrf != null}"
+           th:attr="data-header=${_csrf.headerName},data-param=${_csrf.parameterName}"
+           name="_csrf" th:value="${_csrf.token}">
+
     <!-- Dải thông báo trên cùng -->
     <div class="cps-topbar">
         <div class="container">
