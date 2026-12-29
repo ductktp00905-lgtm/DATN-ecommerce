@@ -99,9 +99,11 @@ main.main-content,
                 box-shadow 350ms ease !important;
 }
 
-.cps-btn-buynow.is-added {
+.cps-btn-buynow.is-added,
+.cps-btn-addcart.is-added {
     background: linear-gradient(135deg, #16A34A 0%, #15803D 100%) !important;
     border-color: #15803D !important;
+    color: #FFFFFF !important;
     box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35) !important;
     animation: fhCartBtnPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
