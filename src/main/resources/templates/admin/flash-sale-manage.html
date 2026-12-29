@@ -5,6 +5,161 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý Flash Sale Giờ Vàng — FlareHub Admin</title>
     <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .fs-create-panel {
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFFFFF 55%, #FFFDFD 100%);
+            border: 1.5px solid #FECDD3;
+            overflow: visible !important;
+            position: relative;
+            z-index: 20;
+        }
+        .fs-create-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .fs-create-title {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #B91C1C;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fs-create-hint {
+            font-size: 12px;
+            color: #64748B;
+            font-weight: 600;
+            background: #FFFFFF;
+            border: 1px solid #FECDD3;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .fs-form-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 2.6fr) 115px 120px 135px auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .fs-field-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .fs-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .fs-search-ico {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            color: #94A3B8;
+            pointer-events: none;
+            transition: color 0.15s;
+        }
+        .fs-search-wrap:focus-within .fs-search-ico {
+            color: #D70018;
+        }
+        .fs-input, .fs-select {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 9px;
+            font-size: 13.5px;
+            background: #FFFFFF;
+            color: #0F172A;
+            box-sizing: border-box;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .fs-search-input {
+            padding: 0 38px 0 38px !important;
+            font-weight: 600;
+        }
+        .fs-input:focus, .fs-select:focus {
+            border-color: #D70018;
+            box-shadow: 0 0 0 3px rgba(215, 0, 24, 0.12);
+            outline: none;
+        }
+        .fs-clear-btn {
+            display: none;
+            position: absolute;
+            right: 9px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: #F1F5F9;
+            color: #475569;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 0;
+        }
+        .fs-clear-btn:hover {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+        .fs-submit-btn {
+            height: 42px;
+            padding: 0 18px;
+            background: linear-gradient(135deg, #E11D48 0%, #D70018 100%);
+            border: none;
+            border-radius: 9px;
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.25);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .fs-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(215, 0, 24, 0.34);
+        }
+        .fs-selected-preview {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #BBF7D0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 1020px) {
+            .fs-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .fs-search-col {
+                grid-column: span 2;
+            }
+            .fs-submit-btn {
+                grid-column: span 2;
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="window">
@@ -29,38 +184,43 @@
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
             <!-- TẠO FLASH SALE MỚI -->
-            <section class="panel" style="padding: 16px 20px; margin-bottom: 18px; background: linear-gradient(90deg, #fff5f5 0%, #ffffff 100%); border-color: #fecdd3;">
-                <h2 style="margin: 0 0 12px; padding: 0; border: 0; color: #b91c1c;">+ Tạo chương trình Flash Sale mới</h2>
-                <form th:action="@{/admin/flash-sales/create}" method="post" id="fsCreateForm"
-                      style="display: grid; grid-template-columns: 2.2fr 0.8fr 0.8fr 0.9fr auto; gap: 10px; align-items: end;">
-                    <div style="position: relative;">
-                        <label for="fsProductSearch" style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Chọn sản phẩm điện máy * (Gõ mã #ID hoặc tên SP)</label>
+            <section class="panel fs-create-panel">
+                <div class="fs-create-head">
+                    <h2 class="fs-create-title">⚡ Tạo chương trình Flash Sale mới</h2>
+                    <span class="fs-create-hint">Gõ mã #ID hoặc tên sản phẩm để chọn nhanh</span>
+                </div>
+                <form th:action="@{/admin/flash-sales/create}" method="post" id="fsCreateForm" class="fs-form-grid">
+                    <div class="fs-search-col" style="position: relative;">
+                        <label for="fsProductSearch" class="fs-field-label">
+                            <span>Chọn sản phẩm điện máy <span style="color: #DC2626;">*</span></span>
+                            <span style="font-weight: 600; color: #64748B; font-size: 11px;">Hỗ trợ tìm theo #ID, tên, hãng</span>
+                        </label>
                         <input type="hidden" name="productId" id="fsProductId">
-                        <div style="position: relative;">
+                        <div class="fs-search-wrap">
+                            <svg class="fs-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
                             <input type="text" id="fsProductSearch" autocomplete="off"
-                                   placeholder="🔍 Gõ mã #ID hoặc tên sản phẩm (VD: #24, Tivi OLED, Daikin)..."
-                                   style="width: 100%; padding: 7px 30px 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
-                            <button type="button" id="fsProductClear"
-                                    style="display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: none; background: #f1f5f9; color: #475569; cursor: pointer; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;"
-                                    title="Xóa chọn">✕</button>
-                            <div id="fsProductDropdown"
-                                 style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 290px; overflow-y: auto; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16); z-index: 80;">
-                            </div>
+                                   class="fs-input fs-search-input"
+                                   placeholder="Nhập mã #ID hoặc tên sản phẩm (VD: #24, Tivi OLED, Daikin, MacBook)...">
+                            <button type="button" id="fsProductClear" class="fs-clear-btn" title="Xóa chọn sản phẩm">✕</button>
+                            <div id="fsProductDropdown" style="display: none;"></div>
                         </div>
                     </div>
                     <div>
-                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Giảm giá (%)</label>
-                        <input type="number" name="discountPercent" value="15" min="5" max="60" required
-                               style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                        <label for="fsDiscountInput" class="fs-field-label"><span>Giảm giá (%)</span></label>
+                        <input type="number" id="fsDiscountInput" name="discountPercent" value="15" min="5" max="60" required
+                               class="fs-input" style="padding: 0 11px; font-weight: 800; color: #D70018;">
                     </div>
                     <div>
-                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Giới hạn suất</label>
-                        <input type="number" name="slotLimit" value="20" min="1" max="500" required
-                               style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; box-sizing: border-box;">
+                        <label for="fsSlotInput" class="fs-field-label"><span>Giới hạn suất</span></label>
+                        <input type="number" id="fsSlotInput" name="slotLimit" value="20" min="1" max="500" required
+                               class="fs-input" style="padding: 0 11px; font-weight: 700;">
                     </div>
                     <div>
-                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">Thời lượng (giờ)</label>
-                        <select name="durationHours" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;">
+                        <label for="fsDurationSelect" class="fs-field-label"><span>Thời lượng</span></label>
+                        <select id="fsDurationSelect" name="durationHours" class="fs-select" style="padding: 0 10px; font-weight: 700;">
                             <option value="2">2 giờ</option>
                             <option value="6">6 giờ</option>
                             <option value="12" selected>12 giờ</option>
@@ -68,10 +228,33 @@
                             <option value="48">48 giờ</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn" style="background: #d70018; border-color: #d70018; padding: 8px 16px; font-weight: 800;">
+                    <button type="submit" class="fs-submit-btn">
                         ⚡ Phát Flash Sale
                     </button>
                 </form>
+
+                <!-- XEM TRƯỚC SẢN PHẨM & GIÁ FLASH SALE SAU KHI CHỌN -->
+                <div id="fsSelectedPreview" class="fs-selected-preview">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
+                        <img id="fsPrevImg" src="" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 8px; border: 1px solid #E2E8F0; background: #F8FAFC; padding: 2px; flex-shrink: 0;">
+                        <div style="min-width: 0;">
+                            <div style="font-size: 13px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span id="fsPrevId" style="background: #DCFCE7; color: #15803D; font-size: 11px; padding: 1px 7px; border-radius: 5px;">#1</span>
+                                <span id="fsPrevName">Sản phẩm</span>
+                            </div>
+                            <div id="fsPrevMeta" style="font-size: 11.5px; color: #64748B; margin-top: 2px;">Danh mục · Tồn kho</div>
+                        </div>
+                    </div>
+                    <div style="text-align: right; white-space: nowrap;">
+                        <div style="font-size: 11.5px; color: #64748B;">
+                            Giá gốc: <span id="fsPrevOrig" style="text-decoration: line-through;">0 ₫</span>
+                            <span id="fsPrevPctBadge" style="margin-left: 5px; background: #FEE2E2; color: #B91C1C; font-weight: 800; padding: 1px 6px; border-radius: 4px;">-15%</span>
+                        </div>
+                        <div style="font-size: 14.5px; font-weight: 900; color: #D70018; margin-top: 2px;">
+                            Giá Flash Sale: <span id="fsPrevSale">0 ₫</span>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- DANH SÁCH FLASH SALE -->
@@ -137,12 +320,60 @@
 </div>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        var selectedItem = null;
+        var discInput = document.getElementById('fsDiscountInput');
+        var prevBox = document.getElementById('fsSelectedPreview');
+
+        function fmtVnd(v) {
+            return Math.round(Number(v || 0)).toLocaleString('vi-VN') + ' ₫';
+        }
+        function updatePreview() {
+            if (!prevBox) return;
+            if (!selectedItem) {
+                prevBox.style.display = 'none';
+                return;
+            }
+            var pct = Math.max(5, Math.min(60, parseInt(discInput ? discInput.value : '15', 10) || 15));
+            var orig = Number(selectedItem.price || 0);
+            var sale = Math.round(orig * (100 - pct) / 100 / 1000) * 1000;
+            var imgEl = document.getElementById('fsPrevImg');
+            if (imgEl) {
+                imgEl.src = selectedItem.imageURL || '/uploads/products/tv-samsung-crystal.jpg';
+                imgEl.style.display = 'block';
+            }
+            document.getElementById('fsPrevId').textContent = '✓ Đã chọn #' + selectedItem.id;
+            document.getElementById('fsPrevName').textContent = selectedItem.name || '';
+            document.getElementById('fsPrevMeta').textContent =
+                (selectedItem.categoryName || 'Điện máy') + ' · Tồn kho: ' + (selectedItem.stock || 0) + ' máy';
+            document.getElementById('fsPrevOrig').textContent = fmtVnd(orig);
+            document.getElementById('fsPrevPctBadge').textContent = '-' + pct + '%';
+            document.getElementById('fsPrevSale').textContent = fmtVnd(sale);
+            prevBox.style.display = 'flex';
+        }
+
+        if (discInput) {
+            discInput.addEventListener('input', updatePreview);
+        }
+
         if (window.fhAttachProductSearch) {
             window.fhAttachProductSearch({
                 inputId: 'fsProductSearch',
                 hiddenId: 'fsProductId',
                 dropdownId: 'fsProductDropdown',
-                clearBtnId: 'fsProductClear'
+                clearBtnId: 'fsProductClear',
+                minWidth: 580,
+                onSelect: function (item) {
+                    selectedItem = item;
+                    updatePreview();
+                },
+                onClear: function () {
+                    selectedItem = null;
+                    updatePreview();
+                },
+                onInputChange: function () {
+                    selectedItem = null;
+                    updatePreview();
+                }
             });
         }
         var fsForm = document.getElementById('fsCreateForm');

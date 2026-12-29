@@ -19,6 +19,8 @@
 
     // ======================================================================
     // 0B. REUSABLE LIVE PRODUCT SEARCH AUTOCOMPLETE (tìm theo #ID hoặc từ khóa)
+    //     Tự động portal ra document.body (position: fixed) để không bao giờ bị
+    //     cắt xén hay sinh thanh cuộn xấu bên trong các khung .panel/.card có overflow!
     // ======================================================================
     window.fhAttachProductSearch = function (opts) {
         if (!opts || !opts.inputId || !opts.dropdownId) return null;
@@ -30,9 +32,24 @@
         if (input.getAttribute('data-fh-ps-bound') === '1') return null;
         input.setAttribute('data-fh-ps-bound', '1');
 
+        // Di chuyển dropdown ra ngoài document.body để không bị clipping bởi ancestor overflow:auto/hidden
+        if (dropdown.parentElement !== document.body) {
+            document.body.appendChild(dropdown);
+        }
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.style.background = '#FFFFFF';
+        dropdown.style.border = '1.5px solid #CBD5E1';
+        dropdown.style.borderRadius = '12px';
+        dropdown.style.boxShadow = '0 20px 44px rgba(15, 23, 42, 0.20), 0 4px 12px rgba(15, 23, 42, 0.08)';
+        dropdown.style.overflow = 'hidden';
+        dropdown.style.display = 'none';
+        dropdown.style.boxSizing = 'border-box';
+
         var debounceTimer = null;
         var activeIdx = -1;
         var lastItems = [];
+        var lastQuery = '';
         var reqSeq = 0;
 
         function esc(s) {
@@ -43,6 +60,50 @@
         function fmtPrice(v) {
             return Math.round(Number(v || 0)).toLocaleString('vi-VN') + ' ₫';
         }
+        function highlightText(text, query) {
+            var safe = esc(text);
+            var q = String(query || '').trim().replace(/^#/, '');
+            if (!q || q.length < 2) return safe;
+            try {
+                var re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+                return safe.replace(re, '<mark style="background:#FEE2E2;color:#B91C1C;padding:0 2px;border-radius:3px;font-weight:800;">$1</mark>');
+            } catch (e) {
+                return safe;
+            }
+        }
+        function positionDrop() {
+            if (dropdown.style.display === 'none') return;
+            var rect = input.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) {
+                hideDrop();
+                return;
+            }
+            var vw = window.innerWidth || document.documentElement.clientWidth || 1200;
+            var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+            var desiredMinW = Number(opts.minWidth || 540);
+            var dropW = Math.min(Math.max(rect.width, desiredMinW), vw - 28);
+            var left = rect.left;
+            if (left + dropW > vw - 14) {
+                left = Math.max(14, vw - dropW - 14);
+            }
+            var spaceBelow = vh - rect.bottom - 14;
+            var spaceAbove = rect.top - 14;
+            var maxH = Math.min(400, Math.max(220, spaceBelow));
+            var top = rect.bottom + 6;
+            if (spaceBelow < 210 && spaceAbove > spaceBelow) {
+                maxH = Math.min(380, Math.max(180, spaceAbove - 6));
+                top = Math.max(12, rect.top - maxH - 6);
+            }
+            dropdown.style.left = Math.round(left) + 'px';
+            dropdown.style.top = Math.round(top) + 'px';
+            dropdown.style.width = Math.round(dropW) + 'px';
+            dropdown.style.right = 'auto';
+            dropdown.style.maxHeight = Math.round(maxH) + 'px';
+            var listEl = dropdown.querySelector('.fh-ps-scroll');
+            if (listEl) {
+                listEl.style.maxHeight = Math.max(140, Math.round(maxH - 42)) + 'px';
+            }
+        }
         function toggleClear() {
             if (!clearBtn) return;
             var hasVal = (input.value && input.value.trim() !== '') || (hidden && hidden.value);
@@ -52,10 +113,17 @@
             dropdown.style.display = 'none';
             activeIdx = -1;
         }
-        function highlightActive() {
+        function highlightActive(scrollIntoView) {
             var rows = dropdown.querySelectorAll('.fh-ps-row');
             rows.forEach(function (r, idx) {
-                r.style.background = idx === activeIdx ? '#FFF1F2' : '#FFFFFF';
+                var active = idx === activeIdx;
+                r.style.background = active ? '#FFF5F5' : '#FFFFFF';
+                r.style.borderLeftColor = active ? '#D70018' : 'transparent';
+                var badge = r.querySelector('.fh-ps-pick-pill');
+                if (badge) badge.style.opacity = active ? '1' : '0';
+                if (active && scrollIntoView && r.scrollIntoView) {
+                    r.scrollIntoView({ block: 'nearest' });
+                }
             });
         }
         function pickItem(item) {
@@ -68,51 +136,72 @@
                 opts.onSelect(item);
             }
         }
-        function renderList(items, total) {
+        function renderList(items, total, query) {
             lastItems = items || [];
+            lastQuery = query || '';
             activeIdx = -1;
             if (!lastItems.length) {
                 dropdown.innerHTML =
-                    '<div style="padding:14px 12px;text-align:center;font-size:12.5px;color:#64748B;">' +
-                    'Không tìm thấy sản phẩm nào khớp từ khóa hoặc mã #ID này.' +
+                    '<div style="padding:24px 16px;text-align:center;">' +
+                    '  <div style="font-size:24px;margin-bottom:6px;">🔎</div>' +
+                    '  <div style="font-size:13.5px;font-weight:700;color:#1E293B;">Không tìm thấy sản phẩm phù hợp</div>' +
+                    '  <div style="font-size:12px;color:#64748B;margin-top:3px;">Thử gõ mã sản phẩm (VD: <strong>#1</strong>, <strong>#24</strong>) hoặc tên hãng (Samsung, LG, Sony, Apple...)</div>' +
                     '</div>';
                 dropdown.style.display = 'block';
+                positionDrop();
                 return;
             }
-            var html = '';
+            var shownCount = lastItems.length;
+            var totalCount = (total && total >= shownCount) ? total : shownCount;
+            var headerHtml =
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:11.5px;color:#475569;">' +
+                '  <span><strong style="color:#0F172A;">' + shownCount + '</strong> / ' + totalCount + ' sản phẩm' +
+                (lastQuery ? ' khớp "<strong style="color:#D70018;">' + esc(lastQuery) + '</strong>"' : ' nổi bật') + '</span>' +
+                '  <span style="color:#94A3B8;font-weight:600;">↑↓ di chuyển · Enter chọn · Esc đóng</span>' +
+                '</div>';
+
+            var rowsHtml = '';
             lastItems.forEach(function (it, idx) {
                 var imgHtml = it.imageURL
-                    ? '<img src="' + esc(it.imageURL) + '" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:7px;border:1px solid #E2E8F0;background:#FFFFFF;padding:2px;flex-shrink:0;">'
-                    : '<div style="width:40px;height:40px;border-radius:7px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📦</div>';
-                var stockText = (Number(it.stock || 0) > 0)
-                    ? ('Còn ' + it.stock + ' máy')
-                    : 'Tạm hết hàng';
-                var stockColor = (Number(it.stock || 0) > 0) ? '#059669' : '#DC2626';
-                html += '<div class="fh-ps-row" data-idx="' + idx + '" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #F1F5F9;cursor:pointer;background:#FFFFFF;transition:background 0.12s;">' +
+                    ? '<img src="' + esc(it.imageURL) + '" alt="" style="width:50px;height:50px;object-fit:contain;border-radius:9px;border:1px solid #E2E8F0;background:#FFFFFF;padding:3px;flex-shrink:0;">'
+                    : '<div style="width:50px;height:50px;border-radius:9px;background:#F1F5F9;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📦</div>';
+                var inStock = Number(it.stock || 0) > 0;
+                var stockBadge = inStock
+                    ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 7px;border-radius:999px;">● Còn ' + it.stock + ' máy</span>'
+                    : '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:1px 7px;border-radius:999px;">● Hết hàng</span>';
+
+                rowsHtml +=
+                    '<div class="fh-ps-row" data-idx="' + idx + '" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #F1F5F9;border-left:3px solid transparent;cursor:pointer;background:#FFFFFF;transition:background 0.12s, border-color 0.12s;">' +
                     imgHtml +
                     '<div style="min-width:0;flex:1;">' +
-                    '  <div style="font-size:13px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
-                    '    <span style="color:#D70018;font-weight:900;margin-right:4px;">#' + esc(it.id) + '</span>' + esc(it.name) +
+                    '  <div style="font-size:13.5px;font-weight:700;color:#0F172A;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' +
+                    '    <span style="display:inline-block;background:#FEF2F2;color:#D70018;border:1px solid #FECACA;font-size:11px;font-weight:900;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px;">#' + esc(it.id) + '</span>' +
+                    highlightText(it.name, lastQuery) +
                     '  </div>' +
-                    '  <div style="font-size:11.5px;color:#64748B;margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
-                    '    <span>' + esc(it.categoryName || 'Điện máy') + '</span>' +
-                    '    <span style="color:' + stockColor + ';font-weight:700;">· ' + stockText + '</span>' +
+                    '  <div style="margin-top:5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;">' +
+                    '    <span style="font-size:11px;font-weight:600;color:#475569;background:#F1F5F9;padding:1px 7px;border-radius:5px;">' + esc(it.categoryName || 'Điện máy') + '</span>' +
+                    stockBadge +
                     '  </div>' +
                     '</div>' +
-                    '<div style="font-size:13px;font-weight:900;color:#D70018;white-space:nowrap;">' + fmtPrice(it.price) + '</div>' +
+                    '<div style="text-align:right;flex-shrink:0;padding-left:6px;">' +
+                    '  <div style="font-size:14px;font-weight:900;color:#D70018;white-space:nowrap;">' + fmtPrice(it.price) + '</div>' +
+                    '  <div class="fh-ps-pick-pill" style="opacity:0;transition:opacity 0.12s;margin-top:3px;font-size:11px;font-weight:800;color:#B91C1C;">Chọn sản phẩm &rarr;</div>' +
+                    '</div>' +
                     '</div>';
             });
-            if (total && total > lastItems.length) {
-                html += '<div style="padding:7px 12px;background:#F8FAFC;font-size:11.5px;color:#64748B;text-align:center;font-weight:600;">' +
-                    'Đang hiển thị ' + lastItems.length + ' / ' + total + ' sản phẩm khớp · Gõ thêm tên hoặc mã #ID để thu hẹp' +
-                    '</div>';
-            }
-            dropdown.innerHTML = html;
+
+            var footerHtml = (totalCount > shownCount)
+                ? '<div style="padding:8px 14px;background:#F8FAFC;border-top:1px solid #E2E8F0;font-size:11.5px;color:#64748B;text-align:center;font-weight:600;">' +
+                  'Còn thêm <strong>' + (totalCount - shownCount) + '</strong> sản phẩm khác — gõ thêm tên hoặc mã <strong>#ID</strong> để lọc chính xác hơn' +
+                  '</div>'
+                : '';
+
+            dropdown.innerHTML = headerHtml + '<div class="fh-ps-scroll" style="overflow-y:auto;max-height:320px;">' + rowsHtml + '</div>' + footerHtml;
             dropdown.querySelectorAll('.fh-ps-row').forEach(function (row) {
                 var i = parseInt(row.getAttribute('data-idx'), 10);
                 row.addEventListener('mouseenter', function () {
                     activeIdx = i;
-                    highlightActive();
+                    highlightActive(false);
                 });
                 row.addEventListener('mousedown', function (ev) {
                     ev.preventDefault();
@@ -120,6 +209,7 @@
                 });
             });
             dropdown.style.display = 'block';
+            positionDrop();
         }
 
         function doSearch(query) {
@@ -133,13 +223,12 @@
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (data) {
                     if (mySeq !== reqSeq || !data) return;
-                    renderList(data.items || [], data.total || 0);
+                    renderList(data.items || [], data.total || 0, query || '');
                 })
                 .catch(function () {});
         }
 
         input.addEventListener('focus', function () {
-            // Nếu ô đang giữ chuỗi "#id · tên", tìm tất cả khi focus để đổi nhanh, ngược lại tìm theo từ khóa đang gõ
             var q = (hidden && hidden.value && input.value.indexOf('#' + hidden.value + ' · ') === 0) ? '' : input.value.trim();
             doSearch(q);
         });
@@ -158,13 +247,13 @@
                 ev.preventDefault();
                 if (lastItems.length) {
                     activeIdx = (activeIdx + 1) % lastItems.length;
-                    highlightActive();
+                    highlightActive(true);
                 }
             } else if (ev.key === 'ArrowUp') {
                 ev.preventDefault();
                 if (lastItems.length) {
                     activeIdx = (activeIdx - 1 + lastItems.length) % lastItems.length;
-                    highlightActive();
+                    highlightActive(true);
                 }
             } else if (ev.key === 'Enter' && activeIdx >= 0 && lastItems[activeIdx]) {
                 ev.preventDefault();
@@ -182,6 +271,8 @@
                 input.focus();
             });
         }
+        window.addEventListener('resize', positionDrop);
+        window.addEventListener('scroll', positionDrop, true);
         document.addEventListener('click', function (ev) {
             var wrap = input.parentElement;
             if (wrap && !wrap.contains(ev.target) && !dropdown.contains(ev.target)) {
