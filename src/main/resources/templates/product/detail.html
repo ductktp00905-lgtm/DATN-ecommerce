@@ -367,8 +367,8 @@
                             <input type="hidden" name="selectedVariantImage" id="selectedVariantImageInput" value="">
 
                             <div id="buyActionsWrap">
-                                <div style="display: flex; gap: 12px; align-items: flex-end; margin-bottom: 12px;">
-                                    <div style="max-width: 120px;">
+                                <div style="display: flex; gap: 10px; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap;">
+                                    <div style="width: 96px;">
                                         <label for="quantity" style="font-size: 12px; font-weight: 700; color: #374151;">Số lượng:</label>
                                         <input type="number"
                                                id="quantity"
@@ -377,11 +377,19 @@
                                                min="1"
                                                th:max="${product.stock}"
                                                required
-                                               style="height: 44px; text-align: center; font-weight: 800; border-radius: var(--cps-radius);">
+                                               style="height: 50px; text-align: center; font-weight: 800; border-radius: var(--cps-radius);">
                                     </div>
-                                    <div style="flex: 1;">
-                                        <button type="submit" id="addToCartBtn" class="cps-btn-buynow" style="height: 44px;">
-                                            <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> THÊM VÀO GIỎ HÀNG</span>
+                                    <div style="flex: 1.35; min-width: 175px;">
+                                        <button type="button" id="buyNowBtn" onclick="fhExpressBuyNow()"
+                                                style="width: 100%; height: 50px; border: none; border-radius: var(--cps-radius); background: linear-gradient(135deg, #EF4444 0%, #D70018 100%); color: #FFFFFF; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(215,0,24,0.28); transition: transform 0.15s ease;">
+                                            <span style="font-size: 14.5px; font-weight: 900; letter-spacing: 0.3px;">⚡ MUA NGAY</span>
+                                            <span style="font-size: 10.5px; font-weight: 600; opacity: 0.92;">Giao siêu tốc 2H hoặc nhận tại siêu thị</span>
+                                        </button>
+                                    </div>
+                                    <div style="flex: 1; min-width: 155px;">
+                                        <button type="submit" id="addToCartBtn" class="cps-btn-buynow"
+                                                style="height: 50px; background: #FFF5F5; color: #D70018; border: 2px solid #D70018; box-shadow: none; font-size: 13px;">
+                                            <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> THÊM VÀO GIỎ</span>
                                         </button>
                                     </div>
                                 </div>
@@ -957,6 +965,11 @@
             if (outWrap) outWrap.style.display = 'block';
         }
 
+        // Đồng bộ thanh mua hàng nổi (Sticky Bar) khi đổi biến thể
+        if (typeof window.fhSyncStickyBar === 'function') {
+            window.fhSyncStickyBar(variantName, effectivePrice, stock, image);
+        }
+
         // Chuyển ảnh chính & đồng bộ thumbnail đúng biến thể đang chọn
         if (image && image.trim() !== '') {
             const cleanImg = image.trim();
@@ -1527,6 +1540,145 @@
             }
         });
     }
+    function fhExpressBuyNow() {
+        var form = document.getElementById('addToCartForm');
+        var buyBtn = document.getElementById('buyNowBtn');
+        var stickyBuyBtn = document.getElementById('fhStickyBuyNowBtn');
+        if (!form) return;
+
+        var fd = new FormData(form);
+        var params = new URLSearchParams();
+        fd.forEach(function (val, key) { params.append(key, val); });
+
+        var csrf = window.fhGetCsrf ? window.fhGetCsrf() : {
+            token: (form.querySelector('input[name="_csrf"]') || document.querySelector('input[name="_csrf"]') || {}).value || '',
+            headerName: 'X-CSRF-TOKEN',
+            paramName: '_csrf'
+        };
+        if (csrf.token && !params.has(csrf.paramName)) {
+            params.append(csrf.paramName, csrf.token);
+        }
+
+        var headers = {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        };
+        if (csrf.token) headers[csrf.headerName] = csrf.token;
+
+        if (buyBtn) buyBtn.disabled = true;
+        if (stickyBuyBtn) stickyBuyBtn.disabled = true;
+
+        fetch(form.getAttribute('action') || '/cart/add', {
+            method: 'POST',
+            headers: headers,
+            credentials: 'same-origin',
+            body: params.toString()
+        })
+        .then(function (r) {
+            if (r.redirected && r.url && r.url.indexOf('/auth/login') !== -1) {
+                window.location.href = '/auth/login';
+                return null;
+            }
+            if (r.status === 401 || r.status === 403) {
+                window.location.href = '/auth/login';
+                return null;
+            }
+            return r.json().catch(function () { return { ok: r.ok }; });
+        })
+        .then(function (data) {
+            if (!data) return;
+            if (data.success === false && data.message) {
+                if (window.fhToast) window.fhToast(data.message, 'error');
+                if (buyBtn) buyBtn.disabled = false;
+                if (stickyBuyBtn) stickyBuyBtn.disabled = false;
+                return;
+            }
+            window.location.href = '/orders/checkout';
+        })
+        .catch(function () {
+            if (buyBtn) buyBtn.disabled = false;
+            if (stickyBuyBtn) stickyBuyBtn.disabled = false;
+            if (window.fhToast) window.fhToast('Không thể chuyển ngay tới trang thanh toán, vui lòng thử lại.', 'error');
+        });
+    }
+
+    // Đồng bộ & tự động hiện Thanh Mua Hàng Nổi (Sticky Purchase Bar chuẩn CellphoneS / Điện Máy Xanh) khi cuộn xuống
+    (function initPdpStickyBar() {
+        var bar = document.getElementById('fhPdpStickyBar');
+        var buyWrap = document.getElementById('buyActionsWrap');
+        if (!bar || !buyWrap) return;
+
+        window.fhSyncStickyBar = function (variantName, priceNum, stockNum, imgUrl) {
+            var vEl = document.getElementById('fhStickyVariant');
+            var pEl = document.getElementById('fhStickyPrice');
+            var imgEl = document.getElementById('fhStickyImg');
+            var bBuy = document.getElementById('fhStickyBuyNowBtn');
+            var bAdd = document.getElementById('fhStickyAddCartBtn');
+            if (vEl && variantName) vEl.textContent = variantName;
+            if (pEl && !isNaN(priceNum)) pEl.textContent = Math.round(Number(priceNum)).toLocaleString('vi-VN') + ' ₫';
+            if (imgEl && imgUrl && imgUrl.trim()) imgEl.src = imgUrl.trim();
+            var oos = Number(stockNum || 0) <= 0;
+            if (bBuy) {
+                bBuy.disabled = oos;
+                bBuy.style.opacity = oos ? '0.5' : '1';
+                bBuy.textContent = oos ? 'Tạm hết hàng' : '⚡ MUA NGAY';
+            }
+            if (bAdd) {
+                bAdd.disabled = oos;
+                bAdd.style.display = oos ? 'none' : 'inline-flex';
+            }
+        };
+
+        function updateStickyVisibility() {
+            var rect = buyWrap.getBoundingClientRect();
+            if (rect.bottom < 0) {
+                bar.style.transform = 'translateY(0)';
+                bar.style.opacity = '1';
+                bar.style.pointerEvents = 'auto';
+            } else {
+                bar.style.transform = 'translateY(110%)';
+                bar.style.opacity = '0';
+                bar.style.pointerEvents = 'none';
+            }
+        }
+        window.addEventListener('scroll', updateStickyVisibility, { passive: true });
+        updateStickyVisibility();
+    })();
     </script>
+
+    <!-- THANH MUA HÀNG NỔI PHÍA DƯỚI KHI CUỘN XEM THÔNG SỐ / ĐÁNH GIÁ (CHUẨN CELLPHONES / ĐMX) -->
+    <div id="fhPdpStickyBar"
+         style="position:fixed; left:0; right:0; bottom:0; z-index:980; background:#FFFFFF; border-top:1px solid #E2E8F0; box-shadow:0 -8px 28px rgba(15,23,42,0.12); padding:10px 18px; transform:translateY(110%); opacity:0; pointer-events:none; transition:transform 0.22s ease, opacity 0.22s ease;">
+        <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-right:175px;">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                <img id="fhStickyImg"
+                     th:src="${product.imageURL != null and product.imageURL != '' ? product.imageURL : '/uploads/products/tv-samsung-crystal.jpg'}"
+                     alt=""
+                     style="width:44px; height:44px; object-fit:contain; border-radius:8px; border:1px solid #E2E8F0; background:#FFFFFF; flex-shrink:0;">
+                <div style="min-width:0;">
+                    <div style="font-size:13.5px; font-weight:800; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                         th:text="${product.name}">Tên sản phẩm</div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px;">
+                        <span id="fhStickyPrice" style="font-size:15px; font-weight:900; color:#D70018;"
+                              th:text="${#numbers.formatDecimal(activeFlashSale != null ? activeFlashSale.salePrice : product.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                        <span id="fhStickyVariant" style="font-size:11.5px; color:#64748B; font-weight:600;"></span>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                <button type="button" id="fhStickyAddCartBtn"
+                        onclick="var b=document.getElementById('addToCartBtn'); if(b && !b.disabled) b.click();"
+                        style="display:inline-flex; align-items:center; gap:5px; height:40px; padding:0 14px; border-radius:8px; border:1.5px solid #D70018; background:#FFF5F5; color:#D70018; font-size:12.5px; font-weight:800; cursor:pointer;">
+                    🛒 Thêm giỏ
+                </button>
+                <button type="button" id="fhStickyBuyNowBtn"
+                        onclick="fhExpressBuyNow()"
+                        style="display:inline-flex; align-items:center; gap:5px; height:40px; padding:0 18px; border-radius:8px; border:none; background:linear-gradient(135deg,#EF4444 0%,#D70018 100%); color:#FFFFFF; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(215,0,24,0.28);">
+                    ⚡ MUA NGAY
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

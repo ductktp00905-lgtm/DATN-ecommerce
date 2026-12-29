@@ -98,14 +98,14 @@ class DataInitializerVariantSyncTest {
         assertEquals("/uploads/products/robot-roborock-qrevo-beige.jpg", oldToyVariant.getImageURL());
         assertEquals("/uploads/products/custom-admin-photo.jpg", customPhotoVariant.getImageURL());
 
-        // 6 missing categories created out of 8
-        verify(categoryRepository, times(6)).save(any(Category.class));
-        // 2 existing seed products upgraded + 32 remaining new products seeded = 34 saves
-        verify(productRepository, times(34)).save(any(Product.class));
+        // 12 missing categories created out of 14
+        verify(categoryRepository, times(12)).save(any(Category.class));
+        // 2 existing seed products upgraded + 56 remaining new products seeded (out of 57 SP 16..72) = 58 saves
+        verify(productRepository, times(58)).save(any(Product.class));
         verify(productRepository, never()).save(customProd);
         verify(variantRepository).save(blackRobot);
         verify(variantRepository).save(oldToyVariant);
         verify(variantRepository, never()).save(customPhotoVariant);
-        verify(variantRepository, atLeast(165)).save(any(ProductVariant.class));
+        verify(variantRepository, atLeast(240)).save(any(ProductVariant.class));
     }
 }

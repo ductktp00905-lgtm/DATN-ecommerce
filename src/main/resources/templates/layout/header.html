@@ -80,7 +80,7 @@
                     </svg>
                     <span>Danh mục</span>
                 </button>
-                <div class="cps-category-menu" id="cpsCategoryMenu">
+                <div class="cps-category-menu" id="cpsCategoryMenu" style="max-height: 76vh; overflow-y: auto;">
                     <!-- Tất cả sản phẩm -->
                     <a th:href="@{/products#productCatalog}" class="cps-cat-item" style="color: var(--cps-red) !important; font-weight: 800;">
                         <div class="cps-cat-item-left">
@@ -164,9 +164,57 @@
                                     </svg>
                                 </span>
 
+                                <!-- LAPTOP & MÁY TÍNH -->
+                                <span class="cat-icon" style="background: #EEF2FF; color: #4338CA;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'laptop') or #strings.containsIgnoreCase(cat.categoryName, 'máy tính') and !#strings.containsIgnoreCase(cat.categoryName, 'bảng')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>
+                                    </svg>
+                                </span>
+
+                                <!-- ĐIỆN THOẠI & MÁY TÍNH BẢNG -->
+                                <span class="cat-icon" style="background: #FFF1F2; color: #E11D48;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điện thoại') or #strings.containsIgnoreCase(cat.categoryName, 'máy tính bảng')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                                    </svg>
+                                </span>
+
+                                <!-- ÂM THANH & TAI NGHE -->
+                                <span class="cat-icon" style="background: #FAF5FF; color: #7C3AED;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'âm thanh') or #strings.containsIgnoreCase(cat.categoryName, 'tai nghe')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                                    </svg>
+                                </span>
+
+                                <!-- MÁY CHIẾU & GIẢI TRÍ -->
+                                <span class="cat-icon" style="background: #F0F9FF; color: #0284C7;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(cat.categoryName, 'giải trí')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="14" y1="10" x2="18" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/>
+                                    </svg>
+                                </span>
+
+                                <!-- PHÒNG TẮM & NĂNG LƯỢNG -->
+                                <span class="cat-icon" style="background: #ECFEFF; color: #0891B2;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(cat.categoryName, 'năng lượng')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                    </svg>
+                                </span>
+
+                                <!-- LÀM ĐẸP & CÁ NHÂN -->
+                                <span class="cat-icon" style="background: #FDF2F8; color: #DB2777;"
+                                      th:if="${#strings.containsIgnoreCase(cat.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(cat.categoryName, 'cá nhân')}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                    </svg>
+                                </span>
+
                                 <!-- DEFAULT (không khớp bất kỳ) -->
                                 <span class="cat-icon cat-default"
-                                      th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(cat.categoryName, 'gia dụng') or #strings.containsIgnoreCase(cat.categoryName, 'lọc khí') or #strings.containsIgnoreCase(cat.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(cat.categoryName, 'an ninh')}">
+                                      th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(cat.categoryName, 'gia dụng') or #strings.containsIgnoreCase(cat.categoryName, 'lọc khí') or #strings.containsIgnoreCase(cat.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(cat.categoryName, 'an ninh') or #strings.containsIgnoreCase(cat.categoryName, 'laptop') or #strings.containsIgnoreCase(cat.categoryName, 'máy tính') or #strings.containsIgnoreCase(cat.categoryName, 'điện thoại') or #strings.containsIgnoreCase(cat.categoryName, 'âm thanh') or #strings.containsIgnoreCase(cat.categoryName, 'tai nghe') or #strings.containsIgnoreCase(cat.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(cat.categoryName, 'giải trí') or #strings.containsIgnoreCase(cat.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(cat.categoryName, 'năng lượng') or #strings.containsIgnoreCase(cat.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(cat.categoryName, 'cá nhân')}">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
                                     </svg>
@@ -221,14 +269,16 @@
                 </div>
             </div>
 
-            <!-- Thanh tìm kiếm -->
-            <div class="cps-search-wrap">
-                <form th:action="@{/products}" method="get" role="search" style="margin: 0;">
+            <!-- Thanh tìm kiếm kèm gợi ý tức thì (chuẩn CellphoneS / Điện Máy Xanh) -->
+            <div class="cps-search-wrap" id="fhHeaderSearchWrap" style="position: relative;">
+                <form th:action="@{/products}" method="get" role="search" id="fhHeaderSearchForm" style="margin: 0;">
                     <input type="text"
+                           id="fhHeaderSearchInput"
                            name="keyword"
                            th:value="${keyword}"
+                           autocomplete="off"
                            class="cps-search-input"
-                           placeholder="Bạn cần tìm gì? (Smart Tivi 4K, Tủ lạnh LG, Robot Dreame...)"
+                           placeholder="Bạn cần tìm gì? (iPhone 16 Pro Max, MacBook M3, Tivi OLED, Điều hòa...)"
                            aria-label="Tìm kiếm sản phẩm">
                     <button type="submit" class="cps-search-btn" aria-label="Tìm kiếm">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -237,6 +287,9 @@
                         </svg>
                     </button>
                 </form>
+                <div id="fhHeaderSearchDropdown"
+                     style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; box-shadow:0 18px 40px rgba(15,23,42,0.22); z-index:1200; overflow:hidden; color:#111827;">
+                </div>
             </div>
 
             <!-- Các nút hành động bên phải -->
@@ -673,6 +726,185 @@
                     catDropdown.classList.remove('open');
                     catBtn.setAttribute('aria-expanded', 'false');
                 }
+            });
+        })();
+
+        // Gợi ý tìm kiếm trực tiếp trên thanh Header (chuẩn CellphoneS / Điện Máy Xanh / Shopee)
+        (function () {
+            var wrap = document.getElementById('fhHeaderSearchWrap');
+            var form = document.getElementById('fhHeaderSearchForm');
+            var input = document.getElementById('fhHeaderSearchInput');
+            var dropdown = document.getElementById('fhHeaderSearchDropdown');
+            if (!wrap || !input || !dropdown) return;
+
+            var RECENT_KEY = 'fh_recent_searches_v1';
+            var TRENDING = [
+                'iPhone 16 Pro Max', 'MacBook Air M3', 'Smart Tivi OLED', 'Điều hòa Inverter',
+                'Robot hút bụi', 'PlayStation 5', 'Máy sấy tóc Dyson', 'AirPods Pro 2'
+            ];
+            var timer = null;
+            var activeIdx = -1;
+
+            function esc(s) {
+                return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+            function readRecent() {
+                try {
+                    var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+                    return Array.isArray(arr) ? arr.slice(0, 6) : [];
+                } catch (e) { return []; }
+            }
+            function saveRecent(kw) {
+                var clean = String(kw || '').trim();
+                if (!clean || clean.length < 2) return;
+                try {
+                    var list = readRecent().filter(function (x) { return x.toLowerCase() !== clean.toLowerCase(); });
+                    list.unshift(clean);
+                    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)));
+                } catch (e) {}
+            }
+            function showDropdown() { dropdown.style.display = 'block'; }
+            function hideDropdown() { dropdown.style.display = 'none'; activeIdx = -1; }
+
+            function renderEmptyState() {
+                var recent = readRecent();
+                var html = '';
+                if (recent.length) {
+                    html += '<div style="padding:10px 14px 6px; border-bottom:1px solid #F1F5F9;">'
+                        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
+                        + '<span style="font-size:11.5px;font-weight:800;color:#64748B;text-transform:uppercase;">Lịch sử tìm kiếm</span>'
+                        + '<button type="button" id="fhClearRecentSearchBtn" style="background:none;border:none;font-size:11px;color:#DC2626;font-weight:700;cursor:pointer;">Xóa hết</button>'
+                        + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px;">';
+                    recent.forEach(function (term) {
+                        html += '<a href="/products?keyword=' + encodeURIComponent(term) + '#productCatalog" style="font-size:12px;font-weight:600;color:#334155;background:#F1F5F9;padding:4px 10px;border-radius:999px;text-decoration:none;">🕒 ' + esc(term) + '</a>';
+                    });
+                    html += '</div></div>';
+                }
+                html += '<div style="padding:10px 14px 12px;">'
+                    + '<div style="font-size:11.5px;font-weight:800;color:#D70018;text-transform:uppercase;margin-bottom:7px;">🔥 Xu hướng tìm kiếm nổi bật</div>'
+                    + '<div style="display:flex;flex-wrap:wrap;gap:6px;">';
+                TRENDING.forEach(function (term) {
+                    html += '<a href="/products?keyword=' + encodeURIComponent(term) + '#productCatalog" style="font-size:12px;font-weight:700;color:#991B1B;background:#FFF1F2;border:1px solid #FECDD3;padding:4px 10px;border-radius:999px;text-decoration:none;">' + esc(term) + '</a>';
+                });
+                html += '</div></div>';
+                dropdown.innerHTML = html;
+                var clearBtn = document.getElementById('fhClearRecentSearchBtn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
+                        renderEmptyState();
+                    });
+                }
+                showDropdown();
+            }
+
+            function renderResults(q, items) {
+                activeIdx = -1;
+                if (!Array.isArray(items) || !items.length) {
+                    dropdown.innerHTML = '<div style="padding:16px;text-align:center;font-size:13px;color:#64748B;">Không tìm thấy sản phẩm khớp <strong>"' + esc(q) + '"</strong>.<br><span style="font-size:11.5px;">Thử từ khóa ngắn hơn như Tivi, iPhone, MacBook, Dyson...</span></div>';
+                    showDropdown();
+                    return;
+                }
+                var html = '<div style="padding:8px 14px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:11.5px;font-weight:800;color:#475569;display:flex;justify-content:space-between;">'
+                    + '<span>Sản phẩm gợi ý tức thì</span><span>' + items.length + ' kết quả nổi bật</span></div>';
+                items.forEach(function (p, idx) {
+                    var stockBadge = Number(p.stock || 0) > 0
+                        ? '<span style="font-size:10.5px;color:#059669;font-weight:700;">Còn hàng</span>'
+                        : '<span style="font-size:10.5px;color:#DC2626;font-weight:800;">Hết hàng</span>';
+                    html += '<a class="fh-search-suggest-row" data-idx="' + idx + '" href="/products/' + encodeURIComponent(p.id) + '" '
+                        + 'style="display:flex;align-items:center;gap:11px;padding:9px 14px;border-bottom:1px solid #F1F5F9;text-decoration:none;color:#111827;transition:background 0.12s;">'
+                        + '<img src="' + esc(p.imageUrl || '/uploads/products/tv-samsung-crystal.jpg') + '" alt="" onerror="this.src=\'/uploads/products/tv-samsung-crystal.jpg\'" '
+                        + 'style="width:44px;height:44px;object-fit:contain;border-radius:7px;border:1px solid #E2E8F0;background:#FFFFFF;flex-shrink:0;">'
+                        + '<div style="flex:1;min-width:0;">'
+                        + '<div style="font-size:13px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.name) + '</div>'
+                        + '<div style="display:flex;align-items:center;gap:8px;margin-top:2px;">'
+                        + '<span style="font-size:13px;font-weight:900;color:#D70018;">' + esc(p.priceFormatted) + '</span>'
+                        + '<span style="font-size:11px;color:#64748B;">· ' + esc(p.categoryName) + '</span>'
+                        + '<span>·</span>' + stockBadge
+                        + '</div></div></a>';
+                });
+                html += '<a href="/products?keyword=' + encodeURIComponent(q) + '#productCatalog" '
+                    + 'style="display:block;padding:10px 14px;text-align:center;background:#FFF5F5;color:#D70018;font-size:12.5px;font-weight:800;text-decoration:none;">'
+                    + '🔍 Xem tất cả kết quả cho "' + esc(q) + '" &rarr;</a>';
+                dropdown.innerHTML = html;
+                dropdown.querySelectorAll('.fh-search-suggest-row').forEach(function (row) {
+                    row.addEventListener('mouseenter', function () {
+                        dropdown.querySelectorAll('.fh-search-suggest-row').forEach(function (r) { r.style.background = '#FFFFFF'; });
+                        row.style.background = '#FFF5F5';
+                    });
+                    row.addEventListener('mouseleave', function () {
+                        row.style.background = '#FFFFFF';
+                    });
+                    row.addEventListener('click', function () { saveRecent(q); });
+                });
+                showDropdown();
+            }
+
+            function queryLive(q) {
+                fetch('/products/quick-search?q=' + encodeURIComponent(q) + '&limit=6', {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (input.value.trim() !== q) return;
+                    renderResults(q, data && data.items ? data.items : []);
+                })
+                .catch(function () {});
+            }
+
+            input.addEventListener('focus', function () {
+                var q = input.value.trim();
+                if (!q) renderEmptyState();
+                else queryLive(q);
+            });
+
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                var q = input.value.trim();
+                if (!q) {
+                    renderEmptyState();
+                    return;
+                }
+                timer = setTimeout(function () { queryLive(q); }, 180);
+            });
+
+            input.addEventListener('keydown', function (e) {
+                var rows = dropdown.querySelectorAll('.fh-search-suggest-row');
+                if (e.key === 'Escape') {
+                    hideDropdown();
+                    return;
+                }
+                if (!rows.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx + 1) % rows.length;
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx - 1 + rows.length) % rows.length;
+                } else if (e.key === 'Enter' && activeIdx >= 0 && rows[activeIdx]) {
+                    e.preventDefault();
+                    saveRecent(input.value);
+                    window.location.href = rows[activeIdx].getAttribute('href');
+                    return;
+                } else {
+                    return;
+                }
+                rows.forEach(function (r, idx) {
+                    r.style.background = idx === activeIdx ? '#FFF1F2' : '#FFFFFF';
+                });
+            });
+
+            if (form) {
+                form.addEventListener('submit', function () {
+                    saveRecent(input.value);
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) hideDropdown();
             });
         })();
     </script>

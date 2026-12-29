@@ -16,8 +16,8 @@
             
             <!-- KHU VỰC HERO TRANG CHỦ CELLPHONES: MENU + BANNER + KHUYẾN MÃI -->
             <section class="cps-hero-grid" id="cpsHeroGrid">
-                <!-- Cột 1: Danh mục điều hướng dọc (Lấy danh mục thực tế từ DB) -->
-                <nav class="cps-sidebar-menu" aria-label="Danh mục điện máy">
+                <!-- Cột 1: Danh mục điều hướng dọc (Lấy toàn bộ 14 danh mục thực tế từ DB, cuộn gọn đẹp) -->
+                <nav class="cps-sidebar-menu" aria-label="Danh mục điện máy" style="max-height: 418px; overflow-y: auto;">
                     <a th:href="@{/products#productCatalog}" class="cps-menu-item" style="color: var(--cps-red); font-weight: 800;">
                         <span class="cps-menu-icon" style="display:inline-flex;align-items:center;gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -38,7 +38,13 @@
                             <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'lọc khí') or #strings.containsIgnoreCase(cat.categoryName, 'sức khỏe')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
                             <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'an ninh')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                             <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'robot')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-                            <svg th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(cat.categoryName, 'gia dụng') or #strings.containsIgnoreCase(cat.categoryName, 'lọc khí') or #strings.containsIgnoreCase(cat.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(cat.categoryName, 'an ninh')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'laptop') or (#strings.containsIgnoreCase(cat.categoryName, 'máy tính') and !#strings.containsIgnoreCase(cat.categoryName, 'bảng'))}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'điện thoại') or #strings.containsIgnoreCase(cat.categoryName, 'máy tính bảng')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'âm thanh') or #strings.containsIgnoreCase(cat.categoryName, 'tai nghe')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(cat.categoryName, 'giải trí')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="14" y1="10" x2="18" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(cat.categoryName, 'năng lượng')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                            <svg th:if="${#strings.containsIgnoreCase(cat.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(cat.categoryName, 'cá nhân')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                            <svg th:unless="${#strings.containsIgnoreCase(cat.categoryName, 'tivi') or #strings.containsIgnoreCase(cat.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(cat.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(cat.categoryName, 'tủ đông') or #strings.containsIgnoreCase(cat.categoryName, 'máy giặt') or #strings.containsIgnoreCase(cat.categoryName, 'máy sấy') or #strings.containsIgnoreCase(cat.categoryName, 'điều hòa') or #strings.containsIgnoreCase(cat.categoryName, 'làm mát') or #strings.containsIgnoreCase(cat.categoryName, 'robot') or #strings.containsIgnoreCase(cat.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(cat.categoryName, 'gia dụng') or #strings.containsIgnoreCase(cat.categoryName, 'lọc khí') or #strings.containsIgnoreCase(cat.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(cat.categoryName, 'an ninh') or #strings.containsIgnoreCase(cat.categoryName, 'laptop') or #strings.containsIgnoreCase(cat.categoryName, 'máy tính') or #strings.containsIgnoreCase(cat.categoryName, 'điện thoại') or #strings.containsIgnoreCase(cat.categoryName, 'âm thanh') or #strings.containsIgnoreCase(cat.categoryName, 'tai nghe') or #strings.containsIgnoreCase(cat.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(cat.categoryName, 'giải trí') or #strings.containsIgnoreCase(cat.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(cat.categoryName, 'năng lượng') or #strings.containsIgnoreCase(cat.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(cat.categoryName, 'cá nhân')}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                             <span th:text="${cat.categoryName}">Danh mục</span>
                         </span>
                         <span style="color: #9CA3AF; font-size: 14px;">&rsaquo;</span>
@@ -133,6 +139,34 @@
                 </div>
             </section>
 
+            <!-- DẢI CHỌN NHANH 14 NGÀNH HÀNG ĐIỆN MÁY & CÔNG NGHỆ (CHUẨN ĐIỆN MÁY XANH / CELLPHONES) -->
+            <section th:if="${categories != null and !categories.isEmpty()}"
+                     style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+                    <span style="font-size: 12.5px; font-weight: 900; color: #111827; text-transform: uppercase; letter-spacing: 0.3px;">
+                        ⚡ Khám phá <span th:text="${#lists.size(categories)}">14</span> ngành hàng chính hãng
+                    </span>
+                    <span style="font-size: 11.5px; color: #64748B; font-weight: 600;">
+                        Bấm chọn nhanh ngành hàng để lọc sản phẩm ngay
+                    </span>
+                </div>
+                <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;">
+                    <a th:href="@{/products#productCatalog}"
+                       th:style="${selectedCategoryId == null} ? 'flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; background:#D70018; color:#FFFFFF; font-size:12px; font-weight:800; text-decoration:none; box-shadow:0 3px 10px rgba(215,0,24,0.22);' : 'flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; background:#F8FAFC; color:#334155; border:1px solid #E2E8F0; font-size:12px; font-weight:700; text-decoration:none;'">
+                        <span>Tất cả</span>
+                    </a>
+                    <a th:each="cat : ${categories}"
+                       th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'"
+                       th:style="${selectedCategoryId == cat.categoryID} ? 'flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; background:#D70018; color:#FFFFFF; font-size:12px; font-weight:800; text-decoration:none; box-shadow:0 3px 10px rgba(215,0,24,0.22);' : 'flex-shrink:0; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; background:#F8FAFC; color:#334155; border:1px solid #E2E8F0; font-size:12px; font-weight:700; text-decoration:none;'">
+                        <span th:text="${cat.categoryName}">Danh mục</span>
+                        <span th:if="${categoryCounts != null and categoryCounts[cat.categoryID] != null}"
+                              th:text="${categoryCounts[cat.categoryID]}"
+                              th:style="${selectedCategoryId == cat.categoryID} ? 'background:rgba(255,255,255,0.25); color:#FFFFFF; padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:800;' : 'background:#E2E8F0; color:#475569; padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:800;'">
+                        </span>
+                    </a>
+                </div>
+            </section>
+
             <!-- ⚡ FLASH SALE GIỜ VÀNG CÓ ĐỒNG HỒ ĐẾM NGƯỢC -->
             <div id="fhFlashSaleLiveWrap">
             <section th:if="${flashSales != null and !flashSales.isEmpty()}"
@@ -188,6 +222,61 @@
                 </div>
             </section>
             </div>
+
+            <!-- 🎟 SĂN VOUCHER ĐỘC QUYỀN HÔM NAY (CHUẨN SHOPEE / ĐIỆN MÁY XANH — LẤY TRỰC TIẾP TỪ QUẢN TRỊ) -->
+            <section th:if="${activePublicVouchers != null and !activePublicVouchers.isEmpty()}"
+                     style="margin-top: 20px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 16px 18px; box-shadow: 0 3px 12px rgba(15,23,42,0.05);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="background: #FFF1F2; color: #D70018; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;">🎟</span>
+                        <div>
+                            <h2 style="margin: 0; font-size: 1rem; font-weight: 900; color: #111827; text-transform: uppercase;">
+                                Săn Voucher Độc Quyền Hôm Nay
+                            </h2>
+                            <div style="font-size: 11.5px; color: #64748B;">Lưu mã ngay hoặc chọn trực tiếp tại trang Thanh toán như Shopee</div>
+                        </div>
+                    </div>
+                    <a th:href="@{/loyalty}" style="font-size: 12px; font-weight: 800; color: #D70018; text-decoration: none;">
+                        Đổi thêm Voucher VIP &rarr;
+                    </a>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px;">
+                    <div th:each="v : ${activePublicVouchers}"
+                         style="display: flex; align-items: stretch; border: 1.5px solid #FECDD3; border-radius: 10px; overflow: hidden; background: #FFFDFD;">
+                        <div style="width: 82px; flex-shrink: 0; background: linear-gradient(135deg, #EF4444 0%, #D70018 100%); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 6px; text-align: center; border-right: 2px dashed rgba(255,255,255,0.55);">
+                            <span style="font-size: 10px; font-weight: 800; opacity: 0.9;">VOUCHER</span>
+                            <strong style="font-size: 12px; margin-top: 3px; word-break: break-all;" th:text="${v.code}">GIAM10</strong>
+                        </div>
+                        <div style="flex: 1; min-width: 0; padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;">
+                            <div>
+                                <div style="font-size: 13.5px; font-weight: 900; color: #111827;">
+                                    <span th:if="${v.discountType == 'PERCENT'}"
+                                          th:text="'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'POINT', 0, 'COMMA')} + '%'">Giảm 10%</span>
+                                    <span th:unless="${v.discountType == 'PERCENT'}"
+                                          th:text="'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'POINT', 0, 'COMMA')} + ' ₫'">Giảm 200.000 ₫</span>
+                                </div>
+                                <div style="font-size: 11px; color: #64748B;">
+                                    <span th:if="${v.minOrderAmount != null and v.minOrderAmount.signum() > 0}"
+                                          th:text="'Đơn từ ' + ${#numbers.formatDecimal(v.minOrderAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">Đơn từ 500.000 ₫</span>
+                                    <span th:unless="${v.minOrderAmount != null and v.minOrderAmount.signum() > 0}">Mọi đơn hàng</span>
+                                    <span th:if="${v.discountType == 'PERCENT' and v.maxDiscount != null}"
+                                          th:text="' · Tối đa ' + ${#numbers.formatDecimal(v.maxDiscount, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px;">
+                                <span style="font-size: 10.5px; color: #94A3B8; font-weight: 600;"
+                                      th:text="'Còn ' + (${v.quantity} - ${v.usedCount}) + ' lượt'">Còn 50 lượt</span>
+                                <button type="button"
+                                        th:attr="data-code=${v.code}"
+                                        onclick="fhCopyHomeVoucher(this)"
+                                        style="background: #D70018; color: #FFFFFF; border: none; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;">
+                                    Lưu mã
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- FLASH SALE VÀ NỔI BẬT NẾU CÓ -->
             <section th:if="${not #lists.isEmpty(bestSellingProducts)}" class="cps-flash-sale fh-reveal" style="margin-top: 24px;">
@@ -266,7 +355,13 @@
                                     <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'lọc khí') or #strings.containsIgnoreCase(c.categoryName, 'sức khỏe')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
                                     <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'an ninh')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                                     <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'robot')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-                                    <svg th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(c.categoryName, 'gia dụng') or #strings.containsIgnoreCase(c.categoryName, 'lọc khí') or #strings.containsIgnoreCase(c.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(c.categoryName, 'an ninh')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'laptop') or (#strings.containsIgnoreCase(c.categoryName, 'máy tính') and !#strings.containsIgnoreCase(c.categoryName, 'bảng'))}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'điện thoại') or #strings.containsIgnoreCase(c.categoryName, 'máy tính bảng')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'âm thanh') or #strings.containsIgnoreCase(c.categoryName, 'tai nghe')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(c.categoryName, 'giải trí')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(c.categoryName, 'năng lượng')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                                    <svg th:if="${#strings.containsIgnoreCase(c.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(c.categoryName, 'cá nhân')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                                    <svg th:unless="${#strings.containsIgnoreCase(c.categoryName, 'tivi') or #strings.containsIgnoreCase(c.categoryName, 'nghe nhìn') or #strings.containsIgnoreCase(c.categoryName, 'tủ lạnh') or #strings.containsIgnoreCase(c.categoryName, 'tủ đông') or #strings.containsIgnoreCase(c.categoryName, 'máy giặt') or #strings.containsIgnoreCase(c.categoryName, 'máy sấy') or #strings.containsIgnoreCase(c.categoryName, 'điều hòa') or #strings.containsIgnoreCase(c.categoryName, 'làm mát') or #strings.containsIgnoreCase(c.categoryName, 'robot') or #strings.containsIgnoreCase(c.categoryName, 'nhà bếp') or #strings.containsIgnoreCase(c.categoryName, 'gia dụng') or #strings.containsIgnoreCase(c.categoryName, 'lọc khí') or #strings.containsIgnoreCase(c.categoryName, 'sức khỏe') or #strings.containsIgnoreCase(c.categoryName, 'an ninh') or #strings.containsIgnoreCase(c.categoryName, 'laptop') or #strings.containsIgnoreCase(c.categoryName, 'máy tính') or #strings.containsIgnoreCase(c.categoryName, 'điện thoại') or #strings.containsIgnoreCase(c.categoryName, 'âm thanh') or #strings.containsIgnoreCase(c.categoryName, 'tai nghe') or #strings.containsIgnoreCase(c.categoryName, 'máy chiếu') or #strings.containsIgnoreCase(c.categoryName, 'giải trí') or #strings.containsIgnoreCase(c.categoryName, 'phòng tắm') or #strings.containsIgnoreCase(c.categoryName, 'năng lượng') or #strings.containsIgnoreCase(c.categoryName, 'làm đẹp') or #strings.containsIgnoreCase(c.categoryName, 'cá nhân')}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                                     <span th:text="${c.categoryName}">Danh mục</span>
                                 </th:block>
                             </span>
@@ -583,8 +678,23 @@
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
 
-    <!-- JAVASCRIPT ĐIỀU KHIỂN SLIDER TAB & POPUP QUẢNG CÁO -->
+    <!-- JAVASCRIPT ĐIỀU KHIỂN SLIDER TAB, LƯU VOUCHER & POPUP QUẢNG CÁO -->
     <script th:inline="javascript">
+        function fhCopyHomeVoucher(btn) {
+            var code = btn ? btn.getAttribute('data-code') : '';
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).catch(function () {});
+            }
+            btn.textContent = '✓ Đã lưu';
+            btn.style.background = '#059669';
+            if (window.fhToast) {
+                window.fhToast('Đã sao chép mã ' + code + '! Bạn có thể dán hoặc chọn trực tiếp tại trang Thanh toán.', 'success', {
+                    title: '🎟 Lưu Voucher thành công'
+                });
+            }
+        }
+
         // 4 SLIDE BANNER HERO CHÍNH HÃNG TƯƠNG ỨNG VỚI 4 TAB
         const heroSlides = [
             {

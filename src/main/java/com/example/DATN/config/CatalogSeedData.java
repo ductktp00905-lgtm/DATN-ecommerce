@@ -54,7 +54,13 @@ public final class CatalogSeedData {
                 "Robot & Thiết bị thông minh",
                 "Gia dụng nhà bếp",
                 "Lọc khí & Chăm sóc sức khỏe",
-                "An ninh & Nhà thông minh"
+                "An ninh & Nhà thông minh",
+                "Laptop & Máy tính",
+                "Điện thoại & Máy tính bảng",
+                "Âm thanh & Tai nghe",
+                "Máy chiếu & Giải trí tại gia",
+                "Năng lượng & Thiết bị phòng tắm",
+                "Thiết bị làm đẹp & Cá nhân"
         );
     }
 
@@ -194,7 +200,116 @@ public final class CatalogSeedData {
                 new ProductSeed(48, 8, "An ninh & Nhà thông minh",
                         "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3",
                         "Trung tâm điều khiển nhà thông minh hỗ trợ Matter, Thread, Zigbee 3.0 và hồng ngoại IR, lưu trữ kịch bản tự động hóa nội bộ không phụ thuộc đám mây và cấp nguồn PoE/USB-C.",
-                        2690000L, 40, "/uploads/products/hub-aqara-black.jpg")
+                        2690000L, 40, "/uploads/products/hub-aqara-black.jpg"),
+
+                // SP 49..72 (24 sản phẩm mới thuộc 6 danh mục mở rộng -> 14 danh mục, 72 sản phẩm, 6 trang chuẩn siêu thị điện máy!)
+                // 9. Laptop & Máy tính
+                new ProductSeed(49, 9, "Laptop & Máy tính",
+                        "MacBook Air M3 13 inch 16GB/256GB Chính Hãng VN/A",
+                        "Chip Apple M3 8 nhân CPU & 10 nhân GPU mạnh mẽ, màn hình Liquid Retina 13.6 inch rực rỡ, thiết kế vỏ nhôm nguyên khối siêu mỏng 1.13 cm và thời lượng pin lên đến 18 giờ làm việc liên tục.",
+                        26990000L, 35, "/uploads/products/laptop-macbook-m3.jpg"),
+                new ProductSeed(50, 9, "Laptop & Máy tính",
+                        "Laptop ASUS Zenbook 14 OLED AI Core Ultra 5",
+                        "Bộ vi xử lý Intel Core Ultra 5 tích hợp NPU AI tăng tốc tác vụ thông minh, màn hình Lumina OLED 3K 120Hz chuẩn màu điện ảnh 100% DCI-P3, trọng lượng siêu nhẹ chỉ 1.2 kg.",
+                        24490000L, 30, "/uploads/products/laptop-asus-zenbook.jpg"),
+                new ProductSeed(51, 9, "Laptop & Máy tính",
+                        "Laptop Gaming Lenovo Legion Slim 5 RTX 4060 16 inch",
+                        "Card đồ họa NVIDIA GeForce RTX 4060 8GB GDDR6 hiệu năng cao, màn hình 16 inch WQXGA 165Hz chuẩn 100% sRGB, hệ thống tản nhiệt Legion ColdFront mát mẻ bền bỉ cho game thủ & đồ họa.",
+                        33990000L, 22, "/uploads/products/laptop-lenovo-legion.jpg"),
+                new ProductSeed(52, 9, "Laptop & Máy tính",
+                        "Màn Hình Đồ Họa 4K UHD 27 inch LG UltraFine Pro USB-C",
+                        "Tấm nền IPS 4K UHD (3840x2160) chuẩn 99% sRGB tích hợp cổng USB-C sạc ngược 90W tiện lợi, chân đế công thái học nâng hạ xoay dọc linh hoạt cho lập trình & sáng tạo nội dung.",
+                        9490000L, 38, "/uploads/products/monitor-lg-4k.jpg"),
+
+                // 10. Điện thoại & Máy tính bảng
+                new ProductSeed(53, 10, "Điện thoại & Máy tính bảng",
+                        "iPhone 16 Pro Max Chính Hãng VN/A",
+                        "Khung viền Titan cấp hàng không siêu bền, màn hình Super Retina XDR 6.9 inch ProMotion 120Hz, chip A18 Pro đỉnh cao, nút Camera Control chuyên nghiệp và quay phim 4K Dolby Vision 120fps.",
+                        31990000L, 45, "/uploads/products/phone-iphone16-promax.jpg"),
+                new ProductSeed(54, 10, "Điện thoại & Máy tính bảng",
+                        "Samsung Galaxy S25 Ultra 5G AI Chính Hãng",
+                        "Trợ lý Galaxy AI thế hệ mới toàn diện, bút S-Pen tích hợp, hệ thống 4 camera mắt thần 200MP zoom quang học ấn tượng, khung viền Titan bền bỉ cùng vi xử lý Snapdragon 8 Elite tối ưu hiệu năng.",
+                        29990000L, 40, "/uploads/products/phone-samsung-s25ultra.jpg"),
+                new ProductSeed(55, 10, "Điện thoại & Máy tính bảng",
+                        "Xiaomi 15 Ultra 5G Camera Leica Chính Hãng",
+                        "Cụm ống kính Leica Summilux cảm biến chính 1 inch kết hợp tele tiềm vọng 200MP chuyên nhiếp ảnh di động, màn hình AMOLED LTPO 2K siêu sáng cùng sạc siêu nhanh HyperCharge 90W.",
+                        27490000L, 32, "/uploads/products/phone-xiaomi15-ultra.jpg"),
+                new ProductSeed(56, 10, "Điện thoại & Máy tính bảng",
+                        "iPad Air M2 11 inch Wi-Fi Chính Hãng Apple VN",
+                        "Chip Apple M2 mạnh mẽ xử lý mượt đa nhiệm & vẽ đồ họa, màn hình Liquid Retina sắc nét chống chói, hỗ trợ Apple Pencil Pro và Magic Keyboard biến hóa thành chiếc laptop gọn nhẹ.",
+                        15990000L, 36, "/uploads/products/tablet-ipad-air.jpg"),
+
+                // 11. Âm thanh & Tai nghe
+                new ProductSeed(57, 11, "Âm thanh & Tai nghe",
+                        "Tai Nghe Chụp Tai Chống Ồn Cao Cấp AirPods Max USB-C",
+                        "Thiết kế vỏ nhôm anodized sang trọng, công nghệ chống ồn chủ động ANC hàng đầu kết hợp chế độ Xuyên Âm tự nhiên, âm thanh không gian Spatial Audio và thời lượng pin 20 giờ liên tục.",
+                        12990000L, 28, "/uploads/products/headphone-airpods-max.jpg"),
+                new ProductSeed(58, 11, "Âm thanh & Tai nghe",
+                        "Tai Nghe AirPods Pro 2 USB-C Chống Ồn Chủ Động",
+                        "Chip H2 khử ồn chủ động gấp đôi thế hệ trước, âm thanh thích ứng Adaptive Audio tự điều chỉnh theo môi trường, chuẩn kháng nước IP54 và hộp sạc MagSafe USB-C định vị Precision Finding.",
+                        5690000L, 60, "/uploads/products/earbuds-airpods-pro2.jpg"),
+                new ProductSeed(59, 11, "Âm thanh & Tai nghe",
+                        "Loa Thông Minh Apple HomePod Thế Hệ 2 Âm Thanh Không Gian",
+                        "Loa trầm độ lệch cao kết hợp mảng 5 loa tweeter chùm tia tạo âm thanh 360° tràn ngập căn phòng, tự cân chỉnh âm học theo vị trí đặt loa và tích hợp trung tâm điều khiển nhà thông minh Matter.",
+                        7490000L, 30, "/uploads/products/speaker-apple-homepod.jpg"),
+                new ProductSeed(60, 11, "Âm thanh & Tai nghe",
+                        "Loa Bluetooth Di Động Chống Nước JBL Charge 5 Pro",
+                        "Chất âm JBL Original Pro Sound bùng nổ với công suất 40W, pin khủng phát nhạc 20 giờ kiêm sạc dự phòng cho điện thoại, chuẩn kháng nước kháng bụi IP67 bền bỉ cho mọi chuyến du lịch.",
+                        3490000L, 52, "/uploads/products/speaker-jbl-charge.jpg"),
+
+                // 12. Máy chiếu & Giải trí tại gia
+                new ProductSeed(61, 12, "Máy chiếu & Giải trí tại gia",
+                        "Máy Chiếu Thông Minh Samsung The Freestyle Gen 2 Full HD",
+                        "Thiết kế xoay linh hoạt 180° chiếu lên tường hoặc trần nhà tới 100 inch, tự động căn chỉnh vuông khung hình & lấy nét tức thì, loa 360° sống động cùng hệ điều hành Smart TV Tizen tích hợp.",
+                        14990000L, 26, "/uploads/products/projector-samsung-freestyle.jpg"),
+                new ProductSeed(62, 12, "Máy chiếu & Giải trí tại gia",
+                        "Máy Chiếu Laser 4K Xiaomi Smart Projector Pro 2",
+                        "Độ sáng cao 1300 ANSI Lumens rõ nét cả ban ngày, lấy nét tự động ToF siêu nhanh chỉ 2 giây, hỗ trợ HDR10+, âm thanh Dolby Audio & DTS-HD cùng Google TV tích hợp kho phim phong phú.",
+                        18990000L, 22, "/uploads/products/projector-xiaomi-4k.jpg"),
+                new ProductSeed(63, 12, "Máy chiếu & Giải trí tại gia",
+                        "Máy Chơi Game Sony PlayStation 5 Slim Chính Hãng",
+                        "Phiên bản Slim gọn nhẹ hơn 30% với ổ cứng SSD siêu tốc 1TB tải game trong tích tắc, hỗ trợ đồ họa Ray Tracing 4K 120Hz cùng tay cầm DualSense phản hồi xúc giác chân thực.",
+                        13490000L, 34, "/uploads/products/console-ps5-slim.jpg"),
+                new ProductSeed(64, 12, "Máy chiếu & Giải trí tại gia",
+                        "Máy Chiếu Mini Di Động Anker Nebula Capsule 3 Laser",
+                        "Nhỏ gọn như lon nước ngọt dễ mang đi dã ngoại, nguồn sáng Laser sắc nét Full HD 1080p chiếu tới 120 inch, pin tích hợp xem trọn bộ phim 2.5 giờ và loa Dolby Digital 8W mạnh mẽ.",
+                        15490000L, 24, "/uploads/products/projector-anker-capsule.jpg"),
+
+                // 13. Năng lượng & Thiết bị phòng tắm
+                new ProductSeed(65, 13, "Năng lượng & Thiết bị phòng tắm",
+                        "Máy Nước Nóng Trực Tiếp Panasonic DH-4RP1VW Có Bơm Trợ Lực",
+                        "Công suất 4500W làm nóng tức thì chuẩn Nhật, tích hợp bơm trợ lực vận hành siêu êm cho nhà nước yếu, 9 tính năng an toàn ELCB chống giật và vòi sen kháng khuẩn Ag+ 3 chế độ phun.",
+                        3890000L, 46, "/uploads/products/waterheater-panasonic.jpg"),
+                new ProductSeed(66, 13, "Năng lượng & Thiết bị phòng tắm",
+                        "Bình Nóng Lạnh Gián Tiếp Ariston 30 Lít Slim2 Lux Wi-Fi",
+                        "Thiết kế ngang siêu mỏng sang trọng chuẩn Ý, thanh đốt đồng nguyên chất bền bỉ, công nghệ ECO EVO ghi nhớ thói quen tiết kiệm 14% điện, điều khiển bật tắt hẹn giờ qua Wi-Fi và hệ thống an toàn TSS.",
+                        4290000L, 40, "/uploads/products/waterheater-ariston.jpg"),
+                new ProductSeed(67, 13, "Năng lượng & Thiết bị phòng tắm",
+                        "Nắp Bồn Cầu Điện Tử Thông Minh Toto Washlet TCF23410AAA",
+                        "Vòi rửa nước ấm đa chế độ kèm tính năng tự vệ sinh bằng nước điện phân EWATER+, sưởi ấm bệ ngồi êm ái mùa đông, khử mùi tự động và sấy khô khí ấm chuẩn phòng tắm Nhật Bản.",
+                        12990000L, 20, "/uploads/products/bidet-toto-washlet.jpg"),
+                new ProductSeed(68, 13, "Năng lượng & Thiết bị phòng tắm",
+                        "Đèn Sưởi Nhà Tắm Thông Minh Xiaomi Yeelight Smart Bath Heater Pro",
+                        "Tích hợp 8 trong 1: sưởi gốm PTC làm ấm phòng tắm trong 1 phút, quạt hút ẩm khử mùi, đèn LED chiếu sáng 2700K–6500K dịu mắt, điều khiển không dây Bluetooth và kết nối ứng dụng Mi Home.",
+                        3690000L, 38, "/uploads/products/bathheater-yeelight.jpg"),
+
+                // 14. Thiết bị làm đẹp & Cá nhân
+                new ProductSeed(69, 14, "Thiết bị làm đẹp & Cá nhân",
+                        "Máy Sấy Tóc Ion Âm Dyson Supersonic HD15 Chính Hãng",
+                        "Động cơ kỹ thuật số Dyson V9 tốc độ 110.000 vòng/phút sấy siêu nhanh không gây hư tổn nhiệt, đầu sấy Flyaway ẩn tóc con mượt mà cùng công nghệ kiểm soát nhiệt thông minh 40 lần/giây.",
+                        11990000L, 30, "/uploads/products/hairdryer-dyson-hd15.jpg"),
+                new ProductSeed(70, 14, "Thiết bị làm đẹp & Cá nhân",
+                        "Bàn Chải Điện Thông Minh Oral-B iO Series 9 AI",
+                        "Công nghệ chuyển động từ tính êm ái kết hợp cảm biến lực thông minh bảo vệ nướu, theo dõi làm sạch 3D 16 vùng răng qua ứng dụng AI, màn hình màu tương tác và đế sạc nhanh từ tính 3 giờ.",
+                        5490000L, 42, "/uploads/products/toothbrush-oralb-io9.jpg"),
+                new ProductSeed(71, 14, "Thiết bị làm đẹp & Cá nhân",
+                        "Máy Cạo Râu Điện Philips Series 9000 SkinIQ Chống Nước",
+                        "Công nghệ SkinIQ cảm biến mật độ râu 500 lần/giây tự điều chỉnh lực cắt mượt mà, lưỡi dao Dual SteelPrecision 72 cánh tự mài sắc, dùng khô hoặc ướt kèm trạm làm sạch tự động Quick Clean Pod.",
+                        6290000L, 36, "/uploads/products/shaver-philips-s9000.jpg"),
+                new ProductSeed(72, 14, "Thiết bị làm đẹp & Cá nhân",
+                        "Bàn Ủi Hơi Nước Đứng Philips All-in-One 8500 Series",
+                        "Thiết kế tích hợp cầu là đa góc nghiêng linh hoạt ủi đứng lẫn ủi phẳng, công suất 2200W ra hơi mạnh 90g/phút diệt 99.9% vi khuẩn và công nghệ OptimalTEMP cam kết không gây cháy mọi loại vải.",
+                        4690000L, 34, "/uploads/products/steamer-philips-8500.jpg")
         );
     }
 
@@ -576,7 +691,137 @@ public final class CatalogSeedData {
                 VariantSeed.ofName(48, "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3", "AQR-M3-BLK", "Hub M3 Độc Lập - Đen Nhám", "Hub M3 Độc Lập", "Đen Nhám", "#18181b", 2690000L, 16, "/uploads/products/hub-aqara-black.jpg", true),
                 VariantSeed.ofName(48, "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3", "AQR-M3-WHT", "Hub M3 Độc Lập - Trắng Sứ", "Hub M3 Độc Lập", "Trắng Sứ", "#f8fafc", 2690000L, 14, "/uploads/products/hub-aqara-white.jpg", false),
                 VariantSeed.ofName(48, "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3", "AQR-M3-GRY", "Hub M3 Độc Lập - Xám Không Gian", "Hub M3 Độc Lập", "Xám Không Gian", "#475569", 2790000L, 12, "/uploads/products/hub-aqara-grey.jpg", false),
-                VariantSeed.ofName(48, "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3", "AQR-M3-KIT-BLK", "Combo Hub + 3 Cảm Biến - Đen Nhám", "Combo 3 Cảm Biến", "Đen Nhám", "#18181b", 3890000L, 10, "/uploads/products/hub-aqara-black.jpg", false)
+                VariantSeed.ofName(48, "Bộ Công Tắc & Cảm Biến Nhà Thông Minh Aqara Hub M3", "AQR-M3-KIT-BLK", "Combo Hub + 3 Cảm Biến - Đen Nhám", "Combo 3 Cảm Biến", "Đen Nhám", "#18181b", 3890000L, 10, "/uploads/products/hub-aqara-black.jpg", false),
+
+                // ===== SP 49..72 (96 biến thể cho 24 sản phẩm mới thuộc 6 danh mục mở rộng) =====
+                // SP 49: MacBook Air M3
+                VariantSeed.ofName(49, "MacBook Air M3 13 inch 16GB/256GB Chính Hãng VN/A", "MBA-M3-256-SLV", "16GB/256GB - Bạc Titan", "16GB / 256GB", "Bạc Titan", "#cbd5e1", 26990000L, 14, "/uploads/products/laptop-macbook-m3.jpg", true),
+                VariantSeed.ofName(49, "MacBook Air M3 13 inch 16GB/256GB Chính Hãng VN/A", "MBA-M3-256-MID", "16GB/256GB - Đêm Xanh Thẳm", "16GB / 256GB", "Đêm Xanh Thẳm", "#1e293b", 27290000L, 12, "/uploads/products/laptop-macbook-m3.jpg", false),
+                VariantSeed.ofName(49, "MacBook Air M3 13 inch 16GB/256GB Chính Hãng VN/A", "MBA-M3-512-SLV", "16GB/512GB - Bạc Titan", "16GB / 512GB", "Bạc Titan", "#cbd5e1", 31990000L, 10, "/uploads/products/laptop-macbook-m3.jpg", false),
+                VariantSeed.ofName(49, "MacBook Air M3 13 inch 16GB/256GB Chính Hãng VN/A", "MBA-M3-512-GRY", "16GB/512GB - Xám Không Gian", "16GB / 512GB", "Xám Không Gian", "#475569", 31990000L, 9, "/uploads/products/laptop-macbook-m3.jpg", false),
+
+                // SP 50: ASUS Zenbook 14 OLED AI
+                VariantSeed.ofName(50, "Laptop ASUS Zenbook 14 OLED AI Core Ultra 5", "ASU-ZB14-512-SLV", "16GB/512GB - Bạc Sương", "16GB / 512GB", "Bạc Sương", "#94a3b8", 24490000L, 12, "/uploads/products/laptop-asus-zenbook.jpg", true),
+                VariantSeed.ofName(50, "Laptop ASUS Zenbook 14 OLED AI Core Ultra 5", "ASU-ZB14-512-BLU", "16GB/512GB - Xanh Đen", "16GB / 512GB", "Xanh Đen", "#1e293b", 24890000L, 10, "/uploads/products/laptop-asus-zenbook.jpg", false),
+                VariantSeed.ofName(50, "Laptop ASUS Zenbook 14 OLED AI Core Ultra 5", "ASU-ZB14-1TB-SLV", "32GB/1TB - Bạc Sương", "32GB / 1TB", "Bạc Sương", "#94a3b8", 28990000L, 8, "/uploads/products/laptop-asus-zenbook.jpg", false),
+                VariantSeed.ofName(50, "Laptop ASUS Zenbook 14 OLED AI Core Ultra 5", "ASU-ZB14-1TB-BLU", "32GB/1TB - Xanh Đen", "32GB / 1TB", "Xanh Đen", "#1e293b", 29290000L, 7, "/uploads/products/laptop-asus-zenbook.jpg", false),
+
+                // SP 51: Lenovo Legion Slim 5 RTX 4060
+                VariantSeed.ofName(51, "Laptop Gaming Lenovo Legion Slim 5 RTX 4060 16 inch", "LNV-LG5-512-GRY", "16GB/512GB - Xám Bão", "16GB / 512GB", "Xám Bão", "#475569", 33990000L, 10, "/uploads/products/laptop-lenovo-legion.jpg", true),
+                VariantSeed.ofName(51, "Laptop Gaming Lenovo Legion Slim 5 RTX 4060 16 inch", "LNV-LG5-512-BLK", "16GB/512GB - Đen Carbon", "16GB / 512GB", "Đen Carbon", "#18181b", 34290000L, 8, "/uploads/products/laptop-lenovo-legion.jpg", false),
+                VariantSeed.ofName(51, "Laptop Gaming Lenovo Legion Slim 5 RTX 4060 16 inch", "LNV-LG5-1TB-GRY", "32GB/1TB - Xám Bão", "32GB / 1TB", "Xám Bão", "#475569", 37990000L, 7, "/uploads/products/laptop-lenovo-legion.jpg", false),
+                VariantSeed.ofName(51, "Laptop Gaming Lenovo Legion Slim 5 RTX 4060 16 inch", "LNV-LG5-1TB-BLK", "32GB/1TB - Đen Carbon", "32GB / 1TB", "Đen Carbon", "#18181b", 38490000L, 6, "/uploads/products/laptop-lenovo-legion.jpg", false),
+
+                // SP 52: Màn Hình 4K LG UltraFine Pro
+                VariantSeed.ofName(52, "Màn Hình Đồ Họa 4K UHD 27 inch LG UltraFine Pro USB-C", "LG-MN27-SLV", "27 inch 4K - Bạc Titan", "27 inch 4K", "Bạc Titan", "#cbd5e1", 9490000L, 14, "/uploads/products/monitor-lg-4k.jpg", true),
+                VariantSeed.ofName(52, "Màn Hình Đồ Họa 4K UHD 27 inch LG UltraFine Pro USB-C", "LG-MN27-BLK", "27 inch 4K - Đen Nhám", "27 inch 4K", "Đen Nhám", "#18181b", 9690000L, 12, "/uploads/products/monitor-lg-4k.jpg", false),
+                VariantSeed.ofName(52, "Màn Hình Đồ Họa 4K UHD 27 inch LG UltraFine Pro USB-C", "LG-MN32-SLV", "32 inch 4K - Bạc Titan", "32 inch 4K", "Bạc Titan", "#cbd5e1", 13490000L, 8, "/uploads/products/monitor-lg-4k.jpg", false),
+                VariantSeed.ofName(52, "Màn Hình Đồ Họa 4K UHD 27 inch LG UltraFine Pro USB-C", "LG-MN32-BLK", "32 inch 4K - Đen Nhám", "32 inch 4K", "Đen Nhám", "#18181b", 13790000L, 7, "/uploads/products/monitor-lg-4k.jpg", false),
+
+                // SP 53: iPhone 16 Pro Max VN/A
+                VariantSeed.ofName(53, "iPhone 16 Pro Max Chính Hãng VN/A", "IP16PM-256-DES", "256GB - Titan Sa Mạc", "256GB", "Titan Sa Mạc", "#c2a88d", 31990000L, 18, "/uploads/products/phone-iphone16-promax.jpg", true),
+                VariantSeed.ofName(53, "iPhone 16 Pro Max Chính Hãng VN/A", "IP16PM-256-BLK", "256GB - Titan Đen", "256GB", "Titan Đen", "#18181b", 31990000L, 15, "/uploads/products/phone-iphone16-promax.jpg", false),
+                VariantSeed.ofName(53, "iPhone 16 Pro Max Chính Hãng VN/A", "IP16PM-512-DES", "512GB - Titan Sa Mạc", "512GB", "Titan Sa Mạc", "#c2a88d", 37990000L, 10, "/uploads/products/phone-iphone16-promax.jpg", false),
+                VariantSeed.ofName(53, "iPhone 16 Pro Max Chính Hãng VN/A", "IP16PM-1TB-NAT", "1TB - Titan Tự Nhiên", "1TB", "Titan Tự Nhiên", "#94a3b8", 43990000L, 6, "/uploads/products/phone-iphone16-promax.jpg", false),
+
+                // SP 54: Samsung Galaxy S25 Ultra 5G AI
+                VariantSeed.ofName(54, "Samsung Galaxy S25 Ultra 5G AI Chính Hãng", "S25U-256-SLV", "256GB - Titan Bạc Xanh", "256GB", "Titan Bạc Xanh", "#94a3b8", 29990000L, 16, "/uploads/products/phone-samsung-s25ultra.jpg", true),
+                VariantSeed.ofName(54, "Samsung Galaxy S25 Ultra 5G AI Chính Hãng", "S25U-256-BLK", "256GB - Titan Đen", "256GB", "Titan Đen", "#18181b", 29990000L, 14, "/uploads/products/phone-samsung-s25ultra.jpg", false),
+                VariantSeed.ofName(54, "Samsung Galaxy S25 Ultra 5G AI Chính Hãng", "S25U-512-SLV", "512GB - Titan Bạc Xanh", "512GB", "Titan Bạc Xanh", "#94a3b8", 33990000L, 10, "/uploads/products/phone-samsung-s25ultra.jpg", false),
+                VariantSeed.ofName(54, "Samsung Galaxy S25 Ultra 5G AI Chính Hãng", "S25U-512-GRY", "512GB - Titan Xám", "512GB", "Titan Xám", "#475569", 33990000L, 9, "/uploads/products/phone-samsung-s25ultra.jpg", false),
+
+                // SP 55: Xiaomi 15 Ultra 5G Leica
+                VariantSeed.ofName(55, "Xiaomi 15 Ultra 5G Camera Leica Chính Hãng", "MI15U-512-BLK", "16GB/512GB - Đen Nhám", "16GB / 512GB", "Đen Nhám", "#18181b", 27490000L, 14, "/uploads/products/phone-xiaomi15-ultra.jpg", true),
+                VariantSeed.ofName(55, "Xiaomi 15 Ultra 5G Camera Leica Chính Hãng", "MI15U-512-WHT", "16GB/512GB - Trắng Sứ", "16GB / 512GB", "Trắng Sứ", "#f8fafc", 27490000L, 12, "/uploads/products/phone-xiaomi15-ultra.jpg", false),
+                VariantSeed.ofName(55, "Xiaomi 15 Ultra 5G Camera Leica Chính Hãng", "MI15U-1TB-BLK", "16GB/1TB - Đen Nhám", "16GB / 1TB", "Đen Nhám", "#18181b", 30990000L, 8, "/uploads/products/phone-xiaomi15-ultra.jpg", false),
+                VariantSeed.ofName(55, "Xiaomi 15 Ultra 5G Camera Leica Chính Hãng", "MI15U-1TB-SLV", "16GB/1TB - Bạc Chrome", "16GB / 1TB", "Bạc Chrome", "#cbd5e1", 31490000L, 7, "/uploads/products/phone-xiaomi15-ultra.jpg", false),
+
+                // SP 56: iPad Air M2 11 inch
+                VariantSeed.ofName(56, "iPad Air M2 11 inch Wi-Fi Chính Hãng Apple VN", "IPA-M2-128-GRY", "128GB Wi-Fi - Xám Không Gian", "128GB Wi-Fi", "Xám Không Gian", "#475569", 15990000L, 14, "/uploads/products/tablet-ipad-air.jpg", true),
+                VariantSeed.ofName(56, "iPad Air M2 11 inch Wi-Fi Chính Hãng Apple VN", "IPA-M2-128-SLV", "128GB Wi-Fi - Bạc Ánh Sao", "128GB Wi-Fi", "Bạc Ánh Sao", "#cbd5e1", 15990000L, 12, "/uploads/products/tablet-ipad-air.jpg", false),
+                VariantSeed.ofName(56, "iPad Air M2 11 inch Wi-Fi Chính Hãng Apple VN", "IPA-M2-256-GRY", "256GB Wi-Fi - Xám Không Gian", "256GB Wi-Fi", "Xám Không Gian", "#475569", 18490000L, 10, "/uploads/products/tablet-ipad-air.jpg", false),
+                VariantSeed.ofName(56, "iPad Air M2 11 inch Wi-Fi Chính Hãng Apple VN", "IPA-M2-256-5G", "256GB 5G - Xám Không Gian", "256GB 5G", "Xám Không Gian", "#475569", 21990000L, 7, "/uploads/products/tablet-ipad-air.jpg", false),
+
+                // SP 57: AirPods Max USB-C
+                VariantSeed.ofName(57, "Tai Nghe Chụp Tai Chống Ồn Cao Cấp AirPods Max USB-C", "APM-USBC-MID", "Bản USB-C - Đêm Xanh Thẳm", "Bản USB-C", "Đêm Xanh Thẳm", "#1e293b", 12990000L, 12, "/uploads/products/headphone-airpods-max.jpg", true),
+                VariantSeed.ofName(57, "Tai Nghe Chụp Tai Chống Ồn Cao Cấp AirPods Max USB-C", "APM-USBC-SLV", "Bản USB-C - Bạc Ánh Sao", "Bản USB-C", "Bạc Ánh Sao", "#cbd5e1", 12990000L, 10, "/uploads/products/headphone-airpods-max.jpg", false),
+                VariantSeed.ofName(57, "Tai Nghe Chụp Tai Chống Ồn Cao Cấp AirPods Max USB-C", "APM-USBC-GRY", "Bản USB-C - Xám Không Gian", "Bản USB-C", "Xám Không Gian", "#475569", 13190000L, 9, "/uploads/products/headphone-airpods-max.jpg", false),
+                VariantSeed.ofName(57, "Tai Nghe Chụp Tai Chống Ồn Cao Cấp AirPods Max USB-C", "APM-PRO-MID", "Kèm Hộp Bảo Vệ - Đêm Xanh Thẳm", "Kèm Hộp Bảo Vệ", "Đêm Xanh Thẳm", "#1e293b", 13590000L, 8, "/uploads/products/headphone-airpods-max.jpg", false),
+
+                // SP 58: AirPods Pro 2 USB-C
+                VariantSeed.ofName(58, "Tai Nghe AirPods Pro 2 USB-C Chống Ồn Chủ Động", "APP2-USBC-WHT", "Bản MagSafe USB-C - Trắng Sứ", "Bản MagSafe USB-C", "Trắng Sứ", "#f8fafc", 5690000L, 25, "/uploads/products/earbuds-airpods-pro2.jpg", true),
+                VariantSeed.ofName(58, "Tai Nghe AirPods Pro 2 USB-C Chống Ồn Chủ Động", "APP2-CASE-WHT", "Kèm Ốp Silicone - Trắng Sứ", "Kèm Ốp Silicone", "Trắng Sứ", "#f8fafc", 5990000L, 18, "/uploads/products/earbuds-airpods-pro2.jpg", false),
+                VariantSeed.ofName(58, "Tai Nghe AirPods Pro 2 USB-C Chống Ồn Chủ Động", "APP2-CARE-WHT", "Kèm AppleCare+ - Trắng Sứ", "Kèm AppleCare+", "Trắng Sứ", "#f8fafc", 6490000L, 14, "/uploads/products/earbuds-airpods-pro2.jpg", false),
+
+                // SP 59: Apple HomePod Gen 2
+                VariantSeed.ofName(59, "Loa Thông Minh Apple HomePod Thế Hệ 2 Âm Thanh Không Gian", "HPD2-MID", "Tiêu Chuẩn - Đêm Xanh Thẳm", "Tiêu Chuẩn", "Đêm Xanh Thẳm", "#18181b", 7490000L, 14, "/uploads/products/speaker-apple-homepod.jpg", true),
+                VariantSeed.ofName(59, "Loa Thông Minh Apple HomePod Thế Hệ 2 Âm Thanh Không Gian", "HPD2-WHT", "Tiêu Chuẩn - Trắng Sứ", "Tiêu Chuẩn", "Trắng Sứ", "#f8fafc", 7490000L, 12, "/uploads/products/speaker-apple-homepod.jpg", false),
+                VariantSeed.ofName(59, "Loa Thông Minh Apple HomePod Thế Hệ 2 Âm Thanh Không Gian", "HPD2-DUO-MID", "Bộ Đôi Stereo 2 Loa - Đêm Xanh Thẳm", "Bộ Đôi Stereo", "Đêm Xanh Thẳm", "#18181b", 14490000L, 6, "/uploads/products/speaker-apple-homepod.jpg", false),
+
+                // SP 60: JBL Charge 5 Pro
+                VariantSeed.ofName(60, "Loa Bluetooth Di Động Chống Nước JBL Charge 5 Pro", "JBL-CH5-BLK", "Tiêu Chuẩn - Đen Carbon", "Tiêu Chuẩn", "Đen Carbon", "#18181b", 3490000L, 20, "/uploads/products/speaker-jbl-charge.jpg", true),
+                VariantSeed.ofName(60, "Loa Bluetooth Di Động Chống Nước JBL Charge 5 Pro", "JBL-CH5-GRY", "Tiêu Chuẩn - Xám Titan", "Tiêu Chuẩn", "Xám Titan", "#475569", 3590000L, 16, "/uploads/products/speaker-jbl-charge.jpg", false),
+                VariantSeed.ofName(60, "Loa Bluetooth Di Động Chống Nước JBL Charge 5 Pro", "JBL-CH5-BAG-BLK", "Kèm Túi Chống Sốc - Đen Carbon", "Kèm Túi Chống Sốc", "Đen Carbon", "#18181b", 3790000L, 14, "/uploads/products/speaker-jbl-charge.jpg", false),
+
+                // SP 61: Samsung The Freestyle Gen 2
+                VariantSeed.ofName(61, "Máy Chiếu Thông Minh Samsung The Freestyle Gen 2 Full HD", "SAM-FS2-WHT", "Chỉ Máy - Trắng Sứ", "Chỉ Máy", "Trắng Sứ", "#f8fafc", 14990000L, 12, "/uploads/products/projector-samsung-freestyle.jpg", true),
+                VariantSeed.ofName(61, "Máy Chiếu Thông Minh Samsung The Freestyle Gen 2 Full HD", "SAM-FS2-BAT-WHT", "Kèm Pin Di Động - Trắng Sứ", "Kèm Pin Di Động", "Trắng Sứ", "#f8fafc", 17490000L, 8, "/uploads/products/projector-samsung-freestyle.jpg", false),
+                VariantSeed.ofName(61, "Máy Chiếu Thông Minh Samsung The Freestyle Gen 2 Full HD", "SAM-FS2-SCR-GRY", "Kèm Màn Chiếu 100\" - Xám Titan", "Kèm Màn Chiếu 100\"", "Xám Titan", "#64748b", 16290000L, 8, "/uploads/products/projector-samsung-freestyle.jpg", false),
+
+                // SP 62: Xiaomi Smart Projector Pro 2
+                VariantSeed.ofName(62, "Máy Chiếu Laser 4K Xiaomi Smart Projector Pro 2", "MI-PRJ2-WHT", "Tiêu Chuẩn - Trắng Sứ", "Tiêu Chuẩn", "Trắng Sứ", "#f8fafc", 18990000L, 10, "/uploads/products/projector-xiaomi-4k.jpg", true),
+                VariantSeed.ofName(62, "Máy Chiếu Laser 4K Xiaomi Smart Projector Pro 2", "MI-PRJ2-GRY", "Tiêu Chuẩn - Xám Bạc", "Tiêu Chuẩn", "Xám Bạc", "#94a3b8", 19290000L, 8, "/uploads/products/projector-xiaomi-4k.jpg", false),
+                VariantSeed.ofName(62, "Máy Chiếu Laser 4K Xiaomi Smart Projector Pro 2", "MI-PRJ2-PRO-WHT", "Kèm Màn Chiếu Quang Học - Trắng Sứ", "Kèm Màn Quang Học", "Trắng Sứ", "#f8fafc", 22490000L, 6, "/uploads/products/projector-xiaomi-4k.jpg", false),
+
+                // SP 63: PlayStation 5 Slim
+                VariantSeed.ofName(63, "Máy Chơi Game Sony PlayStation 5 Slim Chính Hãng", "SNY-PS5-DIG-WHT", "Bản Digital 1TB - Trắng Sứ", "Bản Digital 1TB", "Trắng Sứ", "#f8fafc", 11990000L, 14, "/uploads/products/console-ps5-slim.jpg", false),
+                VariantSeed.ofName(63, "Máy Chơi Game Sony PlayStation 5 Slim Chính Hãng", "SNY-PS5-STD-WHT", "Bản Ổ Đĩa 1TB - Trắng Sứ", "Bản Ổ Đĩa 1TB", "Trắng Sứ", "#f8fafc", 13490000L, 15, "/uploads/products/console-ps5-slim.jpg", true),
+                VariantSeed.ofName(63, "Máy Chơi Game Sony PlayStation 5 Slim Chính Hãng", "SNY-PS5-DUO-WHT", "Bản Ổ Đĩa + 2 Tay Cầm - Trắng Sứ", "Bản Đĩa + 2 Tay Cầm", "Trắng Sứ", "#f8fafc", 15290000L, 10, "/uploads/products/console-ps5-slim.jpg", false),
+
+                // SP 64: Anker Nebula Capsule 3 Laser
+                VariantSeed.ofName(64, "Máy Chiếu Mini Di Động Anker Nebula Capsule 3 Laser", "ANK-CAP3-BLK", "Tiêu Chuẩn - Đen Carbon", "Tiêu Chuẩn", "Đen Carbon", "#18181b", 15490000L, 12, "/uploads/products/projector-anker-capsule.jpg", true),
+                VariantSeed.ofName(64, "Máy Chiếu Mini Di Động Anker Nebula Capsule 3 Laser", "ANK-CAP3-TRI-BLK", "Kèm Chân Tripod - Đen Carbon", "Kèm Chân Tripod", "Đen Carbon", "#18181b", 16490000L, 9, "/uploads/products/projector-anker-capsule.jpg", false),
+                VariantSeed.ofName(64, "Máy Chiếu Mini Di Động Anker Nebula Capsule 3 Laser", "ANK-CAP3-BAG-GRY", "Kèm Hộp Du Lịch - Xám Titan", "Kèm Hộp Du Lịch", "Xám Titan", "#475569", 16190000L, 8, "/uploads/products/projector-anker-capsule.jpg", false),
+
+                // SP 65: Máy Nước Nóng Panasonic DH-4RP1VW
+                VariantSeed.ofName(65, "Máy Nước Nóng Trực Tiếp Panasonic DH-4RP1VW Có Bơm Trợ Lực", "PAN-WH-PUMP-WHT", "Có Bơm Trợ Lực 4500W - Trắng Sứ", "Có Bơm Trợ Lực", "Trắng Sứ", "#f8fafc", 3890000L, 18, "/uploads/products/waterheater-panasonic.jpg", true),
+                VariantSeed.ofName(65, "Máy Nước Nóng Trực Tiếp Panasonic DH-4RP1VW Có Bơm Trợ Lực", "PAN-WH-STD-WHT", "Không Bơm 4500W - Trắng Sứ", "Không Bơm", "Trắng Sứ", "#f8fafc", 2890000L, 16, "/uploads/products/waterheater-panasonic.jpg", false),
+                VariantSeed.ofName(65, "Máy Nước Nóng Trực Tiếp Panasonic DH-4RP1VW Có Bơm Trợ Lực", "PAN-WH-PUMP-BLK", "Có Bơm Trợ Lực 4500W - Đen Nhám", "Có Bơm Trợ Lực", "Đen Nhám", "#18181b", 4090000L, 12, "/uploads/products/waterheater-panasonic.jpg", false),
+
+                // SP 66: Bình Nóng Lạnh Ariston Slim2 Lux Wi-Fi
+                VariantSeed.ofName(66, "Bình Nóng Lạnh Gián Tiếp Ariston 30 Lít Slim2 Lux Wi-Fi", "ARS-SL2-20-WHT", "20 Lít Wi-Fi - Trắng Bạc", "20 Lít", "Trắng Bạc", "#e2e8f0", 3790000L, 14, "/uploads/products/waterheater-ariston.jpg", false),
+                VariantSeed.ofName(66, "Bình Nóng Lạnh Gián Tiếp Ariston 30 Lít Slim2 Lux Wi-Fi", "ARS-SL2-30-WHT", "30 Lít Wi-Fi - Trắng Bạc", "30 Lít", "Trắng Bạc", "#e2e8f0", 4290000L, 16, "/uploads/products/waterheater-ariston.jpg", true),
+                VariantSeed.ofName(66, "Bình Nóng Lạnh Gián Tiếp Ariston 30 Lít Slim2 Lux Wi-Fi", "ARS-SL2-30-BLK", "30 Lít Wi-Fi - Đen Gương", "30 Lít", "Đen Gương", "#18181b", 4590000L, 10, "/uploads/products/waterheater-ariston.jpg", false),
+
+                // SP 67: Nắp Bồn Cầu Điện Tử Toto Washlet
+                VariantSeed.ofName(67, "Nắp Bồn Cầu Điện Tử Thông Minh Toto Washlet TCF23410AAA", "TOT-WL-STD-WHT", "Bản Tiêu Chuẩn - Trắng Sứ", "Bản Tiêu Chuẩn", "Trắng Sứ", "#ffffff", 12990000L, 10, "/uploads/products/bidet-toto-washlet.jpg", true),
+                VariantSeed.ofName(67, "Nắp Bồn Cầu Điện Tử Thông Minh Toto Washlet TCF23410AAA", "TOT-WL-PRO-WHT", "Bản Remote Rời Khử Mùi - Trắng Sứ", "Bản Remote Rời", "Trắng Sứ", "#ffffff", 15990000L, 8, "/uploads/products/bidet-toto-washlet.jpg", false),
+                VariantSeed.ofName(67, "Nắp Bồn Cầu Điện Tử Thông Minh Toto Washlet TCF23410AAA", "TOT-WL-INS-WHT", "Kèm Gói Lắp Đặt Tận Nhà - Trắng Sứ", "Kèm Gói Lắp Đặt", "Trắng Sứ", "#ffffff", 13490000L, 8, "/uploads/products/bidet-toto-washlet.jpg", false),
+
+                // SP 68: Đèn Sưởi Nhà Tắm Yeelight Pro
+                VariantSeed.ofName(68, "Đèn Sưởi Nhà Tắm Thông Minh Xiaomi Yeelight Smart Bath Heater Pro", "YEL-BH-PRO-WHT", "8 Chế Độ Sưởi Hút Ẩm - Trắng Sứ", "8 Chế Độ Pro", "Trắng Sứ", "#f8fafc", 3690000L, 16, "/uploads/products/bathheater-yeelight.jpg", true),
+                VariantSeed.ofName(68, "Đèn Sưởi Nhà Tắm Thông Minh Xiaomi Yeelight Smart Bath Heater Pro", "YEL-BH-STD-WHT", "Bản Tiêu Chuẩn - Trắng Sứ", "Bản Tiêu Chuẩn", "Trắng Sứ", "#f8fafc", 2990000L, 14, "/uploads/products/bathheater-yeelight.jpg", false),
+                VariantSeed.ofName(68, "Đèn Sưởi Nhà Tắm Thông Minh Xiaomi Yeelight Smart Bath Heater Pro", "YEL-BH-INS-WHT", "Kèm Công Tắc Bluetooth - Trắng Sứ", "Kèm Công Tắc Rời", "Trắng Sứ", "#f8fafc", 3990000L, 10, "/uploads/products/bathheater-yeelight.jpg", false),
+
+                // SP 69: Máy Sấy Tóc Dyson Supersonic HD15
+                VariantSeed.ofName(69, "Máy Sấy Tóc Ion Âm Dyson Supersonic HD15 Chính Hãng", "DYS-HD15-GRY", "Bản 4 Đầu Sấy - Xám Niken", "Bản 4 Đầu Sấy", "Xám Niken", "#64748b", 11990000L, 12, "/uploads/products/hairdryer-dyson-hd15.jpg", true),
+                VariantSeed.ofName(69, "Máy Sấy Tóc Ion Âm Dyson Supersonic HD15 Chính Hãng", "DYS-HD15-BLK", "Bản 4 Đầu Sấy - Đen Than Chì", "Bản 4 Đầu Sấy", "Đen Than Chì", "#18181b", 12290000L, 10, "/uploads/products/hairdryer-dyson-hd15.jpg", false),
+                VariantSeed.ofName(69, "Máy Sấy Tóc Ion Âm Dyson Supersonic HD15 Chính Hãng", "DYS-HD15-STD-SLV", "Kèm Giá Đỡ Từ Tính - Bạc Titan", "Kèm Giá Đỡ", "Bạc Titan", "#cbd5e1", 13290000L, 8, "/uploads/products/hairdryer-dyson-hd15.jpg", false),
+
+                // SP 70: Bàn Chải Điện Oral-B iO Series 9
+                VariantSeed.ofName(70, "Bàn Chải Điện Thông Minh Oral-B iO Series 9 AI", "ORB-IO9-BLK", "Tiêu Chuẩn - Đen Onyx", "Tiêu Chuẩn", "Đen Onyx", "#18181b", 5490000L, 16, "/uploads/products/toothbrush-oralb-io9.jpg", true),
+                VariantSeed.ofName(70, "Bàn Chải Điện Thông Minh Oral-B iO Series 9 AI", "ORB-IO9-WHT", "Tiêu Chuẩn - Trắng Alabaster", "Tiêu Chuẩn", "Trắng Alabaster", "#f8fafc", 5490000L, 14, "/uploads/products/toothbrush-oralb-io9.jpg", false),
+                VariantSeed.ofName(70, "Bàn Chải Điện Thông Minh Oral-B iO Series 9 AI", "ORB-IO9-PRO-BLK", "Kèm 4 Đầu Thay Thế - Đen Onyx", "Kèm 4 Đầu Thay", "Đen Onyx", "#18181b", 6290000L, 12, "/uploads/products/toothbrush-oralb-io9.jpg", false),
+
+                // SP 71: Máy Cạo Râu Philips Series 9000
+                VariantSeed.ofName(71, "Máy Cạo Râu Điện Philips Series 9000 SkinIQ Chống Nước", "PHL-S9K-POD-BLK", "Kèm Trạm Rửa Pod - Đen Carbon", "Kèm Trạm Rửa Pod", "Đen Carbon", "#18181b", 6290000L, 14, "/uploads/products/shaver-philips-s9000.jpg", true),
+                VariantSeed.ofName(71, "Máy Cạo Râu Điện Philips Series 9000 SkinIQ Chống Nước", "PHL-S9K-STD-SLV", "Chỉ Máy - Bạc Chrome", "Chỉ Máy", "Bạc Chrome", "#94a3b8", 5290000L, 12, "/uploads/products/shaver-philips-s9000.jpg", false),
+                VariantSeed.ofName(71, "Máy Cạo Râu Điện Philips Series 9000 SkinIQ Chống Nước", "PHL-S9K-PRO-GRY", "Bản Prestige - Xám Titan", "Bản Prestige", "Xám Titan", "#475569", 7490000L, 10, "/uploads/products/shaver-philips-s9000.jpg", false),
+
+                // SP 72: Bàn Ủi Hơi Nước Đứng Philips All-in-One 8500
+                VariantSeed.ofName(72, "Bàn Ủi Hơi Nước Đứng Philips All-in-One 8500 Series", "PHL-ST85-BEI", "2200W Cầu Là Đa Góc - Kem Sữa", "2200W Cầu Là Đa Góc", "Kem Sữa", "#d6cfc4", 4690000L, 14, "/uploads/products/steamer-philips-8500.jpg", true),
+                VariantSeed.ofName(72, "Bàn Ủi Hơi Nước Đứng Philips All-in-One 8500 Series", "PHL-ST85-BLK", "2200W Cầu Là Đa Góc - Đen Nhám", "2200W Cầu Là Đa Góc", "Đen Nhám", "#18181b", 4890000L, 12, "/uploads/products/steamer-philips-8500.jpg", false),
+                VariantSeed.ofName(72, "Bàn Ủi Hơi Nước Đứng Philips All-in-One 8500 Series", "PHL-ST85-STD-BEI", "2000W Tiêu Chuẩn - Kem Sữa", "2000W Tiêu Chuẩn", "Kem Sữa", "#d6cfc4", 3990000L, 10, "/uploads/products/steamer-philips-8500.jpg", false)
         );
     }
 }

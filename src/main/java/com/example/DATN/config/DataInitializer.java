@@ -62,7 +62,23 @@ public class DataInitializer {
             "/uploads/products/microwave-",
             "/uploads/products/oven-",
             "/uploads/products/flosser-",
-            "/uploads/products/hub-"
+            "/uploads/products/hub-",
+            "/uploads/products/laptop-",
+            "/uploads/products/monitor-",
+            "/uploads/products/phone-",
+            "/uploads/products/tablet-",
+            "/uploads/products/headphone-",
+            "/uploads/products/earbuds-",
+            "/uploads/products/speaker-",
+            "/uploads/products/projector-",
+            "/uploads/products/console-",
+            "/uploads/products/waterheater-",
+            "/uploads/products/bidet-",
+            "/uploads/products/bathheater-",
+            "/uploads/products/hairdryer-",
+            "/uploads/products/toothbrush-",
+            "/uploads/products/shaver-",
+            "/uploads/products/steamer-"
     );
 
     @Bean
@@ -106,6 +122,30 @@ public class DataInitializer {
                 v2.setStartDate(LocalDateTime.now());
                 v2.setEndDate(LocalDateTime.now().plusMonths(6));
                 voucherRepository.save(v2);
+            }
+            if (voucherRepository.findByCodeIgnoreCase("FLARE500K").isEmpty()) {
+                Voucher v3 = new Voucher();
+                v3.setCode("FLARE500K");
+                v3.setDiscountType("AMOUNT");
+                v3.setDiscountValue(BigDecimal.valueOf(500000));
+                v3.setMinOrderAmount(BigDecimal.valueOf(10000000));
+                v3.setQuantity(80);
+                v3.setActive(true);
+                v3.setStartDate(LocalDateTime.now().minusDays(1));
+                v3.setEndDate(LocalDateTime.now().plusMonths(6));
+                voucherRepository.save(v3);
+            }
+            if (voucherRepository.findByCodeIgnoreCase("VIP1TR").isEmpty()) {
+                Voucher v4 = new Voucher();
+                v4.setCode("VIP1TR");
+                v4.setDiscountType("AMOUNT");
+                v4.setDiscountValue(BigDecimal.valueOf(1000000));
+                v4.setMinOrderAmount(BigDecimal.valueOf(25000000));
+                v4.setQuantity(50);
+                v4.setActive(true);
+                v4.setStartDate(LocalDateTime.now().minusDays(1));
+                v4.setEndDate(LocalDateTime.now().plusMonths(6));
+                voucherRepository.save(v4);
             }
         };
     }

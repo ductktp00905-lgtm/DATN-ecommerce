@@ -81,7 +81,10 @@ public class SupportAiAssistantService {
             "roborock", "xiaomi", "philips", "kaadas", "ezviz", "bosch", "cuckoo",
             "delonghi", "dyson", "karofi", "sharp", "aqara", "bravia", "qrevo", "l10s",
             "oled", "qled", "jbl", "hitachi", "toshiba", "sanaky", "casper", "mitsubishi",
-            "ecovacs", "deebot", "aosmith", "bespoke"
+            "ecovacs", "deebot", "aosmith", "bespoke",
+            "apple", "macbook", "iphone", "ipad", "airpods", "homepod", "asus", "zenbook",
+            "lenovo", "legion", "anker", "nebula", "playstation", "ps5", "ariston", "toto",
+            "yeelight", "oralb", "supersonic"
     );
 
     private static final Set<String> COLOR_TOKENS = Set.of(
@@ -953,6 +956,19 @@ public class SupportAiAssistantService {
             case "MAY_CHIEU" -> "Máy chiếu";
             case "AM_SIEU_TOC" -> "Ấm siêu tốc";
             case "MAY_XAY" -> "Máy xay / Máy ép";
+            case "LAPTOP" -> "Laptop";
+            case "MAN_HINH" -> "Màn hình máy tính";
+            case "DIEN_THOAI" -> "Điện thoại";
+            case "TABLET" -> "Máy tính bảng / iPad";
+            case "TAI_NGHE" -> "Tai nghe";
+            case "MAY_CHOI_GAME" -> "Máy chơi game";
+            case "MAY_NUOC_NONG" -> "Máy nước nóng / Bình nóng lạnh";
+            case "NAP_BON_CAU" -> "Nắp bồn cầu thông minh";
+            case "DEN_SUOI" -> "Đèn sưởi nhà tắm";
+            case "MAY_SAY_TOC" -> "Máy sấy tóc";
+            case "BAN_CHAI_DIEN" -> "Bàn chải điện";
+            case "MAY_CAO_RAU" -> "Máy cạo râu";
+            case "BAN_UI" -> "Bàn ủi hơi nước";
             default -> type;
         };
     }
@@ -1341,6 +1357,19 @@ public class SupportAiAssistantService {
         if (hasAnyPhrase(padded, "may chieu", "projector")) types.add("MAY_CHIEU");
         if (hasAnyPhrase(padded, "am sieu toc", "binh dun")) types.add("AM_SIEU_TOC");
         if (hasAnyPhrase(padded, "may xay", "sinh to", "ep cham", "may ep")) types.add("MAY_XAY");
+        if (hasAnyPhrase(padded, "laptop", "macbook", "zenbook", "legion", "may tinh xach tay")) types.add("LAPTOP");
+        if (hasAnyPhrase(padded, "man hinh", "monitor", "ultrafine")) types.add("MAN_HINH");
+        if (hasAnyPhrase(padded, "dien thoai", "iphone", "smartphone", "galaxy s25", "xiaomi 15")) types.add("DIEN_THOAI");
+        if (hasAnyPhrase(padded, "ipad", "may tinh bang", "tablet")) types.add("TABLET");
+        if (hasAnyPhrase(padded, "tai nghe", "airpods", "headphone", "chong on")) types.add("TAI_NGHE");
+        if (hasAnyPhrase(padded, "playstation", "ps5", "may choi game")) types.add("MAY_CHOI_GAME");
+        if (hasAnyPhrase(padded, "may nuoc nong", "binh nong lanh", "ariston")) types.add("MAY_NUOC_NONG");
+        if (hasAnyPhrase(padded, "nap bon cau", "washlet", "toto")) types.add("NAP_BON_CAU");
+        if (hasAnyPhrase(padded, "den suoi", "suoi nha tam", "yeelight")) types.add("DEN_SUOI");
+        if (hasAnyPhrase(padded, "may say toc", "supersonic")) types.add("MAY_SAY_TOC");
+        if (hasAnyPhrase(padded, "ban chai dien", "oral b")) types.add("BAN_CHAI_DIEN");
+        if (hasAnyPhrase(padded, "may cao rau", "cao rau")) types.add("MAY_CAO_RAU");
+        if (hasAnyPhrase(padded, "ban ui", "ui hoi nuoc", "ban la")) types.add("BAN_UI");
         return types;
     }
 
@@ -1411,6 +1440,19 @@ public class SupportAiAssistantService {
             case "MAY_CHIEU" -> hasAnyPhraseStatic(namePadded, "may chieu");
             case "AM_SIEU_TOC" -> hasAnyPhraseStatic(namePadded, "am sieu toc", "binh dun");
             case "MAY_XAY" -> hasAnyPhraseStatic(namePadded, "may xay", "may ep", "ep cham");
+            case "LAPTOP" -> hasAnyPhraseStatic(namePadded, "laptop", "macbook", "zenbook", "legion");
+            case "MAN_HINH" -> hasAnyPhraseStatic(namePadded, "man hinh", "ultrafine");
+            case "DIEN_THOAI" -> hasAnyPhraseStatic(namePadded, "iphone", "galaxy", "xiaomi 15", "dien thoai");
+            case "TABLET" -> hasAnyPhraseStatic(namePadded, "ipad", "tablet", "may tinh bang");
+            case "TAI_NGHE" -> hasAnyPhraseStatic(namePadded, "tai nghe", "airpods");
+            case "MAY_CHOI_GAME" -> hasAnyPhraseStatic(namePadded, "playstation", "ps5", "may choi game");
+            case "MAY_NUOC_NONG" -> hasAnyPhraseStatic(namePadded, "nuoc nong", "nong lanh");
+            case "NAP_BON_CAU" -> hasAnyPhraseStatic(namePadded, "bon cau", "washlet");
+            case "DEN_SUOI" -> hasAnyPhraseStatic(namePadded, "den suoi", "bath heater");
+            case "MAY_SAY_TOC" -> hasAnyPhraseStatic(namePadded, "say toc", "supersonic");
+            case "BAN_CHAI_DIEN" -> hasAnyPhraseStatic(namePadded, "ban chai dien", "oral b");
+            case "MAY_CAO_RAU" -> hasAnyPhraseStatic(namePadded, "cao rau");
+            case "BAN_UI" -> hasAnyPhraseStatic(namePadded, "ban ui", "ban la");
             default -> false;
         };
     }

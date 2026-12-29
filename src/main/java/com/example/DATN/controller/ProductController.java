@@ -5,10 +5,12 @@ import com.example.DATN.entity.Product;
 import com.example.DATN.entity.ProductQuestion;
 import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.Voucher;
 import com.example.DATN.repository.FlashSaleRepository;
 import com.example.DATN.repository.ProductQuestionRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.repository.WishlistRepository;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -77,6 +79,9 @@ public class ProductController {
     @Autowired(required = false)
     private ProductQuestionRepository productQuestionRepository;
 
+    @Autowired(required = false)
+    private VoucherRepository voucherRepository;
+
     @Value("${app.review.recommend-min-rating:4.0}")
     private double recommendMinRating;
 
@@ -84,14 +89,15 @@ public class ProductController {
     private long recommendMinReviews;
 
     private static final List<String> KNOWN_BRANDS = List.of(
-            "Samsung", "LG", "Sony", "Daikin", "Panasonic", "Bosch", "Electrolux",
-            "Philips", "Xiaomi", "Dyson", "Toshiba", "Hitachi", "Casper", "Dreame",
-            "Roborock", "Cuckoo", "DeLonghi", "Karofi", "Kaadas", "Ezviz", "Aqara",
-            "Sanaky", "AO Smith", "Sharp", "Apple", "Sunhouse", "Kangaroo"
+            "Apple", "Samsung", "LG", "Sony", "Daikin", "Panasonic", "Bosch", "Electrolux",
+            "Philips", "Xiaomi", "Dyson", "Toshiba", "Hitachi", "Casper", "Mitsubishi",
+            "Dreame", "Roborock", "Ecovacs", "Cuckoo", "DeLonghi", "Karofi", "Kaadas",
+            "Ezviz", "Aqara", "Sanaky", "AO Smith", "Sharp", "ASUS", "Lenovo", "JBL",
+            "Anker", "Ariston", "Toto", "Yeelight", "Oral-B", "Sunhouse", "Kangaroo"
     );
 
     private static final Pattern CAPACITY_OR_SIZE_PATTERN = Pattern.compile(
-            "(\\d+(?:[.,]\\d+)?\\s*(?:inch|lít|lit|l\\b|kg|hp|w\\b|btu|ngăn|cánh))",
+            "(\\d+(?:[.,]\\d+)?\\s*(?:inch|lít|lit|l\\b|kg|hp|w\\b|btu|ngăn|cánh|gb|tb))",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
@@ -99,6 +105,10 @@ public class ProductController {
         if (product == null || product.getName() == null) return "Chính hãng FlareHub";
         String haystack = (product.getName() + " " + (product.getDescription() != null ? product.getDescription() : ""))
                 .toLowerCase(Locale.ROOT);
+        if (haystack.contains("macbook") || haystack.contains("iphone") || haystack.contains("ipad")
+                || haystack.contains("airpods") || haystack.contains("homepod")) {
+            return "Apple";
+        }
         for (String b : KNOWN_BRANDS) {
             if (haystack.contains(b.toLowerCase(Locale.ROOT))) {
                 return b;
@@ -326,7 +336,48 @@ public class ProductController {
                 .orElse(0L);
         model.addAttribute("flashSales", runningFlashSales);
         model.addAttribute("flashSaleEndEpochMs", flashSaleEndEpochMs);
+
+        // Đếm số lượng sản phẩm active theo từng danh mục cho dải chọn nhanh 14 ngành hàng
+        Map<Integer, Long> categoryCounts = new HashMap<>();
+        List<Product> allCatalogActive = productService.getAll();
+        if (allCatalogActive != null) {
+            for (Product p : allCatalogActive) {
+                if (p == null || Boolean.FALSE.equals(p.getIsActive()) || p.getCategory() == null) continue;
+                Integer cid = p.getCategory().getCategoryID();
+                if (cid != null) {
+                    categoryCounts.merge(cid, 1L, Long::sum);
+                }
+            }
+        }
+        model.addAttribute("categoryCounts", categoryCounts);
+
+        // Nạp các Voucher công khai đang hoạt động của shop cho khu vực "Săn Voucher Độc Quyền"
+        model.addAttribute("activePublicVouchers", loadActivePublicVouchers());
         return "product/list";
+    }
+
+    private List<Voucher> loadActivePublicVouchers() {
+        if (voucherRepository == null) return List.of();
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            return voucherRepository.findAll().stream()
+                    .filter(v -> v != null && Boolean.TRUE.equals(v.getActive()) && v.getCode() != null && !v.getCode().isBlank())
+                    .filter(v -> v.getStartDate() == null || !now.isBefore(v.getStartDate()))
+                    .filter(v -> v.getEndDate() == null || !now.isAfter(v.getEndDate()))
+                    .filter(v -> {
+                        int qty = v.getQuantity() != null ? v.getQuantity() : 0;
+                        int used = v.getUsedCount() != null ? v.getUsedCount() : 0;
+                        return used < qty;
+                    })
+                    .filter(v -> {
+                        String up = v.getCode().trim().toUpperCase(Locale.ROOT);
+                        return !up.startsWith("TRADEIN-") && !up.startsWith("FMEM-") && !up.startsWith("WHEEL-");
+                    })
+                    .limit(4)
+                    .toList();
+        } catch (Exception ex) {
+            return List.of();
+        }
     }
 
     private List<FlashSale> loadRunningFlashSales(List<Product> fallbackProducts) {
