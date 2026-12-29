@@ -1041,76 +1041,123 @@
                                 </div>
 
                                 <div id="fhVatFields" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #E2E8F0;">
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                                        <!-- Mã số thuế + Nút tra cứu MST -->
-                                        <div style="grid-column: span 2;">
-                                            <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                                                Mã số thuế doanh nghiệp (MST) <span style="color: #DC2626;">*</span>
-                                            </label>
-                                            <div style="display: flex; gap: 8px;">
-                                                <input type="text" id="fhVatTaxCode" name="vatTaxCode"
-                                                       placeholder="VD: 0316892097 hoặc 0316892097-001 (10 hoặc 13 số)"
-                                                       style="flex: 1; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px; font-family: 'Courier New', monospace; font-weight: 700;">
-                                                <button type="button" onclick="checkCheckoutTaxCode()"
-                                                        style="padding: 8px 13px; background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #BFDBFE; border-radius: 7px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                                                    🔍 Kiểm tra MST
-                                                </button>
-                                            </div>
-                                            <div id="fhVatTaxStatus" style="display: none; font-size: 11.5px; font-weight: 700; margin-top: 5px; padding: 6px 9px; border-radius: 6px;"></div>
+                                    <!-- 1. THÔNG TIN ĐƠN VỊ PHÁT HÀNH (CỐ ĐỊNH - CHỈ XEM) -->
+                                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; line-height: 1.65; color: #334155;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
+                                            <strong style="color: #0F172A;">🏢 Đơn vị phát hành Hóa đơn đỏ (Cố định)</strong>
+                                            <span style="font-size: 10.5px; font-weight: 700; color: #475569; background: #E2E8F0; padding: 1px 7px; border-radius: 999px;">Mẫu 1/001 · Ký hiệu C26TFH</span>
                                         </div>
-
-                                        <!-- Tên công ty -->
-                                        <div style="grid-column: span 2;">
-                                            <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                                                Tên Công ty / Đơn vị (đúng theo GPKD) <span style="color: #DC2626;">*</span>
-                                            </label>
-                                            <input type="text" id="fhVatCompanyName" name="vatCompanyName"
-                                                   placeholder="VD: CÔNG TY TNHH THƯƠNG MẠI & CÔNG NGHỆ ABC"
-                                                   style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px; font-weight: 600;">
-                                        </div>
-
-                                        <!-- Địa chỉ xuất hóa đơn -->
-                                        <div style="grid-column: span 2;">
-                                            <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                                                Địa chỉ xuất hóa đơn (theo Giấy phép kinh doanh) <span style="color: #DC2626;">*</span>
-                                            </label>
-                                            <input type="text" id="fhVatAddress" name="vatAddress"
-                                                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP..."
-                                                   style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
-                                        </div>
-
-                                        <!-- Email nhận HĐĐT -->
-                                        <div>
-                                            <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                                                Email nhận HĐĐT (PDF &amp; XML) <span style="color: #DC2626;">*</span>
-                                            </label>
-                                            <input type="email" id="fhVatEmail" name="vatEmail"
-                                                   placeholder="ketoan@congty.vn"
-                                                   th:value="${currentUser != null ? currentUser.email : ''}"
-                                                   style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
-                                        </div>
-
-                                        <!-- Tên người mua -->
-                                        <div>
-                                            <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                                                Họ tên người mua hàng (tùy chọn)
-                                            </label>
-                                            <input type="text" id="fhVatBuyerName" name="vatBuyerName"
-                                                   placeholder="Tên nhân sự mua hàng / kế toán"
-                                                   th:value="${currentUser != null and currentUser.fullName != null ? currentUser.fullName : ''}"
-                                                   style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
-                                        </div>
+                                        <div>Công ty: <strong style="color: #B91C1C;" th:text="${vatSellerLegalName != null ? vatSellerLegalName : 'CÔNG TY CỔ PHẦN BÁN LẺ ĐIỆN MÁY FLAREHUB VIỆT NAM'}">FLAREHUB</strong></div>
+                                        <div>MST bên bán: <code style="font-weight: 800; color: #0F172A;" th:text="${vatSellerTaxCode != null ? vatSellerTaxCode : '0316892097'}">0316892097</code></div>
+                                        <div style="color: #64748B;">Địa chỉ: <span th:text="${vatSellerAddress != null ? vatSellerAddress : 'Số 134 Nguyễn Thái Học, Quận 1, TP. Hồ Chí Minh'}">TP.HCM</span></div>
                                     </div>
 
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-                                        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; cursor: pointer;">
-                                            <input type="checkbox" id="fhSaveVatProfileChk" checked style="accent-color: #D70018;">
-                                            <span>💾 Lưu thông tin doanh nghiệp này cho lần đặt sau</span>
-                                        </label>
-                                        <button type="button" id="fhRestoreVatBtn" onclick="restoreSavedVatProfile()"
-                                                style="display: none; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;">
-                                            ↺ Điền nhanh thông tin công ty đã lưu
-                                        </button>
+                                    <!-- 2. THÔNG TIN KHÁCH HÀNG NHẬN HÓA ĐƠN (ĐIỀN SẴN - CHỈ SỬA NẾU MUỐN ĐỔI) -->
+                                    <div style="background: #FFFFFF; border: 1.5px solid #FECACA; border-radius: 9px; padding: 11px 13px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <strong style="font-size: 12.5px; color: #0F172A;">📋 Thông tin khách hàng xuất hóa đơn</strong>
+                                                <span style="font-size: 10.5px; font-weight: 800; color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 1px 7px; border-radius: 999px;">✓ Đã điền sẵn</span>
+                                            </div>
+                                            <button type="button" id="fhToggleVatEditBtn" onclick="toggleCheckoutVatEdit()"
+                                                    style="background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer;">
+                                                ✏ Sửa thông tin khách hàng
+                                            </button>
+                                        </div>
+
+                                        <!-- Bảng tóm tắt thông tin đã điền sẵn (mặc định hiển thị gọn gàng, đặt hàng được ngay) -->
+                                        <div id="fhVatSummaryCard" style="font-size: 12.5px; line-height: 1.7; color: #1E293B;">
+                                            <div><strong>Mã số thuế (MST):</strong> <code id="fhVatDispTax" style="font-weight: 800; background: #F8FAFC; padding: 1px 6px; border: 1px solid #CBD5E1; border-radius: 4px;" th:text="${defaultVatTaxCode}">0316890001</code></div>
+                                            <div><strong>Tên công ty / đơn vị:</strong> <strong id="fhVatDispCompany" style="text-transform: uppercase;" th:text="${defaultVatCompanyName}">CÔNG TY</strong></div>
+                                            <div><strong>Địa chỉ xuất hóa đơn:</strong> <span id="fhVatDispAddress" th:text="${defaultVatAddress}">Địa chỉ</span></div>
+                                            <div>
+                                                <strong>Email nhận PDF &amp; XML:</strong> <span id="fhVatDispEmail" th:text="${defaultVatEmail}">email</span> ·
+                                                <strong>Người mua:</strong> <span id="fhVatDispBuyer" th:text="${defaultVatBuyerName}">Khách</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Form sửa thông tin khách hàng (chỉ hiện khi khách bấm "Sửa thông tin khách hàng") -->
+                                        <div id="fhVatEditForm" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #E2E8F0;">
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                                <!-- Mã số thuế + Nút tra cứu MST -->
+                                                <div style="grid-column: span 2;">
+                                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                                        Mã số thuế doanh nghiệp (MST) <span style="color: #DC2626;">*</span>
+                                                    </label>
+                                                    <div style="display: flex; gap: 8px;">
+                                                        <input type="text" id="fhVatTaxCode" name="vatTaxCode"
+                                                               th:value="${defaultVatTaxCode}"
+                                                               oninput="syncCheckoutVatSummary()"
+                                                               placeholder="VD: 0316892097 hoặc 0316892097-001"
+                                                               style="flex: 1; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px; font-family: 'Courier New', monospace; font-weight: 700;">
+                                                        <button type="button" onclick="checkCheckoutTaxCode()"
+                                                                style="padding: 8px 13px; background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #BFDBFE; border-radius: 7px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                                                            🔍 Kiểm tra MST
+                                                        </button>
+                                                    </div>
+                                                    <div id="fhVatTaxStatus" style="display: none; font-size: 11.5px; font-weight: 700; margin-top: 5px; padding: 6px 9px; border-radius: 6px;"></div>
+                                                </div>
+
+                                                <!-- Tên công ty -->
+                                                <div style="grid-column: span 2;">
+                                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                                        Tên Công ty / Đơn vị (đúng theo GPKD) <span style="color: #DC2626;">*</span>
+                                                    </label>
+                                                    <input type="text" id="fhVatCompanyName" name="vatCompanyName"
+                                                           th:value="${defaultVatCompanyName}"
+                                                           oninput="syncCheckoutVatSummary()"
+                                                           placeholder="VD: CÔNG TY TNHH THƯƠNG MẠI & CÔNG NGHỆ ABC"
+                                                           style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px; font-weight: 600;">
+                                                </div>
+
+                                                <!-- Địa chỉ xuất hóa đơn -->
+                                                <div style="grid-column: span 2;">
+                                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                                        Địa chỉ xuất hóa đơn (theo Giấy phép kinh doanh) <span style="color: #DC2626;">*</span>
+                                                    </label>
+                                                    <input type="text" id="fhVatAddress" name="vatAddress"
+                                                           th:value="${defaultVatAddress}"
+                                                           oninput="syncCheckoutVatSummary()"
+                                                           placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/TP..."
+                                                           style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                                </div>
+
+                                                <!-- Email nhận HĐĐT -->
+                                                <div>
+                                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                                        Email nhận HĐĐT (PDF &amp; XML) <span style="color: #DC2626;">*</span>
+                                                    </label>
+                                                    <input type="email" id="fhVatEmail" name="vatEmail"
+                                                           th:value="${defaultVatEmail}"
+                                                           oninput="syncCheckoutVatSummary()"
+                                                           placeholder="ketoan@congty.vn"
+                                                           style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                                </div>
+
+                                                <!-- Tên người mua -->
+                                                <div>
+                                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                                                        Họ tên người mua hàng (tùy chọn)
+                                                    </label>
+                                                    <input type="text" id="fhVatBuyerName" name="vatBuyerName"
+                                                           th:value="${defaultVatBuyerName}"
+                                                           oninput="syncCheckoutVatSummary()"
+                                                           placeholder="Tên nhân sự mua hàng / kế toán"
+                                                           style="width: 100%; padding: 8px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 12.5px;">
+                                                </div>
+                                            </div>
+
+                                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                                                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; cursor: pointer;">
+                                                    <input type="checkbox" id="fhSaveVatProfileChk" checked style="accent-color: #D70018;">
+                                                    <span>💾 Lưu thông tin này cho các lần đặt sau</span>
+                                                </label>
+                                                <button type="button" onclick="toggleCheckoutVatEdit(false)"
+                                                        style="background: #059669; color: #FFFFFF; border: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer;">
+                                                    ✓ Xong
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1809,6 +1856,31 @@
             window.addEventListener('beforeunload', sendCheckoutAbandonBeacon);
         })();
 
+        function syncCheckoutVatSummary() {
+            var setTxt = function (dispId, inputId) {
+                var d = document.getElementById(dispId);
+                var inp = document.getElementById(inputId);
+                if (d && inp) d.textContent = inp.value.trim() || '—';
+            };
+            setTxt('fhVatDispTax', 'fhVatTaxCode');
+            setTxt('fhVatDispCompany', 'fhVatCompanyName');
+            setTxt('fhVatDispAddress', 'fhVatAddress');
+            setTxt('fhVatDispEmail', 'fhVatEmail');
+            setTxt('fhVatDispBuyer', 'fhVatBuyerName');
+        }
+
+        function toggleCheckoutVatEdit(forceState) {
+            var editBox = document.getElementById('fhVatEditForm');
+            var btn = document.getElementById('fhToggleVatEditBtn');
+            if (!editBox) return;
+            var open = (typeof forceState === 'boolean') ? forceState : (editBox.style.display === 'none');
+            editBox.style.display = open ? 'block' : 'none';
+            if (btn) {
+                btn.textContent = open ? '▲ Thu gọn chỉnh sửa' : '✏ Sửa thông tin khách hàng';
+            }
+            if (!open) syncCheckoutVatSummary();
+        }
+
         function toggleCheckoutVatBox(checked) {
             const box = document.getElementById('fhVatFields');
             const card = document.getElementById('fhVatCard');
@@ -1820,25 +1892,16 @@
             if (checked) {
                 try {
                     const saved = JSON.parse(localStorage.getItem('fh_saved_vat_profile') || 'null');
-                    const btn = document.getElementById('fhRestoreVatBtn');
-                    if (saved && saved.taxCode && btn) {
-                        btn.style.display = 'inline-flex';
+                    if (saved && saved.taxCode) {
+                        if (document.getElementById('fhVatTaxCode')) document.getElementById('fhVatTaxCode').value = saved.taxCode;
+                        if (saved.companyName && document.getElementById('fhVatCompanyName')) document.getElementById('fhVatCompanyName').value = saved.companyName;
+                        if (saved.address && document.getElementById('fhVatAddress')) document.getElementById('fhVatAddress').value = saved.address;
+                        if (saved.email && document.getElementById('fhVatEmail')) document.getElementById('fhVatEmail').value = saved.email;
+                        if (saved.buyerName && document.getElementById('fhVatBuyerName')) document.getElementById('fhVatBuyerName').value = saved.buyerName;
                     }
                 } catch (e) {}
+                syncCheckoutVatSummary();
             }
-        }
-
-        function restoreSavedVatProfile() {
-            try {
-                const saved = JSON.parse(localStorage.getItem('fh_saved_vat_profile') || 'null');
-                if (!saved) return;
-                if (saved.taxCode && document.getElementById('fhVatTaxCode')) document.getElementById('fhVatTaxCode').value = saved.taxCode;
-                if (saved.companyName && document.getElementById('fhVatCompanyName')) document.getElementById('fhVatCompanyName').value = saved.companyName;
-                if (saved.address && document.getElementById('fhVatAddress')) document.getElementById('fhVatAddress').value = saved.address;
-                if (saved.email && document.getElementById('fhVatEmail')) document.getElementById('fhVatEmail').value = saved.email;
-                if (saved.buyerName && document.getElementById('fhVatBuyerName')) document.getElementById('fhVatBuyerName').value = saved.buyerName;
-                checkCheckoutTaxCode();
-            } catch (e) {}
         }
 
         function checkCheckoutTaxCode() {
@@ -1868,12 +1931,13 @@
                     statusEl.textContent = '✓ ' + data.message + ' · ' + (data.statusLabel || '');
                     const compEl = document.getElementById('fhVatCompanyName');
                     const addrEl = document.getElementById('fhVatAddress');
-                    if (data.suggestedCompanyName && compEl && !compEl.value.trim()) {
+                    if (data.suggestedCompanyName && compEl) {
                         compEl.value = data.suggestedCompanyName;
                     }
-                    if (data.suggestedAddress && addrEl && !addrEl.value.trim()) {
+                    if (data.suggestedAddress && addrEl) {
                         addrEl.value = data.suggestedAddress;
                     }
+                    syncCheckoutVatSummary();
                 } else {
                     statusEl.style.background = '#FEF2F2';
                     statusEl.style.color = '#B91C1C';

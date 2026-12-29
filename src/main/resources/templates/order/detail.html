@@ -894,6 +894,20 @@
                     </div>
                 </div>
 
+                <!-- Đơn vị phát hành cố định -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; padding: 10px 13px; margin-bottom: 12px; font-size: 12px; color: #334155; line-height: 1.65;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="color: #0F172A;">🏢 Đơn vị phát hành (Cố định):</strong>
+                        <span style="font-size: 10.5px; font-weight: 700; background: #E2E8F0; color: #475569; padding: 1px 7px; border-radius: 999px;">Mẫu 1/001 · C26TFH</span>
+                    </div>
+                    <div><strong style="color: #B91C1C;" th:text="${vatSellerLegalName != null ? vatSellerLegalName : 'CÔNG TY CỔ PHẦN BÁN LẺ ĐIỆN MÁY FLAREHUB VIỆT NAM'}">FLAREHUB</strong> · MST: <code style="font-weight: 800;" th:text="${vatSellerTaxCode != null ? vatSellerTaxCode : '0316892097'}">0316892097</code></div>
+                    <div style="color: #64748B;" th:text="${vatSellerAddress != null ? vatSellerAddress : 'Số 134 Nguyễn Thái Học, Quận 1, TP. Hồ Chí Minh'}">TP.HCM</div>
+                </div>
+
+                <div style="font-size: 12px; color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 7px; padding: 7px 10px; margin-bottom: 12px; font-weight: 700;">
+                    ✓ Đã tự động điền sẵn thông tin theo tài khoản của bạn — bạn có thể bấm gửi ngay hoặc sửa lại nếu cần đổi công ty/MST.
+                </div>
+
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div style="grid-column: span 2;">
                         <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
@@ -901,7 +915,7 @@
                         </label>
                         <div style="display: flex; gap: 8px;">
                             <input type="text" id="detailVatTaxCode" name="vatTaxCode" required
-                                   th:value="${order.vatTaxCode}"
+                                   th:value="${order.vatTaxCode != null and !order.vatTaxCode.isEmpty() ? order.vatTaxCode : defaultVatTaxCode}"
                                    placeholder="Nhập 10 số hoặc 10-3 số chi nhánh (VD: 0316892097)"
                                    style="flex: 1; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13.5px; font-family: 'Courier New', monospace; font-weight: 800;">
                             <button type="button" onclick="checkDetailTaxCode()"
@@ -917,7 +931,7 @@
                             Tên Công ty / Đơn vị (đúng theo GPKD) <span style="color: #DC2626;">*</span>
                         </label>
                         <input type="text" id="detailVatCompanyName" name="vatCompanyName" required
-                               th:value="${order.vatCompanyName}"
+                               th:value="${order.vatCompanyName != null and !order.vatCompanyName.isEmpty() ? order.vatCompanyName : defaultVatCompanyName}"
                                placeholder="VD: CÔNG TY CỔ PHẦN CÔNG NGHỆ & THƯƠNG MẠI..."
                                style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px; font-weight: 600;">
                     </div>
@@ -927,7 +941,7 @@
                             Địa chỉ xuất hóa đơn (theo Giấy phép kinh doanh) <span style="color: #DC2626;">*</span>
                         </label>
                         <input type="text" id="detailVatAddress" name="vatAddress" required
-                               th:value="${order.vatAddress != null and !order.vatAddress.isEmpty() ? order.vatAddress : order.shippingAddress}"
+                               th:value="${order.vatAddress != null and !order.vatAddress.isEmpty() ? order.vatAddress : (defaultVatAddress != null ? defaultVatAddress : order.shippingAddress)}"
                                placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP..."
                                style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
                     </div>
@@ -937,7 +951,7 @@
                             Email nhận HĐĐT (PDF &amp; XML) <span style="color: #DC2626;">*</span>
                         </label>
                         <input type="email" id="detailVatEmail" name="vatEmail" required
-                               th:value="${order.vatEmail != null and !order.vatEmail.isEmpty() ? order.vatEmail : (order.user != null ? order.user.email : '')}"
+                               th:value="${order.vatEmail != null and !order.vatEmail.isEmpty() ? order.vatEmail : defaultVatEmail}"
                                placeholder="ketoan@congty.vn"
                                style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
                     </div>
@@ -947,7 +961,7 @@
                             Họ tên người mua hàng
                         </label>
                         <input type="text" id="detailVatBuyerName" name="vatBuyerName"
-                               th:value="${order.vatBuyerName != null and !order.vatBuyerName.isEmpty() ? order.vatBuyerName : (order.user != null and order.user.fullName != null ? order.user.fullName : '')}"
+                               th:value="${order.vatBuyerName != null and !order.vatBuyerName.isEmpty() ? order.vatBuyerName : defaultVatBuyerName}"
                                placeholder="Tên nhân sự mua hàng"
                                style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
                     </div>

@@ -102,6 +102,61 @@ public class OrderController {
                 : new StoreSetting();
     }
 
+    private void populateDefaultVatProfile(User user, String fallbackAddress, Model model) {
+        StoreSetting setting = resolveStoreSetting();
+        model.addAttribute("vatSellerLegalName", InvoiceHelper.SELLER_LEGAL_NAME);
+        model.addAttribute("vatSellerTaxCode", InvoiceHelper.SELLER_TAX_CODE);
+        model.addAttribute("vatSellerAddress",
+                (setting.getAddress() != null && !setting.getAddress().isBlank())
+                        ? setting.getAddress() : InvoiceHelper.SELLER_DEFAULT_ADDRESS);
+
+        String displayName = (user != null && user.getFullName() != null && !user.getFullName().isBlank())
+                ? user.getFullName().trim()
+                : (user != null && user.getUsername() != null ? user.getUsername() : "Khách hàng");
+        String defaultEmail = (user != null && user.getEmail() != null && !user.getEmail().isBlank())
+                ? user.getEmail().trim()
+                : "ketoan@flarehub.vn";
+        String defaultAddr = (fallbackAddress != null && !fallbackAddress.isBlank())
+                ? fallbackAddress.trim()
+                : "Quận 1, TP. Hồ Chí Minh";
+
+        Order prevVatOrder = null;
+        if (user != null && user.getUserID() != null && orderService != null) {
+            try {
+                List<Order> userOrders = orderService.getOrdersByUser(user.getUserID());
+                if (userOrders != null) {
+                    prevVatOrder = userOrders.stream()
+                            .filter(o -> o != null && o.hasVatInvoiceRequest())
+                            .findFirst()
+                            .orElse(null);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (prevVatOrder != null) {
+            model.addAttribute("defaultVatTaxCode", prevVatOrder.getVatTaxCode());
+            model.addAttribute("defaultVatCompanyName", prevVatOrder.getVatCompanyName());
+            model.addAttribute("defaultVatAddress",
+                    (prevVatOrder.getVatAddress() != null && !prevVatOrder.getVatAddress().isBlank())
+                            ? prevVatOrder.getVatAddress() : defaultAddr);
+            model.addAttribute("defaultVatEmail",
+                    (prevVatOrder.getVatEmail() != null && !prevVatOrder.getVatEmail().isBlank())
+                            ? prevVatOrder.getVatEmail() : defaultEmail);
+            model.addAttribute("defaultVatBuyerName",
+                    (prevVatOrder.getVatBuyerName() != null && !prevVatOrder.getVatBuyerName().isBlank())
+                            ? prevVatOrder.getVatBuyerName() : displayName);
+        } else {
+            int uid = (user != null && user.getUserID() != null) ? Math.abs(user.getUserID()) % 99999 : 1;
+            String autoMst = String.format("0316%06d", 890000 + uid);
+            model.addAttribute("defaultVatTaxCode", autoMst);
+            model.addAttribute("defaultVatCompanyName", "CÔNG TY TNHH THƯƠNG MẠI & DỊCH VỤ " + displayName.toUpperCase(java.util.Locale.ROOT));
+            model.addAttribute("defaultVatAddress", defaultAddr);
+            model.addAttribute("defaultVatEmail", defaultEmail);
+            model.addAttribute("defaultVatBuyerName", displayName);
+        }
+    }
+
     private User getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
         return userRepository.findByUsername(username)
@@ -200,6 +255,7 @@ public class OrderController {
         model.addAttribute("cart", checkoutCart);
         model.addAttribute("fromChat", Boolean.TRUE.equals(session.getAttribute("fromChat")));
         populateCheckoutPreview(user, checkoutCart, model);
+        populateDefaultVatProfile(user, defaultAddr != null ? defaultAddr.getDetailAddress() : "", model);
         return "order/checkout";
     }
 
@@ -320,6 +376,7 @@ public class OrderController {
                 model.addAttribute("voucherCode", voucherCode);
                 populateAddresses(user, model);
                 populateCheckoutPreview(user, cart, model);
+                populateDefaultVatProfile(user, shippingAddress, model);
                 return "order/checkout";
             }
         }
@@ -990,6 +1047,7 @@ public class OrderController {
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("invoiceDoc", invoiceDoc);
         model.addAttribute("reviewedProductIds", loadReviewedProductIds(user.getUserID(), List.of(order)));
+        populateDefaultVatProfile(order.getUser() != null ? order.getUser() : user, order.getShippingAddress(), model);
 
         return "order/detail";
     }
