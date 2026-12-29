@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thu cũ đổi mới — Lên đời thiết bị trợ giá đến 2 Triệu · FlareHub</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
     <style>
         .ti-page {
             padding-top: 20px;
@@ -473,7 +474,8 @@
 <body>
 <div th:replace="~{layout/header :: header}"></div>
 
-<main class="container ti-page">
+<main class="main-content">
+<div class="container ti-page">
     <!-- HERO BANNER -->
     <section class="ti-hero">
         <div style="position: relative; z-index: 1;">
@@ -803,6 +805,7 @@
             </div>
         </div>
     </section>
+</div>
 </main>
 
 <div th:replace="~{layout/footer :: footer}"></div>
