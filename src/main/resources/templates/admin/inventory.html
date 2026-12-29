@@ -567,7 +567,7 @@
             </section>
 
             <!-- BẢNG 4: LỊCH SỬ NHẬP HÀNG & THAY ĐỔI SỐ LƯỢNG TỒN KHO -->
-            <section id="stockHistorySection" class="panel" style="margin-top: 20px;">
+            <section id="stockHistorySection" class="panel" style="margin-top: 20px; overflow: visible;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
                     <div>
                         <h2 style="margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 8px;">
@@ -798,6 +798,31 @@
         var dropdown = document.getElementById('invHistProdDropdown');
         if (!input || !dropdown) return;
 
+        // Portal dropdown ra document.body để không bao giờ bị cắt bởi .panel overflow
+        if (dropdown.parentElement !== document.body) {
+            document.body.appendChild(dropdown);
+        }
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.style.background = '#FFFFFF';
+        dropdown.style.border = '1.5px solid #CBD5E1';
+        dropdown.style.borderRadius = '10px';
+        dropdown.style.boxShadow = '0 16px 36px rgba(15, 23, 42, 0.18)';
+        dropdown.style.maxHeight = '320px';
+        dropdown.style.overflowY = 'auto';
+
+        function positionInvDrop() {
+            if (dropdown.style.display === 'none') return;
+            var rect = input.getBoundingClientRect();
+            var vw = window.innerWidth || 1200;
+            var dropW = Math.min(Math.max(rect.width, 430), vw - 28);
+            var left = Math.min(rect.left, vw - dropW - 14);
+            dropdown.style.left = Math.max(14, Math.round(left)) + 'px';
+            dropdown.style.top = Math.round(rect.bottom + 5) + 'px';
+            dropdown.style.width = Math.round(dropW) + 'px';
+            dropdown.style.right = 'auto';
+        }
+
         function normVn(s) {
             return String(s || '')
                 .toLowerCase()
@@ -834,19 +859,20 @@
             if (!matched.length) {
                 dropdown.innerHTML = '<div style="padding: 10px 12px; font-size: 12px; color: #64748b; text-align: center;">Không tìm thấy sản phẩm khớp từ khóa</div>';
                 dropdown.style.display = 'block';
+                positionInvDrop();
                 return;
             }
 
             dropdown.innerHTML = '';
             matched.forEach(function (item) {
                 var row = document.createElement('div');
-                row.style.cssText = 'padding: 8px 11px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;';
+                row.style.cssText = 'padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px;';
                 row.innerHTML =
                     '<div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
-                    '  <strong style="color:#D70018;">#' + escInvHtml(item.id) + '</strong> ' +
-                    '  <span style="color:#0f172a; font-weight:600;">' + escInvHtml(item.name) + '</span>' +
+                    '  <strong style="color:#D70018; background:#FEF2F2; border:1px solid #FECACA; padding:1px 6px; border-radius:4px; margin-right:5px; font-size:11px;">#' + escInvHtml(item.id) + '</strong>' +
+                    '  <span style="color:#0f172a; font-weight:700;">' + escInvHtml(item.name) + '</span>' +
                     '</div>' +
-                    '<span style="font-size:11px; color:#64748b; white-space:nowrap;">Tồn: ' + escInvHtml(item.stock) + '</span>';
+                    '<span style="font-size:11px; color:#047857; background:#ECFDF5; border:1px solid #A7F3D0; padding:1px 7px; border-radius:999px; font-weight:700; white-space:nowrap;">Tồn: ' + escInvHtml(item.stock) + '</span>';
                 row.addEventListener('mouseenter', function () { row.style.background = '#FFF5F5'; });
                 row.addEventListener('mouseleave', function () { row.style.background = '#FFFFFF'; });
                 row.addEventListener('click', function () {
@@ -858,7 +884,11 @@
                 dropdown.appendChild(row);
             });
             dropdown.style.display = 'block';
+            positionInvDrop();
         }
+
+        window.addEventListener('resize', positionInvDrop);
+        window.addEventListener('scroll', positionInvDrop, true);
 
         input.addEventListener('focus', function () {
             renderSuggestions(input.value);
@@ -878,7 +908,7 @@
             });
         }
         document.addEventListener('click', function (ev) {
-            if (wrap && !wrap.contains(ev.target)) {
+            if (wrap && !wrap.contains(ev.target) && !dropdown.contains(ev.target)) {
                 dropdown.style.display = 'none';
             }
         });

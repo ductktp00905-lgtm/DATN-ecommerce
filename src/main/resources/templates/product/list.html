@@ -211,7 +211,7 @@
                                 <span th:text="${#numbers.formatDecimal(fs.salePrice, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
                             </span>
                             <span style="font-size: 11.5px; color: #9CA3AF; text-decoration: line-through;"
-                                  th:text="${#numbers.formatDecimal(fs.product.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                                  th:text="${#numbers.formatDecimal(fs.product != null and fs.product.minPrice != null ? fs.product.minPrice : 0, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
                         </div>
                         <div style="margin-top: 8px; position: relative; height: 18px; background: #FEE2E2; border-radius: 999px; overflow: hidden;">
                             <div th:style="'height:100%;background:linear-gradient(90deg,#EF4444,#D70018);width:' + ${fs.soldPercent} + '%;'"></div>

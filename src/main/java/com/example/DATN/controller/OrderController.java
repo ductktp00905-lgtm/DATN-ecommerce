@@ -1007,7 +1007,7 @@ public class OrderController {
         orderService.cancelAbandonedCheckoutOrdersForUser(user.getUserID(),
                 "Tự động hủy do khách thoát hoặc đóng trình duyệt trước khi hoàn tất đặt hàng.");
         boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
 
         Order order;
         try {
@@ -1181,7 +1181,7 @@ public class OrderController {
                           RedirectAttributes ra) {
         User user = getCurrentUser(authentication);
         boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
 
         Order order;
         try {

@@ -279,7 +279,7 @@
                             </td>
                             <td>
                                 <div style="font-size: 12px; color: #64748b; text-decoration: line-through;"
-                                     th:text="${#numbers.formatDecimal(fs.product.minPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></div>
+                                     th:text="${#numbers.formatDecimal(fs.product != null and fs.product.minPrice != null ? fs.product.minPrice : 0, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></div>
                                 <div style="font-weight: 900; color: #d70018; font-size: 14px;">
                                     <span th:text="${#numbers.formatDecimal(fs.salePrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
                                     <span class="badge badge-cancelled" style="margin-left: 4px;" th:text="'-' + ${fs.discountPercent} + '%'">-15%</span>

@@ -505,8 +505,9 @@
                                    th:attr="data-orig=${cp.minPrice}, data-sale=${comboSalePrices[cp.productID]}"
                                    onchange="recalcComboSummary()"
                                    style="width: 17px; height: 17px; accent-color: #D70018; flex-shrink: 0;">
-                            <img th:src="${cp.imageURL != null ? cp.imageURL : '/images/default-product.png'}"
+                            <img th:src="${cp.imageURL != null and !cp.imageURL.isEmpty() ? cp.imageURL : '/uploads/products/tv-samsung-crystal.jpg'}"
                                  alt="SP mua kèm"
+                                 onerror="this.src='/uploads/products/tv-samsung-crystal.jpg'"
                                  style="width: 52px; height: 52px; object-fit: contain; border-radius: 8px; background: #F9FAFB; flex-shrink: 0;">
                             <div style="min-width: 0;">
                                 <div style="font-size: 12.5px; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
@@ -756,7 +757,7 @@
     </div>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js}"></script>
+    <script th:src="@{/js/app.js(v='2026d')}"></script>
 
     <script>
     function formatMoney(amount) {
