@@ -146,23 +146,62 @@
             border-radius: 50%;
             border: 6px solid #111827;
             box-shadow: 0 10px 26px rgba(215, 0, 24, 0.22);
-            transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
             overflow: hidden;
+            will-change: transform;
         }
         .wheel-center {
             position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 54px; height: 54px;
+            inset: 0;
+            margin: auto;
+            width: 58px; height: 58px;
             border-radius: 50%;
-            background: #111827;
+            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
             color: #FDE047;
             border: 3px solid #FDE047;
             font-weight: 900;
-            font-size: 11px;
+            font-size: 12px;
+            letter-spacing: 0.4px;
             display: flex; align-items: center; justify-content: center;
-            z-index: 4;
+            z-index: 6;
             cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            padding: 0;
+        }
+        .wheel-center:hover:not(:disabled) {
+            background: #D70018;
+            color: #FFFFFF;
+            border-color: #FEF08A;
+        }
+        .wheel-center:not(:disabled):active {
+            transform: scale(0.93) !important;
+        }
+        .wheel-center:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .wheel-spin-cta {
+            width: 100%;
+            max-width: 280px;
+            margin: 4px auto 0;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #EF4444 0%, #D70018 100%);
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(215, 0, 24, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .wheel-spin-cta:disabled {
+            background: #E5E7EB;
+            color: #6B7280;
+            box-shadow: none;
+            cursor: not-allowed;
         }
     </style>
 </head>
@@ -303,7 +342,14 @@
                         <button type="button" class="wheel-center" id="fhSpinBtn" th:disabled="${member == null}" onclick="triggerLuckySpin()">QUAY</button>
                     </div>
 
-                    <div id="fhSpinResultBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;font-size:12.5px;font-weight:700;color:#92400E;"></div>
+                    <button type="button" class="wheel-spin-cta" id="fhSpinActionBtn"
+                            th:disabled="${member == null}"
+                            onclick="triggerLuckySpin()"
+                            th:text="${member == null} ? 'Đăng nhập để quay may mắn' : (${member.freeSpinAvailableToday} ? '🎡 QUAY NGAY (MIỄN PHÍ)' : '🎡 QUAY THÊM (' + ${extraSpinCost} + ' ĐIỂM)')">
+                        🎡 QUAY NGAY
+                    </button>
+
+                    <div id="fhSpinResultBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;font-size:12.5px;font-weight:700;color:#92400E;"></div>
                     <p th:if="${member == null}" style="font-size:12px;color:#6B7280;margin:6px 0 0;">Đăng nhập để nhận 1 lượt quay trúng Voucher thật miễn phí mỗi ngày!</p>
                 </div>
             </section>
@@ -391,11 +437,46 @@
     </main>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js}"></script>
+    <script th:src="@{/js/app.js(v='2026d')}"></script>
     <script>
         (function () {
             var currentDeg = 0;
             var spinning = false;
+
+            function setSpinButtonsState(isBusy, labelAfter) {
+                var btn = document.getElementById('fhSpinBtn');
+                var cta = document.getElementById('fhSpinActionBtn');
+                if (btn) {
+                    btn.disabled = isBusy;
+                    btn.textContent = isBusy ? '...' : 'QUAY';
+                }
+                if (cta) {
+                    cta.disabled = isBusy;
+                    cta.textContent = isBusy ? '🎡 Đang quay vòng may mắn...' : (labelAfter || '🎡 QUAY THÊM (30 ĐIỂM)');
+                }
+            }
+
+            function animateWheelTo(wheel, startDeg, endDeg, durationMs, onDone) {
+                var startTime = null;
+                var delta = endDeg - startDeg;
+                function step(ts) {
+                    if (startTime === null) startTime = ts;
+                    var elapsed = ts - startTime;
+                    var t = Math.min(1, elapsed / durationMs);
+                    // Ease-out quartic mượt mà, chậm dần chân thực như vòng quay cơ
+                    var eased = 1 - Math.pow(1 - t, 4);
+                    var deg = startDeg + delta * eased;
+                    wheel.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
+                    if (t < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        wheel.style.transform = 'rotate(' + endDeg + 'deg)';
+                        if (typeof onDone === 'function') onDone();
+                    }
+                }
+                window.requestAnimationFrame(step);
+            }
+
             window.triggerLuckySpin = function () {
                 if (spinning) return;
                 var wheel = document.getElementById('fhLuckyWheel');
@@ -403,8 +484,7 @@
                 var box = document.getElementById('fhSpinResultBox');
                 if (!wheel || !btn) return;
                 spinning = true;
-                btn.disabled = true;
-                btn.textContent = '...';
+                setSpinButtonsState(true);
                 if (box) box.style.display = 'none';
 
                 var csrf = window.fhGetCsrf ? window.fhGetCsrf() : {
@@ -431,13 +511,15 @@
                     if (r.redirected && r.url && r.url.indexOf('/auth/login') !== -1) {
                         throw new Error('AUTH_REQUIRED');
                     }
+                    if (!r.ok) {
+                        throw new Error('HTTP_' + r.status);
+                    }
                     return r.json();
                 })
                 .then(function (data) {
                     if (!data || !data.success) {
                         spinning = false;
-                        btn.disabled = false;
-                        btn.textContent = 'QUAY';
+                        setSpinButtonsState(false, '🎡 QUAY NGAY');
                         if (box) {
                             box.style.display = 'block';
                             box.style.background = '#FEF2F2';
@@ -447,16 +529,18 @@
                         }
                         return;
                     }
-                    // Mỗi ô rộng 60 độ, tâm ô i nằm ở góc (i * 60 + 30). Để đưa tâm ô i về đỉnh (0 độ): xoay (360 - (i*60 + 30))
-                    var targetOffset = (360 - ((data.prizeIndex * 60) + 30)) % 360;
-                    var baseTurns = Math.floor(currentDeg / 360) * 360 + (360 * 5);
-                    currentDeg = baseTurns + targetOffset;
-                    wheel.style.transform = 'rotate(' + currentDeg + 'deg)';
+                    // Mỗi ô rộng 60 độ, tâm ô i nằm ở góc (i * 60 + 30).
+                    // Để đưa tâm ô i về đỉnh (0 độ): xoay (360 - (i * 60 + 30)) + lệch ngẫu nhiên nhẹ ±12° cho tự nhiên
+                    var jitter = Math.round((Math.random() * 24) - 12);
+                    var targetOffset = (360 - ((Number(data.prizeIndex || 0) * 60) + 30) + jitter + 360) % 360;
+                    var startDeg = currentDeg;
+                    var baseTurns = Math.ceil(startDeg / 360) * 360 + (360 * 6);
+                    var endDeg = baseTurns + targetOffset;
+                    currentDeg = endDeg;
 
-                    setTimeout(function () {
+                    animateWheelTo(wheel, startDeg, endDeg, 4000, function () {
                         spinning = false;
-                        btn.disabled = false;
-                        btn.textContent = 'QUAY';
+                        setSpinButtonsState(false, '🎡 QUAY THÊM (30 ĐIỂM)');
                         var badge = document.getElementById('fhSpinCostBadge');
                         if (badge) {
                             badge.textContent = 'Quay thêm: 30 điểm/lượt';
@@ -481,6 +565,9 @@
                                 box.appendChild(cp);
                             }
                         }
+                        if (window.fhToast) {
+                            window.fhToast(data.message, 'success', { title: '🎡 Kết quả Vòng quay may mắn' });
+                        }
                         // Cập nhật nhanh số điểm trên hero và thanh header nếu có
                         var bigPts = document.querySelector('.loy-points-big span');
                         if (bigPts && data.newBalance !== undefined) {
@@ -490,12 +577,11 @@
                         if (hdrPts && data.newBalance !== undefined) {
                             hdrPts.textContent = '(' + data.newBalance + 'đ)';
                         }
-                    }, 4300);
+                    });
                 })
                 .catch(function (err) {
                     spinning = false;
-                    btn.disabled = false;
-                    btn.textContent = 'QUAY';
+                    setSpinButtonsState(false, '🎡 THỬ QUAY LẠI');
                     if (box) {
                         box.style.display = 'block';
                         box.style.background = '#FEF2F2';
@@ -503,7 +589,7 @@
                         box.style.color = '#991B1B';
                         box.textContent = (err && err.message === 'AUTH_REQUIRED')
                             ? 'Vui lòng đăng nhập để tham gia Vòng quay may mắn!'
-                            : 'Không thể kết nối máy chủ, vui lòng thử lại.';
+                            : 'Không thể kết nối máy chủ (' + (err && err.message ? err.message : 'lỗi mạng') + '), vui lòng thử lại.';
                     }
                 });
             };

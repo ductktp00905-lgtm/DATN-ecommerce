@@ -375,7 +375,7 @@ a.btn {
                 filter 180ms ease;
 }
 
-button:not(:disabled):active,
+button:not(:disabled):not(.wheel-center):active,
 .btn:not(:disabled):active,
 .cps-btn-buynow:not(:disabled):active,
 .fh-page-btn:not(:disabled):active,
