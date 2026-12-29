@@ -162,7 +162,13 @@ public class AdminOrderController {
 
         if (status != null && !status.equalsIgnoreCase("ALL") && !status.trim().isEmpty()) {
             String st = status.trim().toUpperCase();
-            orders = orders.stream().filter(o -> st.equalsIgnoreCase(o.getStatus())).toList();
+            if ("VAT_REQUEST".equals(st)) {
+                orders = orders.stream()
+                        .filter(o -> o.hasVatInvoiceRequest() && !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                        .toList();
+            } else {
+                orders = orders.stream().filter(o -> st.equalsIgnoreCase(o.getStatus())).toList();
+            }
         }
 
         if (staffFilter != null && !"ALL".equalsIgnoreCase(staffFilter.trim())) {
@@ -221,6 +227,12 @@ public class AdminOrderController {
         model.addAttribute("shippingCount", allOrders.stream().filter(o -> "SHIPPING".equalsIgnoreCase(o.getStatus())).count());
         model.addAttribute("completedCount", allOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count());
         model.addAttribute("cancelledCount", allOrders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count());
+        model.addAttribute("vatRequestCount", allOrders.stream()
+                .filter(o -> o.hasVatInvoiceRequest() && !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .count());
+        model.addAttribute("pendingVatCount", allOrders.stream()
+                .filter(o -> o.hasVatInvoiceRequest() && !o.isVatInvoiceIssued() && !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .count());
         model.addAttribute("allCount", allOrders.size());
         model.addAttribute("staffList", staffList);
         model.addAttribute("staffWorkloads", staffWorkloads);
@@ -481,6 +493,8 @@ public class AdminOrderController {
         InvoiceHelper.InvoiceDocument invoiceDoc = InvoiceHelper.buildDocument(
                 order, payment, setting, order.hasVatInvoiceRequest() ? "vat" : "retail");
 
+        populateAdminDefaultVatProfile(order, setting, model);
+
         model.addAttribute("order", order);
         model.addAttribute("payment", payment);
         model.addAttribute("histories", histories);
@@ -492,6 +506,63 @@ public class AdminOrderController {
         model.addAttribute("invoiceDoc", invoiceDoc);
 
         return "admin/order-detail";
+    }
+
+    private void populateAdminDefaultVatProfile(Order order, StoreSetting setting, Model model) {
+        model.addAttribute("vatSellerLegalName", InvoiceHelper.SELLER_LEGAL_NAME);
+        model.addAttribute("vatSellerTaxCode", InvoiceHelper.SELLER_TAX_CODE);
+        model.addAttribute("vatSellerAddress",
+                (setting != null && setting.getAddress() != null && !setting.getAddress().isBlank())
+                        ? setting.getAddress() : InvoiceHelper.SELLER_DEFAULT_ADDRESS);
+
+        User customer = order != null ? order.getUser() : null;
+        String displayName = (customer != null && customer.getFullName() != null && !customer.getFullName().isBlank())
+                ? customer.getFullName().trim()
+                : (customer != null && customer.getUsername() != null ? customer.getUsername() : "Khách hàng");
+        String defaultEmail = (customer != null && customer.getEmail() != null && !customer.getEmail().isBlank())
+                ? customer.getEmail().trim() : "ketoan@flarehub.vn";
+        String rawAddr = (order != null && order.getShippingAddress() != null) ? order.getShippingAddress().trim() : "";
+        int noteIdx = rawAddr.indexOf("(Ghi chú:");
+        if (noteIdx > 0) {
+            rawAddr = rawAddr.substring(0, noteIdx).trim();
+        }
+        String defaultAddr = !rawAddr.isBlank() ? rawAddr : "Quận 1, TP. Hồ Chí Minh";
+
+        Order prevVatOrder = null;
+        if (customer != null && customer.getUserID() != null) {
+            try {
+                List<Order> custOrders = orderService.getOrdersByUser(customer.getUserID());
+                if (custOrders != null) {
+                    prevVatOrder = custOrders.stream()
+                            .filter(o -> o != null && o.hasVatInvoiceRequest())
+                            .findFirst()
+                            .orElse(null);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (prevVatOrder != null) {
+            model.addAttribute("defaultVatTaxCode", prevVatOrder.getVatTaxCode());
+            model.addAttribute("defaultVatCompanyName", prevVatOrder.getVatCompanyName());
+            model.addAttribute("defaultVatAddress",
+                    (prevVatOrder.getVatAddress() != null && !prevVatOrder.getVatAddress().isBlank())
+                            ? prevVatOrder.getVatAddress() : defaultAddr);
+            model.addAttribute("defaultVatEmail",
+                    (prevVatOrder.getVatEmail() != null && !prevVatOrder.getVatEmail().isBlank())
+                            ? prevVatOrder.getVatEmail() : defaultEmail);
+            model.addAttribute("defaultVatBuyerName",
+                    (prevVatOrder.getVatBuyerName() != null && !prevVatOrder.getVatBuyerName().isBlank())
+                            ? prevVatOrder.getVatBuyerName() : displayName);
+        } else {
+            int uid = (customer != null && customer.getUserID() != null) ? Math.abs(customer.getUserID()) % 99999 : 1;
+            model.addAttribute("defaultVatTaxCode", String.format("0316%06d", 890000 + uid));
+            model.addAttribute("defaultVatCompanyName",
+                    "CÔNG TY TNHH THƯƠNG MẠI & DỊCH VỤ " + displayName.toUpperCase(java.util.Locale.ROOT));
+            model.addAttribute("defaultVatAddress", defaultAddr);
+            model.addAttribute("defaultVatEmail", defaultEmail);
+            model.addAttribute("defaultVatBuyerName", displayName);
+        }
     }
 
     @GetMapping("/{id}/invoice")

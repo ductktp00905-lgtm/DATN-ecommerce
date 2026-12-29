@@ -212,6 +212,21 @@
             <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
             <div th:if="${successMessage}" class="alert alert-success" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;" th:text="${successMessage}"></div>
 
+            <!-- CẢNH BÁO NỔI BẬT KHI CÓ ĐƠN KHÁCH ĐÍNH KÈM YÊU CẦU XUẤT HÓA ĐƠN ĐỎ VAT -->
+            <div th:if="${pendingVatCount != null and pendingVatCount > 0}"
+                 style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 11px 16px; margin-bottom: 14px; border-radius: 10px; background: linear-gradient(90deg, #FEF2F2 0%, #FFFBEB 100%); border: 1.5px solid #FCA5A5; color: #991B1B; font-size: 13px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 16px;">📎</span>
+                    <span>
+                        Có <strong style="color: #B91C1C;" th:text="${pendingVatCount}">1</strong> đơn hàng khách đã <strong>đính kèm yêu cầu xuất Hóa đơn đỏ VAT</strong> đang chờ kiểm tra &amp; ký số phát hành.
+                    </span>
+                </div>
+                <a th:href="@{/admin/orders(status='VAT_REQUEST', staffFilter=${staffFilter})}"
+                   style="background: #B91C1C; color: #FFFFFF; padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap;">
+                    Xem các đơn yêu cầu HĐ đỏ &rarr;
+                </a>
+            </div>
+
             <!-- TABS LỌC TRẠNG THÁI -->
             <div class="filter-tabs">
                 <a th:href="@{/admin/orders(status='ALL', staffFilter=${staffFilter}, keyword=${keyword})}"
@@ -251,6 +266,13 @@
                     <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Đã hủy</span>
                     <span class="filter-badge" th:text="${cancelledCount}">0</span>
                 </a>
+                <a th:href="@{/admin/orders(status='VAT_REQUEST', staffFilter=${staffFilter}, keyword=${keyword})}"
+                   class="filter-tab"
+                   th:classappend="${currentStatus == 'VAT_REQUEST'} ? 'active' : ''"
+                   style="border-color: #FCA5A5; background: #FFF5F5; color: #991B1B;">
+                    <span>📎 Yêu cầu HĐ đỏ VAT</span>
+                    <span class="filter-badge" style="background: #B91C1C; color: #FFFFFF;" th:text="${vatRequestCount != null ? vatRequestCount : 0}">0</span>
+                </a>
             </div>
 
             <section class="panel">
@@ -282,11 +304,15 @@
                                     <div th:if="${o.orderedByUser != null}" style="font-size: 10px; color: #7c3aed; font-weight: 700; margin-top: 2px;">
                                         <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đặt hộ
                                     </div>
-                                    <div th:if="${o.isVatInvoiceIssued()}" style="font-size: 10px; color: #ffffff; background: #b91c1c; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
-                                        🔴 HĐ VAT
+                                    <div th:if="${o.isVatInvoiceIssued()}"
+                                         th:title="'Đã phát hành HĐ đỏ VAT · ' + ${o.vatCompanyName} + ' · MST: ' + ${o.vatTaxCode}"
+                                         style="font-size: 10px; color: #ffffff; background: #b91c1c; padding: 2px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
+                                        📎 Đã xuất HĐ đỏ
                                     </div>
-                                    <div th:if="${o.hasVatInvoiceRequest() and !o.isVatInvoiceIssued()}" style="font-size: 10px; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
-                                        ⏳ Chờ HĐ VAT
+                                    <div th:if="${o.hasVatInvoiceRequest() and !o.isVatInvoiceIssued()}"
+                                         th:title="'Khách đính kèm yêu cầu xuất HĐ đỏ VAT · ' + ${o.vatCompanyName} + ' · MST: ' + ${o.vatTaxCode}"
+                                         style="font-size: 10px; color: #991b1b; background: #fee2e2; border: 1px solid #f87171; padding: 2px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
+                                        📎 Đính kèm HĐ đỏ
                                     </div>
                                 </td>
                                 <td>
@@ -296,6 +322,13 @@
                                 <td>
                                     <strong style="color: var(--text-heading);" th:text="${o.user != null ? (o.user.fullName != null and o.user.fullName != '' ? o.user.fullName : o.user.username) : 'Khách vãng lai'}">Tên khách</strong>
                                     <div style="font-size: 11px; color: var(--muted);" th:text="${o.user != null ? '@' + o.user.username : ''}">@username</div>
+                                    <div th:if="${o.hasVatInvoiceRequest()}"
+                                         style="margin-top: 4px; padding: 4px 7px; border-radius: 6px; font-size: 11px; line-height: 1.4; max-width: 230px;"
+                                         th:style="${o.isVatInvoiceIssued()} ? 'margin-top:4px;padding:4px 7px;border-radius:6px;font-size:11px;line-height:1.4;max-width:230px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;' : 'margin-top:4px;padding:4px 7px;border-radius:6px;font-size:11px;line-height:1.4;max-width:230px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;'">
+                                        <div style="font-weight: 800;" th:text="${o.isVatInvoiceIssued()} ? '📎 Đính kèm HĐ đỏ VAT (Đã ký số)' : '📎 Khách yêu cầu xuất HĐ đỏ VAT'">📎 Yêu cầu HĐ đỏ</div>
+                                        <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" th:text="${o.vatCompanyName}">Công ty</div>
+                                        <div>MST: <strong th:text="${o.vatTaxCode}">0316892097</strong></div>
+                                    </div>
                                 </td>
                                 <td style="max-width: 240px; font-size: 12px; color: var(--muted); line-height: 1.4;" th:text="${o.shippingAddress}">Địa chỉ</td>
                                 <td class="nowrap" style="font-weight: 800; color: var(--cps-red, #dc2626); font-size: 13.5px;">

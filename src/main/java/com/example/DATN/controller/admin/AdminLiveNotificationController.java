@@ -106,9 +106,25 @@ public class AdminLiveNotificationController {
                 .max(Comparator.comparingInt(Order::getOrderID))
                 .orElse(null);
 
+        long pendingVatCount = visibleOrders.stream()
+                .filter(o -> o.hasVatInvoiceRequest() && !o.isVatInvoiceIssued() && !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .count();
+        Order latestVatOrder = visibleOrders.stream()
+                .filter(o -> o.hasVatInvoiceRequest() && !"CANCELLED".equalsIgnoreCase(o.getStatus()) && o.getOrderID() != null)
+                .max(Comparator.comparingInt(Order::getOrderID))
+                .orElse(null);
+
         res.put("pendingConfirmationCount", pendingConfirmCount);
         res.put("latestOrderId", latestOrder != null ? latestOrder.getOrderID() : 0);
         res.put("latestOrderCustomer", latestOrder != null ? customerDisplay(latestOrder) : "");
+        res.put("latestOrderHasVat", latestOrder != null && latestOrder.hasVatInvoiceRequest());
+        res.put("pendingVatCount", pendingVatCount);
+        res.put("latestVatOrderId", latestVatOrder != null ? latestVatOrder.getOrderID() : 0);
+        res.put("latestVatCustomer", latestVatOrder != null ? customerDisplay(latestVatOrder) : "");
+        res.put("latestVatCompany", latestVatOrder != null && latestVatOrder.getVatCompanyName() != null ? latestVatOrder.getVatCompanyName() : "");
+        res.put("latestVatTaxCode", latestVatOrder != null && latestVatOrder.getVatTaxCode() != null ? latestVatOrder.getVatTaxCode() : "");
+        res.put("latestVatKey", latestVatOrder != null
+                ? (latestVatOrder.getOrderID() + ":" + latestVatOrder.getVatTaxCode() + ":" + String.valueOf(latestVatOrder.getVatStatus())) : "");
         res.put("latestNotReceivedKey", latestNotReceived != null
                 ? latestNotReceived.getOrderID() + ":" + String.valueOf(latestNotReceived.getDeliveryConfirmedAt()) : "");
         res.put("latestNotReceivedOrderId", latestNotReceived != null ? latestNotReceived.getOrderID() : 0);

@@ -266,13 +266,33 @@
                     // 1. Có đơn hàng mới vừa được khách xác nhận đặt hàng
                     if ((d.latestOrderId || 0) > (prev.latestOrderId || 0)) {
                         if (path !== '/admin/orders' && path !== '/admin/dashboard' && window.fhToast) {
+                            var vatTag = d.latestOrderHasVat ? ' (📎 Đính kèm yêu cầu Hóa đơn đỏ VAT)' : '';
                             window.fhToast(
-                                'Đơn hàng #' + d.latestOrderId + ' từ ' + (d.latestOrderCustomer || 'khách hàng') + ' vừa được đặt!',
+                                'Đơn hàng #' + d.latestOrderId + ' từ ' + (d.latestOrderCustomer || 'khách hàng') + ' vừa được đặt' + vatTag + '!',
                                 'success',
                                 {
-                                    title: '🛒 Đơn hàng mới',
+                                    title: d.latestOrderHasVat ? '🛒 Đơn mới + 📎 Yêu cầu HĐ đỏ VAT' : '🛒 Đơn hàng mới',
                                     actionLabel: 'Xem đơn ngay →',
-                                    actionUrl: '/admin/orders/' + d.latestOrderId
+                                    actionUrl: '/admin/orders/' + d.latestOrderId,
+                                    duration: d.latestOrderHasVat ? 9000 : 6000
+                                }
+                            );
+                        }
+                    }
+
+                    // 1B. Khách hàng đính kèm yêu cầu xuất Hóa đơn đỏ VAT mới
+                    if (d.latestVatKey && d.latestVatKey !== prev.latestVatKey && (d.latestVatOrderId || 0) > 0
+                            && (d.latestVatOrderId !== d.latestOrderId || (d.latestOrderId || 0) <= (prev.latestOrderId || 0))) {
+                        if (window.fhToast) {
+                            window.fhToast(
+                                'Khách ' + (d.latestVatCustomer || '') + ' vừa đính kèm yêu cầu xuất Hóa đơn đỏ VAT cho đơn #' + d.latestVatOrderId
+                                    + (d.latestVatCompany ? ' (' + d.latestVatCompany + (d.latestVatTaxCode ? ' · MST: ' + d.latestVatTaxCode : '') + ')' : '') + '.',
+                                'info',
+                                {
+                                    title: '📎 Yêu cầu xuất Hóa đơn đỏ VAT',
+                                    actionLabel: 'Xem & Phát hành HĐ đỏ →',
+                                    actionUrl: '/admin/orders/' + d.latestVatOrderId,
+                                    duration: 9000
                                 }
                             );
                         }
