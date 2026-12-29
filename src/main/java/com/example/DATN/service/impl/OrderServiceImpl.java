@@ -470,7 +470,7 @@ public class OrderServiceImpl implements OrderService {
         int delayMinutes = (setting != null && setting.getAutoProcessDelayMinutes() != null
                 && setting.getAutoProcessDelayMinutes() >= 1)
                 ? setting.getAutoProcessDelayMinutes()
-                : 1;
+                : 15;
 
         LocalDateTime now = LocalDateTime.now();
         // Mô hình Bán tự động chuẩn thực tế (Human-in-the-loop):

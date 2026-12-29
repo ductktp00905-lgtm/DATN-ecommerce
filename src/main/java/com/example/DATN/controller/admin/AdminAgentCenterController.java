@@ -95,8 +95,8 @@ public class AdminAgentCenterController {
 
         model.addAttribute("autoProcessEnabled", !Boolean.FALSE.equals(setting.getAutoProcessOrders()));
         model.addAttribute("autoProcessDelayMinutes",
-                setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1
-                        ? setting.getAutoProcessDelayMinutes() : 1);
+                setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 2
+                        ? setting.getAutoProcessDelayMinutes() : 15);
         model.addAttribute("autoAssignEnabled", !Boolean.FALSE.equals(setting.getAutoAssignOrders()));
         model.addAttribute("autoReassignMinutes",
                 setting.getAutoReassignMinutes() != null && setting.getAutoReassignMinutes() >= 1

@@ -110,11 +110,13 @@
                             <input type="checkbox" name="autoProcessOrders" value="true" th:checked="${autoProcessEnabled}"> Bật
                         </label>
                         <select name="autoProcessDelayMinutes" style="padding: 4px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
-                            <option value="1" th:selected="${autoProcessDelayMinutes == 1}">1 phút</option>
-                            <option value="2" th:selected="${autoProcessDelayMinutes == 2}">2 phút</option>
-                            <option value="3" th:selected="${autoProcessDelayMinutes == 3}">3 phút</option>
+                            <option value="2" th:selected="${autoProcessDelayMinutes == 2}">2 phút (Demo nhanh)</option>
                             <option value="5" th:selected="${autoProcessDelayMinutes == 5}">5 phút</option>
                             <option value="10" th:selected="${autoProcessDelayMinutes == 10}">10 phút</option>
+                            <option value="15" th:selected="${autoProcessDelayMinutes == 15}">15 phút (Mặc định thực tế)</option>
+                            <option value="30" th:selected="${autoProcessDelayMinutes == 30}">30 phút</option>
+                            <option value="60" th:selected="${autoProcessDelayMinutes == 60}">60 phút (1 giờ)</option>
+                            <option value="120" th:selected="${autoProcessDelayMinutes == 120}">120 phút (2 giờ)</option>
                         </select>
                         <button type="submit" class="btn" style="padding: 5px 10px; font-size: 11.5px;">Lưu</button>
                     </form>

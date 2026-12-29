@@ -39,7 +39,7 @@ public class StoreSetting {
     private Boolean autoProcessOrders = true;
 
     @Column(name = "auto_process_delay_minutes")
-    private Integer autoProcessDelayMinutes = 1;
+    private Integer autoProcessDelayMinutes = 15;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();

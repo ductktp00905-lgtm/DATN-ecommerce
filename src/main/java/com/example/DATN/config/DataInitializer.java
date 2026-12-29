@@ -121,9 +121,19 @@ public class DataInitializer {
                 setting.setEmail("cskh@flarehub.vn");
                 setting.setOpeningHours("08:00 - 21:30 (Cả Thứ 7, CN & Ngày lễ)");
                 setting.setMapEmbedUrl("");
+                setting.setAutoProcessDelayMinutes(15);
                 setting.setUpdatedAt(LocalDateTime.now());
                 storeSettingRepository.save(setting);
                 System.out.println(">>> Da khoi tao thong tin cua hang & ban do FlareHub");
+            } else {
+                storeSettingRepository.findTopByOrderByIdAsc().ifPresent(existing -> {
+                    if (existing.getAutoProcessDelayMinutes() == null || existing.getAutoProcessDelayMinutes() < 2) {
+                        existing.setAutoProcessDelayMinutes(15);
+                        existing.setUpdatedAt(LocalDateTime.now());
+                        storeSettingRepository.save(existing);
+                        System.out.println(">>> Da cap nhat thoi gian cho AI Agent duyet don mac dinh len 15 phut (chuan thuc te)");
+                    }
+                });
             }
         };
     }

@@ -805,6 +805,13 @@
             } catch (e) {}
             removeStatusBar();
         }
+        function formatCountdownSec(s) {
+            var total = Math.max(0, Math.round(s));
+            if (total < 60) return total + 's';
+            var m = Math.floor(total / 60);
+            var rem = total % 60;
+            return m + ' phút' + (rem > 0 ? (' ' + rem + 's') : '');
+        }
         function waitWithCountdown(seconds, buildText, flowKey, onDone) {
             clearCountdown();
             var remaining = Math.max(1, Math.round(seconds));
@@ -984,7 +991,7 @@
                 // Khâu Bàn giao vận chuyển (SHIPPING) và Xác nhận giao thành công / thu tiền (COMPLETED) bắt buộc Admin/Nhân viên thao tác thủ công!
                 var detailMain = document.getElementById('adminOrderDetailLive');
                 var updatedMs = detailMain ? parseInt(detailMain.getAttribute('data-order-updated-ms') || '0', 10) : 0;
-                var delayMin = detailMain ? parseInt(detailMain.getAttribute('data-delay-minutes') || '1', 10) : 1;
+                var delayMin = detailMain ? parseInt(detailMain.getAttribute('data-delay-minutes') || '15', 10) : 15;
                 var elapsedSec = (updatedMs > 0) ? Math.max(0, Math.floor((Date.now() - updatedMs) / 1000)) : 0;
 
                 var confirmStatusInput = document.querySelector('form input[name="status"][value="PENDING"]');
@@ -1001,8 +1008,8 @@
                     targetForm = confirmStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận đơn hàng" #' + curOrderId;
                     actionNote = '🤖 AI Agent đã đợi hết thời gian cho khách kiểm tra/hủy đơn & tự động xác nhận đơn sang Chờ xử lý (khâu giao hàng & hoàn tất do nhân viên xác nhận thực tế).';
-                    // Đợi gần 1 phút (~55 giây kể từ lúc khách đặt) để nhỡ khách đổi ý muốn hủy đơn vẫn kịp hủy!
-                    var graceTargetSec = (delayMin > 1) ? (delayMin * 60) : 55;
+                    // Chế độ tự động: đợi đủ mốc cấu hình (mặc định 15 phút); khi Admin chủ động bấm duyệt ngay vẫn giữ tối thiểu ~55 giây kể từ lúc khách đặt để khách kịp hủy nếu đổi ý!
+                    var graceTargetSec = state.ignoreDelay ? 55 : Math.max(55, delayMin * 60);
                     var remainForCustomer = Math.max(0, graceTargetSec - elapsedSec);
                     waitSeconds = Math.max(18, Math.min(graceTargetSec, remainForCustomer));
                     waitReason = 'Đợi khách kiểm tra / hủy đơn nếu cần (Chờ xác nhận) — Tự duyệt đơn #' + curOrderId + ' sau ';
@@ -1082,7 +1089,7 @@
 
                     // Đợi tự nhiên (gần 1 phút cho Chờ xác nhận, 22-25s cho các bước sau) có đếm ngược rõ ràng
                     waitWithCountdown(waitSeconds, function (s) {
-                        return '🤖 Agent tự động: ' + waitReason + s + 's...';
+                        return '🤖 Agent tự động: ' + waitReason + formatCountdownSec(s) + '...';
                     }, ADMIN_FLOW_KEY, function () {
                         stopCancelWatch();
                         if (cancelledByCustomer || !readJson(ADMIN_FLOW_KEY)) return;

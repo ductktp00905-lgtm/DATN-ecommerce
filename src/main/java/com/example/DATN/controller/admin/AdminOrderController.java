@@ -231,8 +231,8 @@ public class AdminOrderController {
                         ? setting.getAutoReassignMinutes() : 5);
         model.addAttribute("autoProcessEnabled", !Boolean.FALSE.equals(setting.getAutoProcessOrders()));
         model.addAttribute("autoProcessDelayMinutes",
-                setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1
-                        ? setting.getAutoProcessDelayMinutes() : 1);
+                setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 2
+                        ? setting.getAutoProcessDelayMinutes() : 15);
 
         return "admin/order-manage";
     }
@@ -301,14 +301,14 @@ public class AdminOrderController {
 
     @PostMapping("/auto-agent-config")
     public String updateAutoAgentConfig(@RequestParam(defaultValue = "false") boolean autoProcessOrders,
-                                        @RequestParam(defaultValue = "1") int autoProcessDelayMinutes,
+                                        @RequestParam(defaultValue = "15") int autoProcessDelayMinutes,
                                         Authentication authentication,
                                         RedirectAttributes ra) {
         if (!isAdmin(authentication)) {
             ra.addFlashAttribute("errorMessage", "Chỉ Quản trị viên (ADMIN) mới có quyền cấu hình AI Agent tự động xử lý hóa đơn.");
             return "redirect:/admin/orders";
         }
-        int safeDelay = Math.max(1, Math.min(60, autoProcessDelayMinutes));
+        int safeDelay = Math.max(2, Math.min(120, autoProcessDelayMinutes));
         if (storeSettingRepository != null) {
             StoreSetting setting = storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new);
             setting.setAutoProcessOrders(autoProcessOrders);
@@ -330,8 +330,8 @@ public class AdminOrderController {
                 ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
                 : new StoreSetting();
         boolean enabled = !Boolean.FALSE.equals(setting.getAutoProcessOrders());
-        int delayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1)
-                ? setting.getAutoProcessDelayMinutes() : 1;
+        int delayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 2)
+                ? setting.getAutoProcessDelayMinutes() : 15;
 
         res.put("enabled", enabled);
         res.put("delayMinutes", delayMinutes);
@@ -342,7 +342,7 @@ public class AdminOrderController {
 
         // Chuẩn nghiệp vụ thực tế (Human-in-the-loop): AI Agent CHỈ tự động duyệt đơn Chờ xác nhận (PENDING_CONFIRMATION -> PENDING).
         // Các bước bàn giao vận chuyển (Đang giao) & xác nhận giao thành công (Hoàn tất) bắt buộc Admin/Nhân viên xác nhận thủ công.
-        long pendingConfirmTriggerSec = (delayMinutes > 1) ? Math.max(10L, delayMinutes * 60L - 55L) : 10L;
+        long pendingConfirmTriggerSec = Math.max(30L, delayMinutes * 60L - 55L);
         LocalDateTime cutoff = LocalDateTime.now().minusSeconds(pendingConfirmTriggerSec);
 
         List<Order> candidates = orderService.getAllPrioritized().stream()
@@ -470,8 +470,8 @@ public class AdminOrderController {
         StoreSetting setting = (storeSettingRepository != null)
                 ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
                 : new StoreSetting();
-        int autoDelayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 1)
-                ? setting.getAutoProcessDelayMinutes() : 1;
+        int autoDelayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 2)
+                ? setting.getAutoProcessDelayMinutes() : 15;
 
         model.addAttribute("order", order);
         model.addAttribute("payment", payment);
