@@ -123,36 +123,36 @@
                             onclick="triggerAiAgentProcessNow(this)"
                             class="btn"
                             style="background: linear-gradient(135deg, #111827 0%, #d70018 100%); color: #ffffff; border: none; font-weight: 800;"
-                            title="Cho AI Agent tự động mở chi tiết từng đơn và bấm xác nhận / bàn giao vận chuyển theo đúng quy trình người thật">
-                        🤖 Agent tự xử lý đơn ngay
+                            title="Cho AI Agent tự động kiểm tra & xác nhận các đơn Chờ xác nhận sang Chờ xử lý (khâu giao hàng & hoàn tất vẫn do nhân viên xác nhận thực tế)">
+                        🤖 Agent duyệt đơn chờ ngay
                     </button>
                 </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN AI AGENT TỰ ĐỘNG XỬ LÝ HÓA ĐƠN 24/7 -->
+            <!-- THANH ĐIỀU KHIỂN AI AGENT DUYỆT ĐƠN THÔNG MINH (CHUẨN THỰC TẾ HUMAN-IN-THE-LOOP) -->
             <div class="panel" id="fhAdminAgentConfigBar"
                  th:attr="data-auto-enabled=${autoProcessEnabled}, data-delay-minutes=${autoProcessDelayMinutes}"
                  style="padding: 12px 16px; margin-bottom: 14px; background: linear-gradient(90deg, #fff5f5 0%, #fef2f2 100%); border-color: #fecdd3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 720px;">
                     <span th:if="${autoProcessEnabled}"
                           style="display: inline-flex; align-items: center; gap: 6px; background: #d70018; color: #ffffff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        🤖 AI Agent tự động xử lý đơn 24/7: ĐANG BẬT
+                        🤖 AI Agent duyệt đơn (Bán tự động): ĐANG BẬT
                     </span>
                     <span th:unless="${autoProcessEnabled}"
                           style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                        ⏸ AI Agent tự động xử lý đơn: ĐANG TẮT
+                        ⏸ AI Agent duyệt đơn: ĐANG TẮT (Thủ công 100%)
                     </span>
-                    <span style="font-size: 12.5px; color: #334155;">
-                        Khi có đơn mới chưa kịp xử lý sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong>, Agent tự động mở chi tiết đơn &amp; thao tác <strong>Xác nhận → Đang giao → Giao thành công &amp; Hoàn tất</strong> theo đúng quy trình người thật.
+                    <span style="font-size: 12.5px; color: #334155; line-height: 1.45;">
+                        <strong>Chuẩn thực tế:</strong> Agent chỉ tự động duyệt bước <strong>Chờ xác nhận → Chờ xử lý</strong> sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong> (đợi khách kịp hủy đơn nếu muốn). Khâu <strong>Đang giao &amp; Hoàn tất</strong> bắt buộc Admin/Nhân viên xác nhận thủ công theo giao nhận &amp; thu tiền thật.
                     </span>
                 </div>
                 <form th:if="${isAdmin}" th:action="@{/admin/orders/auto-agent-config}" method="post"
                       style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
                     <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; margin: 0;">
                         <input type="checkbox" name="autoProcessOrders" value="true" th:checked="${autoProcessEnabled}">
-                        Bật AI Agent
+                        Bật tự duyệt đơn
                     </label>
-                    <label for="autoProcessDelaySel" style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">Tự thao tác sau:</label>
+                    <label for="autoProcessDelaySel" style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">Đợi khách / NV:</label>
                     <select id="autoProcessDelaySel" name="autoProcessDelayMinutes"
                             style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 700;">
                         <option value="1" th:selected="${autoProcessDelayMinutes == 1}">1 phút (Mặc định)</option>

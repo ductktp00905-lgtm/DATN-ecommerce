@@ -80,7 +80,7 @@
             <div class="toolbar">
                 <div>
                     <h1>🤖 Trung tâm Điều hành AI Agent 24/7</h1>
-                    <div class="sub">Quản trị tập trung trợ lý tự động hóa: AI Agent xử lý hóa đơn 24/7 theo quy trình thực tế và AI Chat tự động lên đơn cho khách hàng</div>
+                    <div class="sub">Quản trị tập trung trợ lý tự động hóa chuẩn thực tế (Human-in-the-loop): AI Agent hỗ trợ duyệt đơn chờ sau ~1 phút &amp; AI Chat tự động lên đơn cho khách hàng</div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <a th:href="@{/admin/orders}" class="btn btn-plain">Mở trang Đơn hàng &rarr;</a>
@@ -94,12 +94,12 @@
                 <div class="ac-card" style="border-top: 3px solid #d70018;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-                            <strong style="font-size: 14.5px; color: #111827;">🤖 Agent Xử lý hóa đơn</strong>
+                            <strong style="font-size: 14.5px; color: #111827;">🤖 Agent Duyệt đơn chờ (Bán tự động)</strong>
                             <span th:if="${autoProcessEnabled}" class="ac-pill-on">● ĐANG CHẠY</span>
                             <span th:unless="${autoProcessEnabled}" class="ac-pill-off">⏸ TẠM TẮT</span>
                         </div>
                         <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px; line-height: 1.55;">
-                            Tự động xác nhận &amp; bàn giao vận chuyển sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong> nếu nhân viên/Admin chưa kịp thao tác (kèm con trỏ <strong>Agent tự động</strong>).
+                            Chuẩn thực tế <strong>Human-in-the-loop</strong>: Tự động kiểm tra &amp; xác nhận đơn (<strong>Chờ xác nhận → Chờ xử lý</strong>) sau <strong th:text="${autoProcessDelayMinutes} + ' phút'">1 phút</strong> để khách kịp hủy nếu đổi ý. Khâu <strong>Đang giao &amp; Hoàn tất</strong> bắt buộc Admin/Nhân viên xác nhận thủ công theo giao nhận thực tế.
                         </p>
                         <div style="font-size: 12px; color: #64748b;">
                             Đã thực hiện: <strong style="color: #d70018; font-size: 15px;" th:text="${agentOrderActionsCount}">0</strong> lượt thao tác
@@ -150,7 +150,7 @@
                     <div>
                         <h2 style="margin: 0; padding: 0; border: 0;">📜 Nhật ký thao tác tự động của AI Agent</h2>
                         <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                            Ghi nhận minh bạch mọi thao tác xác nhận đơn, bàn giao vận chuyển &amp; hoàn tất đơn hàng do AI Agent tự động thực hiện
+                            Ghi nhận minh bạch mọi lượt kiểm tra &amp; xác nhận đơn chờ tự động do AI Agent thực hiện (khâu giao hàng &amp; hoàn tất luôn do nhân viên xác nhận thực tế)
                         </div>
                     </div>
                     <div class="ac-tabs" style="margin: 0;">

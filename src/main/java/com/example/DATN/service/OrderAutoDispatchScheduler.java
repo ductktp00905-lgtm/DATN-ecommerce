@@ -9,11 +9,11 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Bộ lập lịch chạy ngầm 24/7 (dự phòng khi Admin/STAFF tắt trình duyệt hoặc không ngồi máy):
- * - AI Agent trực tiếp xử lý trạng thái hóa đơn (Chờ xác nhận -> Chuẩn bị hàng -> Đang giao)
- *   mà không cần bước điều phối qua lại giữa nhân viên khi không có người trực.
- * - Khi Admin đang mở trình duyệt tại trang Đơn hàng, trình duyệt sẽ chủ động cho con trỏ
- *   🤖 Agent tự động thao tác từng bước thật trên giao diện trước khi lịch ngầm này chạy.
+ * Bộ lập lịch chạy ngầm 24/7 theo mô hình Bán tự động thực tế (Human-in-the-loop):
+ * - Dự phòng khi Admin/STAFF tắt trình duyệt hoặc ngoài giờ hành chính: AI Agent CHỈ tự động
+ *   duyệt đơn Chờ xác nhận (PENDING_CONFIRMATION -> PENDING) sau khi đã đợi đủ >1 phút để khách kịp hủy đơn.
+ * - Các bước bàn giao vận chuyển (Đang giao) và xác nhận giao thành công / thu tiền (Hoàn tất)
+ *   TUYỆT ĐỐI KHÔNG tự chạy ngầm mà bắt buộc Admin/Nhân viên xác nhận thủ công theo giao nhận thực tế.
  */
 @Component
 public class OrderAutoDispatchScheduler {

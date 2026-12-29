@@ -882,7 +882,8 @@
         }
 
         // ------------------------------------------------------------------
-        // A. LUỒNG QUẢN TRỊ (ADMIN): MỞ CHI TIẾT ĐƠN -> ĐỢI ~1 PHÚT CHO KHÁCH KỊP HỦY -> XÁC NHẬN -> GIAO HÀNG -> HOÀN TẤT
+        // A. LUỒNG QUẢN TRỊ (HUMAN-IN-THE-LOOP THỰC TẾ): CHỈ TỰ ĐỘNG DUYỆT ĐƠN CHỜ XÁC NHẬN -> CHỜ XỬ LÝ
+        //    (BƯỚC ĐANG GIAO & HOÀN TẤT BẮT BUỘC ADMIN/NHÂN VIÊN THAO TÁC THỦ CÔNG THEO GIAO NHẬN THỰC TẾ)
         // ------------------------------------------------------------------
         function executeAdminStep() {
             var state = readJson(ADMIN_FLOW_KEY);
@@ -956,10 +957,10 @@
                         if (window.fhToast) {
                             window.fhToast(
                                 totalDone > 0
-                                    ? ('AI Agent đã tự động mở chi tiết, đợi khách kiểm tra, xác nhận, giao hàng & hoàn tất xong ' + totalDone + ' đơn hàng theo đúng quy trình!')
-                                    : 'Không còn đơn hàng chờ nào cần AI Agent xử lý.',
+                                    ? ('AI Agent đã tự động kiểm tra & xác nhận xong ' + totalDone + ' đơn chờ duyệt sang Chờ xử lý! Khâu giao hàng & hoàn tất sẽ do nhân viên/Admin xác nhận theo thực tế.')
+                                    : 'Không còn đơn Chờ xác nhận nào cần AI Agent duyệt.',
                                 'success',
-                                { title: '🤖 AI Agent hoàn tất quy trình' }
+                                { title: '🤖 AI Agent duyệt đơn hoàn tất' }
                             );
                         }
                     }
@@ -978,15 +979,15 @@
                 state.orderId = curOrderId;
                 saveJson(ADMIN_FLOW_KEY, state);
 
-                // Tìm form theo đúng quy trình: Chờ xác nhận -> Chờ xử lý -> Đang giao -> Giao thành công & Hoàn tất
+                // Mô hình Bán tự động thực tế (Human-in-the-loop):
+                // AI Agent CHỈ tự động kiểm tra & xác nhận đơn ở trạng thái Chờ xác nhận (PENDING_CONFIRMATION -> PENDING).
+                // Khâu Bàn giao vận chuyển (SHIPPING) và Xác nhận giao thành công / thu tiền (COMPLETED) bắt buộc Admin/Nhân viên thao tác thủ công!
                 var detailMain = document.getElementById('adminOrderDetailLive');
                 var updatedMs = detailMain ? parseInt(detailMain.getAttribute('data-order-updated-ms') || '0', 10) : 0;
                 var delayMin = detailMain ? parseInt(detailMain.getAttribute('data-delay-minutes') || '1', 10) : 1;
                 var elapsedSec = (updatedMs > 0) ? Math.max(0, Math.floor((Date.now() - updatedMs) / 1000)) : 0;
 
                 var confirmStatusInput = document.querySelector('form input[name="status"][value="PENDING"]');
-                var shipStatusInput = document.querySelector('form input[name="status"][value="SHIPPING"]');
-                var completeStatusInput = document.querySelector('form input[name="status"][value="COMPLETED"]');
                 var targetForm = null;
                 var actionLabel = '';
                 var actionNote = '';
@@ -999,27 +1000,13 @@
                     isConfirmStep = true;
                     targetForm = confirmStatusInput.form;
                     actionLabel = 'Bấm "Xác nhận đơn hàng" #' + curOrderId;
-                    actionNote = '🤖 AI Agent đã đợi hết thời gian cho khách kiểm tra/hủy đơn & tự động bấm Xác nhận đơn hàng theo quy trình chuẩn.';
+                    actionNote = '🤖 AI Agent đã đợi hết thời gian cho khách kiểm tra/hủy đơn & tự động xác nhận đơn sang Chờ xử lý (khâu giao hàng & hoàn tất do nhân viên xác nhận thực tế).';
                     // Đợi gần 1 phút (~55 giây kể từ lúc khách đặt) để nhỡ khách đổi ý muốn hủy đơn vẫn kịp hủy!
                     var graceTargetSec = (delayMin > 1) ? (delayMin * 60) : 55;
                     var remainForCustomer = Math.max(0, graceTargetSec - elapsedSec);
                     waitSeconds = Math.max(18, Math.min(graceTargetSec, remainForCustomer));
-                    waitReason = 'Đợi khách kiểm tra / hủy đơn nếu cần (Chờ xác nhận) — Xác nhận đơn #' + curOrderId + ' sau ';
+                    waitReason = 'Đợi khách kiểm tra / hủy đơn nếu cần (Chờ xác nhận) — Tự duyệt đơn #' + curOrderId + ' sau ';
                     inspectLabel = 'Kiểm tra danh sách sản phẩm, giá & khuyến mãi đơn #' + curOrderId + '...';
-                } else if (shipStatusInput && shipStatusInput.form) {
-                    targetForm = shipStatusInput.form;
-                    actionLabel = 'Bấm "Xác nhận & Bàn giao giao hàng" #' + curOrderId;
-                    actionNote = '🤖 AI Agent đã kiểm tra kho, đóng gói & tự động bấm Bàn giao kỹ thuật viên đi giao tận nơi.';
-                    waitSeconds = 22;
-                    waitReason = 'Đang kiểm kho, đóng gói & xuất phiếu giao đơn #' + curOrderId + ' — Bàn giao vận chuyển sau ';
-                    inspectLabel = 'Kiểm tra kho & thông tin giao nhận đơn #' + curOrderId + '...';
-                } else if (completeStatusInput && completeStatusInput.form) {
-                    targetForm = completeStatusInput.form;
-                    actionLabel = 'Bấm "Xác nhận Giao thành công & Hoàn tất" #' + curOrderId;
-                    actionNote = '🤖 AI Agent đã xác nhận giao hàng thành công, ghi nhận thanh toán & hoàn tất đơn hàng theo quy trình chuẩn.';
-                    waitSeconds = 25;
-                    waitReason = 'Đang vận chuyển & chờ shipper xác nhận giao tận nơi đơn #' + curOrderId + ' — Hoàn tất đơn sau ';
-                    inspectLabel = 'Xác minh đã giao hàng & thanh toán đơn #' + curOrderId + '...';
                 }
 
                 if (targetForm) {
@@ -1158,7 +1145,7 @@
                         }
                     });
                 } else {
-                    // Đơn này đã chuyển sang COMPLETED (hoặc CANCELLED) -> giữ 8 giây cho người xem thấy rõ rồi quay về danh sách đơn hàng
+                    // Đơn này đã được duyệt sang Chờ xử lý (PENDING) -> DỪNG tại đây để Admin/Nhân viên đóng gói, bàn giao vận chuyển & hoàn tất thủ công theo thực tế!
                     var done = state.processedIds || [];
                     if (done.indexOf(curOrderId) === -1) done.push(curOrderId);
                     state.processedIds = done;
@@ -1166,14 +1153,14 @@
                     state.startedAt = Date.now();
                     saveJson(ADMIN_FLOW_KEY, state);
 
-                    waitWithCountdown(8, function (s) {
-                        return '🤖 Agent tự động: Đơn #' + curOrderId + ' đã hoàn tất! Quay lại danh sách sau ' + s + 's...';
+                    waitWithCountdown(6, function (s) {
+                        return '✓ AI Agent đã duyệt đơn #' + curOrderId + ' sang Chờ xử lý (giao hàng & hoàn tất do NV thao tác) — Về danh sách sau ' + s + 's...';
                     }, ADMIN_FLOW_KEY, function () {
                         var backLink = document.querySelector('a[href="/admin/orders"]');
                         window.fhRunAgentCursor([{
                             target: backLink || '#adminOrderDetailLive',
                             title: '🤖 Agent tự động',
-                            label: 'Hoàn tất đơn #' + curOrderId + ' → Quay lại danh sách đơn hàng',
+                            label: 'Đã duyệt đơn #' + curOrderId + ' → Bàn giao nhân viên xử lý kho & giao vận',
                             click: true,
                             holdMs: 1300,
                             onArrive: function () {

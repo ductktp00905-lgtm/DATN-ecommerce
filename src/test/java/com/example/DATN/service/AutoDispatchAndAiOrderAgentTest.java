@@ -258,36 +258,43 @@ class AutoDispatchAndAiOrderAgentTest {
     }
 
     @Test
-    void autoProcessPendingOrdersByAgent_advancesOverdueOrdersAndRecordsAgentHistory() {
+    void autoProcessPendingOrdersByAgent_onlyConfirmsOverduePendingConfirmationAndLeavesShippingAndCompletionManual() {
         User staffA = staff(2, "staffA", "Ông A");
         StoreSetting setting = new StoreSetting();
         setting.setAutoProcessOrders(true);
         setting.setAutoProcessDelayMinutes(1);
         when(storeSettingRepository.findTopByOrderByIdAsc()).thenReturn(Optional.of(setting));
 
-        // Đơn 701: Chờ xác nhận đã quá 2 phút -> AI Agent tự động xác nhận (PENDING)
+        // Đơn 701: Chờ xác nhận đã quá 2 phút -> AI Agent tự động duyệt sang Chờ xử lý (PENDING)
         Order waitingConfirm = pendingConfirmOrder(701, staffA, LocalDateTime.now().minusMinutes(2));
         waitingConfirm.setStatusUpdatedAt(LocalDateTime.now().minusMinutes(2));
 
-        // Đơn 702: Chờ xử lý (PENDING) đã quá 3 phút -> AI Agent tự động bàn giao vận chuyển (SHIPPING)
+        // Đơn 702: Chờ xử lý (PENDING) -> BẮT BUỘC giữ nguyên để nhân viên đóng gói & bàn giao vận chuyển thủ công
         Order waitingPack = pendingConfirmOrder(702, staffA, LocalDateTime.now().minusMinutes(5));
         waitingPack.setStatus("PENDING");
         waitingPack.setStatusUpdatedAt(LocalDateTime.now().minusMinutes(3));
 
-        // Đơn 703: Mới đặt 10 giây trước -> Chưa quá 1 phút nên giữ nguyên để nhân viên kịp thao tác
+        // Đơn 704: Đang giao (SHIPPING) -> BẮT BUỘC giữ nguyên để nhân viên xác nhận giao thành công & thu tiền thật
+        Order shipping = pendingConfirmOrder(704, staffA, LocalDateTime.now().minusMinutes(10));
+        shipping.setStatus("SHIPPING");
+        shipping.setStatusUpdatedAt(LocalDateTime.now().minusMinutes(5));
+
+        // Đơn 703: Mới đặt 10 giây trước -> Chưa hết ~1 phút nên giữ nguyên để khách kịp hủy nếu đổi ý
         Order brandNew = pendingConfirmOrder(703, staffA, LocalDateTime.now().minusSeconds(10));
         brandNew.setStatusUpdatedAt(LocalDateTime.now().minusSeconds(10));
 
-        when(orderRepository.findAllPrioritized()).thenReturn(List.of(waitingConfirm, waitingPack, brandNew));
+        when(orderRepository.findAllPrioritized()).thenReturn(List.of(waitingConfirm, waitingPack, shipping, brandNew));
 
         List<OrderService.AgentOrderAction> actions =
                 orderServiceImpl.autoProcessPendingOrdersByAgent(false, "🤖 AI Agent FlareHub");
 
-        assertEquals(2, actions.size());
+        assertEquals(1, actions.size());
+        assertEquals(701, actions.get(0).orderId());
         assertEquals("PENDING", waitingConfirm.getStatus());
-        assertEquals("SHIPPING", waitingPack.getStatus());
+        assertEquals("PENDING", waitingPack.getStatus());
+        assertEquals("SHIPPING", shipping.getStatus());
         assertEquals("PENDING_CONFIRMATION", brandNew.getStatus());
-        verify(historyRepository, times(2)).save(any(OrderStatusHistory.class));
+        verify(historyRepository, times(1)).save(any(OrderStatusHistory.class));
     }
 
     @Test

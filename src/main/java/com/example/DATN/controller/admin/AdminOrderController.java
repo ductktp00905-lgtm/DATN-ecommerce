@@ -317,8 +317,8 @@ public class AdminOrderController {
             storeSettingRepository.save(setting);
         }
         ra.addFlashAttribute("successMessage", autoProcessOrders
-                ? "Đã BẬT AI Agent tự động xử lý hóa đơn 24/7 (tự thao tác sau " + safeDelay + " phút nếu nhân viên/Admin chưa kịp xử lý)."
-                : "Đã TẠM TẮT AI Agent tự động xử lý hóa đơn.");
+                ? "Đã BẬT AI Agent tự động duyệt đơn chờ (Chờ xác nhận → Chờ xử lý sau " + safeDelay + " phút; bước giao hàng & hoàn tất vẫn do nhân viên xác nhận thực tế)."
+                : "Đã TẠM TẮT AI Agent duyệt đơn tự động (Admin/Nhân viên duyệt thủ công 100%).");
         return "redirect:/admin/orders";
     }
 
@@ -340,30 +340,24 @@ public class AdminOrderController {
             return res;
         }
 
-        // Với đơn Chờ xác nhận (PENDING_CONFIRMATION): trình duyệt mở chi tiết sớm hơn ~48s để hiển thị đồng hồ đếm ngược
-        // đợi khách gần 1 phút (55 giây) kịp hủy đơn nếu muốn; với PENDING/SHIPPING bắt sớm hơn 20s để thao tác từng bước tự nhiên.
+        // Chuẩn nghiệp vụ thực tế (Human-in-the-loop): AI Agent CHỈ tự động duyệt đơn Chờ xác nhận (PENDING_CONFIRMATION -> PENDING).
+        // Các bước bàn giao vận chuyển (Đang giao) & xác nhận giao thành công (Hoàn tất) bắt buộc Admin/Nhân viên xác nhận thủ công.
         long pendingConfirmTriggerSec = (delayMinutes > 1) ? Math.max(10L, delayMinutes * 60L - 55L) : 10L;
-        long otherStepsTriggerSec = Math.max(20L, delayMinutes * 60L - 20L);
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(pendingConfirmTriggerSec);
 
         List<Order> candidates = orderService.getAllPrioritized().stream()
                 .filter(Order::isVisibleInAdmin)
-                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                        || "PENDING".equalsIgnoreCase(o.getStatus())
-                        || "SHIPPING".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus()))
                 .filter(o -> {
                     if (ignoreDelay) return true;
                     LocalDateTime lastTouch = o.getStatusUpdatedAt() != null ? o.getStatusUpdatedAt() : o.getOrderDate();
-                    long thresholdSec = "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                            ? pendingConfirmTriggerSec : otherStepsTriggerSec;
-                    LocalDateTime cutoff = now.minusSeconds(thresholdSec);
                     return lastTouch != null && !lastTouch.isAfter(cutoff);
                 })
                 .toList();
 
         if (candidates.isEmpty()) {
             res.put("found", false);
-            res.put("message", "Hiện không có đơn Chờ xác nhận, Chờ xử lý hoặc Đang giao nào cần AI Agent thao tác.");
+            res.put("message", "Hiện không có đơn Chờ xác nhận nào cần AI Agent duyệt. Các bước giao hàng & hoàn tất sẽ do nhân viên xác nhận thủ công theo thực tế.");
             return res;
         }
 
@@ -413,9 +407,9 @@ public class AdminOrderController {
             ));
         }
         if (actions.isEmpty()) {
-            ra.addFlashAttribute("successMessage", "Hiện không có đơn Chờ xác nhận hoặc Chờ xử lý nào cần AI Agent thao tác.");
+            ra.addFlashAttribute("successMessage", "Hiện không có đơn Chờ xác nhận nào cần AI Agent duyệt (các bước giao hàng & hoàn tất do nhân viên thao tác thủ công).");
         } else {
-            ra.addFlashAttribute("successMessage", "🤖 AI Agent đã tự động xử lý trạng thái cho " + actions.size() + " đơn hàng!");
+            ra.addFlashAttribute("successMessage", "🤖 AI Agent đã tự động xác nhận " + actions.size() + " đơn hàng chờ duyệt sang trạng thái Chờ xử lý!");
         }
         return "redirect:/admin/orders";
     }

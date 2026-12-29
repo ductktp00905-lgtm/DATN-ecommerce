@@ -473,7 +473,10 @@ public class OrderServiceImpl implements OrderService {
                 : 1;
 
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime cutoff = now.minusMinutes(delayMinutes);
+        // Mô hình Bán tự động chuẩn thực tế (Human-in-the-loop):
+        // AI Agent CHỈ tự động bước 1 (Chờ xác nhận -> Chờ xử lý) sau khi đợi khách >1 phút kịp hủy đơn
+        // và kiểm tra đơn hợp lệ; các bước Đang giao & Hoàn tất bắt buộc nhân viên/Admin xác nhận thủ công theo giao nhận thực tế.
+        LocalDateTime pendingConfirmCutoff = now.minusSeconds(Math.max(delayMinutes * 60L, 60L) + 15L);
         String agentActor = (triggeredBy != null && !triggeredBy.isBlank())
                 ? triggeredBy
                 : "🤖 AI Agent FlareHub";
@@ -481,9 +484,7 @@ public class OrderServiceImpl implements OrderService {
         List<Order> candidates = orderRepository.findAllPrioritized().stream()
                 .filter(Order::isVisibleInAdmin)
                 .filter(o -> !o.isAwaitingCustomerCheckoutConfirm())
-                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                        || "PENDING".equalsIgnoreCase(o.getStatus())
-                        || "SHIPPING".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus()))
                 .toList();
 
         List<AgentOrderAction> executed = new ArrayList<>();
@@ -492,59 +493,19 @@ public class OrderServiceImpl implements OrderService {
                     ? o.getStatusUpdatedAt()
                     : (o.getOrderDate() != null ? o.getOrderDate() : now);
 
-            if (!ignoreDelay) {
-                // Với đơn Chờ xác nhận: luôn đợi tối thiểu >1 phút (delayMinutes*60 + 15s) để khách có gần 1 phút kịp hủy đơn nếu đổi ý
-                // và để trình duyệt Admin kịp chạy hết đồng hồ đếm ngược 55 giây trước khi lịch ngầm dự phòng can thiệp.
-                LocalDateTime effectiveCutoff = "PENDING_CONFIRMATION".equalsIgnoreCase(o.getStatus())
-                        ? now.minusSeconds(Math.max(delayMinutes * 60L, 60L) + 15L)
-                        : cutoff;
-                if (!lastChange.isBefore(effectiveCutoff)) {
-                    continue;
-                }
+            if (!ignoreDelay && !lastChange.isBefore(pendingConfirmCutoff)) {
+                continue;
             }
 
             String fromSt = o.getStatus();
-            String toSt;
-            String actionTitle;
-            String note;
-            if ("PENDING_CONFIRMATION".equalsIgnoreCase(fromSt)) {
-                toSt = "PENDING";
-                actionTitle = "AI Agent tự động xác nhận đơn hàng";
-                note = ignoreDelay
-                        ? "AI Agent đã tự động kiểm tra thông tin, xác nhận đơn hàng và chuyển sang chuẩn bị hàng."
-                        : ("Sau " + delayMinutes + " phút nhân viên/Admin chưa kịp thao tác — AI Agent đã tự động xác nhận đơn và chuyển sang chuẩn bị hàng.");
-            } else if ("PENDING".equalsIgnoreCase(fromSt)) {
-                toSt = "SHIPPING";
-                actionTitle = "AI Agent tự động bàn giao vận chuyển";
-                note = ignoreDelay
-                        ? "AI Agent đã tự động hoàn tất đóng gói và bàn giao đơn sang trạng thái Đang giao hàng."
-                        : ("Sau " + delayMinutes + " phút chờ đóng gói — AI Agent đã tự động xuất phiếu giao và chuyển đơn sang trạng thái Đang giao hàng.");
-            } else {
-                toSt = "COMPLETED";
-                actionTitle = "AI Agent tự động xác nhận giao thành công & hoàn tất";
-                note = ignoreDelay
-                        ? "AI Agent đã tự động xác nhận giao hàng thành công, ghi nhận thanh toán và hoàn tất đơn hàng."
-                        : ("Sau " + delayMinutes + " phút vận chuyển — AI Agent đã tự động xác nhận giao hàng thành công & hoàn tất đơn.");
-            }
+            String toSt = "PENDING";
+            String actionTitle = "AI Agent tự động xác nhận đơn hàng";
+            String note = ignoreDelay
+                    ? "AI Agent đã kiểm tra thông tin đơn hợp lệ, xác nhận đơn và chuyển sang Chờ xử lý (bước giao hàng & hoàn tất do nhân viên xác nhận thực tế)."
+                    : ("Sau " + delayMinutes + " phút đợi khách kiểm tra/hủy đơn & nhân viên chưa kịp duyệt — AI Agent đã tự động xác nhận đơn sang Chờ xử lý (khâu giao hàng & hoàn tất do nhân viên thao tác thủ công).");
 
             o.setStatus(toSt);
             o.setStatusUpdatedAt(now);
-            if ("COMPLETED".equals(toSt)) {
-                if (o.getDeliveryConfirmationStatus() == null) {
-                    o.setDeliveryConfirmationStatus("PENDING_CONFIRM");
-                }
-                if (paymentRepository != null) {
-                    Payment pay = paymentRepository.findByOrder_OrderID(o.getOrderID());
-                    if (pay != null && "PENDING".equalsIgnoreCase(pay.getStatus())) {
-                        pay.setStatus("SUCCESS");
-                        pay.setPaymentDate(now);
-                        if (pay.getTransactionCode() == null || pay.getTransactionCode().isBlank()) {
-                            pay.setTransactionCode("AGENT_" + System.currentTimeMillis());
-                        }
-                        paymentRepository.save(pay);
-                    }
-                }
-            }
             if (o.getAssignedStaff() == null) {
                 User staff = pickLeastBusyStaff();
                 if (staff != null) {
@@ -554,12 +515,6 @@ public class OrderServiceImpl implements OrderService {
             }
             Order savedOrder = orderRepository.save(o);
             saveHistory(savedOrder, fromSt, toSt, agentActor, actionTitle, note);
-            if ("COMPLETED".equals(toSt) && loyaltyPointService != null) {
-                try {
-                    loyaltyPointService.earnPointsForCompletedOrder(savedOrder);
-                } catch (Exception ignored) {
-                }
-            }
             executed.add(new AgentOrderAction(
                     o.getOrderID(),
                     fromSt,
