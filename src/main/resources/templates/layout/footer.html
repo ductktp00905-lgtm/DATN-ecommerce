@@ -882,11 +882,15 @@
                     var rawText = m.content || '';
                     if (m.senderType === 'BOT') {
                         var safeHtml = rawText
+                            .replace(/\[\[\s*PRODUCTS?\s*:[^\]]*\]\]/gi, '')
+                            .trim()
                             .replace(/&/g, '&amp;')
                             .replace(/</g, '&lt;')
                             .replace(/>/g, '&gt;')
-                            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-                            .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                            .replace(/^(\s*)[*-]\s+/gm, '$1• ')
+                            .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+                            .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
+                            .replace(/`([^`\n]+)`/g, '<code style="background:#EEF2FF;color:#3730A3;padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
                         body.innerHTML = safeHtml;
                     } else {
                         body.textContent = rawText;
@@ -973,7 +977,7 @@
                 if (msgBox) {
                     typingEl = document.createElement('div');
                     typingEl.className = 'fh-msg fh-msg-typing';
-                    typingEl.textContent = 'Trợ lý AI FlareHub đang kiểm tra thông tin...';
+                    typingEl.textContent = 'Trợ lý AI FlareHub đang suy nghĩ...';
                     msgBox.appendChild(typingEl);
                     msgBox.scrollTop = msgBox.scrollHeight;
                 }

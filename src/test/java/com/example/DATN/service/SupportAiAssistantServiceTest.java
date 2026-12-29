@@ -378,4 +378,107 @@ class SupportAiAssistantServiceTest {
         var oosProduct = service.generateReply(ticket, null, "cho mình hỏi tivi samsung");
         assertTrue(oosProduct.replyText().toLowerCase().contains("tạm hết hàng"), "Should state entire product is out of stock");
     }
+
+    @Test
+    void extractGeminiText_concatenatesAllNonThoughtPartsNeverTruncatingToLastChunk() {
+        String multiPart = "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":["
+                + "{\"thought\":true,\"text\":\"Suy luận nội bộ không hiển thị...\"},"
+                + "{\"text\":\"Dạ ngoài tủ lạnh ra, FLAREHUB còn rất nhiều sản phẩm như **Tivi 4K**, **Máy giặt Inverter** và **Điều hòa**.\"},"
+                + "{\"text\":\" Bạn đang cần tìm thiết bị cho phòng nào (phòng khách, phòng ngủ hay nhà bếp) \"},"
+                + "{\"text\":\"bạn nhé?\"}"
+                + "]}}]}";
+
+        String extracted = SupportAiAssistantService.extractGeminiText(multiPart);
+        assertNotNull(extracted);
+        assertTrue(extracted.contains("Dạ ngoài tủ lạnh ra"), "Must keep earlier parts, never overwrite with last chunk");
+        assertTrue(extracted.contains("Tivi 4K"));
+        assertTrue(extracted.endsWith("bạn nhé?"));
+        assertFalse(extracted.contains("Suy luận nội bộ"), "Must skip thought=true parts");
+    }
+
+    @Test
+    void generateReply_handlesExclusionQueryWithoutRecommendingExcludedCategory() {
+        Category fridgeCat = new Category();
+        fridgeCat.setCategoryName("Tủ lạnh & Tủ đông");
+        Product fridge = new Product();
+        fridge.setProductID(28);
+        fridge.setName("Tủ Lạnh Hitachi Inverter 4 Cánh 569 Lít R-WB640PGV1");
+        fridge.setIsActive(true);
+        fridge.setCategory(fridgeCat);
+        fridge.setPrice(new BigDecimal("24890000"));
+        fridge.setStock(6);
+
+        when(productRepository.findAll()).thenReturn(List.of(tvProduct, robotProduct, fridge));
+
+        var res = service.generateReply(ticket, null, "ngoài tủ lạnh ra còn gì không");
+
+        assertFalse(res.usedGemini());
+        assertTrue(res.replyText().contains("Tivi & Thiết bị nghe nhìn"), "Should list other available categories");
+        assertTrue(res.replyText().contains("Robot hút bụi & Smart Home"), "Should list other available categories");
+        assertFalse(res.replyText().contains("Hitachi"), "Must NOT suggest the excluded refrigerator");
+        assertTrue(res.recommendedProducts().isEmpty(), "Must NOT attach a refrigerator card for an exclusion query");
+    }
+
+    @Test
+    void generateReply_geminiControlsProductCardsAndStripsDirectiveTag() throws Exception {
+        Category fridgeCat = new Category();
+        fridgeCat.setCategoryName("Tủ lạnh & Tủ đông");
+        Product fridge = new Product();
+        fridge.setProductID(28);
+        fridge.setName("Tủ Lạnh Hitachi Inverter 4 Cánh 569 Lít R-WB640PGV1");
+        fridge.setIsActive(true);
+        fridge.setCategory(fridgeCat);
+        fridge.setPrice(new BigDecimal("24890000"));
+        fridge.setStock(6);
+
+        when(productRepository.findAll()).thenReturn(List.of(tvProduct, robotProduct, fridge));
+
+        SupportAiAssistantService geminiSpy = spy(service);
+        ReflectionTestUtils.setField(geminiSpy, "geminiApiKey", "dummy-key-for-test");
+
+        // Case A: Exclusion query -> Gemini returns full conversational reply + [[PRODUCTS:NONE]]
+        doReturn("Dạ ngoài tủ lạnh ra, FLAREHUB còn rất nhiều dòng **Tivi 4K** và **Robot hút bụi thông minh** đang sẵn hàng ạ!\nBạn đang quan tâm nhóm nào để mình tư vấn kỹ hơn nhé?\n[[PRODUCTS:NONE]]")
+                .when(geminiSpy).callGeminiChat(anyString(), anyList(), eq("ngoài tủ lạnh ra còn gì không"));
+
+        var resOverview = geminiSpy.generateReply(ticket, null, "ngoài tủ lạnh ra còn gì không");
+        assertTrue(resOverview.usedGemini());
+        assertFalse(resOverview.replyText().contains("[[PRODUCTS"), "Hidden directive tag must be stripped");
+        assertTrue(resOverview.replyText().contains("Robot hút bụi thông minh"));
+        assertTrue(resOverview.recommendedProducts().isEmpty(), "NONE directive must attach zero cards");
+
+        // Case B: Specific product recommendation -> Gemini picks exact ID [[PRODUCTS:2]]
+        doReturn("Nếu bạn muốn sàn nhà sạch bong mà không cần tự lau, mẫu **Robot Hút Bụi Lau Nhà Dreame L10s Ultra** hiện đang cực kỳ đáng mua ạ!\n[[PRODUCTS:2]]")
+                .when(geminiSpy).callGeminiChat(anyString(), anyList(), eq("tư vấn robot hút bụi lau nhà"));
+
+        var resSpecific = geminiSpy.generateReply(ticket, null, "tư vấn robot hút bụi lau nhà");
+        assertTrue(resSpecific.usedGemini());
+        assertFalse(resSpecific.replyText().contains("[[PRODUCTS"));
+        assertEquals(1, resSpecific.recommendedProducts().size());
+        assertEquals(2, resSpecific.recommendedProducts().get(0).getProductID());
+
+        // Case C: Double safety net — even if Gemini mistakenly includes an excluded product ID, strip it out
+        var parsed = SupportAiAssistantService.parseGeminiProductsTag(
+                "Bạn xem thử mẫu này nhé!\n[[PRODUCTS:28,1]]",
+                List.of(tvProduct, robotProduct, fridge),
+                java.util.Set.of("TU_LANH")
+        );
+        assertEquals("Bạn xem thử mẫu này nhé!", parsed.cleanText());
+        assertEquals(1, parsed.selectedProducts().size());
+        assertEquals(1, parsed.selectedProducts().get(0).getProductID());
+    }
+
+    @Test
+    void generateReply_providesExpertConsultationForRoomAreaFamilySizeAndTechComparison() {
+        var acRoom = service.generateReply(ticket, null, "phòng 20m2 nên chọn điều hòa mấy HP?");
+        assertTrue(acRoom.replyText().contains("1.5 HP"));
+        assertTrue(acRoom.replyText().contains("12.000 BTU"));
+
+        var oledVsQled = service.generateReply(ticket, null, "OLED với QLED khác nhau thế nào?");
+        assertTrue(oledVsQled.replyText().contains("OLED"));
+        assertTrue(oledVsQled.replyText().contains("QLED"));
+        assertTrue(oledVsQled.recommendedProducts().isEmpty());
+
+        var familyFridge = service.generateReply(ticket, null, "nhà 4 người nên mua tủ lạnh bao nhiêu lít?");
+        assertTrue(familyFridge.replyText().contains("300 – 450 lít"));
+    }
 }

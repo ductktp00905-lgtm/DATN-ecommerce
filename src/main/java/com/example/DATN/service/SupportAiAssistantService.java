@@ -19,6 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -41,9 +45,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -53,6 +59,7 @@ import java.util.regex.Pattern;
 public class SupportAiAssistantService {
 
     private static final Logger log = LoggerFactory.getLogger(SupportAiAssistantService.class);
+    private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Path LOCAL_CONFIG_PATH = Paths.get(".flarehub-ai.local.properties");
 
@@ -61,6 +68,13 @@ public class SupportAiAssistantService {
     private static final Pattern MAX_MILLION_PATTERN = Pattern.compile("(?:duoi|toi da|khong qua|nho hon|<=|<)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:tr|trieu)");
     private static final Pattern MIN_MILLION_PATTERN = Pattern.compile("(?:tren|tu|hon|>=|>)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:tr|trieu)");
     private static final Pattern AROUND_MILLION_PATTERN = Pattern.compile("(?:tam|khoang|quanh|gia)\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:tr|trieu)");
+    private static final Pattern EXCLUSION_CLAUSE_PATTERN = Pattern.compile(
+            "(?:^|\\s)(?:ngoai|tru|khong phai|khong lay|khong mua|khong can|bo qua|khong tinh)\\s+([a-z0-9\\s]{2,45}?)(?=\\s+(?:ra|thi|con|co|ban|tu van|cho|minh|toi|nua|nhe|nha|khong|gi|loai|mau|san pham)|$)"
+    );
+    private static final Pattern GEMINI_PRODUCTS_TAG_PATTERN = Pattern.compile("(?is)\\[\\[\\s*PRODUCTS?\\s*:\\s*([^\\]]*)\\]\\]");
+    private static final Pattern GEMINI_STRAY_TAG_PATTERN = Pattern.compile("(?is)\\[\\[\\s*PRODUCTS?[^\\n]*$");
+    private static final Pattern ROOM_AREA_PATTERN = Pattern.compile("\\b(\\d{1,3})\\s*(?:m2|m²|met vuong|met)\\b");
+    private static final Pattern PEOPLE_COUNT_PATTERN = Pattern.compile("\\b(\\d{1,2})\\s*(?:nguoi|thanh vien|vo chong)\\b");
 
     private static final Set<String> BRAND_TOKENS = Set.of(
             "samsung", "sony", "lg", "panasonic", "electrolux", "daikin", "dreame",
@@ -124,6 +138,8 @@ public class SupportAiAssistantService {
             this(replyText, attachProductCards, null);
         }
     }
+
+    record ParsedGeminiReply(String cleanText, boolean hasDirective, List<Product> selectedProducts) {}
 
     @PostConstruct
     void loadLocalAiConfigIfPresent() {
@@ -253,7 +269,9 @@ public class SupportAiAssistantService {
         Product lastDiscussedProduct = resolveLastDiscussedProduct(history, activeProducts);
 
         BudgetFilter budget = extractBudget(normalized);
-        List<Product> matchedProducts = matchProducts(activeProducts, normalized, padded, budget);
+        Set<String> excludedTypes = detectExcludedProductTypes(padded);
+        boolean exploreOtherCatalog = isExploreOtherCatalogIntent(padded, excludedTypes);
+        List<Product> matchedProducts = matchProducts(activeProducts, normalized, padded, budget, excludedTypes, exploreOtherCatalog);
 
         // Lớp 0 (AI Ordering Agent): Xử lý luồng tự động hỏi đầy đủ biến thể, số lượng, địa chỉ & tự lên đơn hàng thật
         if (orderAgentService != null) {
@@ -268,7 +286,7 @@ public class SupportAiAssistantService {
         LocalDecision localDecision = resolveLocalDecision(
                 ticket, customer, content, normalized, padded, store,
                 activeProducts, matchedProducts, activeVouchers, customerOrders,
-                history, lastDiscussedProduct, budget
+                history, lastDiscussedProduct, budget, excludedTypes, exploreOtherCatalog
         );
 
         List<Product> cardsToAttach;
@@ -280,29 +298,43 @@ public class SupportAiAssistantService {
             cardsToAttach = List.of();
         }
 
-        // Lớp 1: Nếu đã cấu hình Gemini API Key, dùng Gemini multi-turn + system instruction đọc dữ liệu thật từ DB
+        // Lớp 1: Nếu đã cấu hình Gemini API Key, dùng Gemini multi-turn + toàn bộ danh mục thật từ DB
+        // cho khả năng đối thoại linh hoạt, tự nhiên như ChatGPT/Gemini và tự chủ quyết định thẻ sản phẩm đính kèm
         if (isGeminiConfigured()) {
             try {
                 String systemPrompt = buildGeminiSystemInstruction(
                         ticket, customer, store, activeProducts,
                         !cardsToAttach.isEmpty() ? cardsToAttach : matchedProducts,
-                        lastDiscussedProduct, activeVouchers, customerOrders
+                        lastDiscussedProduct, activeVouchers, customerOrders,
+                        excludedTypes, exploreOtherCatalog
                 );
                 String geminiReply = callGeminiChat(systemPrompt, history, content);
                 if (geminiReply != null && !geminiReply.isBlank()) {
-                    return new AiReplyResult(
-                            truncateForDb(geminiReply.trim()),
-                            cardsToAttach,
-                            "Trợ lý AI FlareHub",
-                            true
-                    );
+                    ParsedGeminiReply parsed = parseGeminiProductsTag(geminiReply, activeProducts, excludedTypes);
+                    String cleanText = parsed.cleanText();
+                    if (!cleanText.isBlank()) {
+                        List<Product> finalCards;
+                        if (parsed.hasDirective()) {
+                            finalCards = parsed.selectedProducts();
+                        } else if (exploreOtherCatalog) {
+                            finalCards = List.of();
+                        } else {
+                            finalCards = cardsToAttach;
+                        }
+                        return new AiReplyResult(
+                                truncateForDb(cleanText),
+                                finalCards,
+                                "Trợ lý AI FlareHub",
+                                true
+                        );
+                    }
                 }
             } catch (Exception ex) {
                 log.warn("Gemini API unavailable, falling back to Smart Local AI: {}", ex.getMessage());
             }
         }
 
-        // Lớp 2: Smart Local AI tự nhiên, hiểu ngữ cảnh & đọc dữ liệu thật từ DB
+        // Lớp 2: Smart Local AI tự nhiên, hiểu ngữ cảnh, loại trừ & tư vấn chuyên sâu dựa trên dữ liệu thật từ DB
         return new AiReplyResult(
                 truncateForDb(localDecision.replyText()),
                 cardsToAttach,
@@ -392,7 +424,9 @@ public class SupportAiAssistantService {
                                                List<Order> customerOrders,
                                                List<SupportMessage> history,
                                                Product lastDiscussedProduct,
-                                               BudgetFilter budget) {
+                                               BudgetFilter budget,
+                                               Set<String> excludedTypes,
+                                               boolean exploreOtherCatalog) {
         String staffName = (ticket != null && ticket.getAssignedStaff() != null)
                 ? displayUserName(ticket.getAssignedStaff())
                 : "nhân viên CSKH FlareHub";
@@ -531,6 +565,23 @@ public class SupportAiAssistantService {
             return handleFollowUpOnProduct(padded, lastDiscussedProduct, activeProducts, activeVouchers);
         }
 
+        // 15b. Khách hỏi loại trừ / khám phá thêm sản phẩm khác (VD: "ngoài tủ lạnh ra còn gì không", "trừ tivi ra còn bán gì nữa")
+        if (exploreOtherCatalog && matchedProducts.isEmpty()) {
+            Set<String> effectiveExcluded = new LinkedHashSet<>(excludedTypes);
+            if (effectiveExcluded.isEmpty() && lastDiscussedProduct != null
+                    && hasAnyPhrase(padded, "mau do", "cai do", "loai nay", "ngoai ra")) {
+                String lastNamePadded = padWords(normalize(lastDiscussedProduct.getName()));
+                effectiveExcluded.addAll(detectRequestedProductTypes(lastNamePadded));
+            }
+            return new LocalDecision(buildExploreOtherCatalogReply(activeProducts, effectiveExcluded), false, List.of());
+        }
+
+        // 15c. Tư vấn chuyên sâu như chuyên gia điện máy / ChatGPT (diện tích phòng -> HP/BTU, số người -> lít/kg, so sánh công nghệ, tân gia/thời tiết)
+        LocalDecision expertConsult = tryBuildExpertConsultationReply(normalized, padded, activeProducts, excludedTypes);
+        if (expertConsult != null) {
+            return expertConsult;
+        }
+
         // 16. Khách chê đắt / muốn tìm mẫu tiết kiệm hơn (khi chưa có ngữ cảnh SP cụ thể)
         if (matchedProducts.isEmpty() && hasAnyPhrase(padded, "dat qua", "gia cao", "hoi dat", "re hon khong", "tiet kiem hon")) {
             List<Product> cheaper = activeProducts.stream()
@@ -547,8 +598,8 @@ public class SupportAiAssistantService {
 
         // 17. Hỏi tổng quan shop bán gì / có những danh mục nào
         if (hasAnyPhrase(padded, "shop ban gi", "cua hang ban gi", "ban nhung gi", "co nhung danh muc nao",
-                "danh muc nao", "co bao nhieu san pham", "co nhung mat hang nao")) {
-            return new LocalDecision(buildCatalogOverviewReply(activeProducts), false);
+                "danh muc nao", "co bao nhieu san pham", "co nhung mat hang nao", "co nhung gi", "ban gi the")) {
+            return new LocalDecision(buildCatalogOverviewReply(activeProducts), false, List.of());
         }
 
         // 18. Tạm biệt / Không cần thêm
@@ -647,20 +698,263 @@ public class SupportAiAssistantService {
     }
 
     private String buildCatalogOverviewReply(List<Product> activeProducts) {
-        Set<String> categories = new LinkedHashSet<>();
+        return buildGroupedCatalogReply(activeProducts, Set.of(), false);
+    }
+
+    private String buildExploreOtherCatalogReply(List<Product> activeProducts, Set<String> excludedTypes) {
+        return buildGroupedCatalogReply(activeProducts, excludedTypes, true);
+    }
+
+    private String buildGroupedCatalogReply(List<Product> activeProducts, Set<String> excludedTypes, boolean isExclusionQuery) {
+        Map<String, List<Product>> byCategory = new LinkedHashMap<>();
+        int totalIncluded = 0;
         for (Product p : activeProducts) {
-            if (p.getCategory() != null && p.getCategory().getCategoryName() != null) {
-                categories.add(p.getCategory().getCategoryName());
+            if (p == null) continue;
+            if (!excludedTypes.isEmpty() && matchesAnyType(p, excludedTypes)) {
+                continue;
+            }
+            String catName = (p.getCategory() != null && p.getCategory().getCategoryName() != null
+                    && !p.getCategory().getCategoryName().isBlank())
+                    ? p.getCategory().getCategoryName()
+                    : "Thiết bị điện máy khác";
+            byCategory.computeIfAbsent(catName, k -> new ArrayList<>()).add(p);
+            totalIncluded++;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        if (isExclusionQuery && !excludedTypes.isEmpty()) {
+            String excludedLabel = excludedTypes.stream()
+                    .map(SupportAiAssistantService::typeDisplayName)
+                    .distinct()
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("nhóm bạn vừa nêu");
+            sb.append("Dạ ngoài **").append(excludedLabel).append("** ra, FLAREHUB còn rất nhiều dòng sản phẩm chính hãng khác đang sẵn hàng (")
+                    .append(totalIncluded).append(" mẫu thuộc ").append(byCategory.size()).append(" ngành hàng):\n");
+        } else if (isExclusionQuery) {
+            sb.append("Dạ FLAREHUB còn rất nhiều dòng thiết bị điện máy & Smart Home chính hãng khác để bạn lựa chọn:\n");
+        } else {
+            sb.append("Hiện tại FLAREHUB đang phân phối **").append(totalIncluded)
+                    .append(" sản phẩm chính hãng** thuộc ").append(byCategory.size()).append(" danh mục:\n");
+        }
+
+        for (Map.Entry<String, List<Product>> entry : byCategory.entrySet()) {
+            List<Product> items = entry.getValue();
+            BigDecimal minPrice = items.stream()
+                    .map(p -> safePrice(p.getMinPrice()))
+                    .filter(pr -> pr.compareTo(BigDecimal.ZERO) > 0)
+                    .min(Comparator.naturalOrder())
+                    .orElse(BigDecimal.ZERO);
+            String sampleName = items.get(0).getName();
+            sb.append("• **").append(entry.getKey()).append("** (").append(items.size()).append(" mẫu");
+            if (minPrice.compareTo(BigDecimal.ZERO) > 0) {
+                sb.append(", từ ").append(formatVnd(minPrice));
+            }
+            sb.append(") — nổi bật như ").append(sampleName).append("\n");
+        }
+
+        if (isExclusionQuery) {
+            sb.append("Bạn đang muốn trang bị cho phòng nào (phòng khách, phòng ngủ, nhà bếp...) hay dự kiến tầm giá khoảng bao nhiêu để mình gợi ý mẫu hợp nhất ạ?");
+        } else {
+            sb.append("Bạn đang quan tâm nhóm sản phẩm nào hoặc tầm ngân sách bao nhiêu để mình gợi ý đúng mẫu phù hợp nhất nhé!");
+        }
+        return sb.toString();
+    }
+
+    private LocalDecision tryBuildExpertConsultationReply(String normalized,
+                                                          String padded,
+                                                          List<Product> activeProducts,
+                                                          Set<String> excludedTypes) {
+        // A. So sánh công nghệ: OLED vs QLED / Inverter / Heatpump / Có nên mua máy rửa bát / Robot hút bụi
+        if (hasAnyPhrase(padded, "oled", "qled") && hasAnyPhrase(padded, "khac gi", "khac nhau", "nen chon", "tot hon", "so sanh", "la gi")) {
+            List<Product> tvs = activeProducts.stream()
+                    .filter(p -> !matchesAnyType(p, excludedTypes) && productMatchesType(padWords(normalize(p.getName())), "TIVI") && p.getTotalVariantStock() > 0)
+                    .limit(2).toList();
+            String reply = "Mình giải thích nhanh điểm khác nhau giữa **OLED** và **QLED** để bạn dễ chọn nhé:\n"
+                    + "• **Tivi OLED**: Tự phát sáng từng điểm ảnh nên màu đen tuyệt đối, tương phản cực sâu, xem phim buổi tối & chơi game rất đã mắt — đổi lại giá nhỉnh hơn.\n"
+                    + "• **Tivi QLED / Crystal UHD**: Độ sáng cao hơn, màu sắc rực rỡ, xem rất rõ ở phòng khách nhiều ánh sáng ban ngày và giá mềm, bền bỉ hơn.\n"
+                    + "👉 Nếu phòng bạn nhiều ánh sáng tự nhiên & muốn tối ưu chi phí thì chọn **QLED/UHD**, còn ưu tiên trải nghiệm điện ảnh chuẩn rạp thì **OLED** quá đỉnh ạ!\n"
+                    + "Bạn muốn mình lọc các mẫu Tivi 55 inch hay 65 inch theo ngân sách của bạn không?";
+            return new LocalDecision(reply, false, tvs.isEmpty() ? List.of() : List.of());
+        }
+
+        if (hasAnyPhrase(padded, "inverter") && hasAnyPhrase(padded, "la gi", "co tiet kiem", "khac gi", "nen mua", "tot khong")) {
+            String reply = "Dạ công nghệ **Inverter (biến tần)** rất đáng chọn cho các thiết bị chạy thường xuyên như Điều hòa, Tủ lạnh hay Máy giặt ạ:\n"
+                    + "• **Tiết kiệm điện 30% – 50%** nhờ duy trì tốc độ máy nén ổn định thay vì tắt/bật liên tục.\n"
+                    + "• **Vận hành êm ái, ít rung ồn** (rất hợp phòng ngủ hoặc chung cư) và **bền máy hơn**.\n"
+                    + "Hầu hết Tủ lạnh, Điều hòa và Máy giặt tại FLAREHUB đều là dòng Inverter chính hãng. Bạn đang định chọn thiết bị nào để mình gợi ý mẫu tiết kiệm điện nhất nhé?";
+            return new LocalDecision(reply, false, List.of());
+        }
+
+        if (hasAnyPhrase(padded, "heatpump", "bom nhiet") && hasAnyPhrase(padded, "la gi", "khac gi", "tot khong", "nen mua")) {
+            String reply = "**Máy sấy bơm nhiệt (Heatpump)** là công nghệ sấy cao cấp và tiết kiệm điện nhất hiện nay:\n"
+                    + "• Sấy ở nhiệt độ thấp (~50–60°C) nên **bảo vệ sợi vải cực tốt**, không co rút quần áo như sấy thông hơi.\n"
+                    + "• **Tiết kiệm điện tới 50%** và không cần đi ống thoát khí nóng, đặt gọn trong căn hộ chung cư rất tiện.\n"
+                    + "Bạn muốn mình giới thiệu các mẫu máy sấy hoặc máy giặt sấy sẵn hàng tại FLAREHUB không ạ?";
+            return new LocalDecision(reply, false, List.of());
+        }
+
+        if (hasAnyPhrase(padded, "co nen mua") && hasAnyPhrase(padded, "may rua bat", "rua bat", "robot", "hut bui")) {
+            boolean asksDishwasher = hasAnyPhrase(padded, "may rua bat", "rua bat");
+            String reply = asksDishwasher
+                    ? "Nếu nhà bạn có từ **3 người trở lên** hoặc bận rộn đi làm, **máy rửa bát** thật sự là món đồ \"chân ái\" luôn ạ:\n"
+                    + "• Rửa nước nóng 70°C + sấy khô diệt khuẩn sạch và đỡ hại da tay hơn rửa tay rất nhiều.\n"
+                    + "• Tiết kiệm nước hơn bạn nghĩ (chỉ tốn ~9–11 lít/lần rửa cho cả 12–14 bộ bát đĩa).\n"
+                    + "Bạn muốn xem thử các mẫu máy rửa bát Bosch chính hãng tại FLAREHUB không ạ?"
+                    : "**Robot hút bụi lau nhà** rất đáng đầu tư nếu bạn muốn sàn nhà sạch mỗi ngày mà không tốn công quét lau:\n"
+                    + "• Các dòng mới có **trạm tự giặt giẻ & tự đổ rác** nên cả tuần mới cần đụng tay một lần.\n"
+                    + "• Rất hợp nhà chung cư, nhà có trẻ nhỏ hoặc nuôi thú cưng.\n"
+                    + "Bạn muốn mình gợi ý vài mẫu Dreame / Roborock bán chạy tại FLAREHUB không ạ?";
+            return new LocalDecision(reply, false, List.of());
+        }
+
+        // B. Tư vấn chọn công suất Điều hòa theo diện tích phòng (VD: "phòng 20m2 chọn điều hòa mấy hp")
+        Matcher areaMatcher = ROOM_AREA_PATTERN.matcher(normalized);
+        if (areaMatcher.find() && hasAnyPhrase(padded, "dieu hoa", "may lanh", "phong", "chon", "bao nhieu", "may hp", "may ngua", "btu", "loc khong khi", "loc khi", "tivi")) {
+            int area = Integer.parseInt(areaMatcher.group(1));
+            if (hasAnyPhrase(padded, "dieu hoa", "may lanh", "hp", "ngua", "btu") || (!hasAnyPhrase(padded, "tivi", "loc khong khi", "loc khi") && area >= 8 && area <= 80)) {
+                String recHp;
+                String recBtu;
+                if (area <= 15) {
+                    recHp = "1 HP (1 ngựa)";
+                    recBtu = "9.000 BTU";
+                } else if (area <= 20) {
+                    recHp = "1.5 HP (1.5 ngựa)";
+                    recBtu = "12.000 BTU";
+                } else if (area <= 30) {
+                    recHp = "2 HP (2 ngựa)";
+                    recBtu = "18.000 BTU";
+                } else {
+                    recHp = "2.5 HP trở lên";
+                    recBtu = "24.000 BTU";
+                }
+                List<Product> acMatches = activeProducts.stream()
+                        .filter(p -> !matchesAnyType(p, excludedTypes) && productMatchesType(padWords(normalize(p.getName())), "DIEU_HOA") && p.getTotalVariantStock() > 0)
+                        .limit(2).toList();
+                StringBuilder sb = new StringBuilder();
+                sb.append("Với phòng diện tích **").append(area).append("m²**, công suất chuẩn và tiết kiệm điện nhất là **")
+                        .append(recHp).append(" (~").append(recBtu).append(")** ạ.\n")
+                        .append("• Mẹo nhỏ: Nếu phòng hướng Tây nắng gắt, trần cao hoặc thường đông người, bạn nên nhích lên thêm 0.5 HP để máy làm lạnh nhanh và đỡ hao điện.\n");
+                if (!acMatches.isEmpty()) {
+                    sb.append("FLAREHUB đang sẵn hàng các mẫu điều hòa Inverter rất hợp phòng bạn:\n");
+                    for (Product ac : acMatches) {
+                        sb.append("• **").append(ac.getName()).append("** — từ ").append(formatVnd(ac.getMinPrice())).append("\n");
+                    }
+                    sb.append("Bạn tham khảo nhanh ở thẻ sản phẩm bên dưới, hoặc cho mình biết tầm ngân sách để lọc kỹ hơn nhé!");
+                } else {
+                    sb.append("Bạn đang dự kiến tầm ngân sách khoảng bao nhiêu để mình lọc mẫu phù hợp nhất ạ?");
+                }
+                return new LocalDecision(sb.toString(), !acMatches.isEmpty(), acMatches);
             }
         }
-        StringBuilder sb = new StringBuilder();
-        sb.append("Hiện tại FLAREHUB đang phân phối ").append(activeProducts.size())
-                .append(" sản phẩm chính hãng thuộc ").append(categories.size()).append(" danh mục:\n");
-        for (String cat : categories) {
-            sb.append("• ").append(cat).append("\n");
+
+        // C. Tư vấn dung tích Tủ lạnh / Máy giặt theo số thành viên gia đình
+        Matcher peopleMatcher = PEOPLE_COUNT_PATTERN.matcher(normalized);
+        if (peopleMatcher.find() && hasAnyPhrase(padded, "tu lanh", "may giat", "bao nhieu lit", "may kg", "chon", "tu van", "gia dinh", "nha")) {
+            int people = Integer.parseInt(peopleMatcher.group(1));
+            if (hasAnyPhrase(padded, "may giat", "kg")) {
+                String recKg = people <= 3 ? "8 – 9 kg" : (people <= 5 ? "9.5 – 11 kg" : "11 – 13 kg trở lên");
+                List<Product> washers = activeProducts.stream()
+                        .filter(p -> !matchesAnyType(p, excludedTypes) && productMatchesType(padWords(normalize(p.getName())), "MAY_GIAT") && p.getTotalVariantStock() > 0)
+                        .limit(2).toList();
+                StringBuilder sb = new StringBuilder();
+                sb.append("Với gia đình **").append(people).append(" người**, bạn nên chọn máy giặt lồng ngang Inverter khối lượng khoảng **").append(recKg).append("** để giặt thoải mái cả chăn mỏng mà vẫn tiết kiệm điện nước ạ.\n");
+                for (Product w : washers) {
+                    sb.append("• **").append(w.getName()).append("** — từ ").append(formatVnd(w.getMinPrice())).append("\n");
+                }
+                sb.append("Bạn muốn ưu tiên máy giặt độc lập hay loại giặt sấy 2 trong 1 ạ?");
+                return new LocalDecision(sb.toString(), !washers.isEmpty(), washers);
+            }
+            if (hasAnyPhrase(padded, "tu lanh", "lit") || !hasAnyPhrase(padded, "may giat")) {
+                String recLit = people <= 2 ? "150 – 250 lít" : (people <= 4 ? "300 – 450 lít" : "450 – 600 lít (Side by Side / 4 cánh)");
+                List<Product> fridges = activeProducts.stream()
+                        .filter(p -> !matchesAnyType(p, excludedTypes) && productMatchesType(padWords(normalize(p.getName())), "TU_LANH") && p.getTotalVariantStock() > 0)
+                        .limit(2).toList();
+                StringBuilder sb = new StringBuilder();
+                sb.append("Với nhà **").append(people).append(" thành viên**, dung tích tủ lạnh lý tưởng nhất là khoảng **").append(recLit).append("** (nếu hay trữ đồ ăn cả tuần thì chọn nhỉnh hơn một chút dùng sẽ rất thoáng).\n");
+                for (Product f : fridges) {
+                    sb.append("• **").append(f.getName()).append("** — từ ").append(formatVnd(f.getMinPrice())).append("\n");
+                }
+                sb.append("Bạn thích kiểu 2 cánh gọn gàng hay dòng 4 cánh / Side by Side cao cấp ạ?");
+                return new LocalDecision(sb.toString(), !fridges.isEmpty(), fridges);
+            }
         }
-        sb.append("Bạn đang quan tâm nhóm sản phẩm nào hoặc tầm ngân sách bao nhiêu để mình gợi ý đúng mẫu phù hợp nhất nhé!");
-        return sb.toString();
+
+        // D. Tư vấn theo ngữ cảnh đời sống (nhà mới, tân gia, quà tặng, trời nóng, nồm ẩm, bụi mịn, bận rộn)
+        if (hasAnyPhrase(padded, "nha moi", "tan gia", "ve nha moi", "tang qua", "qua tang", "sam do")) {
+            String reply = "Chúc mừng bạn nha! Với nhu cầu sắm đồ cho **nhà mới / làm quà tặng**, FLAREHUB có sẵn đủ trọn bộ từ phòng khách đến nhà bếp và còn có **Combo mua kèm giảm thêm 5%** nữa ạ:\n"
+                    + "• **Phòng khách**: Smart Tivi 4K, Loa Soundbar, Điều hòa Inverter, Máy lọc không khí.\n"
+                    + "• **Nhà bếp**: Tủ lạnh 4 cánh, Bếp từ đôi, Nồi cơm cao tần, Nồi chiên không dầu, Máy rửa bát.\n"
+                    + "• **Quà tân gia tinh tế (dưới 5–10 triệu)**: Nồi chiên không dầu, Máy lọc không khí, Nồi cơm điện cao tần hoặc Máy pha cà phê.\n"
+                    + "Bạn dự kiến ngân sách khoảng bao nhiêu hoặc muốn ưu tiên khu vực nào để mình lên gợi ý chi tiết nhé!";
+            return new LocalDecision(reply, false, List.of());
+        }
+
+        if (hasAnyPhrase(padded, "nong qua", "troi nong", "mua he", "oi buc") && detectRequestedProductTypes(padded).isEmpty()) {
+            List<Product> cooling = activeProducts.stream()
+                    .filter(p -> !matchesAnyType(p, excludedTypes) && p.getTotalVariantStock() > 0
+                            && (productMatchesType(padWords(normalize(p.getName())), "DIEU_HOA")
+                            || productMatchesType(padWords(normalize(p.getName())), "QUAT")))
+                    .limit(2).toList();
+            StringBuilder sb = new StringBuilder("Trời oi nóng thế này mà ở trong phòng mát lạnh thì đúng là dễ chịu nhất luôn ạ! ❄️\n"
+                    + "Bên mình có sẵn **Điều hòa Inverter** làm lạnh cực nhanh (miễn phí công lắp đặt) và **Quạt không cánh cao cấp** chạy siêu êm.\n");
+            if (!cooling.isEmpty()) {
+                for (Product c : cooling) {
+                    sb.append("• **").append(c.getName()).append("** — từ ").append(formatVnd(c.getMinPrice())).append("\n");
+                }
+            }
+            sb.append("Phòng bạn khoảng bao nhiêu m² để mình tư vấn công suất vừa mát vừa tiết kiệm điện nhé?");
+            return new LocalDecision(sb.toString(), !cooling.isEmpty(), cooling);
+        }
+
+        if (hasAnyPhrase(padded, "nom am", "am uot", "troi nom", "quan ao lau kho") && detectRequestedProductTypes(padded).isEmpty()) {
+            List<Product> dryList = activeProducts.stream()
+                    .filter(p -> !matchesAnyType(p, excludedTypes) && p.getTotalVariantStock() > 0
+                            && (productMatchesType(padWords(normalize(p.getName())), "HUT_AM")
+                            || productMatchesType(padWords(normalize(p.getName())), "MAY_SAY")))
+                    .limit(2).toList();
+            StringBuilder sb = new StringBuilder("Mùa nồm ẩm vừa trơn sàn vừa khó chịu mùi quần áo ẩm mốc lắm ạ!\n"
+                    + "Giải pháp hiệu quả nhất là **Máy hút ẩm** (giữ nhà khô ráo, chống mốc) kết hợp **Máy sấy bơm nhiệt** (quần áo khô thơm ngay trong nhà).\n");
+            for (Product d : dryList) {
+                sb.append("• **").append(d.getName()).append("** — từ ").append(formatVnd(d.getMinPrice())).append("\n");
+            }
+            sb.append("Bạn muốn xem kỹ máy hút ẩm hay máy sấy quần áo trước ạ?");
+            return new LocalDecision(sb.toString(), !dryList.isEmpty(), dryList);
+        }
+
+        return null;
+    }
+
+    private static String typeDisplayName(String type) {
+        return switch (type) {
+            case "TIVI" -> "Tivi";
+            case "LOA" -> "Loa & Soundbar";
+            case "TU_LANH" -> "Tủ lạnh & Tủ đông";
+            case "MAY_GIAT" -> "Máy giặt";
+            case "MAY_SAY" -> "Máy sấy";
+            case "DIEU_HOA" -> "Điều hòa";
+            case "QUAT" -> "Quạt làm mát";
+            case "ROBOT_HUT_BUI" -> "Robot hút bụi";
+            case "HUT_BUI" -> "Máy hút bụi";
+            case "LOC_KHONG_KHI" -> "Máy lọc không khí";
+            case "HUT_AM" -> "Máy hút ẩm";
+            case "NOI_COM" -> "Nồi cơm điện";
+            case "NOI_CHIEN" -> "Nồi chiên không dầu";
+            case "BEP_TU" -> "Bếp từ";
+            case "MAY_RUA_BAT" -> "Máy rửa bát";
+            case "LO_VI_SONG" -> "Lò vi sóng";
+            case "LO_NUONG" -> "Lò nướng";
+            case "CA_PHE" -> "Máy pha cà phê";
+            case "LOC_NUOC" -> "Máy lọc nước";
+            case "TAM_NUOC" -> "Máy tăm nước";
+            case "KHOA_CUA" -> "Khóa cửa thông minh";
+            case "CAMERA" -> "Camera an ninh";
+            case "CHUONG_CUA" -> "Chuông cửa thông minh";
+            case "CONG_TAC_HUB" -> "Thiết bị Smart Home";
+            case "MAY_CHIEU" -> "Máy chiếu";
+            case "AM_SIEU_TOC" -> "Ấm siêu tốc";
+            case "MAY_XAY" -> "Máy xay / Máy ép";
+            default -> type;
+        };
     }
 
     private String buildAccountAndFeatureReply(String padded, String staffName, StoreSetting store) {
@@ -1050,40 +1344,92 @@ public class SupportAiAssistantService {
         return types;
     }
 
-    private boolean productMatchesType(String namePadded, String type) {
+    private Set<String> detectExcludedProductTypes(String padded) {
+        Set<String> excluded = new LinkedHashSet<>();
+        if (padded == null || padded.isBlank()) return excluded;
+        Matcher m = EXCLUSION_CLAUSE_PATTERN.matcher(padded);
+        while (m.find()) {
+            String segment = padWords(m.group(1));
+            excluded.addAll(detectRequestedProductTypes(segment));
+        }
+        return excluded;
+    }
+
+    private boolean isExploreOtherCatalogIntent(String padded, Set<String> excludedTypes) {
+        if (padded == null || padded.isBlank()) return false;
+        boolean asksWhatElse = hasAnyPhrase(padded,
+                "con gi khong", "con gi nua", "con loai nao", "con san pham nao", "con mat hang nao",
+                "con mon gi", "con do gi", "con thu gi", "co gi khac", "co loai nao khac",
+                "co san pham nao khac", "co mat hang nao khac", "ban them gi", "ban gi khac",
+                "ngoai ra con", "ngoai ra co", "co ban gi nua", "con ban gi");
+        if (asksWhatElse) return true;
+        return excludedTypes != null && !excludedTypes.isEmpty()
+                && hasAnyPhrase(padded, "ngoai", "tru", "ra con", "ra co");
+    }
+
+    private boolean matchesAnyType(Product p, Set<String> types) {
+        return matchesAnyTypeStatic(p, types);
+    }
+
+    private static boolean matchesAnyTypeStatic(Product p, Set<String> types) {
+        if (p == null || types == null || types.isEmpty()) return false;
+        String namePadded = padWordsStatic(normalize(p.getName()));
+        for (String t : types) {
+            if (productMatchesTypeStatic(namePadded, t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean productMatchesTypeStatic(String namePadded, String type) {
         return switch (type) {
-            case "TIVI" -> hasAnyPhrase(namePadded, "tivi", "tv");
-            case "LOA" -> hasAnyPhrase(namePadded, "loa", "soundbar");
-            case "TU_LANH" -> hasAnyPhrase(namePadded, "tu lanh", "tu dong");
-            case "MAY_GIAT" -> hasAnyPhrase(namePadded, "may giat", "giat say");
-            case "MAY_SAY" -> hasAnyPhrase(namePadded, "may say", "giat say");
-            case "DIEU_HOA" -> hasAnyPhrase(namePadded, "dieu hoa", "may lanh");
-            case "QUAT" -> hasAnyPhrase(namePadded, "quat");
-            case "ROBOT_HUT_BUI" -> hasAnyPhrase(namePadded, "robot");
-            case "HUT_BUI" -> hasAnyPhrase(namePadded, "hut bui");
-            case "LOC_KHONG_KHI" -> hasAnyPhrase(namePadded, "loc khong khi", "loc khi", "purifier");
-            case "HUT_AM" -> hasAnyPhrase(namePadded, "hut am");
-            case "NOI_COM" -> hasAnyPhrase(namePadded, "noi com");
-            case "NOI_CHIEN" -> hasAnyPhrase(namePadded, "noi chien");
-            case "BEP_TU" -> hasAnyPhrase(namePadded, "bep tu", "bep dien");
-            case "MAY_RUA_BAT" -> hasAnyPhrase(namePadded, "rua bat", "rua chen");
-            case "LO_VI_SONG" -> hasAnyPhrase(namePadded, "vi song");
-            case "LO_NUONG" -> hasAnyPhrase(namePadded, "lo nuong");
-            case "CA_PHE" -> hasAnyPhrase(namePadded, "ca phe");
-            case "LOC_NUOC" -> hasAnyPhrase(namePadded, "loc nuoc");
-            case "TAM_NUOC" -> hasAnyPhrase(namePadded, "tam nuoc");
-            case "KHOA_CUA" -> hasAnyPhrase(namePadded, "khoa");
-            case "CAMERA" -> hasAnyPhrase(namePadded, "camera");
-            case "CHUONG_CUA" -> hasAnyPhrase(namePadded, "chuong cua");
-            case "CONG_TAC_HUB" -> hasAnyPhrase(namePadded, "cong tac", "cam bien", "hub");
-            case "MAY_CHIEU" -> hasAnyPhrase(namePadded, "may chieu");
-            case "AM_SIEU_TOC" -> hasAnyPhrase(namePadded, "am sieu toc", "binh dun");
-            case "MAY_XAY" -> hasAnyPhrase(namePadded, "may xay", "may ep", "ep cham");
+            case "TIVI" -> hasAnyPhraseStatic(namePadded, "tivi", "tv");
+            case "LOA" -> hasAnyPhraseStatic(namePadded, "loa", "soundbar");
+            case "TU_LANH" -> hasAnyPhraseStatic(namePadded, "tu lanh", "tu dong");
+            case "MAY_GIAT" -> hasAnyPhraseStatic(namePadded, "may giat", "giat say");
+            case "MAY_SAY" -> hasAnyPhraseStatic(namePadded, "may say", "giat say");
+            case "DIEU_HOA" -> hasAnyPhraseStatic(namePadded, "dieu hoa", "may lanh");
+            case "QUAT" -> hasAnyPhraseStatic(namePadded, "quat");
+            case "ROBOT_HUT_BUI" -> hasAnyPhraseStatic(namePadded, "robot");
+            case "HUT_BUI" -> hasAnyPhraseStatic(namePadded, "hut bui");
+            case "LOC_KHONG_KHI" -> hasAnyPhraseStatic(namePadded, "loc khong khi", "loc khi", "purifier");
+            case "HUT_AM" -> hasAnyPhraseStatic(namePadded, "hut am");
+            case "NOI_COM" -> hasAnyPhraseStatic(namePadded, "noi com");
+            case "NOI_CHIEN" -> hasAnyPhraseStatic(namePadded, "noi chien");
+            case "BEP_TU" -> hasAnyPhraseStatic(namePadded, "bep tu", "bep dien");
+            case "MAY_RUA_BAT" -> hasAnyPhraseStatic(namePadded, "rua bat", "rua chen");
+            case "LO_VI_SONG" -> hasAnyPhraseStatic(namePadded, "vi song");
+            case "LO_NUONG" -> hasAnyPhraseStatic(namePadded, "lo nuong");
+            case "CA_PHE" -> hasAnyPhraseStatic(namePadded, "ca phe");
+            case "LOC_NUOC" -> hasAnyPhraseStatic(namePadded, "loc nuoc");
+            case "TAM_NUOC" -> hasAnyPhraseStatic(namePadded, "tam nuoc");
+            case "KHOA_CUA" -> hasAnyPhraseStatic(namePadded, "khoa");
+            case "CAMERA" -> hasAnyPhraseStatic(namePadded, "camera");
+            case "CHUONG_CUA" -> hasAnyPhraseStatic(namePadded, "chuong cua");
+            case "CONG_TAC_HUB" -> hasAnyPhraseStatic(namePadded, "cong tac", "cam bien", "hub");
+            case "MAY_CHIEU" -> hasAnyPhraseStatic(namePadded, "may chieu");
+            case "AM_SIEU_TOC" -> hasAnyPhraseStatic(namePadded, "am sieu toc", "binh dun");
+            case "MAY_XAY" -> hasAnyPhraseStatic(namePadded, "may xay", "may ep", "ep cham");
             default -> false;
         };
     }
 
+    private boolean productMatchesType(String namePadded, String type) {
+        return productMatchesTypeStatic(namePadded, type);
+    }
+
     List<Product> matchProducts(List<Product> activeProducts, String normalized, String padded, BudgetFilter budget) {
+        Set<String> excludedTypes = detectExcludedProductTypes(padded);
+        return matchProducts(activeProducts, normalized, padded, budget, excludedTypes, isExploreOtherCatalogIntent(padded, excludedTypes));
+    }
+
+    List<Product> matchProducts(List<Product> activeProducts,
+                                String normalized,
+                                String padded,
+                                BudgetFilter budget,
+                                Set<String> excludedTypes,
+                                boolean exploreOtherCatalog) {
         if (activeProducts == null || activeProducts.isEmpty()) return List.of();
 
         if (isWaitingOrBrowsingIntent(padded)
@@ -1094,17 +1440,30 @@ public class SupportAiAssistantService {
         }
 
         List<String> queryTokens = extractMeaningfulTokens(normalized);
-        Set<String> requestedTypes = detectRequestedProductTypes(padded);
+        Set<String> requestedTypes = new LinkedHashSet<>(detectRequestedProductTypes(padded));
+        if (excludedTypes != null && !excludedTypes.isEmpty()) {
+            requestedTypes.removeAll(excludedTypes);
+        }
         Set<String> requestedBrands = new LinkedHashSet<>();
         for (String t : queryTokens) {
             if (BRAND_TOKENS.contains(t)) requestedBrands.add(t);
         }
+
+        // Nếu khách hỏi khám phá ngành hàng khác / loại trừ (VD: "ngoài tủ lạnh ra còn gì không")
+        // và không chỉ định loại thiết bị/hãng/ngân sách cụ thể khác -> KHÔNG gợi ý nhầm thẻ sản phẩm bị loại trừ!
+        if (exploreOtherCatalog && requestedTypes.isEmpty() && requestedBrands.isEmpty() && !budget.isPresent()) {
+            return List.of();
+        }
+
         boolean isCompareQuery = hasAnyPhrase(padded, "so sanh", "khac nhau", "chon cai nao");
 
         List<AbstractMap.SimpleEntry<Product, Integer>> scored = new ArrayList<>();
 
         for (Product p : activeProducts) {
             if (!matchesBudget(p, budget)) continue;
+            if (excludedTypes != null && !excludedTypes.isEmpty() && matchesAnyType(p, excludedTypes)) {
+                continue;
+            }
 
             String nameNorm = normalize(p.getName());
             String namePadded = padWords(nameNorm);
@@ -1308,6 +1667,45 @@ public class SupportAiAssistantService {
         return true;
     }
 
+    static ParsedGeminiReply parseGeminiProductsTag(String rawReply, List<Product> activeProducts, Set<String> excludedTypes) {
+        if (rawReply == null) return new ParsedGeminiReply("", false, List.of());
+        Matcher m = GEMINI_PRODUCTS_TAG_PATTERN.matcher(rawReply);
+        boolean hasDirective = false;
+        List<Product> chosen = new ArrayList<>();
+        Map<Integer, Product> byId = new LinkedHashMap<>();
+        if (activeProducts != null) {
+            for (Product p : activeProducts) {
+                if (p != null && p.getProductID() != null) {
+                    byId.put(p.getProductID(), p);
+                }
+            }
+        }
+        Set<Integer> seenIds = new LinkedHashSet<>();
+        while (m.find()) {
+            hasDirective = true;
+            String body = m.group(1) != null ? m.group(1).trim() : "";
+            if (!body.isEmpty() && !body.equalsIgnoreCase("NONE") && !body.equalsIgnoreCase("NULL")) {
+                Matcher idMatcher = Pattern.compile("\\d+").matcher(body);
+                while (idMatcher.find() && chosen.size() < 3) {
+                    try {
+                        int pid = Integer.parseInt(idMatcher.group());
+                        if (seenIds.add(pid)) {
+                            Product found = byId.get(pid);
+                            if (found != null && !matchesAnyTypeStatic(found, excludedTypes)) {
+                                chosen.add(found);
+                            }
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+        String clean = GEMINI_PRODUCTS_TAG_PATTERN.matcher(rawReply).replaceAll("");
+        clean = GEMINI_STRAY_TAG_PATTERN.matcher(clean).replaceAll("");
+        clean = clean.replaceAll("[ \\t]+\\n", "\n").replaceAll("\\n{3,}", "\n\n").trim();
+        return new ParsedGeminiReply(clean, hasDirective, chosen);
+    }
+
     private String buildGeminiSystemInstruction(SupportTicket ticket,
                                                 User customer,
                                                 StoreSetting store,
@@ -1315,27 +1713,70 @@ public class SupportAiAssistantService {
                                                 List<Product> focusedProducts,
                                                 Product lastDiscussedProduct,
                                                 List<Voucher> activeVouchers,
-                                                List<Order> customerOrders) {
+                                                List<Order> customerOrders,
+                                                Set<String> excludedTypes,
+                                                boolean exploreOtherCatalog) {
         String staffName = (ticket != null && ticket.getAssignedStaff() != null)
                 ? displayUserName(ticket.getAssignedStaff())
                 : "nhân viên CSKH";
         StringBuilder sb = new StringBuilder();
-        sb.append("Bạn là Trợ lý AI CSKH chính thức của siêu thị điện máy & Smart Home FLAREHUB (Việt Nam), hỗ trợ trực 24/7 cùng nhân viên phụ trách ").append(staffName).append(".\n");
-        sb.append("Nguyên tắc bắt buộc:\n");
-        sb.append("- Luôn trả lời ĐÚNG TRỌNG TÂM, linh hoạt, tự nhiên như một tư vấn viên người thật bằng tiếng Việt lịch sự (xưng 'mình' - 'bạn' hoặc 'dạ').\n");
-        sb.append("- Nếu khách trò chuyện bình thường (VD: bảo đợi xem sản phẩm, chào hỏi, cảm ơn, hỏi bạn là AI à) thì đáp lại tự nhiên ngắn gọn đúng ý đó — TUYỆT ĐỐI KHÔNG xả danh sách sản phẩm hay thực đơn mẫu cứng nhắc khi khách không hỏi.\n");
-        sb.append("- TUYỆT ĐỐI chỉ tư vấn đúng loại sản phẩm khách đang hỏi (VD: khách hỏi nồi cơm điện thì CHỈ tư vấn nồi cơm điện, không giới thiệu thêm nồi chiên hay bếp từ không liên quan).\n");
-        sb.append("- Nếu [SẢN PHẨM KHỚP VỚI CÂU HỎI HIỆN TẠI] trống (hoặc không có đúng phiên bản/màu sắc/kích thước khách hỏi, hoặc tồn kho = 0) thì phải BÁO THẲNG với khách là shop hiện CHƯA CÓ sản phẩm/biến thể đó hoặc ĐANG TẠM HẾT HÀNG; nếu cùng sản phẩm còn biến thể khác còn hàng thì mới liệt kê các biến thể còn sẵn đó.\n");
-        sb.append("- Chỉ nêu giá, tồn kho, biến thể, mã giảm giá và trạng thái đơn hàng dựa trên DỮ LIỆU THẬT bên dưới; không bao giờ bịa đặt.\n");
-        sb.append("- Trả lời súc tích (tối đa 140 từ), chỉ dùng gạch đầu dòng • khi cần liệt kê, không dùng dấu ** markdown.\n\n");
+        sb.append("Bạn là Trợ lý AI thông minh chính thức của siêu thị điện máy & Smart Home FLAREHUB (Việt Nam), hỗ trợ 24/7 cùng nhân viên phụ trách ")
+                .append(staffName).append(".\n\n");
+
+        sb.append("PHONG CÁCH GIAO TIẾP (QUAN TRỌNG):\n");
+        sb.append("- Trò chuyện TỰ NHIÊN, LINH HOẠT, SẮC SẢO và ẤM ÁP như ChatGPT/Gemini bằng tiếng Việt (xưng 'mình' - 'bạn' hoặc 'dạ'), giống một chuyên gia tư vấn điện máy am hiểu thực sự — KHÔNG nói chuyện máy móc, KHÔNG lặp lại câu mẫu cứng nhắc.\n");
+        sb.append("- Đọc kỹ toàn bộ lịch sử hội thoại và trả lời TRỰC TIẾP, ĐẦY ĐỦ đúng trọng tâm câu hỏi của khách:\n");
+        sb.append("  • Câu hỏi loại trừ / khám phá thêm (VD: 'ngoài tủ lạnh ra còn gì không', 'trừ tivi ra còn bán gì nữa'): liệt kê sinh động các ngành hàng & sản phẩm tiêu biểu KHÁC từ danh mục thật bên dưới, TUYỆT ĐỐI không gợi ý lại nhóm khách muốn loại trừ.\n");
+        sb.append("  • Câu hỏi tư vấn thực tế (chọn điều hòa cho phòng X m², chọn tủ lạnh cho nhà Y người, so sánh OLED vs QLED, Inverter, Heatpump, sắm đồ nhà mới, quà tặng...): giải thích dễ hiểu như chuyên gia rồi khéo léo gợi ý mẫu phù hợp đang có tại FLAREHUB.\n");
+        sb.append("  • Trò chuyện bình thường (chào hỏi, cảm ơn, bảo đợi xem thêm, hỏi bạn là AI à): đáp lại tự nhiên ngắn gọn, thân thiện — không xả danh sách sản phẩm dài dòng khi khách chưa cần.\n");
+        sb.append("- Trình bày đẹp mắt, rõ ý: đoạn ngắn tự nhiên, dùng **in đậm** cho tên sản phẩm/mức giá/ý chính, dùng dấu • khi liệt kê (không dùng tiêu đề ### hay bảng markdown). Trả lời trọn vẹn câu chữ, tuyệt đối không trả lời cụt lủn.\n");
+        sb.append("- TRUNG THỰC 100% VỚI DỮ LIỆU THẬT BÊN DƯỚI: Không bao giờ bịa giá, bịa sản phẩm, bịa tồn kho hay bịa trạng thái đơn hàng. Nếu khách hỏi sản phẩm/hãng/biến thể shop chưa có hoặc tồn kho = 0, hãy báo thẳng một cách khéo léo rồi gợi ý lựa chọn thay thế hợp lý nếu có.\n");
+        sb.append("- Nếu khách có ý muốn mua/chốt đơn ngay, có thể nhắc nhẹ: chỉ cần nhắn 'lên đơn <tên sản phẩm>' để AI Agent hỗ trợ đặt hàng tự động từng bước.\n\n");
+
+        sb.append("QUY TẮC THẺ SẢN PHẨM ĐÍNH KÈM (BẮT BUỘC TUÂN THỦ):\n");
+        sb.append("- Ở dòng cuối cùng của MỖI câu trả lời, luôn ghi đúng 1 thẻ ẩn để hệ thống biết có gắn thẻ mua nhanh hay không:\n");
+        sb.append("  • Ghi [[PRODUCTS:NONE]] nếu bạn đang trò chuyện xã giao, giải đáp kiến thức/chính sách/bảo hành/voucher/đơn hàng, liệt kê tổng quan nhiều danh mục (như 'shop bán gì', 'ngoài tủ lạnh ra còn gì'), hoặc báo hết hàng/chưa có sản phẩm.\n");
+        sb.append("  • Ghi [[PRODUCTS:id1,id2]] (tối đa 3 mã số ID thật từ [#ID] bên dưới) CHỈ KHI bạn đang gợi ý cụ thể các mẫu đang còn hàng khớp sát nhu cầu mua của khách. Tuyệt đối KHÔNG ghi ID thuộc nhóm khách đang loại trừ.\n\n");
 
         sb.append("[CỬA HÀNG & CHÍNH SÁCH FLAREHUB]\n");
         sb.append("Tên: ").append(safeText(store.getStoreName(), "FlareHub Flagship Store")).append("\n");
         sb.append("Địa chỉ: ").append(safeText(store.getAddress(), "")).append("\n");
         sb.append("Hotline: ").append(safeText(store.getPhone(), "1800.2097")).append(" | Email: ").append(safeText(store.getEmail(), "cskh@flarehub.vn")).append("\n");
         sb.append("Giờ mở cửa: ").append(safeText(store.getOpeningHours(), "08:00 - 21:30")).append("\n");
-        sb.append("Chính sách: Hàng chính hãng 100%, bảo hành 12–24 tháng, 1 đổi 1 30 ngày lỗi NSX, giao siêu tốc 2H miễn phí lắp đặt Tivi/Tủ lạnh/Máy giặt/Điều hòa, trả góp 0% duyệt 5 phút, thu cũ đổi mới trợ giá 2.5tr, thanh toán COD/VNPay/VietQR/MoMo.\n");
-        sb.append("Tổng danh mục đang bán: ").append(activeProducts.size()).append(" sản phẩm chính hãng thuộc 8 ngành hàng.\n");
+        sb.append("Chính sách: Hàng chính hãng 100% nguyên seal, bảo hành điện tử 12–24 tháng, 1 đổi 1 30 ngày lỗi NSX, giao siêu tốc 2H & miễn phí công lắp đặt (Tivi/Tủ lạnh/Máy giặt/Điều hòa), trả góp 0% duyệt 5 phút, thu cũ đổi mới trợ giá tới 2.5tr, combo mua kèm giảm thêm 5%, tích điểm VIP, thanh toán COD/VNPay/VietQR/MoMo.\n");
+
+        // Cung cấp TOÀN BỘ danh mục & danh sách sản phẩm thật gọn nhẹ (nhóm theo danh mục) để Gemini nhìn thấy cả cửa hàng!
+        Map<String, List<Product>> byCategory = new LinkedHashMap<>();
+        for (Product p : activeProducts) {
+            if (p == null) continue;
+            String catName = (p.getCategory() != null && p.getCategory().getCategoryName() != null
+                    && !p.getCategory().getCategoryName().isBlank())
+                    ? p.getCategory().getCategoryName()
+                    : "Thiết bị khác";
+            byCategory.computeIfAbsent(catName, k -> new ArrayList<>()).add(p);
+        }
+        sb.append("\n[TOÀN BỘ DANH MỤC & KHO SẢN PHẨM THẬT TẠI FLAREHUB (")
+                .append(activeProducts.size()).append(" sản phẩm, ").append(byCategory.size()).append(" ngành hàng)]\n");
+        int catalogCount = 0;
+        for (Map.Entry<String, List<Product>> entry : byCategory.entrySet()) {
+            sb.append("• ").append(entry.getKey()).append(" (").append(entry.getValue().size()).append(" mẫu):\n");
+            for (Product p : entry.getValue()) {
+                if (catalogCount >= 90) break;
+                sb.append("  [#").append(p.getProductID()).append("] ").append(p.getName())
+                        .append(" | ").append(formatPriceRange(p))
+                        .append(" | kho: ").append(p.getTotalVariantStock()).append("\n");
+                catalogCount++;
+            }
+        }
+
+        if (excludedTypes != null && !excludedTypes.isEmpty()) {
+            String exclNames = excludedTypes.stream().map(SupportAiAssistantService::typeDisplayName).distinct()
+                    .reduce((a, b) -> a + ", " + b).orElse("");
+            sb.append("\n[NGỮ CẢNH LOẠI TRỪ]: Khách đang hỏi các lựa chọn KHÁC ngoài nhóm: ").append(exclNames)
+                    .append(". Hãy tập trung giới thiệu các ngành hàng khác và KHÔNG gắn thẻ sản phẩm thuộc nhóm bị loại trừ.\n");
+        } else if (exploreOtherCatalog) {
+            sb.append("\n[NGỮ CẢNH KHÁM PHÁ]: Khách đang muốn xem tổng quan các nhóm hàng khác đang bán tại FLAREHUB.\n");
+        }
 
         if (lastDiscussedProduct != null) {
             sb.append("\n[SẢN PHẨM KHÁCH VỪA XEM/HỎI TRƯỚC ĐÓ]\n");
@@ -1343,17 +1784,15 @@ public class SupportAiAssistantService {
         }
 
         if (focusedProducts != null && !focusedProducts.isEmpty()) {
-            sb.append("\n[SẢN PHẨM KHỚP VỚI CÂU HỎI HIỆN TẠI]\n");
+            sb.append("\n[CHI TIẾT BIẾN THỂ CÁC SẢN PHẨM LIÊN QUAN TRỰC TIẾP]\n");
             for (Product p : focusedProducts) {
                 appendProductBrief(sb, p);
             }
-        } else {
-            sb.append("\n[SẢN PHẨM KHỚP VỚI CÂU HỎI HIỆN TẠI]: KHÔNG CÓ (nếu khách đang hỏi mua một sản phẩm/hãng cụ thể thì hãy báo thẳng là hiện shop chưa có hoặc chưa kinh doanh sản phẩm đó).\n");
         }
 
         if (!activeVouchers.isEmpty()) {
             sb.append("\n[MÃ GIẢM GIÁ ĐANG HOẠT ĐỘNG]\n");
-            for (Voucher v : activeVouchers.stream().limit(5).toList()) {
+            for (Voucher v : activeVouchers.stream().limit(6).toList()) {
                 sb.append("- ").append(v.getCode()).append(": ").append(v.getDiscountType()).append(" ")
                         .append(stripTrailingZeros(v.getDiscountValue())).append(", đơn tối thiểu ").append(formatVnd(v.getMinOrderAmount())).append("\n");
             }
@@ -1363,7 +1802,7 @@ public class SupportAiAssistantService {
             sb.append("\n[KHÁCH HÀNG ĐANG ĐĂNG NHẬP]: ").append(displayUserName(customer)).append("\n");
             if (!customerOrders.isEmpty()) {
                 sb.append("[ĐƠN HÀNG CỦA KHÁCH]\n");
-                for (Order o : customerOrders.stream().limit(4).toList()) {
+                for (Order o : customerOrders.stream().limit(5).toList()) {
                     sb.append("- Đơn #").append(o.getOrderID()).append(": ").append(translateOrderStatus(o.getStatus()))
                             .append(", tổng ").append(formatVnd(o.getTotalAmount())).append("\n");
                 }
@@ -1374,12 +1813,22 @@ public class SupportAiAssistantService {
         return sb.toString();
     }
 
+    private String formatPriceRange(Product p) {
+        BigDecimal minP = p.getMinPrice();
+        BigDecimal maxP = p.getMaxPrice();
+        if (minP == null && maxP == null) return formatVnd(p.getPrice());
+        if (maxP == null || minP == null || maxP.compareTo(minP) <= 0) {
+            return formatVnd(minP != null ? minP : maxP);
+        }
+        return formatVnd(minP) + " – " + formatVnd(maxP);
+    }
+
     private void appendProductBrief(StringBuilder sb, Product p) {
-        sb.append("- ").append(p.getName()).append(" (").append(formatVnd(p.getMinPrice())).append(" - ").append(formatVnd(p.getMaxPrice()))
-                .append(", tổng kho: ").append(p.getTotalVariantStock()).append(")");
+        sb.append("- [#").append(p.getProductID()).append("] ").append(p.getName()).append(" (")
+                .append(formatPriceRange(p)).append(", tổng kho: ").append(p.getTotalVariantStock()).append(")");
         if (p.getVariants() != null && !p.getVariants().isEmpty()) {
             sb.append(" | Biến thể: ");
-            int vLim = Math.min(5, p.getVariants().size());
+            int vLim = Math.min(6, p.getVariants().size());
             for (int i = 0; i < vLim; i++) {
                 ProductVariant v = p.getVariants().get(i);
                 if (i > 0) sb.append("; ");
@@ -1450,9 +1899,28 @@ public class SupportAiAssistantService {
     }
 
     private String callGeminiSingleModel(String model, String systemInstruction, List<SupportMessage> history, String latestUserMessage) throws Exception {
+        boolean tryDisableThinking = model != null
+                && model.toLowerCase(Locale.ROOT).contains("2.5-flash")
+                && !model.toLowerCase(Locale.ROOT).contains("lite");
+        try {
+            return invokeGeminiHttp(model, systemInstruction, history, latestUserMessage, tryDisableThinking);
+        } catch (IllegalStateException ex) {
+            // Nếu model cụ thể không hỗ trợ thinkingConfig (HTTP 400), thử gọi lại không có thinkingConfig với maxOutputTokens lớn
+            if (tryDisableThinking && ex.getMessage() != null && ex.getMessage().contains("HTTP 400")) {
+                return invokeGeminiHttp(model, systemInstruction, history, latestUserMessage, false);
+            }
+            throw ex;
+        }
+    }
+
+    private String invokeGeminiHttp(String model,
+                                    String systemInstruction,
+                                    List<SupportMessage> history,
+                                    String latestUserMessage,
+                                    boolean disableThinkingBudget) throws Exception {
         String key = geminiApiKey != null ? geminiApiKey.trim() : "";
-        int effectiveTimeoutMs = Math.max(15000, geminiTimeoutMs);
-        String requestBody = buildGeminiJsonPayload(model, systemInstruction, history, latestUserMessage);
+        int effectiveTimeoutMs = Math.max(25000, geminiTimeoutMs);
+        String requestBody = buildGeminiJsonPayload(model, systemInstruction, history, latestUserMessage, disableThinkingBudget);
         HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(effectiveTimeoutMs))
                 .build();
@@ -1512,38 +1980,50 @@ public class SupportAiAssistantService {
         List<String> others = new ArrayList<>();
         List<String> gemma = new ArrayList<>();
 
-        Pattern p = Pattern.compile("\"name\"\\s*:\\s*\"models/([a-zA-Z0-9._-]+)\"");
-        Matcher m = p.matcher(json);
-        List<Integer> starts = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        while (m.find()) {
-            starts.add(m.start());
-            names.add(m.group(1));
-        }
-        for (int i = 0; i < names.size(); i++) {
-            int from = starts.get(i);
-            int to = (i + 1 < starts.size()) ? starts.get(i + 1) : json.length();
-            String block = json.substring(from, to);
-            if (!block.contains("generateContent")) continue;
-            String id = names.get(i);
-            String lower = id.toLowerCase(Locale.ROOT);
-            if (lower.contains("embedding") || lower.contains("imagen") || lower.contains("veo")
-                    || lower.contains("tts") || lower.contains("audio") || lower.contains("robotics")
-                    || lower.contains("computer-use") || lower.contains("image") || lower.contains("deep-research")) {
-                continue;
-            }
-            if (lower.startsWith("gemini-")) {
-                if (lower.contains("flash-lite")) {
-                    flashLite.add(id);
-                } else if (lower.contains("flash")) {
-                    flash.add(id);
-                } else {
-                    others.add(id);
+        try {
+            JsonNode root = JSON_MAPPER.readTree(json);
+            JsonNode modelsNode = root.path("models");
+            if (modelsNode.isArray()) {
+                for (JsonNode item : modelsNode) {
+                    String fullName = item.path("name").asString("");
+                    if (!fullName.startsWith("models/")) continue;
+                    boolean supportsGenerate = false;
+                    JsonNode methods = item.path("supportedGenerationMethods");
+                    if (methods.isArray()) {
+                        for (JsonNode m : methods) {
+                            if ("generateContent".equals(m.asString(""))) {
+                                supportsGenerate = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!supportsGenerate) continue;
+
+                    String id = fullName.substring("models/".length());
+                    String lower = id.toLowerCase(Locale.ROOT);
+                    if (lower.contains("embedding") || lower.contains("imagen") || lower.contains("veo")
+                            || lower.contains("tts") || lower.contains("audio") || lower.contains("robotics")
+                            || lower.contains("computer-use") || lower.contains("image") || lower.contains("deep-research")) {
+                        continue;
+                    }
+                    if (lower.startsWith("gemini-")) {
+                        if (lower.contains("flash-lite")) {
+                            flashLite.add(id);
+                        } else if (lower.contains("flash")) {
+                            flash.add(id);
+                        } else {
+                            others.add(id);
+                        }
+                    } else if (lower.startsWith("gemma-")) {
+                        gemma.add(id);
+                    }
                 }
-            } else if (lower.startsWith("gemma-")) {
-                gemma.add(id);
             }
+        } catch (Exception ex) {
+            log.warn("Could not parse Gemini models list JSON: {}", ex.getMessage());
+            return List.of();
         }
+
         Comparator<String> newestFirst = Comparator.reverseOrder();
         flashLite.sort(newestFirst);
         flash.sort(newestFirst);
@@ -1560,147 +2040,128 @@ public class SupportAiAssistantService {
 
     private static String extractErrorMessage(String json) {
         if (json == null || json.isBlank()) return null;
-        int idx = json.indexOf("\"message\"");
-        if (idx < 0) return null;
-        int colon = json.indexOf(':', idx + 9);
-        if (colon < 0) return null;
-        int q1 = json.indexOf('"', colon + 1);
-        if (q1 < 0) return null;
-        int q2 = json.indexOf('"', q1 + 1);
-        if (q2 <= q1) return null;
-        String msg = json.substring(q1 + 1, Math.min(q2, q1 + 260)).trim();
-        return msg.isEmpty() ? null : msg;
+        try {
+            JsonNode root = JSON_MAPPER.readTree(json);
+            String msg = root.path("error").path("message").asString("").trim();
+            if (msg.isEmpty()) return null;
+            return msg.length() > 260 ? msg.substring(0, 260) : msg;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
-    private String buildGeminiJsonPayload(String model, String systemInstruction, List<SupportMessage> history, String latestUserMessage) {
+    private String buildGeminiJsonPayload(String model,
+                                          String systemInstruction,
+                                          List<SupportMessage> history,
+                                          String latestUserMessage,
+                                          boolean disableThinkingBudget) {
         boolean isGemma = model != null && model.toLowerCase(Locale.ROOT).startsWith("gemma-");
-        StringBuilder sb = new StringBuilder("{");
-        if (!isGemma) {
-            sb.append("\"systemInstruction\":{\"parts\":[{\"text\":").append(toJsonString(systemInstruction)).append("}]},");
-        }
-        sb.append("\"contents\":[");
+        ObjectNode root = JSON_MAPPER.createObjectNode();
 
-        boolean wroteAny = false;
-        String lastRole = null;
+        if (!isGemma) {
+            ObjectNode sysNode = root.putObject("systemInstruction");
+            ArrayNode sysParts = sysNode.putArray("parts");
+            sysParts.addObject().put("text", systemInstruction);
+        }
+
+        // Xây dựng lịch sử đa lượt chuẩn (gộp các tin liên tiếp cùng vai trò, luôn bắt đầu bằng 'user')
+        List<String[]> turns = new ArrayList<>();
         if (history != null && !history.isEmpty()) {
-            int start = Math.max(0, history.size() - 10);
+            int start = Math.max(0, history.size() - 14);
             for (int i = start; i < history.size(); i++) {
                 SupportMessage m = history.get(i);
                 if (m.getContent() == null || m.getContent().isBlank()) continue;
                 if ("SYSTEM".equalsIgnoreCase(m.getSenderType())) continue;
+                String msgText = m.getContent().trim();
                 if (i == history.size() - 1 && "CUSTOMER".equalsIgnoreCase(m.getSenderType())
-                        && m.getContent().trim().equals(latestUserMessage.trim())) {
+                        && msgText.equals(latestUserMessage.trim())) {
                     continue;
                 }
+                if (m.getProductId() != null && msgText.startsWith("Gợi ý sản phẩm:")) {
+                    msgText = "[Đã hiển thị thẻ sản phẩm #" + m.getProductId() + ": " + msgText.substring("Gợi ý sản phẩm:".length()).trim() + "]";
+                }
                 String role = "CUSTOMER".equalsIgnoreCase(m.getSenderType()) ? "user" : "model";
-                if (role.equals(lastRole)) continue;
-                if (wroteAny) sb.append(',');
-                sb.append("{\"role\":\"").append(role).append("\",\"parts\":[{\"text\":")
-                        .append(toJsonString(m.getContent().trim())).append("}]}");
-                wroteAny = true;
-                lastRole = role;
+                if (turns.isEmpty() && !"user".equals(role)) {
+                    // Gemini API yêu cầu lượt đầu tiên trong contents phải có role = "user"
+                    continue;
+                }
+                if (!turns.isEmpty() && turns.get(turns.size() - 1)[0].equals(role)) {
+                    turns.get(turns.size() - 1)[1] = turns.get(turns.size() - 1)[1] + "\n" + msgText;
+                } else {
+                    turns.add(new String[]{role, msgText});
+                }
             }
         }
 
-        if ("user".equals(lastRole)) {
-            if (wroteAny) sb.append(',');
-            sb.append("{\"role\":\"model\",\"parts\":[{\"text\":\"Dạ vâng ạ.\"}]}");
-            wroteAny = true;
+        String finalUserMsg = isGemma
+                ? (systemInstruction + "\n\nKhách hàng nhắn: " + latestUserMessage)
+                : latestUserMessage;
+        if (!turns.isEmpty() && "user".equals(turns.get(turns.size() - 1)[0])) {
+            turns.get(turns.size() - 1)[1] = turns.get(turns.size() - 1)[1] + "\n" + finalUserMsg;
+        } else {
+            turns.add(new String[]{"user", finalUserMsg});
         }
-        if (wroteAny) sb.append(',');
-        String finalUserMsg = isGemma ? (systemInstruction + "\n\nKhách hỏi: " + latestUserMessage) : latestUserMessage;
-        sb.append("{\"role\":\"user\",\"parts\":[{\"text\":").append(toJsonString(finalUserMsg)).append("}]}");
-        sb.append("],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":600}}");
-        return sb.toString();
+
+        ArrayNode contents = root.putArray("contents");
+        for (String[] turn : turns) {
+            ObjectNode turnNode = contents.addObject();
+            turnNode.put("role", turn[0]);
+            ArrayNode parts = turnNode.putArray("parts");
+            parts.addObject().put("text", turn[1]);
+        }
+
+        ObjectNode genConfig = root.putObject("generationConfig");
+        genConfig.put("temperature", 0.75);
+        genConfig.put("topP", 0.92);
+        // Dùng hạn mức token rộng rãi (2048–4096) để các model Gemini 2.5/3.0 có thinking tokens
+        // KHÔNG BAO GIỜ bị cắt cụt câu trả lời tiếng Việt giữa chừng!
+        genConfig.put("maxOutputTokens", disableThinkingBudget ? 2048 : 4096);
+        if (disableThinkingBudget) {
+            genConfig.putObject("thinkingConfig").put("thinkingBudget", 0);
+        }
+
+        return JSON_MAPPER.writeValueAsString(root);
     }
 
     static String extractGeminiText(String json) {
         if (json == null || json.isBlank()) return null;
-        int candidatesIdx = json.indexOf("\"candidates\"");
-        if (candidatesIdx < 0) return null;
+        try {
+            JsonNode root = JSON_MAPPER.readTree(json);
+            JsonNode candidates = root.path("candidates");
+            if (!candidates.isArray() || candidates.isEmpty()) {
+                return null;
+            }
+            JsonNode first = candidates.get(0);
+            String finishReason = first.path("finishReason").asString("");
+            if ("MAX_TOKENS".equalsIgnoreCase(finishReason)) {
+                log.warn("Gemini response hit MAX_TOKENS limit — output may be truncated");
+            }
+            JsonNode parts = first.path("content").path("parts");
+            if (!parts.isArray() || parts.isEmpty()) {
+                return null;
+            }
 
-        // Lấy phần text cuối cùng không phải "thought": true (hỗ trợ cả Gemini 2.5 Pro có thinking tokens)
-        String lastAnswer = null;
-        int searchFrom = candidatesIdx;
-        while (true) {
-            int textKeyIdx = json.indexOf("\"text\"", searchFrom);
-            if (textKeyIdx < 0) break;
-            int colonIdx = json.indexOf(':', textKeyIdx + 6);
-            if (colonIdx < 0) break;
-            int firstQuote = json.indexOf('"', colonIdx + 1);
-            if (firstQuote < 0) break;
-
-            StringBuilder out = new StringBuilder();
-            boolean escape = false;
-            int endIdx = -1;
-            for (int i = firstQuote + 1; i < json.length(); i++) {
-                char c = json.charAt(i);
-                if (escape) {
-                    switch (c) {
-                        case 'n' -> out.append('\n');
-                        case 'r' -> out.append('\r');
-                        case 't' -> out.append('\t');
-                        case '"' -> out.append('"');
-                        case '\\' -> out.append('\\');
-                        case '/' -> out.append('/');
-                        case 'u' -> {
-                            if (i + 4 < json.length()) {
-                                String hex = json.substring(i + 1, i + 5);
-                                try {
-                                    out.append((char) Integer.parseInt(hex, 16));
-                                    i += 4;
-                                } catch (NumberFormatException ignored) {
-                                    out.append("\\u");
-                                }
-                            }
-                        }
-                        default -> out.append(c);
-                    }
-                    escape = false;
-                } else if (c == '\\') {
-                    escape = true;
-                } else if (c == '"') {
-                    endIdx = i;
-                    break;
-                } else {
-                    out.append(c);
+            // Ghép NGUYÊN VẸN toàn bộ các part text không phải "thought": true
+            // (khắc phục triệt để lỗi chỉ lấy part cuối cùng khiến câu trả lời bị cụt còn vài chữ như "bạn nhé?")
+            StringBuilder answer = new StringBuilder();
+            for (JsonNode part : parts) {
+                if (part.path("thought").asBoolean(false)) {
+                    continue;
                 }
-            }
-            if (endIdx < 0) break;
-
-            int objStart = json.lastIndexOf('{', textKeyIdx);
-            int objEnd = json.indexOf('}', endIdx);
-            String partSnippet = (objStart >= 0 && objEnd > objStart) ? json.substring(objStart, objEnd + 1) : "";
-            boolean isThoughtPart = partSnippet.contains("\"thought\":true") || partSnippet.contains("\"thought\": true");
-            if (!isThoughtPart) {
-                lastAnswer = out.toString();
-            }
-            searchFrom = endIdx + 1;
-        }
-        return lastAnswer;
-    }
-
-    private static String toJsonString(String value) {
-        StringBuilder sb = new StringBuilder("\"");
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            switch (c) {
-                case '"' -> sb.append("\\\"");
-                case '\\' -> sb.append("\\\\");
-                case '\n' -> sb.append("\\n");
-                case '\r' -> sb.append("\\r");
-                case '\t' -> sb.append("\\t");
-                default -> {
-                    if (c < 0x20) {
-                        sb.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        sb.append(c);
+                JsonNode textNode = part.get("text");
+                if (textNode != null && textNode.isString()) {
+                    String chunk = textNode.asString("");
+                    if (!chunk.isEmpty()) {
+                        answer.append(chunk);
                     }
                 }
             }
+            String result = answer.toString().trim();
+            return result.isEmpty() ? null : result;
+        } catch (Exception ex) {
+            log.warn("Failed to parse Gemini response JSON: {}", ex.getMessage());
+            return null;
         }
-        sb.append('"');
-        return sb.toString();
     }
 
     private boolean isWaitingOrBrowsingIntent(String padded) {
@@ -1791,16 +2252,24 @@ public class SupportAiAssistantService {
         return new HashSet<>(Arrays.asList(clean.split("\\s+")));
     }
 
-    private String padWords(String normalized) {
+    private static String padWordsStatic(String normalized) {
         String clean = normalized.replaceAll("[^a-z0-9\\s]", " ").replaceAll("\\s+", " ").trim();
         return " " + clean + " ";
     }
 
-    private boolean hasAnyPhrase(String padded, String... phrases) {
+    private String padWords(String normalized) {
+        return padWordsStatic(normalized);
+    }
+
+    private static boolean hasAnyPhraseStatic(String padded, String... phrases) {
         for (String p : phrases) {
             if (padded.contains(" " + p + " ")) return true;
         }
         return false;
+    }
+
+    private boolean hasAnyPhrase(String padded, String... phrases) {
+        return hasAnyPhraseStatic(padded, phrases);
     }
 
     private boolean isStopWord(String t) {

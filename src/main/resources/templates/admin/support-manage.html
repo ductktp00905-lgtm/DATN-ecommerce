@@ -233,7 +233,7 @@
                                 <span th:if="${m.senderType == 'BOT'}" style="background:#4F46E5;color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-right:4px;">AI tự động</span>
                                 <span th:text="${m.senderName + ' · ' + #temporals.format(m.createdAt, 'HH:mm dd/MM')}">Người gửi</span>
                             </div>
-                            <div style="white-space: pre-wrap; word-break: break-word;" th:text="${m.content}">Nội dung</div>
+                            <div class="sup-bubble-body" style="white-space: pre-wrap; word-break: break-word;" th:text="${m.content}">Nội dung</div>
                             <div th:if="${m.productId != null and productMap[m.productId] != null}"
                                  th:with="prod=${productMap[m.productId]}"
                                  style="margin-top: 8px; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; display: flex; gap: 8px; align-items: center;">
@@ -369,6 +369,21 @@
         var unreadTicketIds = {};
         var initialized = false;
 
+        function formatBotMarkdownHtml(text) {
+            return escHtml(String(text || '').replace(/\[\[\s*PRODUCTS?\s*:[^\]]*\]\]/gi, '').trim())
+                .replace(/^(\s*)[*-]\s+/gm, '$1• ')
+                .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
+                .replace(/`([^`\n]+)`/g, '<code style="background:#EEF2FF;color:#3730A3;padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
+        }
+
+        // Format nhẹ markdown cho các tin nhắn BOT render sẵn từ server
+        if (thread) {
+            thread.querySelectorAll('.sup-bubble-bot .sup-bubble-body').forEach(function (el) {
+                el.innerHTML = formatBotMarkdownHtml(el.textContent || '');
+            });
+        }
+
         function buildMessageBubbleHtml(m) {
             var typeCls = m.senderType === 'CUSTOMER'
                 ? 'sup-bubble-customer'
@@ -392,12 +407,16 @@
                     '</div>';
             }
 
+            var contentHtml = m.senderType === 'BOT'
+                ? formatBotMarkdownHtml(m.content)
+                : escHtml(m.content);
+
             return '<div class="sup-bubble ' + typeCls + '">' +
                 '  <div style="font-size: 11px; font-weight: 700; opacity: 0.8; margin-bottom: 3px;">' +
                 botBadge +
                 '    <span>' + escHtml(m.senderName + ' · ' + m.time) + '</span>' +
                 '  </div>' +
-                '  <div style="white-space: pre-wrap; word-break: break-word;">' + escHtml(m.content) + '</div>' +
+                '  <div class="sup-bubble-body" style="white-space: pre-wrap; word-break: break-word;">' + contentHtml + '</div>' +
                 prodHtml +
                 '</div>';
         }

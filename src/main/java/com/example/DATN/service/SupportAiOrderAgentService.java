@@ -675,7 +675,10 @@ public class SupportAiOrderAgentService {
         return padded.contains(" bao hanh ") || padded.contains(" ma giam gia ") || padded.contains(" voucher ")
                 || padded.contains(" tra cuu don ") || padded.contains(" kiem tra don ") || padded.contains(" don hang cua toi ")
                 || padded.contains(" dia chi cua hang ") || padded.contains(" showroom ") || padded.contains(" gio mo cua ")
-                || padded.contains(" goi y san pham ") || padded.contains(" tu van ");
+                || padded.contains(" goi y san pham ") || padded.contains(" tu van ")
+                || padded.contains(" ngoai ") || padded.contains(" con gi khong ") || padded.contains(" con loai nao ")
+                || padded.contains(" ban gi ") || padded.contains(" ban nhung gi ") || padded.contains(" so sanh ")
+                || padded.contains(" khac gi ") || padded.contains(" co nen mua ");
     }
 
     private boolean mentionsCategoryNotMatchingProduct(String padded, Product currentProduct) {
