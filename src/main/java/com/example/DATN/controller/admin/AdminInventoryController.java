@@ -13,7 +13,9 @@ import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.RestockSubscriptionRepository;
 import com.example.DATN.repository.StockHistoryRepository;
 import com.example.DATN.service.CategoryService;
+import com.example.DATN.util.InvoiceHelper;
 import com.example.DATN.util.PaginationUtil;
+import com.example.DATN.util.VietnameseNumberToWords;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -588,7 +590,15 @@ public class AdminInventoryController {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy hóa đơn nhập kho #" + id);
             return "redirect:/admin/inventory";
         }
+        BigDecimal totalAmt = receipt.getTotalAmount() != null ? receipt.getTotalAmount() : BigDecimal.ZERO;
+        BigDecimal preTaxAmt = InvoiceHelper.computePreTax(totalAmt);
+        BigDecimal vatAmt = totalAmt.subtract(preTaxAmt).max(BigDecimal.ZERO);
         model.addAttribute("receipt", receipt);
+        model.addAttribute("preTaxAmount", preTaxAmt);
+        model.addAttribute("vatAmount", vatAmt);
+        model.addAttribute("totalInWords", VietnameseNumberToWords.toCurrencyText(totalAmt));
+        model.addAttribute("sellerTaxCode", InvoiceHelper.SELLER_TAX_CODE);
+        model.addAttribute("sellerLegalName", InvoiceHelper.SELLER_LEGAL_NAME);
         return "admin/import-receipt-detail";
     }
 

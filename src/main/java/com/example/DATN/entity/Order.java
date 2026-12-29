@@ -55,6 +55,28 @@ public class Order {
     @Column(name = "vat_email", length = 120)
     private String vatEmail;
 
+    @Column(name = "vat_address", columnDefinition = "NVARCHAR(350)")
+    private String vatAddress;
+
+    @Column(name = "vat_buyer_name", columnDefinition = "NVARCHAR(120)")
+    private String vatBuyerName;
+
+    /**
+     * Trạng thái hóa đơn đỏ GTGT (VAT):
+     * null / NONE = chưa yêu cầu; REQUESTED = khách đã gửi thông tin chờ phát hành; ISSUED = đã phát hành & ký số HĐĐT.
+     */
+    @Column(name = "vat_status", length = 20)
+    private String vatStatus;
+
+    @Column(name = "vat_invoice_number", length = 30)
+    private String vatInvoiceNumber;
+
+    @Column(name = "vat_tax_authority_code", length = 64)
+    private String vatTaxAuthorityCode;
+
+    @Column(name = "vat_issued_at")
+    private LocalDateTime vatIssuedAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderDetail> orderDetails;
 
@@ -120,5 +142,14 @@ public class Order {
      */
     public boolean isVisibleInAdmin() {
         return !Boolean.FALSE.equals(this.checkoutConfirmed);
+    }
+
+    public boolean hasVatInvoiceRequest() {
+        return this.vatCompanyName != null && !this.vatCompanyName.isBlank()
+                && this.vatTaxCode != null && !this.vatTaxCode.isBlank();
+    }
+
+    public boolean isVatInvoiceIssued() {
+        return "ISSUED".equalsIgnoreCase(this.vatStatus);
     }
 }

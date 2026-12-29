@@ -282,6 +282,12 @@
                                     <div th:if="${o.orderedByUser != null}" style="font-size: 10px; color: #7c3aed; font-weight: 700; margin-top: 2px;">
                                         <svg class="fh-ico" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></svg> Đặt hộ
                                     </div>
+                                    <div th:if="${o.isVatInvoiceIssued()}" style="font-size: 10px; color: #ffffff; background: #b91c1c; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
+                                        🔴 HĐ VAT
+                                    </div>
+                                    <div th:if="${o.hasVatInvoiceRequest() and !o.isVatInvoiceIssued()}" style="font-size: 10px; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; padding: 1px 6px; border-radius: 4px; font-weight: 800; margin-top: 3px; display: inline-block;">
+                                        ⏳ Chờ HĐ VAT
+                                    </div>
                                 </td>
                                 <td>
                                     <div style="font-size: 12.5px; font-weight: 600;" th:text="${#temporals.format(o.orderDate, 'HH:mm')}">14:30</div>
@@ -346,6 +352,12 @@
                                            class="btn btn-secondary btn-sm"
                                            style="padding: 4px 10px; font-size: 11.5px; text-decoration: none; font-weight: 700; width: fit-content;">
                                             <svg class="fh-ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Xem chi tiết
+                                        </a>
+                                        <a th:href="@{/admin/orders/{id}/invoice(id=${o.orderID})}"
+                                           target="_blank"
+                                           class="btn btn-plain"
+                                           style="padding: 3px 9px; font-size: 11px; text-decoration: none; font-weight: 800; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; width: fit-content;">
+                                            🧾 Hóa đơn A4
                                         </a>
                                         <form th:if="${o.status == 'PENDING_CONFIRMATION'}" th:action="@{/admin/orders/update-status/{id}(id=${o.orderID})}" method="post" style="margin: 0;">
                                             <input type="hidden" name="currentFilter" th:value="${currentStatus}">

@@ -21,7 +21,16 @@
                 <p style="color: var(--text-muted); margin: 12px 0 8px;" th:text="${message}"></p>
                 <p th:if="${orderId != null}" style="font-weight: 600;" th:text="'Mã đơn hàng: #' + ${orderId}"></p>
                 <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                    <a th:href="@{/orders/history}" class="btn btn-primary"><span>Xem đơn hàng của tôi</span></a>
+                    <a th:if="${success and orderId != null}" th:href="@{/orders/{id}/invoice(id=${orderId})}"
+                       class="btn btn-primary" style="background: #1E3A8A; border-color: #1E3A8A;">
+                        <span>🧾 Xem Hóa đơn điện tử (A4)</span>
+                    </a>
+                    <a th:if="${success and orderId != null}" th:href="@{/orders/{id}(id=${orderId})}" class="btn btn-primary">
+                        <span>Xem chi tiết &amp; Xuất HĐ đỏ VAT</span>
+                    </a>
+                    <a th:unless="${success and orderId != null}" th:href="@{/orders/history}" class="btn btn-primary">
+                        <span>Xem đơn hàng của tôi</span>
+                    </a>
                     <a th:href="@{/products(openChat='1')}" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
                         <svg class="fh-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         <span>Quay lại khung chat</span>

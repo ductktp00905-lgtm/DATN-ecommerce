@@ -384,13 +384,30 @@
                             <span>Đánh giá sản phẩm</span>
                         </a>
 
-                        <button type="button" class="btn-print" onclick="window.print()">
+                        <a th:href="@{/orders/{id}/invoice(id=${order.orderID})}"
+                           class="btn-print"
+                           style="background: #1E3A8A; color: #FFFFFF; border-color: #1E3A8A; text-decoration: none;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                                <rect x="6" y="14" width="12" height="8"></rect>
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
                             </svg>
-                            <span>In hóa đơn / Lưu PDF</span>
+                            <span>🧾 Xem &amp; In Hóa đơn điện tử (A4)</span>
+                        </a>
+
+                        <a th:if="${order.hasVatInvoiceRequest()}"
+                           th:href="@{/orders/{id}/invoice(id=${order.orderID}, type='vat')}"
+                           class="btn-print"
+                           style="background: #B91C1C; color: #FFFFFF; border-color: #991B1B; text-decoration: none;">
+                            <span>🔴 Hóa đơn đỏ VAT</span>
+                        </a>
+                        <button th:if="${!order.hasVatInvoiceRequest() and order.status != 'CANCELLED'}"
+                                type="button"
+                                class="btn-print"
+                                onclick="openCustomerVatModal()"
+                                style="background: #FEF2F2; color: #B91C1C; border-color: #FCA5A5;">
+                            <span>🧾 Xuất hóa đơn đỏ VAT</span>
                         </button>
 
                         <form th:if="${order.status == 'COMPLETED' or order.status == 'CANCELLED'}"
@@ -645,9 +662,85 @@
                                 <strong>Mã giao dịch: </strong>
                                 <code th:text="${payment.transactionCode}">VN123456</code>
                             </p>
-                            <p><strong>Mã tra cứu hóa đơn: </strong>
-                                <code th:text="'FH-INV-' + ${order.orderID}">FH-INV-1001</code>
+                            <p><strong>Mẫu số / Ký hiệu / Số HĐĐT: </strong>
+                                <code th:if="${invoiceDoc != null}"
+                                      th:text="${invoiceDoc.templateNo} + ' · ' + ${invoiceDoc.serialNo} + ' · ' + ${invoiceDoc.invoiceNumber}">1/001 · C26TFH · 00000001</code>
                             </p>
+                            <p th:if="${invoiceDoc != null}"><strong>Mã tra cứu HĐĐT: </strong>
+                                <code th:text="${invoiceDoc.lookupCode}">FH26</code>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHỐI QUẢN LÝ & YÊU CẦU XUẤT HÓA ĐƠN ĐỎ GTGT (VAT) CHUYÊN NGHIỆP -->
+                <div id="vatRequestSection" class="invoice-card no-print"
+                     th:style="${order.isVatInvoiceIssued()} ? 'border: 1.5px solid #6EE7B7; background: #F0FDF4;' : (${order.hasVatInvoiceRequest()} ? 'border: 1.5px solid #FCD34D; background: #FFFBEB;' : 'border: 1.5px solid #FECACA; background: #FFFDFD;')">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 260px;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                                <span style="font-size: 15px; font-weight: 900; color: #111827;">🧾 Hóa đơn điện tử &amp; Hóa đơn đỏ GTGT (VAT 10%)</span>
+                                <span th:if="${order.isVatInvoiceIssued()}"
+                                      style="font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #059669; color: #FFFFFF;">
+                                    ✓ Đã phát hành &amp; Ký số HĐĐT
+                                </span>
+                                <span th:if="${order.hasVatInvoiceRequest() and !order.isVatInvoiceIssued()}"
+                                      style="font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #D97706; color: #FFFFFF;">
+                                    ⏳ Đã tiếp nhận — Chờ ký số phát hành
+                                </span>
+                                <span th:if="${!order.hasVatInvoiceRequest()}"
+                                      style="font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA;">
+                                    Hóa đơn bán lẻ cá nhân
+                                </span>
+                            </div>
+
+                            <div th:if="${order.hasVatInvoiceRequest()}" style="font-size: 13px; color: #1F2937; line-height: 1.7;">
+                                <div><strong>Tên đơn vị:</strong> <span style="text-transform: uppercase; font-weight: 800;" th:text="${order.vatCompanyName}">Công ty</span></div>
+                                <div>
+                                    <strong>Mã số thuế (MST):</strong> <code style="font-weight: 800; font-size: 13px; background: #FFFFFF; padding: 1px 6px; border: 1px solid #CBD5E1; border-radius: 4px;" th:text="${order.vatTaxCode}">0316892097</code>
+                                    <span th:if="${order.vatEmail != null and !order.vatEmail.isEmpty()}"> · <strong>Email nhận HĐĐT:</strong> <span th:text="${order.vatEmail}"></span></span>
+                                </div>
+                                <div th:if="${order.vatAddress != null and !order.vatAddress.isEmpty()}">
+                                    <strong>Địa chỉ GPKD:</strong> <span th:text="${order.vatAddress}"></span>
+                                </div>
+                                <div th:if="${invoiceDoc != null}" style="font-size: 12px; color: #475569; margin-top: 4px;">
+                                    Mẫu số: <strong th:text="${invoiceDoc.templateNo}">1/001</strong> ·
+                                    Ký hiệu: <strong th:text="${invoiceDoc.serialNo}">C26TFH</strong> ·
+                                    Số HĐ: <strong style="color: #B91C1C;" th:text="${invoiceDoc.invoiceNumber}">00000001</strong> ·
+                                    Mã CQT: <code style="font-size: 11px;" th:text="${invoiceDoc.cqtCode}">00C26TFH</code>
+                                </div>
+                            </div>
+
+                            <div th:unless="${order.hasVatInvoiceRequest()}" style="font-size: 13px; color: #475569; line-height: 1.55;">
+                                Bạn mua cho Công ty / Doanh nghiệp và cần xuất <strong>Hóa đơn đỏ GTGT (VAT 10%)</strong> theo Nghị định 123/2020/NĐ-CP &amp; Thông tư 78/2021/TT-BTC?
+                                <span th:if="${order.status != 'CANCELLED'}">
+                                    Đăng ký ngay chỉ trong 30 giây — nhận bản thể hiện <strong>PDF + file XML chuẩn Tổng cục Thuế</strong> hoàn toàn miễn phí.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <a th:if="${order.hasVatInvoiceRequest()}"
+                               th:href="@{/orders/{id}/invoice(id=${order.orderID}, type='vat')}"
+                               style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 8px; background: #B91C1C; color: #FFFFFF; font-size: 13px; font-weight: 800; text-decoration: none;">
+                                <span th:text="${order.isVatInvoiceIssued()} ? '🔴 Xem & In Hóa đơn đỏ VAT' : '👁 Xem bản nháp Hóa đơn đỏ'">Xem Hóa đơn đỏ</span>
+                            </a>
+                            <a th:if="${order.hasVatInvoiceRequest()}"
+                               th:href="@{/orders/{id}/invoice/xml(id=${order.orderID}, type='vat')}"
+                               style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; background: #065F46; color: #FFFFFF; font-size: 13px; font-weight: 800; text-decoration: none;">
+                                📄 Tải file XML
+                            </a>
+                            <button th:if="${order.status != 'CANCELLED' and !order.isVatInvoiceIssued()}"
+                                    type="button"
+                                    onclick="openCustomerVatModal()"
+                                    style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; background: #D70018; color: #FFFFFF; border: none; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(215, 0, 24, 0.22);">
+                                <span th:text="${order.hasVatInvoiceRequest()} ? '✏ Sửa thông tin VAT' : '🧾 Yêu cầu xuất Hóa đơn đỏ VAT'">🧾 Yêu cầu xuất Hóa đơn đỏ VAT</span>
+                            </button>
+                            <a th:if="${!order.hasVatInvoiceRequest()}"
+                               th:href="@{/orders/{id}/invoice(id=${order.orderID}, type='retail')}"
+                               style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px; background: #FFFFFF; color: #1E3A8A; border: 1.5px solid #93C5FD; font-size: 13px; font-weight: 800; text-decoration: none;">
+                                🧾 Xem Hóa đơn bán lẻ (A4)
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -728,19 +821,30 @@
                             <span>Phí vận chuyển:</span>
                             <span style="color: #059669; font-weight: 700;">Miễn phí vận chuyển (0 ₫)</span>
                         </div>
-                        <div class="summary-row" th:if="${order.voucher != null}">
+                        <div class="summary-row" th:if="${order.discountAmount != null and order.discountAmount > 0}">
                             <span>
-                                Giảm giá Voucher (<span th:text="${order.voucher.code}"></span>):
+                                Giảm giá Ưu đãi (<span th:if="${order.voucher != null}" th:text="'Voucher ' + ${order.voucher.code}">Voucher</span><span th:if="${order.vipDiscountAmount != null and order.vipDiscountAmount > 0}"> + 👑 VIP F-Member</span>):
                             </span>
                             <span style="color: var(--cps-red, #D70018); font-weight: 700;">
                                 - <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
                             </span>
+                        </div>
+                        <div class="summary-row" th:if="${invoiceDoc != null}" style="font-size: 12.5px; color: #64748B;">
+                            <span>Giá trị hàng hóa trước thuế (chưa VAT):</span>
+                            <span th:text="${#numbers.formatDecimal(invoiceDoc.preTaxTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                        </div>
+                        <div class="summary-row" th:if="${invoiceDoc != null}" style="font-size: 12.5px; color: #64748B;">
+                            <span>Thuế GTGT (VAT 10% — đã bao gồm trong giá):</span>
+                            <span th:text="${#numbers.formatDecimal(invoiceDoc.vatAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
                         </div>
                         <div class="summary-row total">
                             <span>Tổng số tiền thanh toán:</span>
                             <span>
                                 <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫
                             </span>
+                        </div>
+                        <div th:if="${invoiceDoc != null}" style="margin-top: 6px; text-align: right; font-size: 12.5px; color: #374151; font-style: italic;">
+                            Bằng chữ: <strong th:text="${invoiceDoc.totalInWords}">Không đồng.</strong>
                         </div>
                     </div>
 
@@ -755,9 +859,173 @@
         </div>
     </main>
 
+    <!-- MODAL YÊU CẦU XUẤT HÓA ĐƠN ĐỎ GTGT (VAT) SAU KHI ĐẶT HÀNG -->
+    <div id="customerVatModal" class="no-print"
+         style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+        <div style="background: #FFFFFF; border-radius: 14px; width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28); border: 2px solid #DC2626;">
+            <div style="background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%); color: #FFFFFF; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.08rem; font-weight: 900; color: #FFFFFF;">
+                        🧾 Yêu cầu xuất Hóa đơn đỏ GTGT (VAT 10%)
+                    </h3>
+                    <div style="font-size: 12px; opacity: 0.9; margin-top: 2px;">
+                        Đơn hàng #<span th:text="${order.orderID}">1001</span> · Chuẩn Nghị định 123/2020/NĐ-CP &amp; Thông tư 78/2021/TT-BTC
+                    </div>
+                </div>
+                <button type="button" onclick="closeCustomerVatModal()"
+                        style="background: rgba(255,255,255,0.16); color: #FFFFFF; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer;">✕</button>
+            </div>
+
+            <form th:action="@{/orders/{id}/vat-request(id=${order.orderID})}" method="post" style="padding: 20px 22px;" onsubmit="return validateDetailVatForm()">
+                <!-- Tóm tắt tách thuế GTGT 10% minh bạch -->
+                <div th:if="${invoiceDoc != null}"
+                     style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 9px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: #7F1D1D;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Giá trị trước thuế (chưa VAT):</span>
+                        <strong th:text="${#numbers.formatDecimal(invoiceDoc.preTaxTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 2px;">
+                        <span>Thuế GTGT (10%):</span>
+                        <strong th:text="${#numbers.formatDecimal(invoiceDoc.vatAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px dashed #FCA5A5; margin-top: 5px; padding-top: 5px; font-size: 13.5px; color: #B91C1C;">
+                        <strong>Tổng tiền trên Hóa đơn đỏ:</strong>
+                        <strong th:text="${#numbers.formatDecimal(invoiceDoc.grandTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div style="grid-column: span 2;">
+                        <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
+                            Mã số thuế doanh nghiệp (MST) <span style="color: #DC2626;">*</span>
+                        </label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="detailVatTaxCode" name="vatTaxCode" required
+                                   th:value="${order.vatTaxCode}"
+                                   placeholder="Nhập 10 số hoặc 10-3 số chi nhánh (VD: 0316892097)"
+                                   style="flex: 1; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13.5px; font-family: 'Courier New', monospace; font-weight: 800;">
+                            <button type="button" onclick="checkDetailTaxCode()"
+                                    style="padding: 9px 14px; background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #BFDBFE; border-radius: 7px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                                🔍 Kiểm tra MST
+                            </button>
+                        </div>
+                        <div id="detailVatTaxStatus" style="display: none; font-size: 12px; font-weight: 700; margin-top: 5px; padding: 6px 10px; border-radius: 6px;"></div>
+                    </div>
+
+                    <div style="grid-column: span 2;">
+                        <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
+                            Tên Công ty / Đơn vị (đúng theo GPKD) <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" id="detailVatCompanyName" name="vatCompanyName" required
+                               th:value="${order.vatCompanyName}"
+                               placeholder="VD: CÔNG TY CỔ PHẦN CÔNG NGHỆ & THƯƠNG MẠI..."
+                               style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px; font-weight: 600;">
+                    </div>
+
+                    <div style="grid-column: span 2;">
+                        <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
+                            Địa chỉ xuất hóa đơn (theo Giấy phép kinh doanh) <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" id="detailVatAddress" name="vatAddress" required
+                               th:value="${order.vatAddress != null and !order.vatAddress.isEmpty() ? order.vatAddress : order.shippingAddress}"
+                               placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP..."
+                               style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
+                            Email nhận HĐĐT (PDF &amp; XML) <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="email" id="detailVatEmail" name="vatEmail" required
+                               th:value="${order.vatEmail != null and !order.vatEmail.isEmpty() ? order.vatEmail : (order.user != null ? order.user.email : '')}"
+                               placeholder="ketoan@congty.vn"
+                               style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 12.5px; font-weight: 800; color: #1E293B; margin-bottom: 4px;">
+                            Họ tên người mua hàng
+                        </label>
+                        <input type="text" id="detailVatBuyerName" name="vatBuyerName"
+                               th:value="${order.vatBuyerName != null and !order.vatBuyerName.isEmpty() ? order.vatBuyerName : (order.user != null and order.user.fullName != null ? order.user.fullName : '')}"
+                               placeholder="Tên nhân sự mua hàng"
+                               style="width: 100%; padding: 9px 11px; border: 1.5px solid #CBD5E1; border-radius: 7px; font-size: 13px;">
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" onclick="closeCustomerVatModal()"
+                            style="padding: 9px 16px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit"
+                            style="padding: 9px 20px; background: #D70018; color: #FFFFFF; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(215, 0, 24, 0.28);">
+                        ✓ Gửi yêu cầu xuất Hóa đơn đỏ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
     <script th:inline="javascript">
+        function openCustomerVatModal() {
+            var m = document.getElementById('customerVatModal');
+            if (m) m.style.display = 'flex';
+        }
+        function closeCustomerVatModal() {
+            var m = document.getElementById('customerVatModal');
+            if (m) m.style.display = 'none';
+        }
+        function checkDetailTaxCode() {
+            var taxEl = document.getElementById('detailVatTaxCode');
+            var statusEl = document.getElementById('detailVatTaxStatus');
+            if (!taxEl || !statusEl) return;
+            var raw = taxEl.value.trim();
+            if (!raw) {
+                statusEl.style.display = 'block';
+                statusEl.style.background = '#FEF2F2';
+                statusEl.style.color = '#B91C1C';
+                statusEl.textContent = '⚠ Vui lòng nhập Mã số thuế (10 hoặc 13 chữ số).';
+                return;
+            }
+            fetch('/orders/vat/lookup-tax?taxCode=' + encodeURIComponent(raw), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                statusEl.style.display = 'block';
+                if (data.valid) {
+                    if (data.normalizedTaxCode) taxEl.value = data.normalizedTaxCode;
+                    statusEl.style.background = '#ECFDF5';
+                    statusEl.style.color = '#047857';
+                    statusEl.style.border = '1px solid #A7F3D0';
+                    statusEl.textContent = '✓ ' + data.message + ' · ' + (data.statusLabel || '');
+                    var compEl = document.getElementById('detailVatCompanyName');
+                    var addrEl = document.getElementById('detailVatAddress');
+                    if (data.suggestedCompanyName && compEl && !compEl.value.trim()) compEl.value = data.suggestedCompanyName;
+                    if (data.suggestedAddress && addrEl && !addrEl.value.trim()) addrEl.value = data.suggestedAddress;
+                } else {
+                    statusEl.style.background = '#FEF2F2';
+                    statusEl.style.color = '#B91C1C';
+                    statusEl.style.border = '1px solid #FECACA';
+                    statusEl.textContent = '✕ ' + (data.message || 'Mã số thuế không hợp lệ.');
+                }
+            })
+            .catch(function () {});
+        }
+        function validateDetailVatForm() {
+            var taxEl = document.getElementById('detailVatTaxCode');
+            var val = taxEl ? taxEl.value.trim().replace(/\s+/g, '') : '';
+            if (!/^\d{10}(-\d{3})?$/.test(val) && !/^\d{13}$/.test(val)) {
+                alert('Mã số thuế (MST) không hợp lệ! Vui lòng nhập 10 chữ số hoặc 13 chữ số chi nhánh (VD: 0316892097).');
+                if (taxEl) taxEl.focus();
+                return false;
+            }
+            return true;
+        }
         // Tự động kích hoạt in hóa đơn nếu có tham số ?print=true
         if (window.location.search.includes('print=true')) {
             window.addEventListener('load', function () {

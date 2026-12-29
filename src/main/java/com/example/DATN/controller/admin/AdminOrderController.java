@@ -12,9 +12,12 @@ import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.UserRepository;
 import com.example.DATN.service.OrderService;
+import com.example.DATN.util.InvoiceHelper;
 import com.example.DATN.util.PaginationUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -90,6 +93,8 @@ public class AdminOrderController {
                     .append(o.getAssignedStaff() != null ? o.getAssignedStaff().getUserID() : 0)
                     .append(':')
                     .append(o.getDeliveryConfirmationStatus() != null ? o.getDeliveryConfirmationStatus() : "")
+                    .append(':')
+                    .append(o.getVatStatus() != null ? o.getVatStatus() : "")
                     .append(':')
                     .append(o.getDeliveryIssueNote() != null ? o.getDeliveryIssueNote().hashCode() : 0)
                     .append(';');
@@ -473,6 +478,9 @@ public class AdminOrderController {
         int autoDelayMinutes = (setting.getAutoProcessDelayMinutes() != null && setting.getAutoProcessDelayMinutes() >= 2)
                 ? setting.getAutoProcessDelayMinutes() : 15;
 
+        InvoiceHelper.InvoiceDocument invoiceDoc = InvoiceHelper.buildDocument(
+                order, payment, setting, order.hasVatInvoiceRequest() ? "vat" : "retail");
+
         model.addAttribute("order", order);
         model.addAttribute("payment", payment);
         model.addAttribute("histories", histories);
@@ -481,8 +489,81 @@ public class AdminOrderController {
         model.addAttribute("isAdmin", isAdmin(authentication));
         model.addAttribute("orderUpdatedEpochMs", orderUpdatedEpochMs);
         model.addAttribute("autoProcessDelayMinutes", autoDelayMinutes);
+        model.addAttribute("invoiceDoc", invoiceDoc);
 
         return "admin/order-detail";
+    }
+
+    @GetMapping("/{id}/invoice")
+    public String viewOfficialInvoice(@PathVariable Integer id,
+                                      @RequestParam(required = false) String type,
+                                      Model model,
+                                      RedirectAttributes ra) {
+        Order order = orderService.getById(id);
+        if (!order.isVisibleInAdmin()) {
+            ra.addFlashAttribute("errorMessage",
+                    "Đơn hàng #" + id + " chưa từng được khách hàng xác nhận hoàn tất đặt hàng.");
+            return "redirect:/admin/orders";
+        }
+        Payment payment = paymentRepository.findByOrder_OrderID(id);
+        StoreSetting setting = (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+        InvoiceHelper.InvoiceDocument doc = InvoiceHelper.buildDocument(order, payment, setting, type);
+
+        model.addAttribute("order", order);
+        model.addAttribute("payment", payment);
+        model.addAttribute("doc", doc);
+        model.addAttribute("isAdminView", true);
+        model.addAttribute("backUrl", "/admin/orders/" + id);
+        model.addAttribute("xmlUrl", "/admin/orders/" + id + "/invoice/xml" + (doc.vatMode() ? "?type=vat" : "?type=retail"));
+        model.addAttribute("switchBaseUrl", "/admin/orders/" + id + "/invoice");
+        return "order/invoice";
+    }
+
+    @GetMapping("/{id}/invoice/xml")
+    public ResponseEntity<byte[]> downloadInvoiceXml(@PathVariable Integer id,
+                                                     @RequestParam(required = false) String type) {
+        Order order = orderService.getById(id);
+        Payment payment = paymentRepository.findByOrder_OrderID(id);
+        StoreSetting setting = (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+        InvoiceHelper.InvoiceDocument doc = InvoiceHelper.buildDocument(order, payment, setting, type);
+        String xml = InvoiceHelper.buildElectronicInvoiceXml(doc);
+        byte[] payload = xml.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String fileName = "HoaDonDienTu_" + doc.serialNo() + "_" + doc.invoiceNumber() + ".xml";
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                .contentType(MediaType.parseMediaType("application/xml; charset=UTF-8"))
+                .body(payload);
+    }
+
+    @PostMapping("/{id}/issue-vat")
+    public String issueVatInvoice(@PathVariable Integer id,
+                                  @RequestParam(required = false) String vatCompanyName,
+                                  @RequestParam(required = false) String vatTaxCode,
+                                  @RequestParam(required = false) String vatAddress,
+                                  @RequestParam(required = false) String vatEmail,
+                                  @RequestParam(required = false) String vatBuyerName,
+                                  Principal principal,
+                                  RedirectAttributes ra) {
+        String actor = principal != null ? principal.getName() : "admin";
+        try {
+            if (vatCompanyName != null && !vatCompanyName.trim().isEmpty()
+                    && vatTaxCode != null && !vatTaxCode.trim().isEmpty()) {
+                orderService.updateVatInvoice(id, vatCompanyName, vatTaxCode, vatAddress, vatEmail, vatBuyerName, actor);
+            }
+            Order issued = orderService.issueVatInvoice(id, actor);
+            ra.addFlashAttribute("successMessage",
+                    "Đã ký số & phát hành Hóa đơn đỏ VAT (Mẫu " + InvoiceHelper.VAT_TEMPLATE_NO
+                            + " · Ký hiệu " + InvoiceHelper.VAT_SERIAL_NO
+                            + " · Số " + issued.getVatInvoiceNumber() + ") cho đơn hàng #" + id + "!");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/orders/" + id;
     }
 
     @PostMapping("/update-status/{id}")

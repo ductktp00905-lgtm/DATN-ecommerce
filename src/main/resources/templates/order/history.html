@@ -596,6 +596,14 @@
                                   style="color: #4B5563; font-weight: 600; background: #EEF2F6; padding: 2px 8px; border-radius: 4px; font-size: 11px;"
                                   th:text="'Khách: ' + ${order.user.fullName != null ? order.user.fullName : order.user.username}">
                             </span>
+                            <span th:if="${order.isVatInvoiceIssued()}"
+                                  style="color: #FFFFFF; font-weight: 800; background: #B91C1C; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
+                                🔴 Đã xuất HĐ đỏ VAT
+                            </span>
+                            <span th:if="${order.hasVatInvoiceRequest() and !order.isVatInvoiceIssued()}"
+                                  style="color: #92400E; font-weight: 800; background: #FEF3C7; border: 1px solid #FCD34D; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
+                                ⏳ Đã đăng ký HĐ đỏ VAT
+                            </span>
                         </div>
 
                         <div class="shopee-header-right">
@@ -809,6 +817,12 @@
                                     <span>Bảo hành / Đổi trả</span>
                                 </a>
                             </th:block>
+
+                            <!-- Nút Xem & In Hóa đơn điện tử chuẩn A4 -->
+                            <a th:href="@{/orders/{id}/invoice(id=${order.orderID})}"
+                               style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; background: #FFFFFF; color: #1E3A8A; border: 1.5px solid #93C5FD; font-weight: 800; font-size: 13px; text-decoration: none; transition: all 0.15s ease;">
+                                <span th:text="${order.hasVatInvoiceRequest()} ? '🔴 Hóa đơn đỏ VAT' : '🧾 Hóa đơn A4'">🧾 Hóa đơn A4</span>
+                            </a>
 
                             <!-- Nút Xem chi tiết hóa đơn (Chuẩn Shopee) -->
                             <a th:href="@{/orders/{id}(id=${order.orderID})}" class="btn-view-invoice">

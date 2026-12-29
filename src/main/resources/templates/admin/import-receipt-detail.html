@@ -8,112 +8,147 @@
     <style>
         .receipt-sheet {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            max-width: 860px;
+            border: 2.5px solid #1e3a8a;
+            border-radius: 6px;
+            max-width: 880px;
             margin: 0 auto;
-            padding: 32px 36px;
-            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+            padding: 4px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+            font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .receipt-inner {
+            border: 1px solid #1e3a8a;
+            padding: 26px 32px 30px;
+            position: relative;
         }
         .receipt-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 20px;
-            padding-bottom: 18px;
-            border-bottom: 2px solid #d70018;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: 1.2fr 1.3fr 1fr;
+            align-items: start;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #1e3a8a;
         }
         .receipt-brand {
-            font-size: 22px;
+            font-size: 16px;
             font-weight: 900;
-            color: #111827;
-            letter-spacing: -0.02em;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            line-height: 1.3;
         }
         .receipt-brand span { color: #d70018; }
         .receipt-title-box {
-            text-align: right;
+            text-align: center;
         }
         .receipt-title-box h1 {
             margin: 0;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 900;
-            color: #d70018;
+            color: #b91c1c;
             text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .receipt-form-meta {
+            text-align: right;
+            font-size: 12px;
+            color: #334155;
+            line-height: 1.5;
         }
         .receipt-code-pill {
             display: inline-block;
             margin-top: 6px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: #fff1f2;
+            padding: 3px 12px;
+            border-radius: 4px;
+            background: #fef2f2;
             color: #b91c1c;
-            border: 1px solid #fecdd3;
+            border: 1px dashed #dc2626;
+            font-family: "Courier New", monospace;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 12.5px;
         }
         .receipt-meta {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 14px;
-            margin: 20px 0;
-            padding: 14px 16px;
+            margin: 18px 0;
+            padding: 13px 16px;
             background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
             font-size: 13.5px;
             line-height: 1.75;
         }
-        @media (max-width: 680px) {
+        @media (max-width: 720px) {
+            .receipt-top { grid-template-columns: 1fr; text-align: center; }
+            .receipt-form-meta { text-align: center; }
             .receipt-meta { grid-template-columns: 1fr; }
-            .receipt-title-box { text-align: left; }
         }
         .receipt-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 18px 0;
+            margin: 16px 0;
             font-size: 13.5px;
         }
         .receipt-table th, .receipt-table td {
-            padding: 11px 12px;
-            border: 1px solid #cbd5e1;
+            padding: 9px 10px;
+            border: 1px solid #334155;
             text-align: left;
         }
-        .receipt-table th {
-            background: #f1f5f9;
+        .receipt-table thead tr:first-child th {
+            background: #eff6ff;
             font-weight: 800;
-            color: #1e293b;
+            color: #1e3a8a;
+            text-align: center;
+        }
+        .receipt-table thead tr.col-nums th {
+            background: #f8fafc;
+            font-style: italic;
+            font-size: 12px;
+            color: #475569;
+            text-align: center;
+            padding: 4px;
         }
         .receipt-summary {
             display: flex;
             justify-content: flex-end;
-            margin-top: 12px;
+            margin-top: 10px;
         }
         .receipt-summary-box {
-            width: 340px;
+            width: 380px;
             max-width: 100%;
-            background: #fff5f5;
-            border: 1.5px solid #fecdd3;
-            border-radius: 10px;
-            padding: 14px 16px;
+            background: #fff8f8;
+            border: 1.5px solid #fecaca;
+            border-radius: 6px;
+            padding: 12px 16px;
             font-size: 13.5px;
-            line-height: 1.85;
+            line-height: 1.8;
+        }
+        .receipt-words {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-left: 3px solid #1e3a8a;
+            font-size: 13.5px;
+            color: #0f172a;
         }
         .receipt-signs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 16px;
             text-align: center;
-            margin-top: 38px;
-            padding-top: 14px;
+            margin-top: 32px;
+            padding-top: 10px;
         }
-        .receipt-signs strong { display: block; font-size: 13px; color: #0f172a; }
-        .receipt-signs small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }
-        .receipt-sign-space { height: 64px; }
+        .receipt-signs strong { display: block; font-size: 13.5px; color: #0f172a; }
+        .receipt-signs small { display: block; font-size: 12px; font-style: italic; color: #475569; margin-top: 2px; }
+        .receipt-sign-space { height: 76px; position: relative; display: flex; align-items: center; justify-content: center; }
+        @page { size: A4 portrait; margin: 10mm; }
         @media print {
             .titlebar, .sidebar, .no-print { display: none !important; }
             .window, .body, .content { display: block !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            .receipt-sheet { border: none !important; box-shadow: none !important; max-width: 100% !important; padding: 12px !important; }
+            .receipt-sheet { box-shadow: none !important; max-width: 100% !important; }
         }
     </style>
 </head>
@@ -140,21 +175,28 @@
             </div>
 
             <article class="receipt-sheet">
+                <div class="receipt-inner">
                 <div class="receipt-top">
                     <div>
-                        <div class="receipt-brand">FLARE<span>HUB</span> ĐIỆN MÁY</div>
-                        <div style="font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.6;">
-                            <div th:text="${storeSetting != null ? storeSetting.storeName : 'Hệ thống bán lẻ Điện máy & Smart Home FlareHub'}">FlareHub</div>
-                            <div th:text="${storeSetting != null ? storeSetting.address : 'TP. Hồ Chí Minh'}">Địa chỉ</div>
+                        <div class="receipt-brand" th:text="${sellerLegalName != null ? sellerLegalName : 'CÔNG TY CP BÁN LẺ ĐIỆN MÁY FLAREHUB VN'}">CÔNG TY CP BÁN LẺ ĐIỆN MÁY FLAREHUB VN</div>
+                        <div style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.55;">
+                            <div>MST: <strong th:text="${sellerTaxCode != null ? sellerTaxCode : '0316892097'}">0316892097</strong></div>
+                            <div th:text="${storeSetting != null ? storeSetting.address : 'Số 134 Nguyễn Thái Học, Quận 1, TP. Hồ Chí Minh'}">Địa chỉ</div>
                             <div>Hotline: <strong th:text="${storeSetting != null ? storeSetting.phone : '1800.2097'}">1800.2097</strong></div>
                         </div>
                     </div>
                     <div class="receipt-title-box">
-                        <h1>Hóa Đơn Nhập Kho</h1>
-                        <div class="receipt-code-pill" th:text="${receipt.receiptCode}">PNK-20261223-0001</div>
-                        <div style="font-size: 12px; color: #64748b; margin-top: 6px;">
-                            Ngày lập: <strong th:text="${#temporals.format(receipt.createdAt, 'HH:mm:ss dd/MM/yyyy')}">23/12/2026</strong>
+                        <h1>Phiếu Nhập Kho</h1>
+                        <div style="font-size: 12.5px; font-style: italic; color: #475569; margin-top: 2px;">(Kiêm Hóa đơn Chứng từ Nhập hàng)</div>
+                        <div class="receipt-code-pill" th:text="'Số: ' + ${receipt.receiptCode}">Số: PNK-20261223-0001</div>
+                        <div style="font-size: 12.5px; color: #1e293b; margin-top: 5px;">
+                            Ngày lập: <strong th:text="${#temporals.format(receipt.createdAt, 'dd/MM/yyyy HH:mm:ss')}">23/12/2026</strong>
                         </div>
+                    </div>
+                    <div class="receipt-form-meta">
+                        <strong style="color: #0f172a;">Mẫu số: 01 - VT</strong><br>
+                        <em>(Ban hành theo Thông tư số<br>200/2014/TT-BTC ngày 22/12/2014<br>của Bộ Tài chính)</em><br>
+                        <span>Nợ TK 156 · Có TK 331/111</span>
                     </div>
                 </div>
 
@@ -179,18 +221,28 @@
                 <table class="receipt-table">
                     <thead>
                         <tr>
-                            <th style="width: 60px; text-align: center;">STT</th>
-                            <th style="width: 75px;">Mã SP</th>
-                            <th>Tên hàng hóa &amp; Biến thể</th>
-                            <th style="width: 85px; text-align: center;">SL nhập</th>
-                            <th style="width: 140px; text-align: right;">Đơn giá nhập</th>
-                            <th style="width: 155px; text-align: right;">Thành tiền</th>
+                            <th style="width: 48px;">STT</th>
+                            <th style="width: 72px;">Mã SP</th>
+                            <th>Tên, nhãn hiệu, quy cách phẩm chất vật tư / hàng hóa</th>
+                            <th style="width: 58px;">ĐVT</th>
+                            <th style="width: 78px;">SL nhập</th>
+                            <th style="width: 130px;">Đơn giá nhập</th>
+                            <th style="width: 145px;">Thành tiền</th>
+                        </tr>
+                        <tr class="col-nums">
+                            <th>(A)</th>
+                            <th>(B)</th>
+                            <th>(C)</th>
+                            <th>(D)</th>
+                            <th>(1)</th>
+                            <th>(2)</th>
+                            <th>(3) = (1) &times; (2)</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td style="text-align: center;">1</td>
-                            <td><strong th:text="'#' + ${receipt.product.productID}">#1</strong></td>
+                            <td style="text-align: center;"><strong th:text="'#' + ${receipt.product.productID}">#1</strong></td>
                             <td>
                                 <strong th:text="${receipt.product.name}">Tên sản phẩm</strong>
                                 <div th:if="${receipt.variantName != null and !receipt.variantName.isEmpty()}"
@@ -202,11 +254,12 @@
                                     SKU: <span th:text="${receipt.sku}"></span>
                                 </div>
                             </td>
+                            <td style="text-align: center;">Chiếc</td>
                             <td style="text-align: center; font-weight: 800; color: #15803d; font-size: 15px;"
                                 th:text="'+' + ${receipt.quantity}">+10</td>
                             <td style="text-align: right; font-weight: 700;"
                                 th:text="${#numbers.formatDecimal(receipt.unitImportPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
-                            <td style="text-align: right; font-weight: 900; color: #d70018; font-size: 15px;"
+                            <td style="text-align: right; font-weight: 900; color: #b91c1c; font-size: 15px;"
                                 th:text="${#numbers.formatDecimal(receipt.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                         </tr>
                     </tbody>
@@ -220,19 +273,27 @@
                 <div class="receipt-summary">
                     <div class="receipt-summary-box">
                         <div style="display: flex; justify-content: space-between;">
-                            <span>Tổng số lượng nhập:</span>
+                            <span>Tổng số lượng thực nhập:</span>
                             <strong th:text="${receipt.quantity} + ' chiếc'">10 chiếc</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span>Thuế VAT (đã bao gồm):</span>
-                            <strong>0 ₫</strong>
+                        <div style="display: flex; justify-content: space-between;" th:if="${preTaxAmount != null}">
+                            <span>Giá trị hàng chưa thuế (trước VAT):</span>
+                            <strong th:text="${#numbers.formatDecimal(preTaxAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;" th:if="${vatAmount != null}">
+                            <span>Thuế GTGT đầu vào (10% — đã bao gồm):</span>
+                            <strong th:text="${#numbers.formatDecimal(vatAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between; border-top: 1px dashed #fca5a5; margin-top: 6px; padding-top: 6px; font-size: 15.5px;">
-                            <strong style="color: #111827;">TỔNG TIỀN NHẬP KHO:</strong>
-                            <strong style="color: #d70018;"
+                            <strong style="color: #111827;">TỔNG TIỀN THANH TOÁN:</strong>
+                            <strong style="color: #b91c1c;"
                                     th:text="${#numbers.formatDecimal(receipt.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
                         </div>
                     </div>
+                </div>
+
+                <div class="receipt-words" th:if="${totalInWords != null}">
+                    Tổng số tiền viết bằng chữ: <strong style="font-style: italic;" th:text="${totalInWords}">Không đồng.</strong>
                 </div>
 
                 <div class="receipt-signs">
@@ -244,16 +305,25 @@
                     </div>
                     <div>
                         <strong>Thủ kho xác nhận</strong>
-                        <small>(Ký, ghi rõ họ tên)</small>
-                        <div class="receipt-sign-space"></div>
-                        <small>Đã kiểm đếm nhập kho</small>
+                        <small>(Ký, đóng dấu kho)</small>
+                        <div class="receipt-sign-space">
+                            <svg width="78" height="78" viewBox="0 0 120 120" style="opacity: 0.85; transform: rotate(-8deg);" aria-label="Dấu xác nhận nhập kho">
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="#DC2626" stroke-width="3"/>
+                                <circle cx="60" cy="60" r="49" fill="none" stroke="#DC2626" stroke-width="1"/>
+                                <text x="60" y="45" text-anchor="middle" fill="#DC2626" font-size="9.5" font-weight="800" font-family="system-ui, sans-serif">FLAREHUB KHO</text>
+                                <text x="60" y="64" text-anchor="middle" fill="#DC2626" font-size="11.5" font-weight="900" font-family="system-ui, sans-serif">ĐÃ NHẬP KHO</text>
+                                <text x="60" y="81" text-anchor="middle" fill="#DC2626" font-size="8.5" font-weight="700" font-family="Courier New, monospace">MST 0316892097</text>
+                            </svg>
+                        </div>
+                        <small>Đã kiểm đếm đủ số lượng</small>
                     </div>
                     <div>
                         <strong>Đại diện Nhà cung cấp</strong>
-                        <small>(Ký, đóng dấu)</small>
+                        <small>(Ký, ghi rõ họ tên)</small>
                         <div class="receipt-sign-space"></div>
                         <small th:text="${receipt.supplierName}">NPP Chính hãng</small>
                     </div>
+                </div>
                 </div>
             </article>
         </main>

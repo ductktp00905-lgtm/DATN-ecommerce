@@ -13,6 +13,7 @@ import com.example.DATN.entity.OrderStatusHistory;
 import com.example.DATN.entity.Payment;
 import com.example.DATN.entity.PointTransaction;
 import com.example.DATN.entity.Product;
+import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
 import com.example.DATN.entity.UserAddress;
@@ -21,6 +22,7 @@ import com.example.DATN.exception.ResourceNotFoundException;
 import com.example.DATN.repository.PaymentRepository;
 import com.example.DATN.repository.PointTransactionRepository;
 import com.example.DATN.repository.ProductReviewRepository;
+import com.example.DATN.repository.StoreSettingRepository;
 import com.example.DATN.repository.TradeInRequestRepository;
 import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
@@ -28,10 +30,14 @@ import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.VnPayService;
 import com.example.DATN.service.VoucherService;
+import com.example.DATN.util.InvoiceHelper;
 import com.example.DATN.util.PaginationUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,6 +92,15 @@ public class OrderController {
 
     @Autowired(required = false)
     private PointTransactionRepository pointTransactionRepository;
+
+    @Autowired(required = false)
+    private StoreSettingRepository storeSettingRepository;
+
+    private StoreSetting resolveStoreSetting() {
+        return (storeSettingRepository != null)
+                ? storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new)
+                : new StoreSetting();
+    }
 
     private User getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
@@ -271,7 +286,9 @@ public class OrderController {
                              @RequestParam(defaultValue = "false") boolean requestVat,
                              @RequestParam(required = false) String vatCompanyName,
                              @RequestParam(required = false) String vatTaxCode,
+                             @RequestParam(required = false) String vatAddress,
                              @RequestParam(required = false) String vatEmail,
+                             @RequestParam(required = false) String vatBuyerName,
                              HttpServletRequest request,
                              HttpSession session, Authentication authentication, Model model) {
         Cart cart = resolveCheckoutCart(session);
@@ -295,6 +312,17 @@ public class OrderController {
             populateCheckoutPreview(user, cart, model);
             return "order/checkout";
         }
+        if (requestVat) {
+            if (vatCompanyName == null || vatCompanyName.trim().isEmpty()
+                    || !InvoiceHelper.isValidTaxCode(vatTaxCode)) {
+                model.addAttribute("errorMessage", "Vui lòng nhập đầy đủ Tên Công ty và Mã số thuế hợp lệ (10 hoặc 13 chữ số) để xuất hóa đơn đỏ VAT.");
+                model.addAttribute("cart", cart);
+                model.addAttribute("voucherCode", voucherCode);
+                populateAddresses(user, model);
+                populateCheckoutPreview(user, cart, model);
+                return "order/checkout";
+            }
+        }
         try {
             session.removeAttribute(SESSION_CHECKOUT_TOKEN);
             session.removeAttribute(SESSION_CHECKOUT_ADDRESS);
@@ -310,7 +338,10 @@ public class OrderController {
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
             if (requestVat && vatCompanyName != null && !vatCompanyName.trim().isEmpty()
                     && vatTaxCode != null && !vatTaxCode.trim().isEmpty()) {
-                orderService.updateVatInvoice(order.getOrderID(), vatCompanyName, vatTaxCode, vatEmail);
+                String actorName = (user.getFullName() != null && !user.getFullName().isBlank())
+                        ? user.getFullName() : user.getUsername();
+                orderService.updateVatInvoice(order.getOrderID(), vatCompanyName, vatTaxCode,
+                        vatAddress, vatEmail, vatBuyerName, actorName);
             }
             session.setAttribute(SESSION_PENDING_CHECKOUT_ORDER_ID, order.getOrderID());
             session.setAttribute(SESSION_PENDING_ORDER_SELECTED_KEYS, new java.util.ArrayList<>(cart.getItems().keySet()));
@@ -747,6 +778,8 @@ public class OrderController {
                     .append(':')
                     .append(o.getDeliveryConfirmationStatus() != null ? o.getDeliveryConfirmationStatus() : "")
                     .append(':')
+                    .append(o.getVatStatus() != null ? o.getVatStatus() : "")
+                    .append(':')
                     .append(o.getDeliveryIssueNote() != null ? o.getDeliveryIssueNote().hashCode() : 0)
                     .append(';');
         }
@@ -947,14 +980,140 @@ public class OrderController {
             }
         }
 
+        InvoiceHelper.InvoiceDocument invoiceDoc = InvoiceHelper.buildDocument(
+                order, payment, resolveStoreSetting(), order.hasVatInvoiceRequest() ? "vat" : "retail");
+
         model.addAttribute("order", order);
         model.addAttribute("payment", payment);
         model.addAttribute("histories", histories);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("invoiceDoc", invoiceDoc);
         model.addAttribute("reviewedProductIds", loadReviewedProductIds(user.getUserID(), List.of(order)));
 
         return "order/detail";
+    }
+
+    @GetMapping("/vat/lookup-tax")
+    @ResponseBody
+    public Map<String, Object> lookupTaxCode(@RequestParam String taxCode) {
+        return InvoiceHelper.lookupTaxCodeInfo(taxCode);
+    }
+
+    @PostMapping("/{id}/vat-request")
+    public String requestVatInvoice(@PathVariable Integer id,
+                                    @RequestParam String vatCompanyName,
+                                    @RequestParam String vatTaxCode,
+                                    @RequestParam(required = false) String vatAddress,
+                                    @RequestParam(required = false) String vatEmail,
+                                    @RequestParam(required = false) String vatBuyerName,
+                                    @RequestParam(required = false, defaultValue = "detail") String redirectTo,
+                                    Authentication authentication,
+                                    RedirectAttributes ra) {
+        User user = getCurrentUser(authentication);
+        boolean isAdminOrStaff = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
+
+        Order order;
+        try {
+            order = orderService.getById(id);
+        } catch (ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isAdminOrStaff && !isOwner && !isOrderer) {
+            ra.addFlashAttribute("errorMessage", "Bạn không có quyền yêu cầu xuất hóa đơn đỏ cho đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+
+        try {
+            String actorName = (user.getFullName() != null && !user.getFullName().isBlank())
+                    ? user.getFullName() : user.getUsername();
+            Order updated = orderService.updateVatInvoice(id, vatCompanyName, vatTaxCode, vatAddress, vatEmail, vatBuyerName, actorName);
+            if (updated.isVatInvoiceIssued()) {
+                ra.addFlashAttribute("successMessage",
+                        "Đã phát hành & ký số Hóa đơn đỏ VAT (Số HĐ: " + updated.getVatInvoiceNumber()
+                                + ") cho " + updated.getVatCompanyName() + ". Bạn có thể xem, in PDF hoặc tải file XML chuẩn Thuế ngay!");
+            } else {
+                ra.addFlashAttribute("successMessage",
+                        "Đã tiếp nhận yêu cầu xuất Hóa đơn đỏ VAT cho " + updated.getVatCompanyName()
+                                + " (MST: " + updated.getVatTaxCode() + "). Hóa đơn sẽ tự động phát hành ngay khi đơn giao thành công hoặc bộ phận kế toán ký duyệt.");
+            }
+        } catch (IllegalStateException | ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        if ("invoice".equalsIgnoreCase(redirectTo)) {
+            return "redirect:/orders/" + id + "/invoice?type=vat";
+        }
+        return "redirect:/orders/" + id;
+    }
+
+    @GetMapping("/{id}/invoice")
+    public String viewOfficialInvoice(@PathVariable Integer id,
+                                      @RequestParam(required = false) String type,
+                                      Authentication authentication,
+                                      Model model,
+                                      RedirectAttributes ra) {
+        User user = getCurrentUser(authentication);
+        boolean isAdminOrStaff = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
+
+        Order order;
+        try {
+            order = orderService.getById(id);
+        } catch (ResourceNotFoundException e) {
+            ra.addFlashAttribute("errorMessage", "Không tìm thấy đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isAdminOrStaff && !isOwner && !isOrderer) {
+            ra.addFlashAttribute("errorMessage", "Bạn không có quyền xem hóa đơn của đơn hàng #" + id);
+            return "redirect:/orders/history";
+        }
+
+        Payment payment = paymentRepository.findByOrder_OrderID(id);
+        InvoiceHelper.InvoiceDocument doc = InvoiceHelper.buildDocument(order, payment, resolveStoreSetting(), type);
+
+        model.addAttribute("order", order);
+        model.addAttribute("payment", payment);
+        model.addAttribute("doc", doc);
+        model.addAttribute("isAdminView", false);
+        model.addAttribute("backUrl", "/orders/" + id);
+        model.addAttribute("xmlUrl", "/orders/" + id + "/invoice/xml" + (doc.vatMode() ? "?type=vat" : "?type=retail"));
+        model.addAttribute("switchBaseUrl", "/orders/" + id + "/invoice");
+        return "order/invoice";
+    }
+
+    @GetMapping("/{id}/invoice/xml")
+    public ResponseEntity<byte[]> downloadInvoiceXml(@PathVariable Integer id,
+                                                     @RequestParam(required = false) String type,
+                                                     Authentication authentication) {
+        User user = getCurrentUser(authentication);
+        boolean isAdminOrStaff = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
+
+        Order order = orderService.getById(id);
+        boolean isOwner = order.getUser() != null && order.getUser().getUserID().equals(user.getUserID());
+        boolean isOrderer = order.getOrderedByUser() != null && order.getOrderedByUser().getUserID().equals(user.getUserID());
+        if (!isAdminOrStaff && !isOwner && !isOrderer) {
+            return ResponseEntity.status(403).build();
+        }
+
+        Payment payment = paymentRepository.findByOrder_OrderID(id);
+        InvoiceHelper.InvoiceDocument doc = InvoiceHelper.buildDocument(order, payment, resolveStoreSetting(), type);
+        String xml = InvoiceHelper.buildElectronicInvoiceXml(doc);
+        byte[] payload = xml.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String fileName = "HoaDonDienTu_" + doc.serialNo() + "_" + doc.invoiceNumber() + ".xml";
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                .contentType(MediaType.parseMediaType("application/xml; charset=UTF-8"))
+                .body(payload);
     }
 
     @PostMapping("/{id}/reorder")

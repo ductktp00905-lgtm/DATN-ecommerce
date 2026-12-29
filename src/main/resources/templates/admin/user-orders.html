@@ -34,11 +34,14 @@
                                 <th>Địa chỉ giao hàng</th>
                                 <th>Tổng tiền</th>
                                 <th>Trạng thái</th>
+                                <th style="text-align: center;">Hóa đơn</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="o : ${orders}">
-                                <td><strong th:text="'#' + ${o.orderID}">#1001</strong></td>
+                                <td>
+                                    <a th:href="@{/admin/orders/{id}(id=${o.orderID})}" style="font-weight: 800; color: #2563eb;" th:text="'#' + ${o.orderID}">#1001</a>
+                                </td>
                                 <td th:text="${#temporals.format(o.orderDate, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</td>
                                 <td th:text="${o.shippingAddress}">Địa chỉ</td>
                                 <td class="nowrap" style="font-weight: 700; color: var(--accent);"
@@ -48,9 +51,16 @@
                                           th:classappend="${o.status == 'PENDING'} ? 'badge-pending' : (${o.status == 'SHIPPING'} ? 'badge-shipping' : (${o.status == 'COMPLETED'} ? 'badge-completed' : 'badge-cancelled'))"
                                           th:text="${o.status}">PENDING</span>
                                 </td>
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <a th:href="@{/admin/orders/{id}/invoice(id=${o.orderID})}" target="_blank"
+                                       class="btn btn-plain"
+                                       style="padding: 4px 10px; font-size: 11.5px; font-weight: 800; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; text-decoration: none;">
+                                        🧾 Hóa đơn A4
+                                    </a>
+                                </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(orders)}">
-                                <td colspan="5" class="empty">Người dùng này chưa có đơn hàng nào</td>
+                                <td colspan="6" class="empty">Người dùng này chưa có đơn hàng nào</td>
                             </tr>
                         </tbody>
                     </table>

@@ -300,10 +300,18 @@
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn btn-secondary btn-print" onclick="window.print()" style="font-size: 13px; padding: 8px 14px;">
-                        <svg class="fh-ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> In hóa đơn
-                    </button>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a th:href="@{/admin/orders/{id}/invoice(id=${order.orderID})}"
+                       target="_blank"
+                       class="btn"
+                       style="background: #B91C1C; border-color: #991B1B; color: #FFFFFF; font-size: 13px; padding: 8px 14px; font-weight: 800; text-decoration: none;">
+                        🧾 Xem &amp; In Hóa đơn chính thức (A4)
+                    </a>
+                    <a th:href="@{/admin/orders/{id}/invoice/xml(id=${order.orderID})}"
+                       class="btn btn-plain"
+                       style="font-size: 12.5px; padding: 8px 12px; background: #ECFDF5; color: #065F46; border-color: #A7F3D0; font-weight: 700; text-decoration: none;">
+                        📄 Tải XML
+                    </a>
                     <a th:href="@{/admin/orders}" class="btn btn-plain" style="font-size: 13px; padding: 8px 14px;">
                         Đóng
                     </a>
@@ -400,11 +408,13 @@
                                 - <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                             </span>
                         </div>
-                        <div th:if="${order.vatCompanyName != null and !order.vatCompanyName.isEmpty()}"
-                             style="margin: 10px 0; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; font-size: 12.5px; color: #1E3A8A;">
-                            <strong>🧾 Khách yêu cầu xuất Hóa đơn đỏ VAT Doanh nghiệp:</strong><br>
-                            Đơn vị: <strong th:text="${order.vatCompanyName}"></strong> · MST: <strong th:text="${order.vatTaxCode}"></strong>
-                            <span th:if="${order.vatEmail != null and !order.vatEmail.isEmpty()}"> · Email HĐĐT: <strong th:text="${order.vatEmail}"></strong></span>
+                        <div class="cost-summary-row" th:if="${invoiceDoc != null}" style="font-size: 12.5px; color: #64748b;">
+                            <span class="info-label">Tiền hàng chưa thuế (trước VAT 10%):</span>
+                            <span class="info-value" th:text="${#numbers.formatDecimal(invoiceDoc.preTaxTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                        </div>
+                        <div class="cost-summary-row" th:if="${invoiceDoc != null}" style="font-size: 12.5px; color: #64748b;">
+                            <span class="info-label">Thuế GTGT (VAT 10% — đã bao gồm):</span>
+                            <span class="info-value" th:text="${#numbers.formatDecimal(invoiceDoc.vatAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
                         </div>
 
                         <div class="cost-summary-row">
@@ -418,6 +428,88 @@
                             <span style="font-size: 1.05rem; font-weight: 800; color: #0f172a;">Tổng tiền đơn hàng:</span>
                             <div style="font-size: 1.55rem; font-weight: 900; color: var(--cps-red, #dc2626);">
                                 <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')}">15.490.000</span> ₫
+                            </div>
+                        </div>
+                        <div th:if="${invoiceDoc != null}" style="text-align: right; font-size: 12px; color: #475569; font-style: italic; margin-top: 4px;">
+                            Bằng chữ: <strong th:text="${invoiceDoc.totalInWords}">Không đồng.</strong>
+                        </div>
+
+                        <!-- KHỐI QUẢN LÝ HÓA ĐƠN ĐỎ GTGT (VAT) CHO KẾ TOÁN / ADMIN / STAFF -->
+                        <div style="margin-top: 16px; padding: 14px 16px; border-radius: 10px;"
+                             th:style="${order.isVatInvoiceIssued()} ? 'margin-top:16px;padding:14px 16px;border-radius:10px;background:#F0FDF4;border:1.5px solid #86EFAC;' : (${order.hasVatInvoiceRequest()} ? 'margin-top:16px;padding:14px 16px;border-radius:10px;background:#FFFBEB;border:1.5px solid #FCD34D;' : 'margin-top:16px;padding:14px 16px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;')">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                                <strong style="font-size: 13.5px; color: #0F172A;">🧾 Hóa đơn đỏ GTGT (VAT — NĐ 123 / TT 78)</strong>
+                                <span th:if="${order.isVatInvoiceIssued()}"
+                                      style="font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #059669; color: #FFFFFF;">
+                                    ✓ Đã phát hành &amp; Ký số
+                                </span>
+                                <span th:if="${order.hasVatInvoiceRequest() and !order.isVatInvoiceIssued()}"
+                                      style="font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #D97706; color: #FFFFFF;">
+                                    ⏳ Khách yêu cầu — Chờ phát hành
+                                </span>
+                                <span th:if="${!order.hasVatInvoiceRequest()}"
+                                      style="font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #E2E8F0; color: #475569;">
+                                    Hóa đơn bán lẻ
+                                </span>
+                            </div>
+
+                            <div th:if="${order.hasVatInvoiceRequest()}" style="font-size: 12.5px; color: #1E293B; line-height: 1.7;">
+                                <div><strong>Công ty / Đơn vị:</strong> <strong style="text-transform: uppercase;" th:text="${order.vatCompanyName}"></strong></div>
+                                <div>
+                                    <strong>MST:</strong> <code style="font-weight: 800;" th:text="${order.vatTaxCode}"></code>
+                                    <span th:if="${order.vatEmail != null and !order.vatEmail.isEmpty()}"> · <strong>Email HĐĐT:</strong> <span th:text="${order.vatEmail}"></span></span>
+                                </div>
+                                <div th:if="${order.vatAddress != null and !order.vatAddress.isEmpty()}">
+                                    <strong>Địa chỉ GPKD:</strong> <span th:text="${order.vatAddress}"></span>
+                                </div>
+                                <div th:if="${invoiceDoc != null}" style="font-size: 11.5px; color: #475569; margin-top: 3px;">
+                                    Mẫu <strong th:text="${invoiceDoc.templateNo}">1/001</strong> ·
+                                    Ký hiệu <strong th:text="${invoiceDoc.serialNo}">C26TFH</strong> ·
+                                    Số HĐ <strong style="color: #B91C1C;" th:text="${invoiceDoc.invoiceNumber}">00000001</strong>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+                                    <form th:if="${!order.isVatInvoiceIssued() and order.status != 'CANCELLED'}"
+                                          th:action="@{/admin/orders/{id}/issue-vat(id=${order.orderID})}" method="post" style="margin: 0;">
+                                        <button type="submit"
+                                                style="background: #059669; color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
+                                            ✓ Ký số &amp; Phát hành Hóa đơn đỏ ngay
+                                        </button>
+                                    </form>
+                                    <a th:href="@{/admin/orders/{id}/invoice(id=${order.orderID}, type='vat')}" target="_blank"
+                                       style="background: #B91C1C; color: #FFFFFF; padding: 7px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 800; text-decoration: none;">
+                                        🔴 Xem Hóa đơn đỏ (A4)
+                                    </a>
+                                    <a th:href="@{/admin/orders/{id}/invoice/xml(id=${order.orderID}, type='vat')}"
+                                       style="background: #FFFFFF; color: #065F46; border: 1px solid #6EE7B7; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none;">
+                                        📄 Tải XML
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div th:if="${!order.hasVatInvoiceRequest() and order.status != 'CANCELLED'}" style="font-size: 12.5px; color: #475569;">
+                                <div>Khách hàng chưa đăng ký xuất Hóa đơn đỏ VAT. Nếu khách liên hệ yêu cầu xuất bổ sung, có thể lập ngay tại đây:</div>
+                                <details style="margin-top: 8px;">
+                                    <summary style="cursor: pointer; font-weight: 800; color: #B91C1C; font-size: 12.5px;">+ Lập &amp; Phát hành Hóa đơn đỏ hộ khách hàng</summary>
+                                    <form th:action="@{/admin/orders/{id}/issue-vat(id=${order.orderID})}" method="post"
+                                          style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                                        <input type="text" name="vatTaxCode" required placeholder="Mã số thuế (10 hoặc 13 số) *"
+                                               style="padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px;">
+                                        <input type="email" name="vatEmail" placeholder="Email nhận HĐĐT"
+                                               th:value="${order.user != null ? order.user.email : ''}"
+                                               style="padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px;">
+                                        <input type="text" name="vatCompanyName" required placeholder="Tên Công ty / Đơn vị (theo GPKD) *"
+                                               style="grid-column: span 2; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px;">
+                                        <input type="text" name="vatAddress" placeholder="Địa chỉ xuất hóa đơn (GPKD)"
+                                               th:value="${order.shippingAddress}"
+                                               style="grid-column: span 2; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px;">
+                                        <div style="grid-column: span 2; display: flex; justify-content: flex-end;">
+                                            <button type="submit"
+                                                    style="background: #B91C1C; color: #FFFFFF; border: none; padding: 7px 15px; border-radius: 6px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
+                                                ✓ Lưu &amp; Phát hành Hóa đơn đỏ VAT
+                                            </button>
+                                        </div>
+                                    </form>
+                                </details>
                             </div>
                         </div>
                     </div>

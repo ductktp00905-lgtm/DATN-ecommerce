@@ -29,6 +29,9 @@ public interface OrderService {
     Order updateStatus(Integer orderId, String status, String updatedBy, String note);
     void addOrderNote(Integer orderId, String updatedBy, String note);
     void updateVatInvoice(Integer orderId, String companyName, String taxCode, String vatEmail);
+    Order updateVatInvoice(Integer orderId, String companyName, String taxCode, String vatAddress,
+                           String vatEmail, String vatBuyerName, String requestedBy);
+    Order issueVatInvoice(Integer orderId, String issuedBy);
     List<OrderStatusHistory> getOrderHistories(Integer orderId);
     List<Order> getAll();
     List<Order> getAllPrioritized();

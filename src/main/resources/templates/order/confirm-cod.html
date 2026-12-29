@@ -149,6 +149,12 @@
                             <strong>Voucher áp dụng:</strong> <span th:text="${order.voucher.code}"></span>
                             (Giảm <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫)
                         </div>
+                        <div th:if="${order.hasVatInvoiceRequest()}" style="margin-top: 8px; padding: 8px 10px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 6px; color: #991B1B; font-size: 12.5px;">
+                            <strong>🧾 Yêu cầu xuất Hóa đơn đỏ VAT (10%):</strong>
+                            <span style="text-transform: uppercase; font-weight: 800;" th:text="${order.vatCompanyName}"></span> ·
+                            MST: <strong th:text="${order.vatTaxCode}"></strong>
+                            <span th:if="${order.vatEmail != null and !order.vatEmail.isEmpty()}"> · Email HĐĐT: <span th:text="${order.vatEmail}"></span></span>
+                        </div>
                     </div>
 
                     <div style="margin-bottom: 10px; font-weight: 800; font-size: 14px; color: #111827;">

@@ -16,6 +16,7 @@ import com.example.DATN.service.LoyaltyPointService;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.VoucherService;
+import com.example.DATN.util.InvoiceHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -610,6 +611,19 @@ public class OrderServiceImpl implements OrderService {
                 }
                 paymentRepository.save(payment);
             }
+            // Nếu đơn hàng có đăng ký hóa đơn đỏ VAT, tự động ký số & phát hành HĐĐT khi giao hoàn tất
+            if (order.hasVatInvoiceRequest() && !order.isVatInvoiceIssued()) {
+                LocalDateTime issuedTime = LocalDateTime.now();
+                order.setVatStatus("ISSUED");
+                order.setVatIssuedAt(issuedTime);
+                if (order.getVatInvoiceNumber() == null || order.getVatInvoiceNumber().isBlank()) {
+                    order.setVatInvoiceNumber(InvoiceHelper.formatInvoiceNumber(order.getOrderID()));
+                }
+                if (order.getVatTaxAuthorityCode() == null || order.getVatTaxAuthorityCode().isBlank()) {
+                    order.setVatTaxAuthorityCode(InvoiceHelper.generateTaxAuthorityCode(
+                            order.getOrderID(), order.getVatTaxCode(), issuedTime));
+                }
+            }
         } else if ("CANCELLED".equals(status)) {
             actionTitle = "Hủy đơn hàng & Hoàn trả tồn kho";
             if (note == null || note.isBlank()) {
@@ -1132,12 +1146,104 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void updateVatInvoice(Integer orderId, String companyName, String taxCode, String vatEmail) {
-        if (orderId == null) return;
+        updateVatInvoice(orderId, companyName, taxCode, null, vatEmail, null, "Khách hàng");
+    }
+
+    @Override
+    @Transactional
+    public Order updateVatInvoice(Integer orderId, String companyName, String taxCode, String vatAddress,
+                                  String vatEmail, String vatBuyerName, String requestedBy) {
+        if (orderId == null) {
+            throw new IllegalStateException("Không xác định được đơn hàng cần xuất hóa đơn VAT.");
+        }
         Order order = getById(orderId);
-        order.setVatCompanyName(companyName != null ? companyName.trim() : null);
-        order.setVatTaxCode(taxCode != null ? taxCode.trim() : null);
-        order.setVatEmail(vatEmail != null ? vatEmail.trim() : null);
-        orderRepository.save(order);
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalStateException("Đơn hàng đã hủy không thể yêu cầu xuất hóa đơn đỏ VAT.");
+        }
+        String cleanCompany = companyName != null ? companyName.trim() : "";
+        String cleanTax = InvoiceHelper.normalizeTaxCode(taxCode);
+        if (cleanCompany.isEmpty()) {
+            throw new IllegalStateException("Vui lòng nhập đầy đủ Tên Công ty / Đơn vị xuất hóa đơn.");
+        }
+        if (!InvoiceHelper.isValidTaxCode(cleanTax)) {
+            throw new IllegalStateException("Mã số thuế (MST) không đúng định dạng Việt Nam (gồm 10 chữ số hoặc 10 số + gạch nối + 3 số chi nhánh).");
+        }
+        String cleanAddress = (vatAddress != null && !vatAddress.trim().isEmpty())
+                ? vatAddress.trim()
+                : (order.getVatAddress() != null && !order.getVatAddress().isBlank()
+                ? order.getVatAddress()
+                : order.getShippingAddress());
+        String cleanEmail = (vatEmail != null && !vatEmail.trim().isEmpty())
+                ? vatEmail.trim()
+                : (order.getUser() != null ? order.getUser().getEmail() : null);
+        String cleanBuyer = (vatBuyerName != null && !vatBuyerName.trim().isEmpty())
+                ? vatBuyerName.trim()
+                : (order.getUser() != null ? displayName(order.getUser()) : null);
+
+        order.setVatCompanyName(cleanCompany.length() > 200 ? cleanCompany.substring(0, 200) : cleanCompany);
+        order.setVatTaxCode(cleanTax);
+        order.setVatAddress(cleanAddress != null && cleanAddress.length() > 350 ? cleanAddress.substring(0, 350) : cleanAddress);
+        order.setVatEmail(cleanEmail != null && cleanEmail.length() > 120 ? cleanEmail.substring(0, 120) : cleanEmail);
+        order.setVatBuyerName(cleanBuyer != null && cleanBuyer.length() > 120 ? cleanBuyer.substring(0, 120) : cleanBuyer);
+
+        if (order.getVatInvoiceNumber() == null || order.getVatInvoiceNumber().isBlank()) {
+            order.setVatInvoiceNumber(InvoiceHelper.formatInvoiceNumber(order.getOrderID()));
+        }
+
+        boolean autoIssueNow = "COMPLETED".equalsIgnoreCase(order.getStatus()) || order.isVatInvoiceIssued();
+        if (autoIssueNow) {
+            LocalDateTime issuedAt = order.getVatIssuedAt() != null ? order.getVatIssuedAt() : LocalDateTime.now();
+            order.setVatStatus("ISSUED");
+            order.setVatIssuedAt(issuedAt);
+            if (order.getVatTaxAuthorityCode() == null || order.getVatTaxAuthorityCode().isBlank()) {
+                order.setVatTaxAuthorityCode(InvoiceHelper.generateTaxAuthorityCode(order.getOrderID(), cleanTax, issuedAt));
+            }
+        } else {
+            order.setVatStatus("REQUESTED");
+            if (order.getVatTaxAuthorityCode() == null || order.getVatTaxAuthorityCode().isBlank()) {
+                order.setVatTaxAuthorityCode(InvoiceHelper.generateTaxAuthorityCode(order.getOrderID(), cleanTax, LocalDateTime.now()));
+            }
+        }
+
+        Order saved = orderRepository.save(order);
+        String actor = (requestedBy != null && !requestedBy.isBlank()) ? requestedBy : "Khách hàng";
+        String title = "ISSUED".equalsIgnoreCase(saved.getVatStatus())
+                ? "Phát hành Hóa đơn đỏ VAT (HĐĐT)"
+                : "Đăng ký xuất Hóa đơn đỏ VAT";
+        String detail = "Đơn vị: " + saved.getVatCompanyName() + " | MST: " + saved.getVatTaxCode()
+                + (saved.getVatEmail() != null && !saved.getVatEmail().isBlank() ? " | Email nhận HĐĐT: " + saved.getVatEmail() : "")
+                + ("ISSUED".equalsIgnoreCase(saved.getVatStatus()) ? " | Số HĐ: " + saved.getVatInvoiceNumber() : "");
+        saveHistory(saved, saved.getStatus(), saved.getStatus(), actor, title, detail);
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public Order issueVatInvoice(Integer orderId, String issuedBy) {
+        Order order = getById(orderId);
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalStateException("Không thể phát hành hóa đơn đỏ cho đơn hàng đã hủy.");
+        }
+        if (!order.hasVatInvoiceRequest()) {
+            throw new IllegalStateException("Đơn hàng chưa có thông tin Công ty & Mã số thuế để phát hành hóa đơn đỏ VAT.");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        order.setVatStatus("ISSUED");
+        order.setVatIssuedAt(now);
+        if (order.getVatInvoiceNumber() == null || order.getVatInvoiceNumber().isBlank()) {
+            order.setVatInvoiceNumber(InvoiceHelper.formatInvoiceNumber(order.getOrderID()));
+        }
+        if (order.getVatTaxAuthorityCode() == null || order.getVatTaxAuthorityCode().isBlank()) {
+            order.setVatTaxAuthorityCode(InvoiceHelper.generateTaxAuthorityCode(order.getOrderID(), order.getVatTaxCode(), now));
+        }
+        Order saved = orderRepository.save(order);
+        String actor = (issuedBy != null && !issuedBy.isBlank()) ? issuedBy : "Kế toán FlareHub";
+        saveHistory(saved, saved.getStatus(), saved.getStatus(), actor,
+                "Ký số & Phát hành Hóa đơn đỏ VAT (HĐĐT)",
+                "Đã phát hành HĐĐT Mẫu " + InvoiceHelper.VAT_TEMPLATE_NO + " - Ký hiệu " + InvoiceHelper.VAT_SERIAL_NO
+                        + " - Số " + saved.getVatInvoiceNumber()
+                        + " cho " + saved.getVatCompanyName() + " (MST: " + saved.getVatTaxCode() + ").");
+        return saved;
     }
 
     private String displayName(User user) {
