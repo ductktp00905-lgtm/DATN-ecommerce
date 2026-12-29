@@ -16,7 +16,9 @@ import com.example.DATN.entity.ProductReview;
 import com.example.DATN.entity.ProductVariant;
 import com.example.DATN.entity.SupportMessage;
 import com.example.DATN.entity.SupportTicket;
+import com.example.DATN.entity.TradeInRequest;
 import com.example.DATN.entity.User;
+import com.example.DATN.entity.Voucher;
 import com.example.DATN.service.SupportAiAssistantService;
 import com.example.DATN.service.SupportChatService;
 import com.example.DATN.repository.OrderRepository;
@@ -27,10 +29,13 @@ import com.example.DATN.repository.ProductReviewRepository;
 import com.example.DATN.repository.ProductVariantRepository;
 import com.example.DATN.repository.SupportMessageRepository;
 import com.example.DATN.repository.SupportTicketRepository;
+import com.example.DATN.repository.TradeInRequestRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.repository.VoucherRepository;
 import com.example.DATN.service.OrderService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.impl.OrderServiceImpl;
+import com.example.DATN.service.impl.VoucherServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -789,5 +794,83 @@ class SecurityCartAndVnPayTest {
         // Matching variant ("635 Lít - Đen Gương") sorted first and flagged matched=true
         assertEquals(102, variants.get(0).get("variantId"));
         assertEquals(Boolean.TRUE, variants.get(0).get("matched"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void checkoutAvailableVouchers_returnsOnlyActiveShopAndOwnPersonalVouchersSortedByBestDeal() {
+        VoucherRepository voucherRepo = mock(VoucherRepository.class);
+        TradeInRequestRepository tradeInRepo = mock(TradeInRequestRepository.class);
+        VoucherServiceImpl voucherSvc = new VoucherServiceImpl();
+
+        OrderController ctrl = new OrderController();
+        ReflectionTestUtils.setField(ctrl, "voucherRepository", voucherRepo);
+        ReflectionTestUtils.setField(ctrl, "voucherService", voucherSvc);
+        ReflectionTestUtils.setField(ctrl, "userRepository", userRepository);
+        ReflectionTestUtils.setField(ctrl, "tradeInRequestRepository", tradeInRepo);
+
+        User cust = new User();
+        cust.setUserID(21);
+        cust.setUsername("khachhang");
+        when(userRepository.findByUsername("khachhang")).thenReturn(Optional.of(cust));
+
+        TradeInRequest myTradeIn = new TradeInRequest();
+        myTradeIn.setGeneratedVoucherCode("TRADEIN-MINE99");
+        when(tradeInRepo.findByUser_UserIDOrderByCreatedAtDesc(21)).thenReturn(List.of(myTradeIn));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // 1. Active eligible PERCENT voucher (10% max 2,000,000 -> on 10,000,000 = 1,000,000)
+        Voucher vPercent = new Voucher(1, "GIAM10", "PERCENT", new BigDecimal("10"),
+                new BigDecimal("2000000"), new BigDecimal("2000000"), 100, 10, now.minusDays(1), now.plusDays(10), true);
+        // 2. Active eligible AMOUNT voucher (300,000)
+        Voucher vSmall = new Voucher(2, "SALE300K", "AMOUNT", new BigDecimal("300000"),
+                BigDecimal.ZERO, null, 50, 5, now.minusDays(1), now.plusDays(10), true);
+        // 3. Active INELIGIBLE (needs 20,000,000 -> missing 10,000,000)
+        Voucher vHighMin = new Voucher(3, "VIP2TR", "AMOUNT", new BigDecimal("2000000"),
+                new BigDecimal("20000000"), null, 20, 0, now.minusDays(1), now.plusDays(10), true);
+        // 4. Disabled by Admin (active = false) -> MUST NOT appear
+        Voucher vDisabled = new Voucher(4, "TATROI", "AMOUNT", new BigDecimal("500000"),
+                BigDecimal.ZERO, null, 50, 0, now.minusDays(1), now.plusDays(10), false);
+        // 5. Expired -> MUST NOT appear
+        Voucher vExpired = new Voucher(5, "HETHAN", "AMOUNT", new BigDecimal("500000"),
+                BigDecimal.ZERO, null, 50, 0, now.minusDays(10), now.minusDays(1), true);
+        // 6. Sold out -> MUST NOT appear
+        Voucher vSoldOut = new Voucher(6, "HETLUOT", "AMOUNT", new BigDecimal("500000"),
+                BigDecimal.ZERO, null, 5, 5, now.minusDays(1), now.plusDays(10), true);
+        // 7. Customer's OWN private trade-in code (1,500,000 -> highest discount!) -> MUST appear with personal=true & bestChoice=true
+        Voucher vMyTrade = new Voucher(7, "TRADEIN-MINE99", "AMOUNT", new BigDecimal("1500000"),
+                BigDecimal.ZERO, null, 1, 0, now.minusDays(1), now.plusDays(10), true);
+        // 8. OTHER user's private trade-in code -> MUST NOT appear in public list
+        Voucher vOtherTrade = new Voucher(8, "TRADEIN-OTHER88", "AMOUNT", new BigDecimal("5000000"),
+                BigDecimal.ZERO, null, 1, 0, now.minusDays(1), now.plusDays(10), true);
+
+        when(voucherRepo.findAll()).thenReturn(List.of(
+                vSmall, vDisabled, vExpired, vSoldOut, vHighMin, vOtherTrade, vPercent, vMyTrade
+        ));
+
+        MockHttpSession session = new MockHttpSession();
+        Cart cart = new Cart();
+        cart.addItem(new CartItem(1, 10, "Tivi Samsung", "55 inch", new BigDecimal("10000000"), 1, null));
+        session.setAttribute("cart", cart);
+
+        var auth = new UsernamePasswordAuthenticationToken("khachhang", "N/A");
+        Map<String, Object> res = ctrl.listAvailableVouchers(session, auth);
+
+        assertEquals(3, res.get("eligibleCount"));
+        assertEquals(4, res.get("totalCount"));
+
+        List<Map<String, Object>> vouchers = (List<Map<String, Object>>) res.get("vouchers");
+        assertEquals(4, vouchers.size());
+        // Sorted: TRADEIN-MINE99 (1.5tr, bestChoice) -> GIAM10 (1tr) -> SALE300K (300k) -> VIP2TR (ineligible, missing 10tr)
+        assertEquals("TRADEIN-MINE99", vouchers.get(0).get("code"));
+        assertEquals(Boolean.TRUE, vouchers.get(0).get("personal"));
+        assertEquals(Boolean.TRUE, vouchers.get(0).get("bestChoice"));
+        assertEquals("GIAM10", vouchers.get(1).get("code"));
+        assertEquals(Boolean.TRUE, vouchers.get(1).get("eligible"));
+        assertEquals("SALE300K", vouchers.get(2).get("code"));
+        assertEquals("VIP2TR", vouchers.get(3).get("code"));
+        assertEquals(Boolean.FALSE, vouchers.get(3).get("eligible"));
+        assertEquals(new BigDecimal("10000000"), vouchers.get(3).get("missingAmount"));
     }
 }

@@ -397,6 +397,159 @@ public class OrderController {
         return result;
     }
 
+    private java.util.Set<String> collectPersonalVoucherCodes(User user) {
+        java.util.Set<String> personalCodes = new java.util.HashSet<>();
+        if (user == null || user.getUserID() == null) {
+            return personalCodes;
+        }
+        if (tradeInRequestRepository != null) {
+            for (TradeInRequest ti : tradeInRequestRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
+                if (ti.getGeneratedVoucherCode() != null && !ti.getGeneratedVoucherCode().isBlank()) {
+                    personalCodes.add(ti.getGeneratedVoucherCode().trim().toUpperCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        if (pointTransactionRepository != null) {
+            for (PointTransaction tx : pointTransactionRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
+                String desc = tx.getDescription() != null ? tx.getDescription().toUpperCase(java.util.Locale.ROOT) : "";
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b(FMEM|WHEEL|TRADEIN)-[A-Z0-9]+\\b").matcher(desc);
+                while (m.find()) {
+                    personalCodes.add(m.group());
+                }
+            }
+        }
+        return personalCodes;
+    }
+
+    private boolean isPrivateVoucherCode(String upperCode) {
+        return upperCode.startsWith("TRADEIN-")
+                || upperCode.startsWith("FMEM-")
+                || upperCode.startsWith("WHEEL-");
+    }
+
+    /**
+     * Lấy danh sách toàn bộ Voucher đang hoạt động trên trang quản trị (còn hạn, còn lượt)
+     * kèm mức giảm dự kiến & điều kiện đơn tối thiểu cho giỏ hàng hiện tại (giao diện chọn Voucher kiểu Shopee).
+     */
+    @GetMapping("/voucher/available")
+    @ResponseBody
+    public Map<String, Object> listAvailableVouchers(HttpSession session, Authentication authentication) {
+        Map<String, Object> res = new HashMap<>();
+        Cart cart = resolveCheckoutCart(session);
+        BigDecimal total = (cart.getTotalAmount() != null) ? cart.getTotalAmount() : BigDecimal.ZERO;
+        res.put("orderTotal", total);
+
+        if (voucherRepository == null) {
+            res.put("vouchers", List.of());
+            res.put("eligibleCount", 0);
+            res.put("totalCount", 0);
+            return res;
+        }
+
+        User user = (authentication != null)
+                ? userRepository.findByUsername(authentication.getName()).orElse(null)
+                : null;
+        java.util.Set<String> personalCodes = collectPersonalVoucherCodes(user);
+        LocalDateTime now = LocalDateTime.now();
+        java.time.format.DateTimeFormatter dateFmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        java.text.NumberFormat vnFmt = java.text.NumberFormat.getInstance(java.util.Locale.forLanguageTag("vi-VN"));
+        vnFmt.setMaximumFractionDigits(0);
+
+        List<Map<String, Object>> items = new java.util.ArrayList<>();
+        for (Voucher v : voucherRepository.findAll()) {
+            if (v == null || !Boolean.TRUE.equals(v.getActive()) || v.getCode() == null || v.getCode().isBlank()) {
+                continue;
+            }
+            if (v.getStartDate() != null && now.isBefore(v.getStartDate())) continue;
+            if (v.getEndDate() != null && now.isAfter(v.getEndDate())) continue;
+            int used = v.getUsedCount() != null ? v.getUsedCount() : 0;
+            int qty = v.getQuantity() != null ? v.getQuantity() : 0;
+            if (used >= qty) continue;
+
+            String upperCode = v.getCode().trim().toUpperCase(java.util.Locale.ROOT);
+            boolean isPrivate = isPrivateVoucherCode(upperCode);
+            if (isPrivate && !personalCodes.contains(upperCode)) {
+                continue;
+            }
+
+            BigDecimal minOrder = v.getMinOrderAmount() != null ? v.getMinOrderAmount() : BigDecimal.ZERO;
+            boolean eligible = total.compareTo(BigDecimal.ZERO) > 0 && total.compareTo(minOrder) >= 0;
+            BigDecimal estimatedDiscount = BigDecimal.ZERO;
+            if (eligible) {
+                BigDecimal calc = voucherService.calculateDiscount(v, total);
+                estimatedDiscount = calc != null ? calc : BigDecimal.ZERO;
+            }
+            BigDecimal missingAmount = eligible ? BigDecimal.ZERO : minOrder.subtract(total).max(BigDecimal.ZERO);
+
+            String title;
+            String subtitle;
+            if ("PERCENT".equalsIgnoreCase(v.getDiscountType())) {
+                String pct = v.getDiscountValue() != null ? v.getDiscountValue().stripTrailingZeros().toPlainString() : "0";
+                title = "Giảm " + pct + "%";
+                subtitle = (v.getMaxDiscount() != null && v.getMaxDiscount().compareTo(BigDecimal.ZERO) > 0)
+                        ? ("Giảm tối đa " + vnFmt.format(v.getMaxDiscount()) + " ₫")
+                        : "Không giới hạn mức giảm tối đa";
+            } else {
+                title = "Giảm " + vnFmt.format(v.getDiscountValue() != null ? v.getDiscountValue() : BigDecimal.ZERO) + " ₫";
+                subtitle = isPrivate ? "Ưu đãi độc quyền dành riêng cho tài khoản của bạn" : "Áp dụng cho toàn sàn FlareHub";
+            }
+
+            Map<String, Object> item = new java.util.LinkedHashMap<>();
+            item.put("voucherId", v.getVoucherID());
+            item.put("code", upperCode);
+            item.put("discountType", v.getDiscountType());
+            item.put("discountValue", v.getDiscountValue());
+            item.put("maxDiscount", v.getMaxDiscount());
+            item.put("minOrderAmount", minOrder);
+            item.put("quantity", qty);
+            item.put("usedCount", used);
+            item.put("remaining", Math.max(0, qty - used));
+            item.put("endDateFormatted", v.getEndDate() != null ? v.getEndDate().format(dateFmt) : "Không giới hạn");
+            item.put("personal", isPrivate);
+            item.put("title", title);
+            item.put("subtitle", subtitle);
+            item.put("eligible", eligible);
+            item.put("estimatedDiscount", estimatedDiscount);
+            item.put("missingAmount", missingAmount);
+            item.put("bestChoice", false);
+            items.add(item);
+        }
+
+        items.sort((a, b) -> {
+            boolean ea = Boolean.TRUE.equals(a.get("eligible"));
+            boolean eb = Boolean.TRUE.equals(b.get("eligible"));
+            if (ea != eb) return ea ? -1 : 1;
+            if (ea) {
+                BigDecimal da = (BigDecimal) a.get("estimatedDiscount");
+                BigDecimal db = (BigDecimal) b.get("estimatedDiscount");
+                int cmp = db.compareTo(da);
+                if (cmp != 0) return cmp;
+            } else {
+                BigDecimal ma = (BigDecimal) a.get("missingAmount");
+                BigDecimal mb = (BigDecimal) b.get("missingAmount");
+                int cmp = ma.compareTo(mb);
+                if (cmp != 0) return cmp;
+            }
+            return String.valueOf(a.get("code")).compareTo(String.valueOf(b.get("code")));
+        });
+
+        int eligibleCount = 0;
+        for (Map<String, Object> item : items) {
+            if (Boolean.TRUE.equals(item.get("eligible"))) {
+                eligibleCount++;
+                BigDecimal disc = (BigDecimal) item.get("estimatedDiscount");
+                if (eligibleCount == 1 && disc.compareTo(BigDecimal.ZERO) > 0) {
+                    item.put("bestChoice", true);
+                }
+            }
+        }
+
+        res.put("vouchers", items);
+        res.put("eligibleCount", eligibleCount);
+        res.put("totalCount", items.size());
+        return res;
+    }
+
     /**
      * Tự động tìm mã Voucher hợp lệ mang lại mức giảm giá cao nhất cho giỏ hàng hiện tại
      * (dùng cho AI Agent tự động điền mã ưu đãi trên trang Thanh toán).
@@ -421,25 +574,7 @@ public class OrderController {
         User user = (authentication != null)
                 ? userRepository.findByUsername(authentication.getName()).orElse(null)
                 : null;
-        java.util.Set<String> personalCodes = new java.util.HashSet<>();
-        if (user != null && user.getUserID() != null) {
-            if (tradeInRequestRepository != null) {
-                for (TradeInRequest ti : tradeInRequestRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
-                    if (ti.getGeneratedVoucherCode() != null && !ti.getGeneratedVoucherCode().isBlank()) {
-                        personalCodes.add(ti.getGeneratedVoucherCode().trim().toUpperCase(java.util.Locale.ROOT));
-                    }
-                }
-            }
-            if (pointTransactionRepository != null) {
-                for (PointTransaction tx : pointTransactionRepository.findByUser_UserIDOrderByCreatedAtDesc(user.getUserID())) {
-                    String desc = tx.getDescription() != null ? tx.getDescription().toUpperCase(java.util.Locale.ROOT) : "";
-                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b(FMEM|WHEEL|TRADEIN)-[A-Z0-9]+\\b").matcher(desc);
-                    while (m.find()) {
-                        personalCodes.add(m.group());
-                    }
-                }
-            }
-        }
+        java.util.Set<String> personalCodes = collectPersonalVoucherCodes(user);
 
         LocalDateTime now = LocalDateTime.now();
         Voucher bestVoucher = null;
@@ -455,10 +590,7 @@ public class OrderController {
             if (v.getMinOrderAmount() != null && total.compareTo(v.getMinOrderAmount()) < 0) continue;
 
             String upperCode = v.getCode().trim().toUpperCase(java.util.Locale.ROOT);
-            boolean isPrivateCode = upperCode.startsWith("TRADEIN-")
-                    || upperCode.startsWith("FMEM-")
-                    || upperCode.startsWith("WHEEL-");
-            if (isPrivateCode && !personalCodes.contains(upperCode)) {
+            if (isPrivateVoucherCode(upperCode) && !personalCodes.contains(upperCode)) {
                 continue;
             }
 

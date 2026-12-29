@@ -457,6 +457,318 @@
             background: #FAFAFA;
         }
 
+        /* SHOPEE-STYLE VOUCHER BAR & MODAL */
+        .voucher-bar-shopee {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .voucher-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .voucher-avail-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #FFF1F2;
+            border: 1px solid #FECDD3;
+            color: #BE123C;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .voucher-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .applied-voucher-chip {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 7px;
+            background: #ECFDF5;
+            border: 1.5px dashed #10B981;
+            color: #047857;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+        .applied-voucher-chip button {
+            background: none;
+            border: none;
+            color: #059669;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 0 2px;
+            line-height: 1;
+        }
+        .applied-voucher-chip button:hover {
+            color: #DC2626;
+        }
+        .btn-open-voucher {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1.5px solid #D70018;
+            background: #FFF5F5;
+            color: #D70018;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .btn-open-voucher:hover {
+            background: #D70018;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.22);
+        }
+
+        .voucher-modal-box {
+            max-width: 580px;
+        }
+        .voucher-manual-bar {
+            padding: 14px 22px;
+            background: #F8FAFC;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .voucher-manual-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .voucher-manual-row label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            white-space: nowrap;
+        }
+        .voucher-manual-row input {
+            flex: 1;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 9px 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .voucher-manual-row input:focus {
+            border-color: #D70018;
+        }
+        .voucher-manual-row .btn-apply-manual {
+            background: #D70018;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .voucher-manual-row .btn-apply-manual:hover {
+            background: #B30013;
+        }
+        .voucher-list-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .shopee-v-card {
+            display: flex;
+            align-items: stretch;
+            background: #FFFFFF;
+            border: 1.5px solid #E5E7EB;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            position: relative;
+        }
+        .shopee-v-card:hover:not(.ineligible) {
+            border-color: #F87171;
+            box-shadow: 0 4px 12px rgba(215, 0, 24, 0.1);
+            transform: translateY(-1px);
+        }
+        .shopee-v-card.selected {
+            border-color: #D70018;
+            background: #FFF9F9;
+            box-shadow: 0 0 0 2px rgba(215, 0, 24, 0.12);
+        }
+        .shopee-v-card.ineligible {
+            opacity: 0.72;
+            cursor: not-allowed;
+            background: #F9FAFB;
+        }
+        .shopee-v-stub {
+            width: 112px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #EF4444 0%, #D70018 100%);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            text-align: center;
+            border-right: 2px dashed rgba(255, 255, 255, 0.55);
+            gap: 4px;
+        }
+        .shopee-v-card.personal .shopee-v-stub {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+        .shopee-v-card.ineligible .shopee-v-stub {
+            background: linear-gradient(135deg, #9CA3AF 0%, #6B7280 100%);
+        }
+        .shopee-v-stub-brand {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            opacity: 0.92;
+        }
+        .shopee-v-stub-code {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 5px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            max-width: 96px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .shopee-v-body {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+        }
+        .shopee-v-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .shopee-v-title {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: #111827;
+        }
+        .shopee-v-best-tag {
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            color: #DC2626;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .shopee-v-personal-tag {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            color: #B45309;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .shopee-v-sub {
+            font-size: 12px;
+            color: #4B5563;
+            font-weight: 600;
+        }
+        .shopee-v-meta {
+            font-size: 11.5px;
+            color: #6B7280;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .shopee-v-saving {
+            margin-top: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #059669;
+            background: #ECFDF5;
+            padding: 2px 8px;
+            border-radius: 5px;
+            width: fit-content;
+        }
+        .shopee-v-warn {
+            margin-top: 4px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #D97706;
+            background: #FFFBEB;
+            padding: 3px 8px;
+            border-radius: 5px;
+            width: fit-content;
+        }
+        .shopee-v-right {
+            width: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 6px;
+        }
+        .shopee-v-radio {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            color: #FFFFFF;
+            background: #FFFFFF;
+            transition: all 0.15s ease;
+        }
+        .shopee-v-card.selected .shopee-v-radio {
+            border-color: #D70018;
+            background: #D70018;
+        }
+        .shopee-v-card.ineligible .shopee-v-radio {
+            border-color: #E5E7EB;
+            background: #F3F4F6;
+            color: #9CA3AF;
+        }
+
         @media (max-width: 860px) {
             .payment-summary-layout {
                 grid-template-columns: 1fr;
@@ -658,22 +970,29 @@
 
                 <!-- 3. KHỐI VOUCHER GIẢM GIÁ & PHƯƠNG THỨC THANH TOÁN -->
                 <div class="shopee-payment-card">
-                    <!-- MỤC VOUCHER -->
+                    <!-- MỤC VOUCHER PHONG CÁCH SHOPEE -->
                     <div style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px dashed #E5E7EB;">
-                        <h3 class="section-subheading">
-                            <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> FlareHub Voucher</span>
-                        </h3>
-                        <div style="display: flex; gap: 10px; max-width: 460px;">
-                            <input type="text" id="voucherCode" name="voucherCode" th:value="${voucherCode}"
-                                   placeholder="Nhập mã giảm giá (VD: GIAM10, SALE200K...)"
-                                   style="text-transform: uppercase; font-weight: 700; border-radius: 6px; padding: 9px 12px; font-size: 13.5px; flex: 1;"
-                                   autocomplete="off">
-                            <button type="button" id="btnApplyVoucher" class="btn btn-outline"
-                                    style="border-color: #D70018; color: #D70018; font-weight: 800; border-radius: 6px; padding: 0 18px;">
-                                Áp Dụng
-                            </button>
+                        <div class="voucher-bar-shopee">
+                            <div class="voucher-bar-left">
+                                <h3 class="section-subheading" style="margin-bottom: 0;">
+                                    <span><svg class="fh-ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> FlareHub Voucher</span>
+                                </h3>
+                                <span id="voucherAvailPill" class="voucher-avail-pill" style="display: none;"></span>
+                            </div>
+                            <div class="voucher-bar-right">
+                                <div id="appliedVoucherChip" class="applied-voucher-chip">
+                                    <span id="appliedVoucherLabel">🎟 GIAM10</span>
+                                    <button type="button" id="btnRemoveVoucher" title="Bỏ chọn Voucher này" onclick="clearAppliedVoucher()">✕</button>
+                                </div>
+                                <button type="button" id="btnOpenVoucherModal" class="btn-open-voucher" onclick="openVoucherModal()">
+                                    <span>🎟</span>
+                                    <span id="btnOpenVoucherText">Áp dụng Voucher</span>
+                                    <span style="font-size: 12px;">▸</span>
+                                </button>
+                            </div>
                         </div>
-                        <small id="voucherMessage" style="display: block; margin-top: 6px; font-size: 12px; font-weight: 600;"></small>
+                        <input type="hidden" id="voucherCode" name="voucherCode" th:value="${voucherCode}">
+                        <small id="voucherMessage" style="display: block; margin-top: 8px; font-size: 12.5px; font-weight: 700;"></small>
                     </div>
 
                     <!-- MỤC PHƯƠNG THỨC THANH TOÁN (TRÁI) & TỔNG THANH TOÁN (PHẢI) -->
@@ -850,6 +1169,62 @@
         </div>
     </div>
 
+    <!-- MODAL CHỌN & NHẬP VOUCHER PHONG CÁCH SHOPEE -->
+    <div id="voucherModal" class="shopee-modal-overlay">
+        <div class="shopee-modal voucher-modal-box">
+            <div class="modal-header-shopee">
+                <h3 style="margin: 0; font-size: 1.12rem; font-weight: 900; color: #111827; display: flex; align-items: center; gap: 8px;">
+                    <span style="color: #D70018;">🎟</span>
+                    <span>Chọn FlareHub Voucher</span>
+                </h3>
+                <button type="button" onclick="closeVoucherModal()" style="background: none; border: none; font-size: 20px; color: #6B7280; cursor: pointer;">✕</button>
+            </div>
+
+            <!-- Ô NHẬP MÃ RIÊNG / MÃ ƯU ĐÃI THỦ CÔNG -->
+            <div class="voucher-manual-bar">
+                <div class="voucher-manual-row">
+                    <label for="voucherManualInput">Mã Voucher</label>
+                    <input type="text" id="voucherManualInput"
+                           placeholder="Nhập mã riêng hoặc mã giảm giá (VD: GIAM10, TRADEIN-...)"
+                           autocomplete="off">
+                    <button type="button" id="btnApplyVoucher" class="btn-apply-manual">Áp Dụng</button>
+                </div>
+                <small id="voucherModalMessage" style="display: block; margin-top: 6px; font-size: 12px; font-weight: 700; min-height: 16px;"></small>
+            </div>
+
+            <!-- DANH SÁCH VOUCHER SHOP ĐANG HOẠT ĐỘNG -->
+            <div class="modal-body-shopee" style="background: #F8FAFC; padding: 16px 22px;">
+                <div class="voucher-list-heading">
+                    <span>Voucher đang hoạt động của FlareHub</span>
+                    <span id="voucherModalCountBadge" style="color: #D70018; font-weight: 800;">Đang tải...</span>
+                </div>
+                <div id="voucherListContainer">
+                    <div style="text-align: center; padding: 28px 12px; color: #64748B; font-size: 13px;">
+                        Đang tải danh sách Voucher khả dụng...
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER MODAL VOUCHER -->
+            <div class="modal-footer-shopee">
+                <div style="font-size: 12.5px; color: #475569;">
+                    <div id="voucherModalSelectionSummary" style="font-weight: 700; color: #111827;">Chưa chọn Voucher</div>
+                    <button type="button" id="btnModalUnselectVoucher" onclick="unselectModalVoucher()"
+                            style="display: none; background: none; border: none; padding: 0; margin-top: 2px; color: #2563EB; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;">
+                        Bỏ chọn mã này
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeVoucherModal()" style="font-size: 13px; padding: 8px 16px;">Trở Lại</button>
+                    <button type="button" id="btnConfirmVoucherModal" class="btn btn-primary" onclick="confirmVoucherModalChoice()"
+                            style="font-size: 13px; font-weight: 800; padding: 8px 22px; background: #D70018; border-color: #D70018;">
+                        Đồng Ý
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div th:replace="~{layout/footer :: footer}"></div>
     <script th:src="@{/js/app.js}"></script>
 
@@ -932,67 +1307,330 @@
             if (e.target === modal) {
                 closeAddressModal();
             }
+            var vModal = document.getElementById('voucherModal');
+            if (e.target === vModal) {
+                closeVoucherModal();
+            }
         });
 
-        // Xử lý Voucher qua AJAX
+        // Xử lý Voucher kiểu Shopee (Chọn từ danh sách đang hoạt động của Shop + Nhập mã riêng)
         (function () {
             var checkUrl = /*[[@{/orders/voucher/check}]]*/ '/orders/voucher/check';
-            var btn = document.getElementById('btnApplyVoucher');
-            var input = document.getElementById('voucherCode');
-            var msg = document.getElementById('voucherMessage');
+            var availableUrl = /*[[@{/orders/voucher/available}]]*/ '/orders/voucher/available';
+
+            var hiddenInput = document.getElementById('voucherCode');
+            var manualInput = document.getElementById('voucherManualInput');
+            var btnApplyManual = document.getElementById('btnApplyVoucher');
+            var pageMsg = document.getElementById('voucherMessage');
+            var modalMsg = document.getElementById('voucherModalMessage');
             var discountRow = document.getElementById('discountRow');
             var discountValue = document.getElementById('discountValue');
+            var vipValueEl = document.getElementById('vipDiscountValue');
             var finalTotal = document.getElementById('finalTotal');
+            var availPill = document.getElementById('voucherAvailPill');
+            var appliedChip = document.getElementById('appliedVoucherChip');
+            var appliedLabel = document.getElementById('appliedVoucherLabel');
+            var btnOpenText = document.getElementById('btnOpenVoucherText');
+            var listContainer = document.getElementById('voucherListContainer');
+            var countBadge = document.getElementById('voucherModalCountBadge');
+            var summaryEl = document.getElementById('voucherModalSelectionSummary');
+            var unselectBtn = document.getElementById('btnModalUnselectVoucher');
 
-            if (!btn || !input) return;
+            if (!hiddenInput) return;
 
-            var originalTotal = finalTotal ? finalTotal.textContent : '';
+            var originalTotalText = finalTotal ? finalTotal.textContent : '';
+            var originalVipText = vipValueEl ? vipValueEl.textContent : '';
+            var loadedVouchers = [];
+            var appliedCode = (hiddenInput.value || '').trim().toUpperCase();
+            var modalPickedCode = appliedCode;
 
             function fmt(n) {
-                return Number(n).toLocaleString('en-US');
+                return Math.round(Number(n || 0)).toLocaleString('vi-VN');
             }
 
-            btn.addEventListener('click', function () {
-                var code = input.value.trim().toUpperCase();
-                input.value = code;
-                if (!code) {
-                    msg.style.color = '#dc2626';
-                    msg.textContent = 'Vui lòng nhập mã khuyến mãi';
-                    if (discountRow) discountRow.style.display = 'none';
-                    if (finalTotal) finalTotal.textContent = originalTotal;
+            function escHtml(s) {
+                return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function resetTotalsUi() {
+                appliedCode = '';
+                hiddenInput.value = '';
+                if (discountRow) discountRow.style.display = 'none';
+                if (vipValueEl) vipValueEl.textContent = originalVipText;
+                if (finalTotal) finalTotal.textContent = originalTotalText;
+                if (appliedChip) appliedChip.style.display = 'none';
+                if (btnOpenText) btnOpenText.textContent = 'Áp dụng Voucher';
+                if (pageMsg) {
+                    pageMsg.style.color = '#64748B';
+                    pageMsg.textContent = '';
+                }
+            }
+
+            function updateModalSummary() {
+                if (!summaryEl) return;
+                if (!modalPickedCode) {
+                    summaryEl.textContent = 'Chưa chọn Voucher';
+                    if (unselectBtn) unselectBtn.style.display = 'none';
                     return;
                 }
-                msg.style.color = '';
-                msg.textContent = 'Đang kiểm tra mã...';
+                var found = loadedVouchers.find(function (v) { return v.code === modalPickedCode; });
+                if (found && found.eligible) {
+                    summaryEl.innerHTML = 'Đã chọn <span style="color:#D70018;">' + escHtml(found.code) + '</span> · Tiết kiệm <span style="color:#059669;">' + fmt(found.estimatedDiscount) + ' ₫</span>';
+                } else {
+                    summaryEl.innerHTML = 'Đang chọn mã <span style="color:#D70018;">' + escHtml(modalPickedCode) + '</span>';
+                }
+                if (unselectBtn) unselectBtn.style.display = 'inline-block';
+            }
 
-                fetch(checkUrl + '?code=' + encodeURIComponent(code), {
-                    headers: { 'Accept': 'application/json' },
+            function renderVoucherList() {
+                if (!listContainer) return;
+                if (!loadedVouchers.length) {
+                    listContainer.innerHTML =
+                        '<div style="text-align:center; padding: 28px 14px; background:#FFFFFF; border:1px dashed #CBD5E1; border-radius:10px; color:#64748B; font-size:13px; line-height:1.55;">' +
+                        '  <div style="font-size:26px; margin-bottom:6px;">🎟</div>' +
+                        '  <div style="font-weight:800; color:#334155; margin-bottom:4px;">Hiện shop chưa có mã công khai nào đang mở</div>' +
+                        '  <div>Nếu bạn có mã ưu đãi riêng, hãy nhập vào ô <strong>Mã Voucher</strong> phía trên rồi bấm <strong>Áp Dụng</strong> nhé!</div>' +
+                        '</div>';
+                    updateModalSummary();
+                    return;
+                }
+
+                var html = '';
+                loadedVouchers.forEach(function (v) {
+                    var isSelected = v.eligible && modalPickedCode === v.code;
+                    var cls = 'shopee-v-card'
+                        + (v.personal ? ' personal' : '')
+                        + (v.eligible ? '' : ' ineligible')
+                        + (isSelected ? ' selected' : '');
+
+                    var bestTag = v.bestChoice ? '<span class="shopee-v-best-tag">Lựa chọn tốt nhất</span>' : '';
+                    var personalTag = v.personal ? '<span class="shopee-v-personal-tag">Mã riêng của bạn</span>' : '';
+                    var minOrderText = Number(v.minOrderAmount || 0) > 0
+                        ? ('Đơn tối thiểu ' + fmt(v.minOrderAmount) + ' ₫')
+                        : 'Không yêu cầu đơn tối thiểu';
+                    var bottomHint = v.eligible
+                        ? ('<div class="shopee-v-saving">✓ Tiết kiệm ngay ' + fmt(v.estimatedDiscount) + ' ₫ cho đơn này</div>')
+                        : ('<div class="shopee-v-warn">⚠ Mua thêm ' + fmt(v.missingAmount) + ' ₫ để áp dụng mã này</div>');
+
+                    html +=
+                        '<div class="' + cls + '" data-voucher-code="' + escHtml(v.code) + '" data-eligible="' + (v.eligible ? 'true' : 'false') + '" onclick="selectModalVoucherCard(this)">' +
+                        '  <div class="shopee-v-stub">' +
+                        '    <div style="font-size:18px; line-height:1;">🎟</div>' +
+                        '    <div class="shopee-v-stub-brand">' + (v.personal ? 'MÃ RIÊNG' : 'FLAREHUB') + '</div>' +
+                        '    <div class="shopee-v-stub-code" title="' + escHtml(v.code) + '">' + escHtml(v.code) + '</div>' +
+                        '  </div>' +
+                        '  <div class="shopee-v-body">' +
+                        '    <div class="shopee-v-top">' +
+                        '      <span class="shopee-v-title">' + escHtml(v.title) + '</span>' +
+                        bestTag + personalTag +
+                        '    </div>' +
+                        '    <div class="shopee-v-sub">' + escHtml(v.subtitle) + ' · ' + escHtml(minOrderText) + '</div>' +
+                        '    <div class="shopee-v-meta">' +
+                        '      <span>HSD: ' + escHtml(v.endDateFormatted) + '</span>' +
+                        '      <span>·</span>' +
+                        '      <span>Còn ' + escHtml(v.remaining) + '/' + escHtml(v.quantity) + ' lượt</span>' +
+                        '    </div>' +
+                        bottomHint +
+                        '  </div>' +
+                        '  <div class="shopee-v-right">' +
+                        '    <div class="shopee-v-radio">' + (isSelected ? '✓' : '') + '</div>' +
+                        '  </div>' +
+                        '</div>';
+                });
+                listContainer.innerHTML = html;
+                updateModalSummary();
+            }
+
+            function fetchAvailableVouchers(showLoading) {
+                if (showLoading && listContainer) {
+                    listContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748B; font-size:13px;">Đang tải Voucher đang hoạt động của FlareHub...</div>';
+                }
+                return fetch(availableUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (!data) return;
+                    loadedVouchers = Array.isArray(data.vouchers) ? data.vouchers : [];
+                    var elig = Number(data.eligibleCount || 0);
+                    var tot = Number(data.totalCount || 0);
+                    if (availPill) {
+                        if (elig > 0) {
+                            availPill.style.display = 'inline-flex';
+                            availPill.textContent = elig + ' voucher khả dụng';
+                        } else if (tot > 0) {
+                            availPill.style.display = 'inline-flex';
+                            availPill.textContent = tot + ' voucher của shop';
+                        } else {
+                            availPill.style.display = 'none';
+                        }
+                    }
+                    if (countBadge) {
+                        countBadge.textContent = elig + ' đủ điều kiện / ' + tot + ' đang mở';
+                    }
+                    renderVoucherList();
+                })
+                .catch(function () {
+                    if (listContainer) {
+                        listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#DC2626; font-size:13px;">Không tải được danh sách Voucher, bạn vẫn có thể nhập mã trực tiếp ở ô phía trên.</div>';
+                    }
+                });
+            }
+
+            function applyVoucherCode(code, closeModalOnSuccess, showMsgInModal) {
+                var cleanCode = String(code || '').trim().toUpperCase();
+                if (!cleanCode) {
+                    if (showMsgInModal && modalMsg) {
+                        modalMsg.style.color = '#DC2626';
+                        modalMsg.textContent = 'Vui lòng nhập mã khuyến mãi';
+                    } else {
+                        resetTotalsUi();
+                        if (closeModalOnSuccess) closeVoucherModal();
+                    }
+                    return Promise.resolve(false);
+                }
+                var targetMsg = showMsgInModal ? modalMsg : pageMsg;
+                if (targetMsg) {
+                    targetMsg.style.color = '#64748B';
+                    targetMsg.textContent = 'Đang kiểm tra mã ' + cleanCode + '...';
+                }
+
+                return fetch(checkUrl + '?code=' + encodeURIComponent(cleanCode), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     credentials: 'same-origin'
                 })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
-                    if (data.valid) {
-                        msg.style.color = '#16a34a';
-                        msg.textContent = data.message;
-                        discountValue.textContent = fmt(data.discount);
-                        discountRow.style.display = 'flex';
-                        var vipEl = document.getElementById('vipDiscountValue');
-                        if (vipEl && data.vipDiscount !== undefined) {
-                            vipEl.textContent = fmt(data.vipDiscount);
+                    if (data && data.valid) {
+                        appliedCode = cleanCode;
+                        modalPickedCode = cleanCode;
+                        hiddenInput.value = cleanCode;
+                        if (manualInput) manualInput.value = cleanCode;
+                        if (discountValue) discountValue.textContent = fmt(data.discount);
+                        if (discountRow) discountRow.style.display = 'flex';
+                        if (vipValueEl && data.vipDiscount !== undefined) {
+                            vipValueEl.textContent = fmt(data.vipDiscount);
                         }
-                        finalTotal.textContent = fmt(data.finalTotal);
+                        if (finalTotal) finalTotal.textContent = fmt(data.finalTotal);
+                        if (appliedLabel) {
+                            appliedLabel.textContent = '🎟 ' + cleanCode + ' (-' + fmt(data.discount) + ' ₫)';
+                        }
+                        if (appliedChip) appliedChip.style.display = 'inline-flex';
+                        if (btnOpenText) btnOpenText.textContent = 'Đổi Voucher';
+                        if (pageMsg) {
+                            pageMsg.style.color = '#16A34A';
+                            pageMsg.textContent = '✓ ' + data.message + ' — Tiết kiệm ' + fmt(data.discount) + ' ₫';
+                        }
+                        if (modalMsg) {
+                            modalMsg.style.color = '#16A34A';
+                            modalMsg.textContent = '✓ ' + data.message;
+                        }
+                        renderVoucherList();
+                        if (closeModalOnSuccess) {
+                            closeVoucherModal();
+                        }
+                        return true;
                     } else {
-                        msg.style.color = '#dc2626';
-                        msg.textContent = data.message;
-                        if (discountRow) discountRow.style.display = 'none';
-                        if (finalTotal) finalTotal.textContent = originalTotal;
+                        var errText = (data && data.message) ? data.message : 'Mã giảm giá không hợp lệ';
+                        if (showMsgInModal && modalMsg) {
+                            modalMsg.style.color = '#DC2626';
+                            modalMsg.textContent = '✕ ' + errText;
+                        } else if (pageMsg) {
+                            pageMsg.style.color = '#DC2626';
+                            pageMsg.textContent = '✕ ' + errText;
+                        }
+                        return false;
                     }
                 })
                 .catch(function () {
-                    msg.style.color = '#dc2626';
-                    msg.textContent = 'Không kiểm tra được mã, vui lòng thử lại';
+                    if (targetMsg) {
+                        targetMsg.style.color = '#DC2626';
+                        targetMsg.textContent = 'Không kiểm tra được mã, vui lòng thử lại.';
+                    }
+                    return false;
                 });
-            });
+            }
+
+            window.openVoucherModal = function () {
+                var vModal = document.getElementById('voucherModal');
+                if (!vModal) return;
+                modalPickedCode = appliedCode;
+                if (manualInput) manualInput.value = appliedCode || '';
+                if (modalMsg) modalMsg.textContent = '';
+                vModal.style.display = 'flex';
+                fetchAvailableVouchers(true);
+            };
+
+            window.closeVoucherModal = function () {
+                var vModal = document.getElementById('voucherModal');
+                if (vModal) vModal.style.display = 'none';
+            };
+
+            window.selectModalVoucherCard = function (cardEl) {
+                if (!cardEl || cardEl.getAttribute('data-eligible') !== 'true') return;
+                var code = cardEl.getAttribute('data-voucher-code') || '';
+                if (modalPickedCode === code) {
+                    modalPickedCode = '';
+                } else {
+                    modalPickedCode = code;
+                }
+                if (manualInput) manualInput.value = modalPickedCode;
+                if (modalMsg) modalMsg.textContent = '';
+                renderVoucherList();
+            };
+
+            window.unselectModalVoucher = function () {
+                modalPickedCode = '';
+                if (manualInput) manualInput.value = '';
+                if (modalMsg) modalMsg.textContent = '';
+                renderVoucherList();
+            };
+
+            window.confirmVoucherModalChoice = function () {
+                var chosen = modalPickedCode || (manualInput ? manualInput.value.trim().toUpperCase() : '');
+                if (!chosen) {
+                    resetTotalsUi();
+                    closeVoucherModal();
+                    return;
+                }
+                applyVoucherCode(chosen, true, true);
+            };
+
+            window.clearAppliedVoucher = function () {
+                modalPickedCode = '';
+                if (manualInput) manualInput.value = '';
+                resetTotalsUi();
+            };
+
+            window.applyVoucherCodeFromCheckout = function (code, closeModal) {
+                return applyVoucherCode(code, !!closeModal, !closeModal);
+            };
+
+            if (btnApplyManual && manualInput) {
+                btnApplyManual.addEventListener('click', function () {
+                    var typed = manualInput.value.trim().toUpperCase();
+                    manualInput.value = typed;
+                    applyVoucherCode(typed, true, true);
+                });
+                manualInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        btnApplyManual.click();
+                    }
+                });
+            }
+
+            // Tải trước số lượng Voucher khả dụng trên thanh Checkout
+            fetchAvailableVouchers(false);
+            // Nếu trang reload giữ lại voucherCode cũ -> tự động kiểm tra & khôi phục hiển thị
+            if (appliedCode) {
+                applyVoucherCode(appliedCode, false, false);
+            }
         })();
 
         function toggleBehalfBox(checked) {

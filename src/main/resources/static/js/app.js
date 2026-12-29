@@ -732,12 +732,13 @@
                     return;
                 }
                 var st = steps[idx++];
-                var targetEl = (typeof st.target === 'string') ? document.querySelector(st.target) : (st.target && st.target.getBoundingClientRect ? st.target : null);
+                var rawTarget = (typeof st.target === 'function') ? st.target() : st.target;
+                var targetEl = (typeof rawTarget === 'string') ? document.querySelector(rawTarget) : (rawTarget && rawTarget.getBoundingClientRect ? rawTarget : null);
                 if (targetEl && targetEl.scrollIntoView) {
                     try { targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
                 }
                 setTimeout(function () {
-                    var pos = resolveCoords(targetEl || st.target);
+                    var pos = resolveCoords(targetEl || rawTarget);
                     if (labelEl) labelEl.textContent = st.title || '🤖 Agent tự động';
                     if (subEl) subEl.textContent = st.label || 'Đang thao tác tự động...';
 
@@ -1393,7 +1394,8 @@
             if (state.stage === 'CHECKOUT' && path === '/orders/checkout') {
                 showStatusBar('🤖 Agent tự động: Bước 3/4 — Kiểm tra địa chỉ, tự động áp mã Voucher tốt nhất & thanh toán...');
                 var addrCard = document.querySelector('.shopee-address-card') || document.querySelector('.address-detail-row');
-                var voucherInp = document.getElementById('voucherCode');
+                var openVoucherModalBtn = document.getElementById('btnOpenVoucherModal');
+                var voucherManualInp = document.getElementById('voucherManualInput') || document.getElementById('voucherCode');
                 var applyVoucherBtn = document.getElementById('btnApplyVoucher');
                 var isVnPay = (plan.paymentMethod || '').toUpperCase() === 'VNPAY';
                 var payCard = document.getElementById(isVnPay ? 'optCardVnPay' : 'optCardCash');
@@ -1428,11 +1430,11 @@
                                     if (addrInp && plan.fullShippingAddress) {
                                         addrInp.value = plan.fullShippingAddress;
                                     }
-                                    var recEl = document.getElementById('displayRecipientText');
+                                    var recEl = document.getElementById('displayRecipient') || document.getElementById('displayRecipientText');
                                     if (recEl && plan.customerName) {
                                         recEl.textContent = plan.customerName + (plan.phone ? (' ' + plan.phone) : '');
                                     }
-                                    var detEl = document.getElementById('displayAddressDetail');
+                                    var detEl = document.getElementById('displayDetail') || document.getElementById('displayAddressDetail');
                                     if (detEl && plan.address) {
                                         detEl.textContent = plan.address;
                                     } else if (!detEl && addrCard && plan.fullShippingAddress) {
@@ -1445,35 +1447,80 @@
                             }
                         ];
 
-                        // Nếu có mã Voucher hợp lệ -> Tự động gõ từng ký tự vào ô mã giảm giá & bấm Áp Dụng!
-                        if (bestVoucher && bestVoucher.found && bestVoucher.code && voucherInp && applyVoucherBtn) {
-                            var vCode = String(bestVoucher.code).trim();
+                        // Nếu có mã Voucher hợp lệ -> Mở hộp chọn Voucher kiểu Shopee, chọn đúng mã tốt nhất & bấm Đồng Ý!
+                        if (bestVoucher && bestVoucher.found && bestVoucher.code && openVoucherModalBtn) {
+                            var vCode = String(bestVoucher.code).trim().toUpperCase();
                             var discLabel = bestVoucher.discount
                                 ? (' (giảm ' + Math.round(Number(bestVoucher.discount)).toLocaleString('vi-VN') + ' ₫)')
                                 : '';
                             steps.push({
-                                target: voucherInp,
+                                target: openVoucherModalBtn,
                                 title: '🤖 Agent tự động',
-                                label: '🎟 Tự động nhập mã Voucher tốt nhất: ' + vCode + discLabel,
+                                label: '🎟 Bấm "Áp dụng Voucher" để chọn ưu đãi tốt nhất của shop...',
                                 click: true,
-                                holdMs: Math.max(1900, vCode.length * 175 + 950),
+                                holdMs: 1850,
                                 onArrive: function (el) {
-                                    typeHumanLike(el, vCode, 165);
+                                    if (el && el.click) el.click();
+                                }
+                            });
+                            steps.push({
+                                target: function () {
+                                    return document.querySelector('.shopee-v-card[data-voucher-code="' + vCode + '"][data-eligible="true"]')
+                                        || voucherManualInp
+                                        || openVoucherModalBtn;
+                                },
+                                title: '🤖 Agent tự động',
+                                label: 'Chọn Voucher tốt nhất: ' + vCode + discLabel,
+                                click: true,
+                                holdMs: Math.max(1900, vCode.length * 140 + 900),
+                                onArrive: function (el) {
+                                    if (el && el.classList && el.classList.contains('shopee-v-card')) {
+                                        el.click();
+                                    } else if (voucherManualInp) {
+                                        typeHumanLike(voucherManualInp, vCode, 145);
+                                    }
+                                }
+                            });
+                            steps.push({
+                                target: function () {
+                                    return document.getElementById('btnConfirmVoucherModal') || applyVoucherBtn || openVoucherModalBtn;
+                                },
+                                title: '🤖 Agent tự động',
+                                label: 'Bấm "Đồng Ý" áp dụng mã ' + vCode + ' để trừ tiền trực tiếp...',
+                                click: true,
+                                holdMs: 2400,
+                                onArrive: function (el) {
+                                    if (el && el.click) el.click();
+                                }
+                            });
+                        } else if (bestVoucher && bestVoucher.found && bestVoucher.code && voucherManualInp && applyVoucherBtn) {
+                            var vCodeLegacy = String(bestVoucher.code).trim();
+                            var discLabelLegacy = bestVoucher.discount
+                                ? (' (giảm ' + Math.round(Number(bestVoucher.discount)).toLocaleString('vi-VN') + ' ₫)')
+                                : '';
+                            steps.push({
+                                target: voucherManualInp,
+                                title: '🤖 Agent tự động',
+                                label: '🎟 Tự động nhập mã Voucher tốt nhất: ' + vCodeLegacy + discLabelLegacy,
+                                click: true,
+                                holdMs: Math.max(1900, vCodeLegacy.length * 175 + 950),
+                                onArrive: function (el) {
+                                    typeHumanLike(el, vCodeLegacy, 165);
                                 }
                             });
                             steps.push({
                                 target: applyVoucherBtn,
                                 title: '🤖 Agent tự động',
-                                label: 'Bấm "Áp Dụng" mã ' + vCode + ' để trừ tiền trực tiếp...',
+                                label: 'Bấm "Áp Dụng" mã ' + vCodeLegacy + ' để trừ tiền trực tiếp...',
                                 click: true,
                                 holdMs: 2500,
                                 onArrive: function (el) {
                                     if (el && el.click) el.click();
                                 }
                             });
-                        } else if (voucherInp) {
+                        } else if (openVoucherModalBtn || voucherManualInp) {
                             steps.push({
-                                target: voucherInp,
+                                target: openVoucherModalBtn || voucherManualInp,
                                 title: '🤖 Agent tự động',
                                 label: 'Đã kiểm tra kho Voucher (chưa có mã đủ điều kiện cho đơn này)',
                                 click: false,
