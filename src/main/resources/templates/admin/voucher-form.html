@@ -26,7 +26,13 @@
 
                 <label for="v-code">Mã voucher *</label>
                 <input type="text" id="v-code" name="code" th:value="${voucher.code}"
-                       maxlength="50" required style="text-transform: uppercase;" placeholder="VD: GIAM10">
+                       maxlength="50" required style="text-transform: uppercase;" placeholder="VD: GIAM10 hoặc FREESHIP50K">
+
+                <label for="v-scope">Phạm vi áp dụng *</label>
+                <select id="v-scope" name="voucherScope">
+                    <option value="ORDER" th:selected="${voucher.voucherScope == null or voucher.voucherScope != 'FREESHIP'}">🎟 Mã giảm giá đơn hàng (trừ trực tiếp tiền hàng)</option>
+                    <option value="FREESHIP" th:selected="${voucher.voucherScope == 'FREESHIP'}">🚚 Mã miễn phí vận chuyển (Free Ship — tách riêng với mã đơn hàng)</option>
+                </select>
 
                 <label for="v-type">Loại giảm giá *</label>
                 <select id="v-type" name="discountType">

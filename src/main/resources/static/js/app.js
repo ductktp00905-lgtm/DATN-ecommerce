@@ -18,9 +18,10 @@
     };
 
     // ======================================================================
-    // 0A. CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI + BỘ BẢO VỆ ĐỘ TƯƠNG PHẢN WCAG 2.1
-    //     Tự động kiểm tra tỷ lệ tương phản chữ/nền theo thời gian thực để bảo đảm
-    //     khi bật Giao diện Tối, KHÔNG MỘT DÒNG CHỮ NÀO bị mờ, tối hay khó đọc!
+    // 0A. CHUYỂN ĐỔI 6 CHỦ ĐỀ GIAO DIỆN + BỘ BẢO VỆ ĐỘ TƯƠNG PHẢN WCAG 2.1
+    //     Chủ đề: light | dark | tet2027 | valentine | halloween | vangogh
+    //     Các chủ đề nền tối (dark, halloween, vangogh) đều đặt data-theme-mode="dark"
+    //     và chạy WCAG 2.1 Contrast Guard để bảo đảm KHÔNG MỘT DÒNG CHỮ NÀO bị mờ!
     // ======================================================================
     (function initThemeManager() {
         var THEME_KEY = 'fh_theme';
@@ -28,14 +29,28 @@
         var contrastTimer = null;
         var isAuditing = false;
 
+        var THEME_META = {
+            light:     { ico: '☀️', label: 'Sáng',          full: 'Giao diện Sáng',           darkMode: false },
+            dark:      { ico: '🌙', label: 'Tối',           full: 'Giao diện Tối',            darkMode: true  },
+            tet2027:   { ico: '🧧', label: 'Tết 2027',      full: 'Tết Đinh Mùi 2027',        darkMode: false },
+            valentine: { ico: '💝', label: 'Valentine',     full: 'Valentine 14/2',           darkMode: false },
+            halloween: { ico: '🎃', label: 'Halloween',     full: 'Halloween 31/10',          darkMode: true  },
+            vangogh:   { ico: '🎨', label: 'Van Gogh',      full: 'Van Gogh — Đêm Đầy Sao',   darkMode: true  }
+        };
+
         var SKIP_TAGS = {
             SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, CIRCLE: 1,
             RECT: 1, LINE: 1, POLYLINE: 1, POLYGON: 1, IMG: 1, IFRAME: 1,
             CANVAS: 1, BR: 1, HR: 1, META: 1, LINK: 1, OPTION: 1, HEAD: 1
         };
 
+        function normalizeTheme(theme) {
+            return THEME_META[theme] ? theme : 'light';
+        }
+
         function isDarkActive() {
-            return document.documentElement.getAttribute('data-theme') === 'dark';
+            return document.documentElement.getAttribute('data-theme-mode') === 'dark'
+                || document.documentElement.getAttribute('data-theme') === 'dark';
         }
 
         function parseRgba(str) {
@@ -220,24 +235,69 @@
             }
         };
 
-        function syncToggleButtons(dark) {
+        function renderAmbientEffect(theme) {
+            var old = document.getElementById('fhAmbientLayer');
+            if (old) old.remove();
+            if (!document.body) return;
+            if (theme !== 'tet2027' && theme !== 'valentine' && theme !== 'halloween' && theme !== 'vangogh') {
+                return;
+            }
+            var layer = document.createElement('div');
+            layer.id = 'fhAmbientLayer';
+            layer.setAttribute('aria-hidden', 'true');
+
+            if (theme === 'vangogh') {
+                // Bầu trời Đêm Đầy Sao lấp lánh nhẹ (không che nội dung)
+                var starGlyphs = ['✦', '★', '✧', '✦', '✺'];
+                for (var s = 0; s < 16; s++) {
+                    var st = document.createElement('span');
+                    st.className = 'fh-ambient-star';
+                    st.textContent = starGlyphs[s % starGlyphs.length];
+                    st.style.left = ((s * 6.3 + (s % 3) * 2.1) % 96) + 'vw';
+                    st.style.top = ((s * 11.7) % 86) + 'vh';
+                    st.style.fontSize = (11 + (s % 4) * 4) + 'px';
+                    st.style.animationDuration = (2.8 + (s % 4) * 1.1) + 's';
+                    st.style.animationDelay = ((s % 5) * 0.6) + 's';
+                    layer.appendChild(st);
+                }
+            } else {
+                var symbols = theme === 'tet2027'
+                    ? ['🌼', '🌸', '🌼', '🧧', '✨']
+                    : (theme === 'valentine' ? ['💕', '💖', '🌸', '💗', '✨'] : ['🎃', '✨', '🦇', '🍂']);
+                var count = theme === 'halloween' ? 10 : 12;
+                for (var i = 0; i < count; i++) {
+                    var p = document.createElement('span');
+                    p.className = 'fh-ambient-particle';
+                    p.textContent = symbols[i % symbols.length];
+                    p.style.left = ((i * 8.4 + 2) % 96) + 'vw';
+                    p.style.fontSize = (13 + (i % 3) * 4) + 'px';
+                    p.style.animationDuration = (11 + (i % 5) * 3) + 's';
+                    p.style.animationDelay = (-(i * 1.9)) + 's';
+                    layer.appendChild(p);
+                }
+            }
+            document.body.appendChild(layer);
+        }
+
+        function syncToggleButtons(theme) {
+            var meta = THEME_META[theme] || THEME_META.light;
+            var dark = !!meta.darkMode;
             var btns = document.querySelectorAll('[data-fh-theme-toggle]');
             for (var i = 0; i < btns.length; i++) {
                 var btn = btns[i];
                 var mode = btn.getAttribute('data-fh-theme-toggle');
                 var ico = btn.querySelector('.fh-theme-ico');
                 var lbl = btn.querySelector('.fh-theme-lbl');
-                if (ico) ico.textContent = dark ? '☀️' : '🌙';
+                if (ico) ico.textContent = meta.ico;
                 if (lbl) {
-                    if (mode === 'compact') {
-                        lbl.textContent = dark ? 'Sáng' : 'Tối';
-                    } else {
-                        lbl.textContent = dark ? 'Giao diện sáng' : 'Giao diện tối';
-                    }
+                    lbl.textContent = mode === 'compact' ? meta.label : meta.label;
                 }
                 btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-                btn.title = dark ? 'Chuyển về giao diện Sáng' : 'Chuyển sang giao diện Tối (chữ sáng rõ nét)';
+                btn.title = 'Chủ đề hiện tại: ' + meta.full + ' (bấm để đổi chủ đề)';
             }
+            document.querySelectorAll('[data-fh-theme-opt]').forEach(function (opt) {
+                opt.classList.toggle('active', opt.getAttribute('data-fh-theme-opt') === theme);
+            });
         }
 
         function syncChartsTheme(dark) {
@@ -292,28 +352,47 @@
         }
 
         window.fhGetTheme = function () {
-            if (isDarkActive()) return 'dark';
+            var cur = document.documentElement.getAttribute('data-theme');
+            if (cur && THEME_META[cur]) return cur;
             try {
-                return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+                return normalizeTheme(localStorage.getItem(THEME_KEY));
             } catch (e) {
                 return 'light';
             }
         };
 
         window.fhSetTheme = function (theme, silent) {
-            var dark = theme === 'dark';
-            if (dark) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
+            var norm = normalizeTheme(theme);
+            var meta = THEME_META[norm];
+            var dark = !!meta.darkMode;
+
+            // Khôi phục inline boost cũ trước khi đổi sang chủ đề mới
+            window.fhRestoreLightContrast();
+
+            if (norm === 'light') {
                 document.documentElement.removeAttribute('data-theme');
+                document.documentElement.removeAttribute('data-theme-mode');
+            } else {
+                document.documentElement.setAttribute('data-theme', norm);
+                if (dark) {
+                    document.documentElement.setAttribute('data-theme-mode', 'dark');
+                } else {
+                    document.documentElement.removeAttribute('data-theme-mode');
+                }
             }
             try {
-                localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+                localStorage.setItem(THEME_KEY, norm);
             } catch (e) {
                 // ignore storage errors
             }
-            syncToggleButtons(dark);
+            syncToggleButtons(norm);
             syncChartsTheme(dark);
+            renderAmbientEffect(norm);
+
+            // Đóng menu chủ đề sau khi chọn
+            document.querySelectorAll('.fh-picker-menu.open').forEach(function (m) {
+                m.classList.remove('open');
+            });
 
             if (dark) {
                 ensureObserver();
@@ -323,15 +402,13 @@
                         window.fhAuditDarkContrast(document.body);
                     });
                 }
-            } else {
-                window.fhRestoreLightContrast();
             }
 
             if (!silent && typeof window.fhToast === 'function') {
                 window.fhToast(
-                    dark ? 'Đã bật Giao diện Tối — mọi chữ & số liệu được tối ưu độ tương phản cao.' : 'Đã chuyển về Giao diện Sáng mặc định.',
+                    'Đã áp dụng chủ đề ' + meta.full + (dark ? ' (chữ tương phản cao chuẩn WCAG).' : '.'),
                     'info',
-                    { title: dark ? '🌙 Giao diện Tối' : '☀️ Giao diện Sáng', duration: 2600 }
+                    { title: meta.ico + ' ' + meta.full, duration: 2600 }
                 );
             }
         };
@@ -340,22 +417,51 @@
             window.fhSetTheme(isDarkActive() ? 'light' : 'dark', false);
         };
 
+        window.fhTogglePickerMenu = function (menuId, ev) {
+            if (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+            }
+            var target = document.getElementById(menuId);
+            if (!target) return;
+            var willOpen = !target.classList.contains('open');
+            document.querySelectorAll('.fh-picker-menu.open').forEach(function (m) {
+                m.classList.remove('open');
+            });
+            if (willOpen) {
+                target.classList.add('open');
+            }
+        };
+
+        document.addEventListener('click', function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest('.fh-picker-wrap')) return;
+            document.querySelectorAll('.fh-picker-menu.open').forEach(function (m) {
+                m.classList.remove('open');
+            });
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                document.querySelectorAll('.fh-picker-menu.open').forEach(function (m) {
+                    m.classList.remove('open');
+                });
+            }
+        });
+
         // Đồng bộ giao diện giữa nhiều tab đang mở
         window.addEventListener('storage', function (ev) {
             if (ev && ev.key === THEME_KEY) {
-                window.fhSetTheme(ev.newValue === 'dark' ? 'dark' : 'light', true);
+                window.fhSetTheme(ev.newValue || 'light', true);
             }
         });
 
         function bootTheme() {
             var saved = 'light';
             try {
-                saved = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+                saved = normalizeTheme(localStorage.getItem(THEME_KEY));
             } catch (e) {
-                saved = isDarkActive() ? 'dark' : 'light';
+                saved = normalizeTheme(document.documentElement.getAttribute('data-theme'));
             }
             window.fhSetTheme(saved, true);
-            // Đồng bộ lại biểu đồ Chart.js sau khi các script cuối trang khởi tạo xong
             setTimeout(function () {
                 if (isDarkActive()) {
                     syncChartsTheme(true);
@@ -391,7 +497,8 @@
             document.body.appendChild(dropdown);
         }
         function isPsDark() {
-            return document.documentElement.getAttribute('data-theme') === 'dark';
+            return document.documentElement.getAttribute('data-theme-mode') === 'dark'
+                || document.documentElement.getAttribute('data-theme') === 'dark';
         }
         function applyDropShellTheme() {
             var dk = isPsDark();

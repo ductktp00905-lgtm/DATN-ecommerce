@@ -1,13 +1,20 @@
 /* ==========================================================================
-   FLAREHUB DARK MODE — GIAO DIỆN TỐI TƯƠNG PHẢN CAO (WCAG AAA)
-   Áp dụng đồng nhất cho cả Trang Khách Hàng & Trang Quản Trị khi html[data-theme="dark"]
-   Cam kết: Mọi tiêu đề, văn bản, bảng, form, badge, giá đều sáng rõ, không mờ!
+   FLAREHUB MULTI-THEME MASTER STYLESHEET (6 CHỦ ĐỀ CHUẨN TƯƠNG PHẢN CAO)
+   1. light     — Sáng mặc định
+   2. dark      — Tối tương phản cao (WCAG AAA)
+   3. tet2027   — Tết Đinh Mùi 2027 (Đỏ Son & Hoàng Kim, hoa mai/hoa đào)
+   4. valentine — Valentine 14/2 (Hồng Ruby & Lãng Mạn)
+   5. halloween — Halloween 31/10 (Tím Huyền Bí & Cam Bí Ngô — nền tối WCAG AAA)
+   6. vangogh   — Nghệ Thuật Van Gogh: Đêm Đầy Sao (Xanh Phổ & Xoáy Vàng — nền tối WCAG AAA)
    ========================================================================== */
 
+/* ==========================================================================
+   A. BỘ NỀN TỐI TƯƠNG PHẢN CAO (Áp dụng chung cho dark, halloween, vangogh)
+   ========================================================================== */
+html[data-theme-mode="dark"],
 html[data-theme="dark"] {
     color-scheme: dark;
 
-    /* Bộ biến chuẩn style.css & cellphones.css */
     --bg: #0B1120;
     --window: #0B1120;
     --card: #141D2F;
@@ -23,14 +30,12 @@ html[data-theme="dark"] {
     --field-line: #334155;
     --select: rgba(239, 68, 68, 0.22);
 
-    /* Chữ sáng rõ, độ tương phản tối thiểu 9:1 - 16:1 */
     --text: #E2E8F0;
     --text-heading: #F8FAFC;
     --text-muted: #CBD5E1;
     --muted: #CBD5E1;
     --text-subtle: #94A3B8;
 
-    /* Màu nhấn sáng dễ đọc trên nền tối */
     --primary: #EF4444;
     --primary-hover: #DC2626;
     --primary-active: #991B1B;
@@ -48,7 +53,6 @@ html[data-theme="dark"] {
     --info: #60A5FA;
     --info-light: rgba(59, 130, 246, 0.20);
 
-    /* Alias CellphoneS */
     --cps-bg: #0B1120;
     --cps-card: #141D2F;
     --cps-card-subtle: #1B273D;
@@ -71,768 +75,1032 @@ html[data-theme="dark"] {
     --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- Nền tổng thể & Thanh điều hướng ---- */
-html[data-theme="dark"] body {
-    background-color: #0B1120 !important;
-    color: #E2E8F0 !important;
+html[data-theme-mode="dark"] body {
+    background-color: var(--bg) !important;
+    color: var(--text) !important;
 }
 
-html[data-theme="dark"] .cps-topbar {
+html[data-theme-mode="dark"] .cps-topbar {
     background-color: #7F1D1D !important;
     color: #F8FAFC !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-html[data-theme="dark"] .cps-header,
-html[data-theme="dark"] .titlebar {
+html[data-theme-mode="dark"] .cps-header,
+html[data-theme-mode="dark"] .titlebar {
     background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%) !important;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.48) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Thanh tìm kiếm trên Header giữ sáng rõ */
-html[data-theme="dark"] .cps-search-box,
-html[data-theme="dark"] .cps-search-form {
-    background: #0F172A !important;
-    border: 1.5px solid #475569 !important;
+html[data-theme-mode="dark"] .cps-search-box,
+html[data-theme-mode="dark"] .cps-search-form {
+    background: var(--field) !important;
+    border: 1.5px solid var(--border-hover) !important;
 }
-html[data-theme="dark"] .cps-search-box input,
-html[data-theme="dark"] .cps-search-form input {
+html[data-theme-mode="dark"] .cps-search-box input,
+html[data-theme-mode="dark"] .cps-search-form input {
     background: transparent !important;
     color: #F8FAFC !important;
 }
-html[data-theme="dark"] .cps-search-box input::placeholder,
-html[data-theme="dark"] .cps-search-form input::placeholder {
+html[data-theme-mode="dark"] .cps-search-box input::placeholder,
+html[data-theme-mode="dark"] .cps-search-form input::placeholder {
     color: #94A3B8 !important;
 }
-html[data-theme="dark"] #fhLiveSearchDrop,
-html[data-theme="dark"] .fh-live-search-drop {
-    background: #141D2F !important;
-    border-color: #3B4E6B !important;
-    color: #E2E8F0 !important;
+html[data-theme-mode="dark"] #fhLiveSearchDrop,
+html[data-theme-mode="dark"] .fh-live-search-drop {
+    background: var(--card) !important;
+    border-color: var(--border-hover) !important;
+    color: var(--text) !important;
 }
 
-/* Menu danh mục xổ xuống & Sidebar quản trị */
-html[data-theme="dark"] .cps-category-menu,
-html[data-theme="dark"] .sidebar {
-    background: #101829 !important;
-    border-color: #263449 !important;
-    color: #E2E8F0 !important;
+html[data-theme-mode="dark"] .cps-category-menu,
+html[data-theme-mode="dark"] .sidebar {
+    background: var(--sidebar) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
 }
-html[data-theme="dark"] .cps-cat-item {
+html[data-theme-mode="dark"] .cps-cat-item {
     color: #F1F5F9 !important;
 }
-html[data-theme="dark"] .cps-cat-item:hover,
-html[data-theme="dark"] .nav a:hover {
-    background: #1E2C45 !important;
+html[data-theme-mode="dark"] .cps-cat-item:hover,
+html[data-theme-mode="dark"] .nav a:hover {
+    background: var(--hover) !important;
     color: #FFFFFF !important;
 }
-html[data-theme="dark"] .cps-cat-divider {
-    background: #263449 !important;
+html[data-theme-mode="dark"] .cps-cat-divider {
+    background: var(--border) !important;
 }
-html[data-theme="dark"] .nav a {
-    color: #E2E8F0 !important;
+html[data-theme-mode="dark"] .nav a {
+    color: var(--text) !important;
 }
-html[data-theme="dark"] .nav a.active {
-    background: rgba(239, 68, 68, 0.22) !important;
+html[data-theme-mode="dark"] .nav a.active {
+    background: var(--primary-light) !important;
     color: #FCA5A5 !important;
-    border-left-color: #EF4444 !important;
+    border-left-color: var(--primary) !important;
 }
-html[data-theme="dark"] .sidebar .label {
+html[data-theme-mode="dark"] .sidebar .label {
     color: #94A3B8 !important;
 }
 
-/* ---- Thẻ Card, Panel, Modal, Khung nội dung ---- */
-html[data-theme="dark"] .card,
-html[data-theme="dark"] .panel,
-html[data-theme="dark"] .stat,
-html[data-theme="dark"] .kpi-card,
-html[data-theme="dark"] .date-filter-bar,
-html[data-theme="dark"] .auth-card,
-html[data-theme="dark"] .cps-card,
-html[data-theme="dark"] .cps-product-card,
-html[data-theme="dark"] .product-card,
-html[data-theme="dark"] .cps-sort-bar,
-html[data-theme="dark"] .cps-filter-bar,
-html[data-theme="dark"] .shopee-order-card,
-html[data-theme="dark"] .shopee-address-box,
-html[data-theme="dark"] .shopee-products-card,
-html[data-theme="dark"] .shopee-payment-card,
-html[data-theme="dark"] .shopee-tabs,
-html[data-theme="dark"] .shopee-search-bar,
-html[data-theme="dark"] .shopee-stepper-card,
-html[data-theme="dark"] .shopee-cart-footer,
-html[data-theme="dark"] .shopee-cart-row,
-html[data-theme="dark"] .info-card,
-html[data-theme="dark"] .invoice-card,
-html[data-theme="dark"] .detail-card,
-html[data-theme="dark"] .confirm-card,
-html[data-theme="dark"] .loy-panel,
-html[data-theme="dark"] .loy-tier-box,
-html[data-theme="dark"] .loy-voucher-card,
-html[data-theme="dark"] .ti-kpi,
-html[data-theme="dark"] .ti-card,
-html[data-theme="dark"] .ti-estimator,
-html[data-theme="dark"] .ti-step-card,
-html[data-theme="dark"] .shopee-modal,
-html[data-theme="dark"] .modal-content,
-html[data-theme="dark"] .cps-prop-card,
-html[data-theme="dark"] .payment-option-card,
-html[data-theme="dark"] .modal-addr-item,
-html[data-theme="dark"] .shopee-v-card,
-html[data-theme="dark"] .variant-pill-btn,
-html[data-theme="dark"] .filter-tab,
-html[data-theme="dark"] .preset-btn,
-html[data-theme="dark"] .ti-tab,
-html[data-theme="dark"] .review-item,
-html[data-theme="dark"] .cps-rating-summary,
-html[data-theme="dark"] .warranty-card,
-html[data-theme="dark"] .booking-card,
-html[data-theme="dark"] .fh-toast {
-    background: #141D2F !important;
-    border-color: #263449 !important;
-    color: #E2E8F0 !important;
+/* ---- Card, Panel, Modal, Khung nội dung ---- */
+html[data-theme-mode="dark"] .card,
+html[data-theme-mode="dark"] .panel,
+html[data-theme-mode="dark"] .stat,
+html[data-theme-mode="dark"] .kpi-card,
+html[data-theme-mode="dark"] .date-filter-bar,
+html[data-theme-mode="dark"] .auth-card,
+html[data-theme-mode="dark"] .cps-card,
+html[data-theme-mode="dark"] .cps-product-card,
+html[data-theme-mode="dark"] .product-card,
+html[data-theme-mode="dark"] .cps-sort-bar,
+html[data-theme-mode="dark"] .cps-filter-bar,
+html[data-theme-mode="dark"] .shopee-order-card,
+html[data-theme-mode="dark"] .shopee-address-box,
+html[data-theme-mode="dark"] .shopee-products-card,
+html[data-theme-mode="dark"] .shopee-payment-card,
+html[data-theme-mode="dark"] .shopee-tabs,
+html[data-theme-mode="dark"] .shopee-search-bar,
+html[data-theme-mode="dark"] .shopee-stepper-card,
+html[data-theme-mode="dark"] .shopee-cart-footer,
+html[data-theme-mode="dark"] .shopee-cart-row,
+html[data-theme-mode="dark"] .info-card,
+html[data-theme-mode="dark"] .invoice-card,
+html[data-theme-mode="dark"] .detail-card,
+html[data-theme-mode="dark"] .confirm-card,
+html[data-theme-mode="dark"] .loy-panel,
+html[data-theme-mode="dark"] .loy-tier-box,
+html[data-theme-mode="dark"] .loy-voucher-card,
+html[data-theme-mode="dark"] .ti-kpi,
+html[data-theme-mode="dark"] .ti-card,
+html[data-theme-mode="dark"] .ti-estimator,
+html[data-theme-mode="dark"] .ti-step-card,
+html[data-theme-mode="dark"] .shopee-modal,
+html[data-theme-mode="dark"] .modal-content,
+html[data-theme-mode="dark"] .cps-prop-card,
+html[data-theme-mode="dark"] .payment-option-card,
+html[data-theme-mode="dark"] .modal-addr-item,
+html[data-theme-mode="dark"] .shopee-v-card,
+html[data-theme-mode="dark"] .variant-pill-btn,
+html[data-theme-mode="dark"] .filter-tab,
+html[data-theme-mode="dark"] .preset-btn,
+html[data-theme-mode="dark"] .ti-tab,
+html[data-theme-mode="dark"] .review-item,
+html[data-theme-mode="dark"] .cps-rating-summary,
+html[data-theme-mode="dark"] .warranty-card,
+html[data-theme-mode="dark"] .booking-card,
+html[data-theme-mode="dark"] .att-card,
+html[data-theme-mode="dark"] .fh-toast {
+    background: var(--card) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
 }
 
-html[data-theme="dark"] .order-summary-box,
-html[data-theme="dark"] .invoice-summary,
-html[data-theme="dark"] .modal-footer-shopee,
-html[data-theme="dark"] .voucher-manual-bar,
-html[data-theme="dark"] .shopee-card-header,
-html[data-theme="dark"] .shopee-card-footer,
-html[data-theme="dark"] .confirm-info-box,
-html[data-theme="dark"] .fh-pagination-wrap,
-html[data-theme="dark"] .loy-day-tile,
-html[data-theme="dark"] .lock-box,
-html[data-theme="dark"] .add-note-box {
-    background: #1B273D !important;
-    border-color: #2D3F59 !important;
-    color: #E2E8F0 !important;
+html[data-theme-mode="dark"] .order-summary-box,
+html[data-theme-mode="dark"] .invoice-summary,
+html[data-theme-mode="dark"] .modal-footer-shopee,
+html[data-theme-mode="dark"] .voucher-manual-bar,
+html[data-theme-mode="dark"] .shopee-card-header,
+html[data-theme-mode="dark"] .shopee-card-footer,
+html[data-theme-mode="dark"] .confirm-info-box,
+html[data-theme-mode="dark"] .fh-pagination-wrap,
+html[data-theme-mode="dark"] .loy-day-tile,
+html[data-theme-mode="dark"] .lock-box,
+html[data-theme-mode="dark"] .add-note-box {
+    background: var(--card-subtle) !important;
+    border-color: var(--border-hover) !important;
+    color: var(--text) !important;
 }
 
-/* ---- Footer tối sang trọng, chữ sáng rõ tuyệt đối ---- */
-html[data-theme="dark"] footer.cps-footer {
-    background: #0F172A !important;
-    color: #E2E8F0 !important;
-    border-top: 3px solid #EF4444 !important;
+/* ---- Footer nền tối ---- */
+html[data-theme-mode="dark"] footer.cps-footer {
+    background: var(--sidebar) !important;
+    color: var(--text) !important;
+    border-top: 3px solid var(--primary) !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-props {
-    background: #141D2F !important;
-    border-bottom: 1px solid #263449 !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-props {
+    background: var(--card) !important;
+    border-bottom: 1px solid var(--border) !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-prop-card {
-    background: #1B273D !important;
-    border-color: #2D3F59 !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-prop-card {
+    background: var(--card-subtle) !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-prop-icon {
-    background: rgba(239, 68, 68, 0.18) !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-prop-icon {
+    background: var(--primary-light) !important;
     color: #FCA5A5 !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-col h4 {
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col h4,
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col strong,
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-bottom strong {
     color: #F8FAFC !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-col a {
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a {
     color: #E2E8F0 !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-col a:hover {
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a:hover {
     color: #FFFFFF !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-col p,
-html[data-theme="dark"] footer.cps-footer .cps-footer-col div {
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col p,
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col div {
     color: #CBD5E1 !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-col strong {
-    color: #F8FAFC !important;
-}
-html[data-theme="dark"] footer.cps-footer .cps-pay-chip {
-    background: #1E2C45 !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-pay-chip {
+    background: var(--hover) !important;
     color: #F1F5F9 !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-map-btn {
-    background: rgba(239, 68, 68, 0.20) !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-map-btn {
+    background: var(--primary-light) !important;
     border-color: rgba(248, 113, 113, 0.45) !important;
     color: #FCA5A5 !important;
 }
-html[data-theme="dark"] footer.cps-footer .cps-footer-map-btn:hover {
-    background: rgba(239, 68, 68, 0.34) !important;
-    color: #FFFFFF !important;
-}
-html[data-theme="dark"] footer.cps-footer .cps-footer-bottom {
-    background: #0B1120 !important;
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-bottom {
+    background: var(--bg) !important;
     color: #CBD5E1 !important;
-    border-top: 1px solid #263449 !important;
-}
-html[data-theme="dark"] footer.cps-footer .cps-footer-bottom strong {
-    color: #F8FAFC !important;
+    border-top: 1px solid var(--border) !important;
 }
 
 /* Trạng thái chọn */
-html[data-theme="dark"] .shopee-v-card.selected,
-html[data-theme="dark"] .payment-option-card.selected,
-html[data-theme="dark"] .variant-pill-btn.active,
-html[data-theme="dark"] .loy-day-tile.today {
-    background: rgba(239, 68, 68, 0.18) !important;
+html[data-theme-mode="dark"] .shopee-v-card.selected,
+html[data-theme-mode="dark"] .payment-option-card.selected,
+html[data-theme-mode="dark"] .variant-pill-btn.active,
+html[data-theme-mode="dark"] .loy-day-tile.today {
+    background: var(--primary-light) !important;
     border-color: #F87171 !important;
 }
-
-html[data-theme="dark"] .loy-day-tile.done {
+html[data-theme-mode="dark"] .loy-day-tile.done {
     background: rgba(16, 185, 129, 0.20) !important;
     border-color: #34D399 !important;
 }
 
 /* Tiêu đề & chữ chuẩn */
-html[data-theme="dark"] h1,
-html[data-theme="dark"] h2,
-html[data-theme="dark"] h3,
-html[data-theme="dark"] h4,
-html[data-theme="dark"] h5,
-html[data-theme="dark"] h6,
-html[data-theme="dark"] .content h1,
-html[data-theme="dark"] .panel h2,
-html[data-theme="dark"] .stat .num,
-html[data-theme="dark"] .ti-kpi-val,
-html[data-theme="dark"] .cps-product-title,
-html[data-theme="dark"] .product-title,
-html[data-theme="dark"] .shopee-item-name,
-html[data-theme="dark"] .prod-meta-title,
-html[data-theme="dark"] .pay-opt-title,
-html[data-theme="dark"] .detail-card-title,
-html[data-theme="dark"] .info-card-title,
-html[data-theme="dark"] .shopee-v-title,
-html[data-theme="dark"] .auth-header h2,
-html[data-theme="dark"] .brand-title {
-    color: #F8FAFC !important;
+html[data-theme-mode="dark"] h1,
+html[data-theme-mode="dark"] h2,
+html[data-theme-mode="dark"] h3,
+html[data-theme-mode="dark"] h4,
+html[data-theme-mode="dark"] h5,
+html[data-theme-mode="dark"] h6,
+html[data-theme-mode="dark"] .content h1,
+html[data-theme-mode="dark"] .panel h2,
+html[data-theme-mode="dark"] .stat .num,
+html[data-theme-mode="dark"] .ti-kpi-val,
+html[data-theme-mode="dark"] .cps-product-title,
+html[data-theme-mode="dark"] .product-title,
+html[data-theme-mode="dark"] .shopee-item-name,
+html[data-theme-mode="dark"] .prod-meta-title,
+html[data-theme-mode="dark"] .pay-opt-title,
+html[data-theme-mode="dark"] .detail-card-title,
+html[data-theme-mode="dark"] .info-card-title,
+html[data-theme-mode="dark"] .shopee-v-title,
+html[data-theme-mode="dark"] .auth-header h2,
+html[data-theme-mode="dark"] .brand-title {
+    color: var(--text-heading) !important;
 }
 
-html[data-theme="dark"] .content .sub,
-html[data-theme="dark"] .stat .name,
-html[data-theme="dark"] .ti-kpi-lbl,
-html[data-theme="dark"] .pay-opt-desc,
-html[data-theme="dark"] .shopee-v-sub,
-html[data-theme="dark"] .shopee-v-meta,
-html[data-theme="dark"] .auth-header p,
-html[data-theme="dark"] .switch-link,
-html[data-theme="dark"] label,
-html[data-theme="dark"] p,
-html[data-theme="dark"] small {
-    color: #CBD5E1;
+html[data-theme-mode="dark"] .content .sub,
+html[data-theme-mode="dark"] .stat .name,
+html[data-theme-mode="dark"] .ti-kpi-lbl,
+html[data-theme-mode="dark"] .pay-opt-desc,
+html[data-theme-mode="dark"] .shopee-v-sub,
+html[data-theme-mode="dark"] .shopee-v-meta,
+html[data-theme-mode="dark"] .auth-header p,
+html[data-theme-mode="dark"] .switch-link,
+html[data-theme-mode="dark"] label,
+html[data-theme-mode="dark"] p,
+html[data-theme-mode="dark"] small {
+    color: var(--text-muted);
 }
 
-html[data-theme="dark"] .switch-link a,
-html[data-theme="dark"] a.link-primary {
+html[data-theme-mode="dark"] .switch-link a,
+html[data-theme-mode="dark"] a.link-primary {
     color: #93C5FD !important;
 }
-
-html[data-theme="dark"] .cps-product-price,
-html[data-theme="dark"] .product-price {
-    color: #FF6B7A !important;
+html[data-theme-mode="dark"] .cps-product-price,
+html[data-theme-mode="dark"] .product-price {
+    color: var(--cps-red) !important;
 }
-html[data-theme="dark"] .cps-price-old,
-html[data-theme="dark"] .price-old {
+html[data-theme-mode="dark"] .cps-price-old,
+html[data-theme-mode="dark"] .price-old {
     color: #94A3B8 !important;
 }
 
-/* ---- Bảng dữ liệu (Table) ---- */
-html[data-theme="dark"] table {
-    color: #E2E8F0 !important;
+/* Bảng dữ liệu */
+html[data-theme-mode="dark"] table { color: var(--text) !important; }
+html[data-theme-mode="dark"] th,
+html[data-theme-mode="dark"] .shopee-table-header {
+    background: var(--card-subtle) !important;
+    color: var(--text-heading) !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] th,
-html[data-theme="dark"] .shopee-table-header {
-    background: #1B273D !important;
-    color: #F8FAFC !important;
-    border-color: #2D3F59 !important;
+html[data-theme-mode="dark"] td {
+    border-color: var(--border) !important;
+    color: var(--text) !important;
 }
-html[data-theme="dark"] td {
-    border-color: #263449 !important;
-    color: #E2E8F0 !important;
-}
-html[data-theme="dark"] tbody tr:hover {
-    background: #1E2C45 !important;
-}
-html[data-theme="dark"] tr.priority-row,
-html[data-theme="dark"] .priority-row {
-    background-color: rgba(245, 158, 11, 0.16) !important;
-}
-html[data-theme="dark"] .inv-row-highlight {
+html[data-theme-mode="dark"] tbody tr:hover { background: var(--hover) !important; }
+html[data-theme-mode="dark"] tr.priority-row,
+html[data-theme-mode="dark"] .priority-row { background-color: rgba(245, 158, 11, 0.16) !important; }
+html[data-theme-mode="dark"] .inv-row-highlight {
     background: rgba(16, 185, 129, 0.22) !important;
     outline-color: #34D399 !important;
 }
-html[data-theme="dark"] .inv-updated-pill {
+html[data-theme-mode="dark"] .inv-updated-pill {
     background: rgba(16, 185, 129, 0.26) !important;
     border-color: rgba(52, 211, 153, 0.50) !important;
     color: #A7F3D0 !important;
 }
-html[data-theme="dark"] .inv-btn-history {
+html[data-theme-mode="dark"] .inv-btn-history {
     background: rgba(59, 130, 246, 0.22) !important;
     color: #93C5FD !important;
     border-color: rgba(96, 165, 250, 0.45) !important;
 }
-html[data-theme="dark"] .inv-btn-export {
+html[data-theme-mode="dark"] .inv-btn-export {
     background: rgba(245, 158, 11, 0.22) !important;
     color: #FCD34D !important;
     border-color: rgba(251, 191, 36, 0.45) !important;
 }
-html[data-theme="dark"] .filter-badge {
-    background: #24334C !important;
-    color: #F1F5F9 !important;
-}
-html[data-theme="dark"] .filter-badge-pending {
-    background: rgba(245, 158, 11, 0.28) !important;
-    color: #FDE68A !important;
-}
-html[data-theme="dark"] .priority-tag {
-    background: rgba(239, 68, 68, 0.28) !important;
-    color: #FECACA !important;
-}
-html[data-theme="dark"] .spec-table tr:nth-child(odd) {
-    background: #1B273D !important;
-}
-html[data-theme="dark"] .spec-table tr:nth-child(even) {
-    background: #141D2F !important;
-}
-html[data-theme="dark"] .spec-table td {
-    color: #E2E8F0 !important;
-}
+html[data-theme-mode="dark"] .filter-badge { background: var(--hover) !important; color: #F1F5F9 !important; }
+html[data-theme-mode="dark"] .filter-badge-pending { background: rgba(245, 158, 11, 0.28) !important; color: #FDE68A !important; }
+html[data-theme-mode="dark"] .priority-tag { background: rgba(239, 68, 68, 0.28) !important; color: #FECACA !important; }
+html[data-theme-mode="dark"] .spec-table tr:nth-child(odd) { background: var(--card-subtle) !important; }
+html[data-theme-mode="dark"] .spec-table tr:nth-child(even) { background: var(--card) !important; }
+html[data-theme-mode="dark"] .spec-table td { color: var(--text) !important; }
 
-/* ---- Form Inputs, Selects, Textareas ---- */
-html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
-    background-color: #0F172A !important;
+/* Form Inputs, Selects, Textareas */
+html[data-theme-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-theme-mode="dark"] select,
+html[data-theme-mode="dark"] textarea {
+    background-color: var(--field) !important;
     color: #F8FAFC !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder {
-    color: #94A3B8 !important;
-}
-html[data-theme="dark"] select option {
-    background-color: #0F172A;
-    color: #F8FAFC;
-}
+html[data-theme-mode="dark"] input::placeholder,
+html[data-theme-mode="dark"] textarea::placeholder { color: #94A3B8 !important; }
+html[data-theme-mode="dark"] select option { background-color: var(--field); color: #F8FAFC; }
 
-/* ---- Nút phụ & Phân trang ---- */
-html[data-theme="dark"] .btn-plain,
-html[data-theme="dark"] .btn-outline,
-html[data-theme="dark"] .btn-secondary,
-html[data-theme="dark"] .fh-page-btn,
-html[data-theme="dark"] .cps-page-btn,
-html[data-theme="dark"] .btn-reorder,
-html[data-theme="dark"] .btn-print,
-html[data-theme="dark"] .fh-compare-pill {
-    background: #1E2C45 !important;
+/* Nút phụ & Phân trang */
+html[data-theme-mode="dark"] .btn-plain,
+html[data-theme-mode="dark"] .btn-outline,
+html[data-theme-mode="dark"] .btn-secondary,
+html[data-theme-mode="dark"] .fh-page-btn,
+html[data-theme-mode="dark"] .cps-page-btn,
+html[data-theme-mode="dark"] .btn-reorder,
+html[data-theme-mode="dark"] .btn-print,
+html[data-theme-mode="dark"] .fh-compare-pill {
+    background: var(--hover) !important;
     color: #F1F5F9 !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] .btn-plain:hover,
-html[data-theme="dark"] .btn-outline:hover,
-html[data-theme="dark"] .btn-secondary:hover,
-html[data-theme="dark"] .fh-page-btn:hover:not(:disabled),
-html[data-theme="dark"] .btn-print:hover,
-html[data-theme="dark"] .btn-reorder:hover {
-    background: #283A5A !important;
+html[data-theme-mode="dark"] .btn-plain:hover,
+html[data-theme-mode="dark"] .btn-outline:hover,
+html[data-theme-mode="dark"] .btn-secondary:hover,
+html[data-theme-mode="dark"] .fh-page-btn:hover:not(:disabled),
+html[data-theme-mode="dark"] .btn-print:hover,
+html[data-theme-mode="dark"] .btn-reorder:hover {
+    background: var(--card-hover) !important;
     color: #FFFFFF !important;
     border-color: #60A5FA !important;
 }
-html[data-theme="dark"] .fh-page-btn.active,
-html[data-theme="dark"] .cps-page-btn.active,
-html[data-theme="dark"] .filter-tab.active,
-html[data-theme="dark"] .ti-tab.active {
-    background: #EF4444 !important;
-    border-color: #EF4444 !important;
+html[data-theme-mode="dark"] .fh-page-btn.active,
+html[data-theme-mode="dark"] .cps-page-btn.active,
+html[data-theme-mode="dark"] .filter-tab.active,
+html[data-theme-mode="dark"] .ti-tab.active {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
     color: #FFFFFF !important;
 }
-html[data-theme="dark"] .cps-btn-addcart {
-    background: rgba(239, 68, 68, 0.20) !important;
+html[data-theme-mode="dark"] .cps-btn-addcart {
+    background: var(--primary-light) !important;
     color: #FCA5A5 !important;
     border-color: #F87171 !important;
 }
-html[data-theme="dark"] .cps-btn-addcart:hover {
-    background: rgba(239, 68, 68, 0.34) !important;
-    color: #FFFFFF !important;
-}
-html[data-theme="dark"] .btn-review-detail.reviewed,
-html[data-theme="dark"] .btn-review-order.reviewed {
+html[data-theme-mode="dark"] .btn-review-detail.reviewed,
+html[data-theme-mode="dark"] .btn-review-order.reviewed {
     background: rgba(16, 185, 129, 0.22) !important;
     color: #6EE7B7 !important;
     border-color: rgba(52, 211, 153, 0.45) !important;
 }
-html[data-theme="dark"] .delivery-confirm-detail.pending,
-html[data-theme="dark"] .delivery-confirm-box.pending {
+html[data-theme-mode="dark"] .delivery-confirm-detail.pending,
+html[data-theme-mode="dark"] .delivery-confirm-box.pending {
     background: rgba(245, 158, 11, 0.18) !important;
     border-color: rgba(251, 191, 36, 0.45) !important;
     color: #FDE68A !important;
 }
-html[data-theme="dark"] .delivery-confirm-detail.received,
-html[data-theme="dark"] .delivery-confirm-box.received {
+html[data-theme-mode="dark"] .delivery-confirm-detail.received,
+html[data-theme-mode="dark"] .delivery-confirm-box.received {
     background: rgba(16, 185, 129, 0.18) !important;
     border-color: rgba(52, 211, 153, 0.45) !important;
     color: #A7F3D0 !important;
 }
 
-/* ---- Huy hiệu trạng thái & Thông báo (Sáng rõ trên nền tối) ---- */
-html[data-theme="dark"] .badge {
-    background: #24334C;
-    color: #F1F5F9;
-}
-html[data-theme="dark"] .badge-pending,
-html[data-theme="dark"] .badge-confirm {
+/* Badges & Alerts */
+html[data-theme-mode="dark"] .badge { background: var(--hover); color: #F1F5F9; }
+html[data-theme-mode="dark"] .badge-pending,
+html[data-theme-mode="dark"] .badge-confirm {
     background: rgba(245, 158, 11, 0.24) !important;
     color: #FDE68A !important;
     border: 1px solid rgba(251, 191, 36, 0.45);
 }
-html[data-theme="dark"] .badge-shipping {
+html[data-theme-mode="dark"] .badge-shipping {
     background: rgba(59, 130, 246, 0.24) !important;
     color: #BFDBFE !important;
     border: 1px solid rgba(96, 165, 250, 0.45);
 }
-html[data-theme="dark"] .badge-completed,
-html[data-theme="dark"] .alert-success {
+html[data-theme-mode="dark"] .badge-completed,
+html[data-theme-mode="dark"] .alert-success {
     background: rgba(16, 185, 129, 0.20) !important;
     color: #A7F3D0 !important;
     border-color: rgba(52, 211, 153, 0.45) !important;
 }
-html[data-theme="dark"] .badge-cancelled,
-html[data-theme="dark"] .alert-error,
-html[data-theme="dark"] .alert-danger {
+html[data-theme-mode="dark"] .badge-cancelled,
+html[data-theme-mode="dark"] .alert-error,
+html[data-theme-mode="dark"] .alert-danger {
     background: rgba(239, 68, 68, 0.22) !important;
     color: #FECACA !important;
     border-color: rgba(248, 113, 113, 0.45) !important;
 }
-html[data-theme="dark"] .alert-warn {
+html[data-theme-mode="dark"] .alert-warn {
     background: rgba(245, 158, 11, 0.20) !important;
     color: #FDE68A !important;
     border-color: rgba(251, 191, 36, 0.45) !important;
 }
-html[data-theme="dark"] code {
-    background: #1E2C45 !important;
+html[data-theme-mode="dark"] code {
+    background: var(--hover) !important;
     color: #93C5FD !important;
-    border-color: #334155 !important;
+    border-color: var(--border-hover) !important;
 }
 
-/* ---- Cửa sổ Chat Hỗ Trợ Khách Hàng & Quản Trị ---- */
-html[data-theme="dark"] .fh-chat-box,
-html[data-theme="dark"] .fh-chat-panel,
-html[data-theme="dark"] #fhChatPanel,
-html[data-theme="dark"] .sup-thread {
-    background: #0F172A !important;
-    border-color: #334155 !important;
-    color: #E2E8F0 !important;
+/* Cửa sổ Chat Hỗ Trợ */
+html[data-theme-mode="dark"] .fh-chat-box,
+html[data-theme-mode="dark"] .fh-chat-panel,
+html[data-theme-mode="dark"] #fhChatPanel,
+html[data-theme-mode="dark"] .sup-thread {
+    background: var(--sidebar) !important;
+    border-color: var(--border-hover) !important;
+    color: var(--text) !important;
 }
-html[data-theme="dark"] .fh-chat-messages {
-    background: #0B1120 !important;
-    border-color: #263449 !important;
+html[data-theme-mode="dark"] .fh-chat-messages {
+    background: var(--bg) !important;
+    border-color: var(--border) !important;
 }
-html[data-theme="dark"] .fh-chat-footer,
-html[data-theme="dark"] .fh-chat-quickbar,
-html[data-theme="dark"] .fh-chat-input-bar,
-html[data-theme="dark"] .fh-chat-toolbar {
-    background: #141D2F !important;
-    border-color: #263449 !important;
+html[data-theme-mode="dark"] .fh-chat-footer,
+html[data-theme-mode="dark"] .fh-chat-quickbar,
+html[data-theme-mode="dark"] .fh-chat-input-bar,
+html[data-theme-mode="dark"] .fh-chat-toolbar,
+html[data-theme-mode="dark"] .fh-chat-cart-drawer {
+    background: var(--card) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
 }
-html[data-theme="dark"] .fh-chat-input-bar textarea {
-    background: #0F172A !important;
+html[data-theme-mode="dark"] .fh-chat-input-bar textarea {
+    background: var(--field) !important;
     color: #F8FAFC !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] .fh-msg-bot,
-html[data-theme="dark"] .fh-msg-staff,
-html[data-theme="dark"] .sup-bubble-customer,
-html[data-theme="dark"] .sup-bubble-bot {
-    background: #1E2C45 !important;
+html[data-theme-mode="dark"] .fh-msg-bot,
+html[data-theme-mode="dark"] .fh-msg-staff,
+html[data-theme-mode="dark"] .sup-bubble-customer,
+html[data-theme-mode="dark"] .sup-bubble-bot {
+    background: var(--card-subtle) !important;
     color: #F1F5F9 !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] .fh-msg-bot-tag,
-html[data-theme="dark"] .fh-msg-typing {
+html[data-theme-mode="dark"] .fh-msg-bot-tag,
+html[data-theme-mode="dark"] .fh-msg-typing {
     background: rgba(99, 102, 241, 0.25) !important;
     color: #C7D2FE !important;
     border-color: rgba(129, 140, 248, 0.50) !important;
 }
-html[data-theme="dark"] .fh-msg-system {
+html[data-theme-mode="dark"] .fh-msg-system {
     background: rgba(59, 130, 246, 0.22) !important;
     color: #BFDBFE !important;
     border-color: rgba(96, 165, 250, 0.45) !important;
 }
-html[data-theme="dark"] .fh-msg-meta {
+html[data-theme-mode="dark"] .fh-msg-meta {
     color: #CBD5E1 !important;
     opacity: 0.92 !important;
 }
-html[data-theme="dark"] .fh-chat-chip:not(.fh-chat-chip-primary) {
-    background: #1E2C45 !important;
+html[data-theme-mode="dark"] .fh-chat-chip:not(.fh-chat-chip-primary) {
+    background: var(--hover) !important;
     color: #F1F5F9 !important;
-    border-color: #3B4E6B !important;
+    border-color: var(--border-hover) !important;
 }
-html[data-theme="dark"] .fh-chat-chip:not(.fh-chat-chip-primary):hover {
-    background: #283A5A !important;
-    color: #FFFFFF !important;
-}
-html[data-theme="dark"] .fh-chat-prod-card {
-    background: #141D2F !important;
-    border-color: #334155 !important;
+html[data-theme-mode="dark"] .fh-chat-prod-card {
+    background: var(--card) !important;
+    border-color: var(--border-hover) !important;
     color: #F1F5F9 !important;
 }
-html[data-theme="dark"] .fh-chat-prod-title {
-    color: #F8FAFC !important;
-}
-html[data-theme="dark"] .fh-chat-prod-price {
-    color: #FF6B7A !important;
-}
-html[data-theme="dark"] .fh-chat-prod-meta {
-    color: #CBD5E1 !important;
-}
+html[data-theme-mode="dark"] .fh-chat-prod-title { color: #F8FAFC !important; }
+html[data-theme-mode="dark"] .fh-chat-prod-price { color: var(--cps-red) !important; }
+html[data-theme-mode="dark"] .fh-chat-prod-meta { color: #CBD5E1 !important; }
 
-/* ---- Khung ảnh sản phẩm giữ nền trắng sạch để sản phẩm điện máy nổi bật ---- */
-html[data-theme="dark"] .cps-product-img,
-html[data-theme="dark"] .product-img-wrap,
-html[data-theme="dark"] .gallery-main-stage,
-html[data-theme="dark"] .gallery-thumb-item,
-html[data-theme="dark"] .item-thumb,
-html[data-theme="dark"] .prod-thumb-img,
-html[data-theme="dark"] .shopee-item-thumb,
-html[data-theme="dark"] .invoice-prod-img,
-html[data-theme="dark"] .fh-chat-prod-img,
-html[data-theme="dark"] .fh-product-thumb {
+/* Khung ảnh sản phẩm giữ nền trắng sạch */
+html[data-theme-mode="dark"] .cps-product-img,
+html[data-theme-mode="dark"] .product-img-wrap,
+html[data-theme-mode="dark"] .gallery-main-stage,
+html[data-theme-mode="dark"] .gallery-thumb-item,
+html[data-theme-mode="dark"] .item-thumb,
+html[data-theme-mode="dark"] .prod-thumb-img,
+html[data-theme-mode="dark"] .shopee-item-thumb,
+html[data-theme-mode="dark"] .invoice-prod-img,
+html[data-theme-mode="dark"] .fh-chat-prod-img,
+html[data-theme-mode="dark"] .fh-product-thumb {
     background: #FFFFFF !important;
-    border-color: #334155 !important;
+    border-color: var(--border-hover) !important;
 }
 
-/* ---- Ghi đè an toàn các inline style nền sáng trong template (trừ tờ Hóa đơn A4 & vòng quay) ---- */
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: white" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background-color: #fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f8fafc" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f8fafc" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f9fafb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f9fafb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fafafa" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f1f5f9" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f1f5f9" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f3f4f6" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fffdfd" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff8f8" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff5f5" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff5f5" i] {
-    background: #141D2F !important;
-    border-color: #2D3F59 !important;
+/* Ghi đè an toàn inline style nền sáng trong nền tối */
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: white" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background-color: #fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f8fafc" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f8fafc" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f9fafb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f9fafb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fafafa" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f1f5f9" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f1f5f9" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f3f4f6" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fffdfd" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff8f8" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff5f5" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff5f5" i] {
+    background: var(--card) !important;
+    border-color: var(--border-hover) !important;
 }
 
-/* Các khối nền pastel nhẹ -> nền tint tối sang trọng */
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eff6ff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#eff6ff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #e0f2fe" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dbeafe" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dbeafe" i] {
+/* Nền pastel -> tint tối */
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eff6ff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#eff6ff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #e0f2fe" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dbeafe" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dbeafe" i] {
     background: rgba(37, 99, 235, 0.22) !important;
     border-color: rgba(96, 165, 250, 0.42) !important;
 }
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ecfdf5" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#ecfdf5" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dcfce7" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dcfce7" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #f0fdf4" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#f0fdf4" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ecfdf5" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#ecfdf5" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dcfce7" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dcfce7" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #f0fdf4" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#f0fdf4" i] {
     background: rgba(16, 185, 129, 0.20) !important;
     border-color: rgba(52, 211, 153, 0.44) !important;
 }
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef2f2" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef2f2" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fee2e2" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fee2e2" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff1f2" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fff1f2" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef2f2" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef2f2" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fee2e2" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fee2e2" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff1f2" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fff1f2" i] {
     background: rgba(239, 68, 68, 0.20) !important;
     border-color: rgba(248, 113, 113, 0.44) !important;
 }
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fffbeb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fffbeb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef3c7" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef3c7" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ffedd5" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff7ed" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fffbeb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fffbeb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef3c7" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef3c7" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ffedd5" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff7ed" i] {
     background: rgba(245, 158, 11, 0.20) !important;
     border-color: rgba(251, 191, 36, 0.44) !important;
 }
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ede9fe" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eef2ff" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ede9fe" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eef2ff" i] {
     background: rgba(139, 92, 246, 0.22) !important;
     border-color: rgba(167, 139, 250, 0.45) !important;
 }
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fff" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fef" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fef" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #f0fdf4" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#f0fdf4" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fef" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(180deg, #fff" i] {
-    background: #1B273D !important;
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fff" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fef" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fef" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #f0fdf4" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#f0fdf4" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fef" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(180deg, #fff" i] {
+    background: var(--card-subtle) !important;
 }
 
-/* ---- Ghi đè chữ tối inline -> chữ sáng rõ ràng tuyệt đối
-   (Dùng ^=color: / *=; color: / *=;color: để KHÔNG BAO GIỜ đụng nhầm background-color / border-color!) ---- */
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color: #111827" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*="; color: #111827" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color: #111827" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color:#111827" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color:#111827" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0f172a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0f172a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color: #0f172a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color:#0f172a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#0f172a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1f2937" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1f2937" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e293b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e293b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1e293b" i] {
+/* Chữ tối inline -> chữ sáng rõ */
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color: #111827" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*="; color: #111827" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color: #111827" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color:#111827" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color:#111827" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0f172a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0f172a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color: #0f172a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color:#0f172a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#0f172a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1f2937" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1f2937" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e293b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e293b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1e293b" i] {
     color: #F8FAFC !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #374151" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #374151" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#374151" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #334155" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #334155" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#334155" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #4b5563" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #4b5563" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #475569" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #475569" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#475569" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #374151" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #374151" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#374151" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #334155" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #334155" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#334155" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #4b5563" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #4b5563" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #475569" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #475569" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#475569" i] {
     color: #E2E8F0 !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6b7280" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6b7280" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#6b7280" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #64748b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #64748b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#64748b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #9ca3af" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #9ca3af" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6b7280" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6b7280" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#6b7280" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #64748b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #64748b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#64748b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #9ca3af" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #9ca3af" i] {
     color: #CBD5E1 !important;
 }
-
-/* Chữ màu đậm inline -> sắc độ sáng rõ nét trên nền tối */
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d70018" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d70018" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#d70018" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #dc2626" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #dc2626" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#dc2626" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b91c1c" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b91c1c" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#b91c1c" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #991b1b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #991b1b" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7f1d1d" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7f1d1d" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #be123c" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #be123c" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d70018" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d70018" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#d70018" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #dc2626" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #dc2626" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#dc2626" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b91c1c" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b91c1c" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#b91c1c" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #991b1b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #991b1b" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7f1d1d" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7f1d1d" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #be123c" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #be123c" i] {
     color: #FF7A88 !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1d4ed8" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1d4ed8" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1d4ed8" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #2563eb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #2563eb" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e3a8a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e3a8a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e40af" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e40af" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0369a1" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0369a1" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #005baa" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #005baa" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1d4ed8" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1d4ed8" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1d4ed8" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #2563eb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #2563eb" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e3a8a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e3a8a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e40af" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e40af" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0369a1" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0369a1" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #005baa" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #005baa" i] {
     color: #93C5FD !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #15803d" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #15803d" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#15803d" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #16a34a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #16a34a" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #166534" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #166534" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #047857" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #047857" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#047857" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #065f46" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #065f46" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #059669" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #059669" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #15803d" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #15803d" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#15803d" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #16a34a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #16a34a" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #166534" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #166534" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #047857" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #047857" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#047857" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #065f46" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #065f46" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #059669" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #059669" i] {
     color: #6EE7B7 !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #92400e" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #92400e" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b45309" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b45309" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d97706" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d97706" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #ea580c" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #ea580c" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #92400e" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #92400e" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b45309" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b45309" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d97706" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d97706" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #ea580c" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #ea580c" i] {
     color: #FCD34D !important;
 }
-
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6d28d9" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6d28d9" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7c3aed" i],
-html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7c3aed" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6d28d9" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6d28d9" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7c3aed" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7c3aed" i] {
     color: #C4B5FD !important;
 }
 
-/* ---- Bảo vệ nút CTA màu đặc luôn giữ chữ trắng sắc nét ---- */
-html[data-theme="dark"] .btn-primary,
-html[data-theme="dark"] .btn-shopee-checkout,
-html[data-theme="dark"] .cps-btn-buynow,
-html[data-theme="dark"] .fs-submit-btn,
-html[data-theme="dark"] .wheel-spin-cta,
-html[data-theme="dark"] .btn-view-invoice,
-html[data-theme="dark"] .btn-review-detail:not(.reviewed),
-html[data-theme="dark"] .btn-review-order:not(.reviewed),
-html[data-theme="dark"] .btn-confirm-received,
-html[data-theme="dark"] .btn-complete-cod,
-html[data-theme="dark"] .fh-chat-chip-primary,
-html[data-theme="dark"] .fh-chat-fab,
-html[data-theme="dark"] .fh-chat-input-bar button,
-html[data-theme="dark"] .inv-btn-restock {
+/* Bảo vệ nút CTA màu đặc */
+html[data-theme-mode="dark"] .btn-primary,
+html[data-theme-mode="dark"] .btn-shopee-checkout,
+html[data-theme-mode="dark"] .cps-btn-buynow,
+html[data-theme-mode="dark"] .fs-submit-btn,
+html[data-theme-mode="dark"] .wheel-spin-cta,
+html[data-theme-mode="dark"] .btn-view-invoice,
+html[data-theme-mode="dark"] .btn-review-detail:not(.reviewed),
+html[data-theme-mode="dark"] .btn-review-order:not(.reviewed),
+html[data-theme-mode="dark"] .btn-confirm-received,
+html[data-theme-mode="dark"] .btn-complete-cod,
+html[data-theme-mode="dark"] .fh-chat-chip-primary,
+html[data-theme-mode="dark"] .fh-chat-fab,
+html[data-theme-mode="dark"] .fh-chat-input-bar button,
+html[data-theme-mode="dark"] .inv-btn-restock {
     color: #FFFFFF !important;
 }
 
-/* Bảo vệ nhãn vàng nổi (nền vàng tươi #FDE047 phải luôn giữ chữ đậm #111827) */
-html[data-theme="dark"] [style*="background: #FDE047" i],
-html[data-theme="dark"] [style*="background:#FDE047" i],
-html[data-theme="dark"] .loy-tier-badge {
+/* Bảo vệ nhãn vàng nổi #FDE047 */
+html[data-theme-mode="dark"] [style*="background: #FDE047" i],
+html[data-theme-mode="dark"] [style*="background:#FDE047" i],
+html[data-theme-mode="dark"] .loy-tier-badge {
     background: #FDE047 !important;
     color: #111827 !important;
 }
-html[data-theme="dark"] [style*="background: #FDE047" i] *,
-html[data-theme="dark"] [style*="background:#FDE047" i] * {
+html[data-theme-mode="dark"] [style*="background: #FDE047" i] *,
+html[data-theme-mode="dark"] [style*="background:#FDE047" i] * {
     color: #111827 !important;
 }
 
-/* Bảo vệ tờ hóa đơn nhập kho giấy trắng chuẩn A4 để dễ đọc & in ấn */
-html[data-theme="dark"] .receipt-sheet,
-html[data-theme="dark"] .receipt-sheet * {
+/* Bảo vệ tờ hóa đơn / phiếu nhập kho A4 giấy trắng */
+html[data-theme-mode="dark"] .receipt-sheet,
+html[data-theme-mode="dark"] .receipt-sheet * {
     color-scheme: light;
 }
-html[data-theme="dark"] .receipt-sheet {
+html[data-theme-mode="dark"] .receipt-sheet {
     background: #FFFFFF !important;
     color: #111827 !important;
 }
 
-/* ---- Nút chuyển đổi giao diện Sáng / Tối (Header & Admin Titlebar) ---- */
+/* ==========================================================================
+   B. CHỦ ĐỀ 3: TẾT ĐINH MÙI 2027 (ĐỎ SON & HOÀNG KIM PHÚ QUÝ)
+   ========================================================================== */
+html[data-theme="tet2027"] {
+    --bg: #FFF9EB;
+    --window: #FFF9EB;
+    --card: #FFFFFF;
+    --card-subtle: #FFF4D6;
+    --sidebar: #FFFDF7;
+    --border: #F3D19E;
+    --border-hover: #D97706;
+    --line: #F3D19E;
+    --primary: #B91C1C;
+    --primary-hover: #991B1B;
+    --accent: #B91C1C;
+    --cps-bg: #FFF9EB;
+    --cps-card: #FFFFFF;
+    --cps-border: #F3D19E;
+    --cps-red: #B91C1C;
+}
+html[data-theme="tet2027"] body {
+    background:
+        radial-gradient(circle at 12% 16%, rgba(251, 191, 36, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(220, 38, 38, 0.10), transparent 34%),
+        #FFF9EB !important;
+}
+html[data-theme="tet2027"] .cps-topbar {
+    background: linear-gradient(90deg, #7C1414 0%, #991B1B 50%, #7C1414 100%) !important;
+    border-bottom: 1.5px solid #F59E0B !important;
+}
+html[data-theme="tet2027"] .cps-header,
+html[data-theme="tet2027"] .titlebar {
+    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 55%, #7F1D1D 100%) !important;
+    border-bottom: 3px solid #FBBF24 !important;
+    box-shadow: 0 6px 22px rgba(185, 28, 28, 0.28) !important;
+}
+html[data-theme="tet2027"] .cps-brand-name span,
+html[data-theme="tet2027"] .tb-name span {
+    color: #FDE047 !important;
+}
+html[data-theme="tet2027"] .card,
+html[data-theme="tet2027"] .panel,
+html[data-theme="tet2027"] .cps-product-card,
+html[data-theme="tet2027"] .shopee-address-box,
+html[data-theme="tet2027"] .shopee-products-card,
+html[data-theme="tet2027"] .shopee-payment-card {
+    border-color: #F3D19E !important;
+    box-shadow: 0 4px 16px rgba(180, 83, 9, 0.08) !important;
+}
+html[data-theme="tet2027"] .cps-product-card:hover {
+    border-color: #D97706 !important;
+    box-shadow: 0 10px 26px rgba(185, 28, 28, 0.14) !important;
+}
+html[data-theme="tet2027"] .sidebar {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FEF3C7 100%) !important;
+    border-right-color: #F3D19E !important;
+}
+html[data-theme="tet2027"] .nav a.active {
+    background: #FEF2F2 !important;
+    color: #991B1B !important;
+    border-left-color: #D97706 !important;
+}
+html[data-theme="tet2027"] .fh-chat-fab,
+html[data-theme="tet2027"] .fh-chat-head {
+    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 75%, #B45309 100%) !important;
+}
+html[data-theme="tet2027"] footer.cps-footer {
+    border-top: 4px solid #D97706 !important;
+}
+
+/* ==========================================================================
+   C. CHỦ ĐỀ 4: VALENTINE 14/2 (HỒNG RUBY & LÃNG MẠN)
+   ========================================================================== */
+html[data-theme="valentine"] {
+    --bg: #FFF1F5;
+    --window: #FFF1F5;
+    --card: #FFFFFF;
+    --card-subtle: #FFE4EE;
+    --sidebar: #FFF7FA;
+    --border: #FBCFE8;
+    --border-hover: #EC4899;
+    --line: #FBCFE8;
+    --primary: #BE123C;
+    --primary-hover: #9F1239;
+    --accent: #DB2777;
+    --cps-bg: #FFF1F5;
+    --cps-card: #FFFFFF;
+    --cps-border: #FBCFE8;
+    --cps-red: #BE123C;
+}
+html[data-theme="valentine"] body {
+    background:
+        radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.10), transparent 34%),
+        #FFF1F5 !important;
+}
+html[data-theme="valentine"] .cps-topbar {
+    background: linear-gradient(90deg, #831843 0%, #9D174D 50%, #831843 100%) !important;
+    border-bottom: 1px solid rgba(251, 207, 232, 0.35) !important;
+}
+html[data-theme="valentine"] .cps-header,
+html[data-theme="valentine"] .titlebar {
+    background: linear-gradient(135deg, #BE123C 0%, #DB2777 60%, #9D174D 100%) !important;
+    border-bottom: 2.5px solid #F9A8D4 !important;
+    box-shadow: 0 6px 22px rgba(190, 18, 60, 0.25) !important;
+}
+html[data-theme="valentine"] .card,
+html[data-theme="valentine"] .panel,
+html[data-theme="valentine"] .cps-product-card,
+html[data-theme="valentine"] .shopee-address-box,
+html[data-theme="valentine"] .shopee-products-card,
+html[data-theme="valentine"] .shopee-payment-card {
+    border-color: #FBCFE8 !important;
+    box-shadow: 0 4px 16px rgba(219, 39, 119, 0.08) !important;
+}
+html[data-theme="valentine"] .sidebar {
+    background: linear-gradient(180deg, #FFF7FA 0%, #FCE7F3 100%) !important;
+    border-right-color: #FBCFE8 !important;
+}
+html[data-theme="valentine"] .nav a.active {
+    background: #FCE7F3 !important;
+    color: #9D174D !important;
+    border-left-color: #DB2777 !important;
+}
+html[data-theme="valentine"] .btn-primary,
+html[data-theme="valentine"] .btn-shopee-checkout,
+html[data-theme="valentine"] .cps-btn-buynow,
+html[data-theme="valentine"] .fh-chat-fab,
+html[data-theme="valentine"] .fh-chat-head {
+    background: linear-gradient(135deg, #E11D48 0%, #DB2777 100%) !important;
+}
+html[data-theme="valentine"] footer.cps-footer {
+    border-top: 3px solid #DB2777 !important;
+}
+
+/* ==========================================================================
+   D. CHỦ ĐỀ 5: HALLOWEEN 31/10 (TÍM HUYỀN BÍ & CAM BÍ NGÔ — NỀN TỐI WCAG AAA)
+   ========================================================================== */
+html[data-theme="halloween"] {
+    --bg: #0D0817;
+    --window: #0D0817;
+    --card: #18102B;
+    --card-hover: #241740;
+    --card-subtle: #21153B;
+    --sidebar: #130B24;
+    --border: #3B2466;
+    --border-hover: #F97316;
+    --line: #3B2466;
+    --hover: #2A1B4A;
+    --field: #120B21;
+    --field-line: #4C2F82;
+    --primary: #F97316;
+    --primary-hover: #EA580C;
+    --primary-light: rgba(249, 115, 22, 0.22);
+    --accent: #F97316;
+    --cps-red: #FB923C;
+    --cps-bg: #0D0817;
+    --cps-card: #18102B;
+    --cps-border: #3B2466;
+}
+html[data-theme="halloween"] body {
+    background:
+        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.20), transparent 38%),
+        radial-gradient(circle at 84% 18%, rgba(249, 115, 22, 0.16), transparent 34%),
+        #0D0817 !important;
+}
+html[data-theme="halloween"] .cps-topbar {
+    background: #1B0E33 !important;
+    border-bottom: 1px solid rgba(249, 115, 22, 0.40) !important;
+}
+html[data-theme="halloween"] .cps-header,
+html[data-theme="halloween"] .titlebar {
+    background: linear-gradient(135deg, #2E1065 0%, #581C87 48%, #9A3412 100%) !important;
+    border-bottom: 2.5px solid #F97316 !important;
+}
+html[data-theme="halloween"] .nav a.active {
+    background: rgba(249, 115, 22, 0.22) !important;
+    color: #FDBA74 !important;
+    border-left-color: #F97316 !important;
+}
+html[data-theme="halloween"] .btn-primary,
+html[data-theme="halloween"] .btn-shopee-checkout,
+html[data-theme="halloween"] .cps-btn-buynow,
+html[data-theme="halloween"] .fh-chat-fab,
+html[data-theme="halloween"] .fh-chat-head {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 55%, #7E22CE 100%) !important;
+    border-color: #F97316 !important;
+}
+
+/* ==========================================================================
+   E. CHỦ ĐỀ 6: NGHỆ THUẬT VAN GOGH — ĐÊM ĐẦY SAO (THE STARRY NIGHT, 1889)
+   Xanh Phổ Sâu Thẳm · Xoáy Ánh Trăng Vàng Ochre · Tương Phản Cao WCAG AAA
+   ========================================================================== */
+html[data-theme="vangogh"] {
+    --bg: #071329;
+    --window: #071329;
+    --card: #0F2042;
+    --card-hover: #173061;
+    --card-subtle: #152B56;
+    --sidebar: #0A1836;
+    --border: #254785;
+    --border-hover: #FACC15;
+    --line: #254785;
+    --hover: #1B376E;
+    --field: #0A1733;
+    --field-line: #335EA8;
+    --text: #E6F0FF;
+    --text-heading: #FEFCE8;
+    --text-muted: #CBD5E1;
+    --primary: #D97706;
+    --primary-hover: #B45309;
+    --primary-light: rgba(250, 204, 21, 0.20);
+    --accent: #FACC15;
+    --cps-red: #FDE047;
+    --cps-bg: #071329;
+    --cps-card: #0F2042;
+    --cps-border: #254785;
+}
+html[data-theme="vangogh"] body {
+    background:
+        radial-gradient(circle at 82% 16%, rgba(250, 204, 21, 0.26) 0%, rgba(250, 204, 21, 0.08) 12%, transparent 28%),
+        radial-gradient(ellipse at 28% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 38%),
+        radial-gradient(ellipse at 60% 52%, rgba(96, 165, 250, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 14% 78%, rgba(253, 224, 71, 0.12) 0%, transparent 32%),
+        repeating-linear-gradient(
+            -18deg,
+            rgba(56, 189, 248, 0.03) 0px,
+            rgba(56, 189, 248, 0.03) 8px,
+            rgba(250, 204, 21, 0.025) 8px,
+            rgba(250, 204, 21, 0.025) 16px
+        ),
+        #071329 !important;
+    background-attachment: fixed !important;
+}
+html[data-theme="vangogh"] .cps-topbar {
+    background: linear-gradient(90deg, #091736 0%, #142B5E 50%, #091736 100%) !important;
+    border-bottom: 1px solid rgba(250, 204, 21, 0.45) !important;
+}
+html[data-theme="vangogh"] .cps-header,
+html[data-theme="vangogh"] .titlebar {
+    background: linear-gradient(135deg, #0F2758 0%, #1D4ED8 52%, #1E3A8A 82%, #B45309 100%) !important;
+    border-bottom: 2.5px solid #FACC15 !important;
+    box-shadow: 0 6px 26px rgba(15, 39, 88, 0.65) !important;
+}
+html[data-theme="vangogh"] .cps-brand-name span,
+html[data-theme="vangogh"] .tb-name span {
+    color: #FDE047 !important;
+}
+html[data-theme="vangogh"] .card,
+html[data-theme="vangogh"] .panel,
+html[data-theme="vangogh"] .cps-product-card,
+html[data-theme="vangogh"] .shopee-address-box,
+html[data-theme="vangogh"] .shopee-products-card,
+html[data-theme="vangogh"] .shopee-payment-card {
+    background: rgba(15, 32, 66, 0.92) !important;
+    border: 1px solid rgba(96, 165, 250, 0.36) !important;
+    box-shadow: 0 8px 24px rgba(3, 9, 24, 0.55), inset 0 1px 0 rgba(250, 204, 21, 0.14) !important;
+}
+html[data-theme="vangogh"] .cps-product-card:hover {
+    border-color: #FACC15 !important;
+    box-shadow: 0 10px 30px rgba(250, 204, 21, 0.18) !important;
+}
+html[data-theme="vangogh"] .nav a.active {
+    background: rgba(250, 204, 21, 0.18) !important;
+    color: #FEF08A !important;
+    border-left-color: #FACC15 !important;
+}
+html[data-theme="vangogh"] .btn-primary,
+html[data-theme="vangogh"] .btn-shopee-checkout,
+html[data-theme="vangogh"] .cps-btn-buynow,
+html[data-theme="vangogh"] .fh-chat-fab,
+html[data-theme="vangogh"] .fh-chat-head {
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 62%, #B45309 100%) !important;
+    border: 1px solid rgba(250, 204, 21, 0.55) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="vangogh"] footer.cps-footer {
+    border-top: 3px solid #FACC15 !important;
+}
+
+/* ==========================================================================
+   F. HIỆU ỨNG HẠT CHỦ ĐỀ (HOA MAI / TRÁI TIM / SAO VAN GOGH / HALLOWEEN)
+   ========================================================================== */
+#fhAmbientLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9950;
+    overflow: hidden;
+}
+.fh-ambient-particle {
+    position: absolute;
+    top: -36px;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0.72;
+    animation: fhAmbientFall linear infinite;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+.fh-ambient-star {
+    position: absolute;
+    user-select: none;
+    pointer-events: none;
+    color: #FDE047;
+    animation: fhStarTwinkle ease-in-out infinite;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 0 22px rgba(56, 189, 248, 0.55);
+}
+@keyframes fhAmbientFall {
+    0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.78; }
+    88% { opacity: 0.68; }
+    100% { transform: translate3d(42px, 105vh, 0) rotate(320deg); opacity: 0; }
+}
+@keyframes fhStarTwinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.82) rotate(0deg); }
+    50% { opacity: 0.95; transform: scale(1.22) rotate(24deg); }
+}
+
+/* ==========================================================================
+   G. BỘ CHỌN CHỦ ĐỀ & NGÔN NGỮ (DROPDOWN POPOVER HEADER & ADMIN)
+   ========================================================================== */
+.fh-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.fh-picker-btn,
 .fh-theme-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 11px;
+    gap: 5px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.38);
     background: rgba(15, 23, 42, 0.28);
@@ -842,23 +1110,96 @@ html[data-theme="dark"] .receipt-sheet {
     cursor: pointer;
     line-height: 1.3;
     white-space: nowrap;
-    transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+    transition: background 150ms ease, border-color 150ms ease;
 }
+.fh-picker-btn:hover,
 .fh-theme-toggle:hover {
-    background: rgba(15, 23, 42, 0.50);
-    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(15, 23, 42, 0.52);
+    border-color: rgba(255, 255, 255, 0.78);
 }
-html[data-theme="dark"] .fh-theme-toggle {
-    background: rgba(253, 224, 71, 0.18);
-    border-color: rgba(253, 224, 71, 0.65);
-    color: #FEF08A !important;
+.fh-picker-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    min-width: 228px;
+    background: #FFFFFF;
+    color: #111827;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+    padding: 6px;
+    z-index: 10050;
 }
-html[data-theme="dark"] .fh-theme-toggle:hover {
-    background: rgba(253, 224, 71, 0.30);
-    color: #FFFFFF !important;
+.fh-picker-menu.open {
+    display: block;
 }
-.fh-theme-toggle svg {
-    width: 14px;
-    height: 14px;
+.fh-picker-heading {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    padding: 5px 9px 6px;
+    border-bottom: 1px solid #F1F5F9;
+    margin-bottom: 4px;
+}
+.fh-picker-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #0F172A;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 130ms ease;
+}
+.fh-picker-item:hover {
+    background: #F1F5F9;
+}
+.fh-picker-item.active {
+    background: #FEF2F2;
+    color: #B91C1C;
+}
+.fh-picker-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 42, 0.22);
     flex-shrink: 0;
+}
+.fh-picker-check {
+    margin-left: auto;
+    font-weight: 900;
+    font-size: 12px;
+    opacity: 0;
+}
+.fh-picker-item.active .fh-picker-check {
+    opacity: 1;
+}
+html[data-theme-mode="dark"] .fh-picker-menu {
+    background: var(--card) !important;
+    border-color: var(--border-hover) !important;
+    color: #F8FAFC !important;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65) !important;
+}
+html[data-theme-mode="dark"] .fh-picker-heading {
+    color: #94A3B8 !important;
+    border-bottom-color: var(--border) !important;
+}
+html[data-theme-mode="dark"] .fh-picker-item {
+    color: #F1F5F9 !important;
+}
+html[data-theme-mode="dark"] .fh-picker-item:hover {
+    background: var(--hover) !important;
+}
+html[data-theme-mode="dark"] .fh-picker-item.active {
+    background: var(--primary-light) !important;
+    color: #FEF08A !important;
 }

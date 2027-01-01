@@ -959,10 +959,11 @@
                                 <div class="ship-method-title">
                                     <span><svg class="fh-ico" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> FlareHub Express Hỏa Tốc (2 Giờ)</span>
                                 </div>
-                                <div class="ship-method-sub">Nhận hàng trong ngày hôm nay. Đồng kiểm trước khi nhận.</div>
+                                <div class="ship-method-sub" th:text="${shippingTierLabel != null ? shippingTierLabel : 'Giao nhanh nội thành, đồng kiểm trước khi nhận. Áp dụng mã Free Ship riêng để được miễn phí vận chuyển.'}">Giao nhanh nội thành, đồng kiểm trước khi nhận.</div>
                             </div>
-                            <div class="ship-method-fee">
-                                <span>Miễn Phí 0 ₫</span>
+                            <div class="ship-method-fee" id="shipBoxFeeDisplay">
+                                <span style="color: #0F172A; font-weight: 800;"
+                                      th:text="${#numbers.formatDecimal(shippingFeePreview != null ? shippingFeePreview : 0, 0, 'POINT', 0, 'COMMA')} + ' ₫'">50.000 ₫</span>
                             </div>
                         </div>
                     </div>
@@ -970,8 +971,8 @@
 
                 <!-- 3. KHỐI VOUCHER GIẢM GIÁ & PHƯƠNG THỨC THANH TOÁN -->
                 <div class="shopee-payment-card">
-                    <!-- MỤC VOUCHER PHONG CÁCH SHOPEE -->
-                    <div style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px dashed #E5E7EB;">
+                    <!-- MỤC 1: VOUCHER GIẢM GIÁ ĐƠN HÀNG (TÁCH RIÊNG VỚI MÃ FREE SHIP) -->
+                    <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed #E5E7EB;">
                         <div class="voucher-bar-shopee">
                             <div class="voucher-bar-left">
                                 <h3 class="section-subheading" style="margin-bottom: 0;">
@@ -984,7 +985,7 @@
                                     <span id="appliedVoucherLabel">🎟 GIAM10</span>
                                     <button type="button" id="btnRemoveVoucher" title="Bỏ chọn Voucher này" onclick="clearAppliedVoucher()">✕</button>
                                 </div>
-                                <button type="button" id="btnOpenVoucherModal" class="btn-open-voucher" onclick="openVoucherModal()">
+                                <button type="button" id="btnOpenVoucherModal" class="btn-open-voucher" onclick="openVoucherModal('ORDER')">
                                     <span>🎟</span>
                                     <span id="btnOpenVoucherText">Áp dụng Voucher</span>
                                     <span style="font-size: 12px;">▸</span>
@@ -992,7 +993,38 @@
                             </div>
                         </div>
                         <input type="hidden" id="voucherCode" name="voucherCode" th:value="${voucherCode}">
-                        <small id="voucherMessage" style="display: block; margin-top: 8px; font-size: 12.5px; font-weight: 700;"></small>
+                        <small id="voucherMessage" style="display: block; margin-top: 6px; font-size: 12.5px; font-weight: 700;"></small>
+                    </div>
+
+                    <!-- MỤC 2: MÃ MIỄN PHÍ VẬN CHUYỂN (FREE SHIP) — TÁCH RIÊNG HOÀN TOÀN -->
+                    <div style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px dashed #E5E7EB;">
+                        <div class="voucher-bar-shopee">
+                            <div class="voucher-bar-left">
+                                <h3 class="section-subheading" style="margin-bottom: 0; color: #047857;">
+                                    <span>🚚 Mã Miễn Phí Vận Chuyển (Free Ship)</span>
+                                </h3>
+                                <span id="freeShipAvailPill" class="voucher-avail-pill"
+                                      style="display: none; background: #ECFDF5; color: #047857; border-color: #6EE7B7;"></span>
+                            </div>
+                            <div class="voucher-bar-right">
+                                <div id="appliedFreeShipChip" class="applied-voucher-chip"
+                                     style="background: #ECFDF5; color: #047857; border-color: #6EE7B7;">
+                                    <span id="appliedFreeShipLabel">🚚 FREESHIP</span>
+                                    <button type="button" id="btnRemoveFreeShip" title="Bỏ chọn mã Free Ship này" onclick="clearAppliedFreeShip()" style="color: #047857;">✕</button>
+                                </div>
+                                <button type="button" id="btnOpenFreeShipModal" class="btn-open-voucher"
+                                        onclick="openVoucherModal('FREESHIP')"
+                                        style="background: #ECFDF5; color: #047857; border-color: #34D399;">
+                                    <span>🚚</span>
+                                    <span id="btnOpenFreeShipText">Chọn mã Free Ship</span>
+                                    <span style="font-size: 12px;">▸</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="freeShipVoucherCode" name="freeShipVoucherCode" th:value="${freeShipVoucherCode}">
+                        <small id="freeShipMessage" style="display: block; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #64748B;">
+                            Áp dụng riêng cho phí vận chuyển — có thể dùng song song cùng mã giảm giá đơn hàng!
+                        </small>
                     </div>
 
                     <!-- MỤC PHƯƠNG THỨC THANH TOÁN (TRÁI) & TỔNG THANH TOÁN (PHẢI) -->
@@ -1173,7 +1205,13 @@
                             </div>
                             <div class="summary-line">
                                 <span>Phí vận chuyển:</span>
-                                <strong style="color: #16A34A;">0 ₫ (Miễn phí)</strong>
+                                <strong id="shippingFeeDisplay" style="color: #111827;">
+                                    <span th:text="${#numbers.formatDecimal(shippingFeePreview != null ? shippingFeePreview : 0, 0, 'POINT', 0, 'COMMA')}">50.000</span> ₫
+                                </strong>
+                            </div>
+                            <div class="summary-line" id="shippingDiscountRow" style="display: none; color: #059669; font-weight: 700;">
+                                <span>Miễn phí vận chuyển (Mã Free Ship):</span>
+                                <span>- <span id="shippingDiscountValue">0</span> ₫</span>
                             </div>
                             <div class="summary-line" id="discountRow" style="display: none; color: #16A34A; font-weight: 700;">
                                 <span>Voucher giảm giá:</span>
@@ -1294,8 +1332,8 @@
         <div class="shopee-modal voucher-modal-box">
             <div class="modal-header-shopee">
                 <h3 style="margin: 0; font-size: 1.12rem; font-weight: 900; color: #111827; display: flex; align-items: center; gap: 8px;">
-                    <span style="color: #D70018;">🎟</span>
-                    <span>Chọn FlareHub Voucher</span>
+                    <span id="voucherModalIcon" style="color: #D70018;">🎟</span>
+                    <span id="voucherModalTitle">Chọn FlareHub Voucher (Giảm giá đơn hàng)</span>
                 </h3>
                 <button type="button" onclick="closeVoucherModal()" style="background: none; border: none; font-size: 20px; color: #6B7280; cursor: pointer;">✕</button>
             </div>
@@ -1303,7 +1341,7 @@
             <!-- Ô NHẬP MÃ RIÊNG / MÃ ƯU ĐÃI THỦ CÔNG -->
             <div class="voucher-manual-bar">
                 <div class="voucher-manual-row">
-                    <label for="voucherManualInput">Mã Voucher</label>
+                    <label id="voucherManualLabel" for="voucherManualInput">Mã Voucher</label>
                     <input type="text" id="voucherManualInput"
                            placeholder="Nhập mã riêng hoặc mã giảm giá (VD: GIAM10, TRADEIN-...)"
                            autocomplete="off">
@@ -1315,7 +1353,7 @@
             <!-- DANH SÁCH VOUCHER SHOP ĐANG HOẠT ĐỘNG -->
             <div class="modal-body-shopee" style="background: #F8FAFC; padding: 16px 22px;">
                 <div class="voucher-list-heading">
-                    <span>Voucher đang hoạt động của FlareHub</span>
+                    <span id="voucherModalListTitle">Voucher giảm giá đơn hàng đang hoạt động</span>
                     <span id="voucherModalCountBadge" style="color: #D70018; font-weight: 800;">Đang tải...</span>
                 </div>
                 <div id="voucherListContainer">
@@ -1346,7 +1384,7 @@
     </div>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js(v='2026e')}"></script>
+    <script th:src="@{/js/app.js(v='2026f')}"></script>
 
     <!-- SCRIPT XỬ LÝ CHỌN ĐỊA CHỈ & VOUCHER -->
     <script th:inline="javascript">
@@ -1436,36 +1474,59 @@
             }
         });
 
-        // Xử lý Voucher kiểu Shopee (Chọn từ danh sách đang hoạt động của Shop + Nhập mã riêng)
+        // Xử lý song song 2 loại Voucher độc lập:
+        // 1. Mã giảm giá đơn hàng (ORDER)
+        // 2. Mã miễn phí vận chuyển (FREESHIP) — tách riêng hoàn toàn
         (function () {
             var checkUrl = /*[[@{/orders/voucher/check}]]*/ '/orders/voucher/check';
             var availableUrl = /*[[@{/orders/voucher/available}]]*/ '/orders/voucher/available';
+            var baseShippingFee = Number(/*[[${shippingFeePreview != null ? shippingFeePreview : 0}]]*/ 0);
+            var baseOrderSubtotal = Number(/*[[${cart.totalAmount != null ? cart.totalAmount : 0}]]*/ 0);
+            var baseVipPreview = Number(/*[[${vipDiscountPreview != null ? vipDiscountPreview : 0}]]*/ 0);
 
-            var hiddenInput = document.getElementById('voucherCode');
+            var hiddenOrderInput = document.getElementById('voucherCode');
+            var hiddenFreeShipInput = document.getElementById('freeShipVoucherCode');
             var manualInput = document.getElementById('voucherManualInput');
             var btnApplyManual = document.getElementById('btnApplyVoucher');
-            var pageMsg = document.getElementById('voucherMessage');
+            var pageOrderMsg = document.getElementById('voucherMessage');
+            var pageFreeShipMsg = document.getElementById('freeShipMessage');
             var modalMsg = document.getElementById('voucherModalMessage');
+            var modalIcon = document.getElementById('voucherModalIcon');
+            var modalTitle = document.getElementById('voucherModalTitle');
+            var modalListTitle = document.getElementById('voucherModalListTitle');
+            var modalLabel = document.getElementById('voucherManualLabel');
             var discountRow = document.getElementById('discountRow');
             var discountValue = document.getElementById('discountValue');
+            var shipFeeDisplay = document.getElementById('shippingFeeDisplay');
+            var shipBoxFeeDisplay = document.getElementById('shipBoxFeeDisplay');
+            var shipDiscountRow = document.getElementById('shippingDiscountRow');
+            var shipDiscountValue = document.getElementById('shippingDiscountValue');
             var vipValueEl = document.getElementById('vipDiscountValue');
             var finalTotal = document.getElementById('finalTotal');
             var availPill = document.getElementById('voucherAvailPill');
-            var appliedChip = document.getElementById('appliedVoucherChip');
-            var appliedLabel = document.getElementById('appliedVoucherLabel');
-            var btnOpenText = document.getElementById('btnOpenVoucherText');
+            var freeShipAvailPill = document.getElementById('freeShipAvailPill');
+            var appliedOrderChip = document.getElementById('appliedVoucherChip');
+            var appliedOrderLabel = document.getElementById('appliedVoucherLabel');
+            var btnOpenOrderText = document.getElementById('btnOpenVoucherText');
+            var appliedFreeShipChip = document.getElementById('appliedFreeShipChip');
+            var appliedFreeShipLabel = document.getElementById('appliedFreeShipLabel');
+            var btnOpenFreeShipText = document.getElementById('btnOpenFreeShipText');
             var listContainer = document.getElementById('voucherListContainer');
             var countBadge = document.getElementById('voucherModalCountBadge');
             var summaryEl = document.getElementById('voucherModalSelectionSummary');
             var unselectBtn = document.getElementById('btnModalUnselectVoucher');
 
-            if (!hiddenInput) return;
+            if (!hiddenOrderInput) return;
 
-            var originalTotalText = finalTotal ? finalTotal.textContent : '';
-            var originalVipText = vipValueEl ? vipValueEl.textContent : '';
-            var loadedVouchers = [];
-            var appliedCode = (hiddenInput.value || '').trim().toUpperCase();
-            var modalPickedCode = appliedCode;
+            var loadedOrderVouchers = [];
+            var loadedFreeShipVouchers = [];
+            var activeModalScope = 'ORDER';
+            var appliedOrderCode = (hiddenOrderInput.value || '').trim().toUpperCase();
+            var appliedFreeShipCode = (hiddenFreeShipInput && hiddenFreeShipInput.value ? hiddenFreeShipInput.value : '').trim().toUpperCase();
+            var modalPickedCode = '';
+            var curOrderDiscount = 0;
+            var curShippingDiscount = 0;
+            var curVipDiscount = baseVipPreview;
 
             function fmt(n) {
                 return Math.round(Number(n || 0)).toLocaleString('vi-VN');
@@ -1479,71 +1540,132 @@
                     .replace(/"/g, '&quot;');
             }
 
-            function resetTotalsUi() {
-                appliedCode = '';
-                hiddenInput.value = '';
-                if (discountRow) discountRow.style.display = 'none';
-                if (vipValueEl) vipValueEl.textContent = originalVipText;
-                if (finalTotal) finalTotal.textContent = originalTotalText;
-                if (appliedChip) appliedChip.style.display = 'none';
-                if (btnOpenText) btnOpenText.textContent = 'Áp dụng Voucher';
-                if (pageMsg) {
-                    pageMsg.style.color = '#64748B';
-                    pageMsg.textContent = '';
+            function renderSummaryTotals() {
+                var finalShip = Math.max(0, baseShippingFee - curShippingDiscount);
+                var goodsAfter = Math.max(0, baseOrderSubtotal - curOrderDiscount - curVipDiscount);
+                var grand = goodsAfter + finalShip;
+
+                if (discountRow) discountRow.style.display = curOrderDiscount > 0 ? 'flex' : 'none';
+                if (discountValue) discountValue.textContent = fmt(curOrderDiscount);
+                if (shipFeeDisplay) shipFeeDisplay.textContent = fmt(baseShippingFee) + ' ₫';
+                if (shipDiscountRow) shipDiscountRow.style.display = curShippingDiscount > 0 ? 'flex' : 'none';
+                if (shipDiscountValue) shipDiscountValue.textContent = fmt(curShippingDiscount);
+                if (vipValueEl) vipValueEl.textContent = fmt(curVipDiscount);
+                if (finalTotal) finalTotal.textContent = fmt(grand);
+
+                if (shipBoxFeeDisplay) {
+                    if (curShippingDiscount > 0 && finalShip === 0) {
+                        shipBoxFeeDisplay.innerHTML =
+                            '<span style="text-decoration:line-through;color:#94A3B8;font-size:12px;margin-right:6px;">' + fmt(baseShippingFee) + ' ₫</span>' +
+                            '<span style="color:#059669;font-weight:900;">Miễn Phí 0 ₫</span>';
+                    } else if (curShippingDiscount > 0) {
+                        shipBoxFeeDisplay.innerHTML =
+                            '<span style="text-decoration:line-through;color:#94A3B8;font-size:12px;margin-right:6px;">' + fmt(baseShippingFee) + ' ₫</span>' +
+                            '<span style="color:#059669;font-weight:900;">' + fmt(finalShip) + ' ₫</span>';
+                    } else {
+                        shipBoxFeeDisplay.innerHTML =
+                            '<span style="color:#0F172A;font-weight:800;">' + fmt(baseShippingFee) + ' ₫</span>';
+                    }
                 }
+            }
+
+            function resetOrderVoucherUi() {
+                appliedOrderCode = '';
+                curOrderDiscount = 0;
+                curVipDiscount = baseVipPreview;
+                hiddenOrderInput.value = '';
+                if (appliedOrderChip) appliedOrderChip.style.display = 'none';
+                if (btnOpenOrderText) btnOpenOrderText.textContent = 'Áp dụng Voucher';
+                if (pageOrderMsg) {
+                    pageOrderMsg.style.color = '#64748B';
+                    pageOrderMsg.textContent = '';
+                }
+                renderSummaryTotals();
+            }
+
+            function resetFreeShipUi() {
+                appliedFreeShipCode = '';
+                curShippingDiscount = 0;
+                if (hiddenFreeShipInput) hiddenFreeShipInput.value = '';
+                if (appliedFreeShipChip) appliedFreeShipChip.style.display = 'none';
+                if (btnOpenFreeShipText) btnOpenFreeShipText.textContent = 'Chọn mã Free Ship';
+                if (pageFreeShipMsg) {
+                    pageFreeShipMsg.style.color = '#64748B';
+                    pageFreeShipMsg.textContent = 'Áp dụng riêng cho phí vận chuyển — có thể dùng song song cùng mã giảm giá đơn hàng!';
+                }
+                renderSummaryTotals();
+            }
+
+            function getActiveList() {
+                return activeModalScope === 'FREESHIP' ? loadedFreeShipVouchers : loadedOrderVouchers;
             }
 
             function updateModalSummary() {
                 if (!summaryEl) return;
+                var isFs = activeModalScope === 'FREESHIP';
                 if (!modalPickedCode) {
-                    summaryEl.textContent = 'Chưa chọn Voucher';
+                    summaryEl.textContent = isFs ? 'Chưa chọn mã Free Ship' : 'Chưa chọn Voucher đơn hàng';
                     if (unselectBtn) unselectBtn.style.display = 'none';
                     return;
                 }
-                var found = loadedVouchers.find(function (v) { return v.code === modalPickedCode; });
+                var list = getActiveList();
+                var found = list.find(function (v) { return v.code === modalPickedCode; });
+                var accent = isFs ? '#059669' : '#D70018';
                 if (found && found.eligible) {
-                    summaryEl.innerHTML = 'Đã chọn <span style="color:#D70018;">' + escHtml(found.code) + '</span> · Tiết kiệm <span style="color:#059669;">' + fmt(found.estimatedDiscount) + ' ₫</span>';
+                    summaryEl.innerHTML = 'Đã chọn <span style="color:' + accent + ';">' + escHtml(found.code) + '</span> · Tiết kiệm <span style="color:#059669;">' + fmt(found.estimatedDiscount) + ' ₫</span>';
                 } else {
-                    summaryEl.innerHTML = 'Đang chọn mã <span style="color:#D70018;">' + escHtml(modalPickedCode) + '</span>';
+                    summaryEl.innerHTML = 'Đang chọn mã <span style="color:' + accent + ';">' + escHtml(modalPickedCode) + '</span>';
                 }
                 if (unselectBtn) unselectBtn.style.display = 'inline-block';
             }
 
             function renderVoucherList() {
                 if (!listContainer) return;
-                if (!loadedVouchers.length) {
+                var isFs = activeModalScope === 'FREESHIP';
+                var list = getActiveList();
+                var eligCount = list.filter(function (v) { return v.eligible; }).length;
+                if (countBadge) {
+                    countBadge.style.color = isFs ? '#059669' : '#D70018';
+                    countBadge.textContent = eligCount + ' đủ điều kiện / ' + list.length + ' đang mở';
+                }
+
+                if (!list.length) {
                     listContainer.innerHTML =
                         '<div style="text-align:center; padding: 28px 14px; background:#FFFFFF; border:1px dashed #CBD5E1; border-radius:10px; color:#64748B; font-size:13px; line-height:1.55;">' +
-                        '  <div style="font-size:26px; margin-bottom:6px;">🎟</div>' +
-                        '  <div style="font-weight:800; color:#334155; margin-bottom:4px;">Hiện shop chưa có mã công khai nào đang mở</div>' +
-                        '  <div>Nếu bạn có mã ưu đãi riêng, hãy nhập vào ô <strong>Mã Voucher</strong> phía trên rồi bấm <strong>Áp Dụng</strong> nhé!</div>' +
+                        '  <div style="font-size:26px; margin-bottom:6px;">' + (isFs ? '🚚' : '🎟') + '</div>' +
+                        '  <div style="font-weight:800; color:#334155; margin-bottom:4px;">' +
+                        (isFs ? 'Hiện chưa có mã Free Ship nào đang mở' : 'Hiện shop chưa có mã giảm giá đơn hàng công khai nào') + '</div>' +
+                        '  <div>Nếu bạn có mã riêng, hãy nhập vào ô phía trên rồi bấm <strong>Áp Dụng</strong> nhé!</div>' +
                         '</div>';
                     updateModalSummary();
                     return;
                 }
 
                 var html = '';
-                loadedVouchers.forEach(function (v) {
+                list.forEach(function (v) {
                     var isSelected = v.eligible && modalPickedCode === v.code;
                     var cls = 'shopee-v-card'
                         + (v.personal ? ' personal' : '')
                         + (v.eligible ? '' : ' ineligible')
                         + (isSelected ? ' selected' : '');
 
-                    var bestTag = v.bestChoice ? '<span class="shopee-v-best-tag">Lựa chọn tốt nhất</span>' : '';
+                    var stubStyle = (!v.eligible)
+                        ? ''
+                        : (isFs ? ' style="background:linear-gradient(135deg,#10B981 0%,#047857 100%);"' : '');
+                    var bestTag = v.bestChoice ? '<span class="shopee-v-best-tag">' + (isFs ? 'Tiết kiệm ship nhất' : 'Lựa chọn tốt nhất') + '</span>' : '';
                     var personalTag = v.personal ? '<span class="shopee-v-personal-tag">Mã riêng của bạn</span>' : '';
                     var minOrderText = Number(v.minOrderAmount || 0) > 0
                         ? ('Đơn tối thiểu ' + fmt(v.minOrderAmount) + ' ₫')
                         : 'Không yêu cầu đơn tối thiểu';
                     var bottomHint = v.eligible
-                        ? ('<div class="shopee-v-saving">✓ Tiết kiệm ngay ' + fmt(v.estimatedDiscount) + ' ₫ cho đơn này</div>')
+                        ? ('<div class="shopee-v-saving">✓ ' + (isFs ? 'Giảm ngay ' + fmt(v.estimatedDiscount) + ' ₫ phí vận chuyển' : 'Tiết kiệm ngay ' + fmt(v.estimatedDiscount) + ' ₫ cho đơn này') + '</div>')
                         : ('<div class="shopee-v-warn">⚠ Mua thêm ' + fmt(v.missingAmount) + ' ₫ để áp dụng mã này</div>');
 
                     html +=
                         '<div class="' + cls + '" data-voucher-code="' + escHtml(v.code) + '" data-eligible="' + (v.eligible ? 'true' : 'false') + '" onclick="selectModalVoucherCard(this)">' +
-                        '  <div class="shopee-v-stub">' +
-                        '    <div style="font-size:18px; line-height:1;">🎟</div>' +
-                        '    <div class="shopee-v-stub-brand">' + (v.personal ? 'MÃ RIÊNG' : 'FLAREHUB') + '</div>' +
+                        '  <div class="shopee-v-stub"' + stubStyle + '>' +
+                        '    <div style="font-size:18px; line-height:1;">' + (isFs ? '🚚' : '🎟') + '</div>' +
+                        '    <div class="shopee-v-stub-brand">' + (isFs ? 'FREE SHIP' : (v.personal ? 'MÃ RIÊNG' : 'FLAREHUB')) + '</div>' +
                         '    <div class="shopee-v-stub-code" title="' + escHtml(v.code) + '">' + escHtml(v.code) + '</div>' +
                         '  </div>' +
                         '  <div class="shopee-v-body">' +
@@ -1570,7 +1692,7 @@
 
             function fetchAvailableVouchers(showLoading) {
                 if (showLoading && listContainer) {
-                    listContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748B; font-size:13px;">Đang tải Voucher đang hoạt động của FlareHub...</div>';
+                    listContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748B; font-size:13px;">Đang tải danh sách mã đang hoạt động của FlareHub...</div>';
                 }
                 return fetch(availableUrl, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -1579,7 +1701,10 @@
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (data) {
                     if (!data) return;
-                    loadedVouchers = Array.isArray(data.vouchers) ? data.vouchers : [];
+                    if (data.shippingFee !== undefined) baseShippingFee = Number(data.shippingFee || 0);
+                    loadedOrderVouchers = Array.isArray(data.vouchers) ? data.vouchers : [];
+                    loadedFreeShipVouchers = Array.isArray(data.freeShipVouchers) ? data.freeShipVouchers : [];
+
                     var elig = Number(data.eligibleCount || 0);
                     var tot = Number(data.totalCount || 0);
                     if (availPill) {
@@ -1593,79 +1718,112 @@
                             availPill.style.display = 'none';
                         }
                     }
-                    if (countBadge) {
-                        countBadge.textContent = elig + ' đủ điều kiện / ' + tot + ' đang mở';
+
+                    var fsElig = Number(data.freeShipEligibleCount || 0);
+                    var fsTot = Number(data.freeShipTotalCount || 0);
+                    if (freeShipAvailPill) {
+                        if (fsElig > 0) {
+                            freeShipAvailPill.style.display = 'inline-flex';
+                            freeShipAvailPill.textContent = fsElig + ' mã Free Ship khả dụng';
+                        } else if (fsTot > 0) {
+                            freeShipAvailPill.style.display = 'inline-flex';
+                            freeShipAvailPill.textContent = fsTot + ' mã Free Ship';
+                        } else {
+                            freeShipAvailPill.style.display = 'none';
+                        }
                     }
+
                     renderVoucherList();
+                    renderSummaryTotals();
                 })
                 .catch(function () {
                     if (listContainer) {
-                        listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#DC2626; font-size:13px;">Không tải được danh sách Voucher, bạn vẫn có thể nhập mã trực tiếp ở ô phía trên.</div>';
+                        listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#DC2626; font-size:13px;">Không tải được danh sách mã, bạn vẫn có thể nhập mã trực tiếp ở ô phía trên.</div>';
                     }
                 });
             }
 
-            function applyVoucherCode(code, closeModalOnSuccess, showMsgInModal) {
+            function applyVoucherByScope(scope, code, closeModalOnSuccess, showMsgInModal) {
+                var isFs = scope === 'FREESHIP';
                 var cleanCode = String(code || '').trim().toUpperCase();
+                var targetPageMsg = isFs ? pageFreeShipMsg : pageOrderMsg;
+
                 if (!cleanCode) {
                     if (showMsgInModal && modalMsg) {
                         modalMsg.style.color = '#DC2626';
-                        modalMsg.textContent = 'Vui lòng nhập mã khuyến mãi';
+                        modalMsg.textContent = isFs ? 'Vui lòng nhập mã Free Ship' : 'Vui lòng nhập mã khuyến mãi';
                     } else {
-                        resetTotalsUi();
+                        if (isFs) resetFreeShipUi(); else resetOrderVoucherUi();
                         if (closeModalOnSuccess) closeVoucherModal();
                     }
                     return Promise.resolve(false);
                 }
-                var targetMsg = showMsgInModal ? modalMsg : pageMsg;
+
+                var targetMsg = showMsgInModal ? modalMsg : targetPageMsg;
                 if (targetMsg) {
                     targetMsg.style.color = '#64748B';
                     targetMsg.textContent = 'Đang kiểm tra mã ' + cleanCode + '...';
                 }
 
-                return fetch(checkUrl + '?code=' + encodeURIComponent(cleanCode), {
+                var qs = 'scope=' + encodeURIComponent(isFs ? 'FREESHIP' : 'ORDER')
+                    + '&orderCode=' + encodeURIComponent(isFs ? appliedOrderCode : cleanCode)
+                    + '&freeShipCode=' + encodeURIComponent(isFs ? cleanCode : appliedFreeShipCode);
+
+                return fetch(checkUrl + '?' + qs, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     credentials: 'same-origin'
                 })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (data && data.valid) {
-                        appliedCode = cleanCode;
+                        if (data.shippingFee !== undefined) baseShippingFee = Number(data.shippingFee || 0);
+                        curOrderDiscount = Number(data.discount || 0);
+                        curShippingDiscount = Number(data.shippingDiscount || 0);
+                        curVipDiscount = Number(data.vipDiscount || 0);
+
+                        if (isFs) {
+                            appliedFreeShipCode = cleanCode;
+                            if (hiddenFreeShipInput) hiddenFreeShipInput.value = cleanCode;
+                            if (appliedFreeShipLabel) {
+                                appliedFreeShipLabel.textContent = '🚚 ' + cleanCode + ' (-' + fmt(curShippingDiscount) + ' ₫ ship)';
+                            }
+                            if (appliedFreeShipChip) appliedFreeShipChip.style.display = 'inline-flex';
+                            if (btnOpenFreeShipText) btnOpenFreeShipText.textContent = 'Đổi mã Free Ship';
+                            if (pageFreeShipMsg) {
+                                pageFreeShipMsg.style.color = '#059669';
+                                pageFreeShipMsg.textContent = '✓ ' + data.message + ' — Giảm ' + fmt(curShippingDiscount) + ' ₫ phí vận chuyển';
+                            }
+                        } else {
+                            appliedOrderCode = cleanCode;
+                            hiddenOrderInput.value = cleanCode;
+                            if (appliedOrderLabel) {
+                                appliedOrderLabel.textContent = '🎟 ' + cleanCode + ' (-' + fmt(curOrderDiscount) + ' ₫)';
+                            }
+                            if (appliedOrderChip) appliedOrderChip.style.display = 'inline-flex';
+                            if (btnOpenOrderText) btnOpenOrderText.textContent = 'Đổi Voucher';
+                            if (pageOrderMsg) {
+                                pageOrderMsg.style.color = '#16A34A';
+                                pageOrderMsg.textContent = '✓ ' + data.message + ' — Tiết kiệm ' + fmt(curOrderDiscount) + ' ₫';
+                            }
+                        }
                         modalPickedCode = cleanCode;
-                        hiddenInput.value = cleanCode;
                         if (manualInput) manualInput.value = cleanCode;
-                        if (discountValue) discountValue.textContent = fmt(data.discount);
-                        if (discountRow) discountRow.style.display = 'flex';
-                        if (vipValueEl && data.vipDiscount !== undefined) {
-                            vipValueEl.textContent = fmt(data.vipDiscount);
-                        }
-                        if (finalTotal) finalTotal.textContent = fmt(data.finalTotal);
-                        if (appliedLabel) {
-                            appliedLabel.textContent = '🎟 ' + cleanCode + ' (-' + fmt(data.discount) + ' ₫)';
-                        }
-                        if (appliedChip) appliedChip.style.display = 'inline-flex';
-                        if (btnOpenText) btnOpenText.textContent = 'Đổi Voucher';
-                        if (pageMsg) {
-                            pageMsg.style.color = '#16A34A';
-                            pageMsg.textContent = '✓ ' + data.message + ' — Tiết kiệm ' + fmt(data.discount) + ' ₫';
-                        }
                         if (modalMsg) {
                             modalMsg.style.color = '#16A34A';
                             modalMsg.textContent = '✓ ' + data.message;
                         }
+                        renderSummaryTotals();
                         renderVoucherList();
-                        if (closeModalOnSuccess) {
-                            closeVoucherModal();
-                        }
+                        if (closeModalOnSuccess) closeVoucherModal();
                         return true;
                     } else {
-                        var errText = (data && data.message) ? data.message : 'Mã giảm giá không hợp lệ';
+                        var errText = (data && data.message) ? data.message : 'Mã không hợp lệ';
                         if (showMsgInModal && modalMsg) {
                             modalMsg.style.color = '#DC2626';
                             modalMsg.textContent = '✕ ' + errText;
-                        } else if (pageMsg) {
-                            pageMsg.style.color = '#DC2626';
-                            pageMsg.textContent = '✕ ' + errText;
+                        } else if (targetPageMsg) {
+                            targetPageMsg.style.color = '#DC2626';
+                            targetPageMsg.textContent = '✕ ' + errText;
                         }
                         return false;
                     }
@@ -1679,11 +1837,35 @@
                 });
             }
 
-            window.openVoucherModal = function () {
+            window.openVoucherModal = function (scope) {
                 var vModal = document.getElementById('voucherModal');
                 if (!vModal) return;
-                modalPickedCode = appliedCode;
-                if (manualInput) manualInput.value = appliedCode || '';
+                activeModalScope = (scope === 'FREESHIP') ? 'FREESHIP' : 'ORDER';
+                var isFs = activeModalScope === 'FREESHIP';
+
+                if (modalIcon) {
+                    modalIcon.textContent = isFs ? '🚚' : '🎟';
+                    modalIcon.style.color = isFs ? '#059669' : '#D70018';
+                }
+                if (modalTitle) {
+                    modalTitle.textContent = isFs
+                        ? 'Chọn Mã Miễn Phí Vận Chuyển (Free Ship)'
+                        : 'Chọn FlareHub Voucher (Giảm giá đơn hàng)';
+                }
+                if (modalListTitle) {
+                    modalListTitle.textContent = isFs
+                        ? 'Mã Free Ship đang hoạt động (tách riêng với mã giảm giá đơn hàng)'
+                        : 'Voucher giảm giá đơn hàng đang hoạt động';
+                }
+                if (modalLabel) modalLabel.textContent = isFs ? 'Mã Free Ship' : 'Mã Voucher';
+                if (manualInput) {
+                    manualInput.placeholder = isFs
+                        ? 'Nhập mã miễn phí vận chuyển (VD: FREESHIP30K, FREESHIPMAX...)'
+                        : 'Nhập mã riêng hoặc mã giảm giá (VD: GIAM10, TRADEIN-...)';
+                }
+
+                modalPickedCode = isFs ? appliedFreeShipCode : appliedOrderCode;
+                if (manualInput) manualInput.value = modalPickedCode || '';
                 if (modalMsg) modalMsg.textContent = '';
                 vModal.style.display = 'flex';
                 fetchAvailableVouchers(true);
@@ -1697,11 +1879,7 @@
             window.selectModalVoucherCard = function (cardEl) {
                 if (!cardEl || cardEl.getAttribute('data-eligible') !== 'true') return;
                 var code = cardEl.getAttribute('data-voucher-code') || '';
-                if (modalPickedCode === code) {
-                    modalPickedCode = '';
-                } else {
-                    modalPickedCode = code;
-                }
+                modalPickedCode = (modalPickedCode === code) ? '' : code;
                 if (manualInput) manualInput.value = modalPickedCode;
                 if (modalMsg) modalMsg.textContent = '';
                 renderVoucherList();
@@ -1717,28 +1895,33 @@
             window.confirmVoucherModalChoice = function () {
                 var chosen = modalPickedCode || (manualInput ? manualInput.value.trim().toUpperCase() : '');
                 if (!chosen) {
-                    resetTotalsUi();
+                    if (activeModalScope === 'FREESHIP') resetFreeShipUi();
+                    else resetOrderVoucherUi();
                     closeVoucherModal();
                     return;
                 }
-                applyVoucherCode(chosen, true, true);
+                applyVoucherByScope(activeModalScope, chosen, true, true);
             };
 
             window.clearAppliedVoucher = function () {
-                modalPickedCode = '';
-                if (manualInput) manualInput.value = '';
-                resetTotalsUi();
+                if (activeModalScope === 'ORDER') modalPickedCode = '';
+                resetOrderVoucherUi();
+            };
+
+            window.clearAppliedFreeShip = function () {
+                if (activeModalScope === 'FREESHIP') modalPickedCode = '';
+                resetFreeShipUi();
             };
 
             window.applyVoucherCodeFromCheckout = function (code, closeModal) {
-                return applyVoucherCode(code, !!closeModal, !closeModal);
+                return applyVoucherByScope('ORDER', code, !!closeModal, !closeModal);
             };
 
             if (btnApplyManual && manualInput) {
                 btnApplyManual.addEventListener('click', function () {
                     var typed = manualInput.value.trim().toUpperCase();
                     manualInput.value = typed;
-                    applyVoucherCode(typed, true, true);
+                    applyVoucherByScope(activeModalScope, typed, true, true);
                 });
                 manualInput.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') {
@@ -1748,11 +1931,13 @@
                 });
             }
 
-            // Tải trước số lượng Voucher khả dụng trên thanh Checkout
+            // Tải trước số lượng Voucher đơn hàng & mã Free Ship khả dụng
             fetchAvailableVouchers(false);
-            // Nếu trang reload giữ lại voucherCode cũ -> tự động kiểm tra & khôi phục hiển thị
-            if (appliedCode) {
-                applyVoucherCode(appliedCode, false, false);
+            if (appliedOrderCode) {
+                applyVoucherByScope('ORDER', appliedOrderCode, false, false);
+            }
+            if (appliedFreeShipCode) {
+                applyVoucherByScope('FREESHIP', appliedFreeShipCode, false, false);
             }
         })();
 

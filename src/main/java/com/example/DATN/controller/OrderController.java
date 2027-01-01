@@ -32,6 +32,7 @@ import com.example.DATN.service.VnPayService;
 import com.example.DATN.service.VoucherService;
 import com.example.DATN.util.InvoiceHelper;
 import com.example.DATN.util.PaginationUtil;
+import com.example.DATN.util.ShippingFeeHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -174,8 +175,12 @@ public class OrderController {
                     .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP)
                     .multiply(new BigDecimal("1000"));
         }
+        BigDecimal shippingFee = ShippingFeeHelper.calculateShippingFee(cartTotal);
         model.addAttribute("vipDiscountPreview", vipPreview);
-        model.addAttribute("checkoutFinalPreview", cartTotal.subtract(vipPreview).max(BigDecimal.ZERO));
+        model.addAttribute("shippingFeePreview", shippingFee);
+        model.addAttribute("shippingTierLabel", ShippingFeeHelper.describeTier(cartTotal));
+        model.addAttribute("checkoutFinalPreview",
+                cartTotal.subtract(vipPreview).max(BigDecimal.ZERO).add(shippingFee));
     }
 
     private void populateAddresses(User user, Model model) {
@@ -334,6 +339,7 @@ public class OrderController {
     public String placeOrder(@RequestParam String shippingAddress,
                              @RequestParam String paymentMethod,
                              @RequestParam(required = false) String voucherCode,
+                             @RequestParam(required = false) String freeShipVoucherCode,
                              @RequestParam(required = false) String orderNote,
                              @RequestParam(defaultValue = "false") boolean orderBehalf,
                              @RequestParam(required = false) String behalfCustomerIdentifier,
@@ -356,6 +362,7 @@ public class OrderController {
             model.addAttribute("errorMessage", "Vui lòng thêm và chọn ít nhất 1 địa chỉ giao hàng trước khi đặt đơn");
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
+            model.addAttribute("freeShipVoucherCode", freeShipVoucherCode);
             populateAddresses(user, model);
             populateCheckoutPreview(user, cart, model);
             return "order/checkout";
@@ -364,6 +371,7 @@ public class OrderController {
             model.addAttribute("errorMessage", "Phương thức thanh toán không hợp lệ");
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
+            model.addAttribute("freeShipVoucherCode", freeShipVoucherCode);
             populateAddresses(user, model);
             populateCheckoutPreview(user, cart, model);
             return "order/checkout";
@@ -374,6 +382,7 @@ public class OrderController {
                 model.addAttribute("errorMessage", "Vui lòng nhập đầy đủ Tên Công ty và Mã số thuế hợp lệ (10 hoặc 13 chữ số) để xuất hóa đơn đỏ VAT.");
                 model.addAttribute("cart", cart);
                 model.addAttribute("voucherCode", voucherCode);
+                model.addAttribute("freeShipVoucherCode", freeShipVoucherCode);
                 populateAddresses(user, model);
                 populateCheckoutPreview(user, cart, model);
                 populateDefaultVatProfile(user, shippingAddress, model);
@@ -391,7 +400,7 @@ public class OrderController {
             }
 
             Order order = orderService.checkout(
-                    user.getUserID(), cart, fullAddress, paymentMethod, voucherCode,
+                    user.getUserID(), cart, fullAddress, paymentMethod, voucherCode, freeShipVoucherCode,
                     orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
             if (requestVat && vatCompanyName != null && !vatCompanyName.trim().isEmpty()
                     && vatTaxCode != null && !vatTaxCode.trim().isEmpty()) {
@@ -411,6 +420,7 @@ public class OrderController {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("cart", cart);
             model.addAttribute("voucherCode", voucherCode);
+            model.addAttribute("freeShipVoucherCode", freeShipVoucherCode);
             populateAddresses(user, model);
             populateCheckoutPreview(user, cart, model);
             return "order/checkout";
@@ -449,7 +459,11 @@ public class OrderController {
 
     @GetMapping("/voucher/check")
     @ResponseBody
-    public Map<String, Object> checkVoucher(@RequestParam String code, HttpSession session, Authentication authentication) {
+    public Map<String, Object> checkVoucher(@RequestParam(required = false) String code,
+                                            @RequestParam(required = false) String orderCode,
+                                            @RequestParam(required = false) String freeShipCode,
+                                            @RequestParam(required = false, defaultValue = "ORDER") String scope,
+                                            HttpSession session, Authentication authentication) {
         Map<String, Object> result = new HashMap<>();
         Cart cart = resolveCheckoutCart(session);
         if (cart.getItems().isEmpty()) {
@@ -459,9 +473,51 @@ public class OrderController {
         }
         try {
             BigDecimal total = cart.getTotalAmount();
-            Voucher v = voucherService.validate(code, total);
-            BigDecimal discount = voucherService.calculateDiscount(v, total);
-            BigDecimal afterVoucher = total.subtract(discount).max(BigDecimal.ZERO);
+            BigDecimal shippingFee = ShippingFeeHelper.calculateShippingFee(total);
+            boolean checkingFreeShip = Voucher.SCOPE_FREESHIP.equalsIgnoreCase(scope);
+
+            String primaryOrderCode = (orderCode != null && !orderCode.isBlank())
+                    ? orderCode.trim()
+                    : (!checkingFreeShip && code != null ? code.trim() : "");
+            String primaryFreeShipCode = (freeShipCode != null && !freeShipCode.isBlank())
+                    ? freeShipCode.trim()
+                    : (checkingFreeShip && code != null ? code.trim() : "");
+
+            BigDecimal orderDiscount = BigDecimal.ZERO;
+            Voucher appliedOrderVoucher = null;
+            BigDecimal shippingDiscount = BigDecimal.ZERO;
+            Voucher appliedFreeShipVoucher = null;
+
+            if (checkingFreeShip) {
+                if (primaryFreeShipCode.isEmpty()) {
+                    throw new IllegalStateException("Vui lòng nhập mã miễn phí vận chuyển");
+                }
+                appliedFreeShipVoucher = voucherService.validateForScope(primaryFreeShipCode, total, Voucher.SCOPE_FREESHIP);
+                shippingDiscount = voucherService.calculateShippingDiscount(appliedFreeShipVoucher, shippingFee);
+
+                if (!primaryOrderCode.isEmpty()) {
+                    try {
+                        appliedOrderVoucher = voucherService.validateForScope(primaryOrderCode, total, Voucher.SCOPE_ORDER);
+                        orderDiscount = voucherService.calculateDiscount(appliedOrderVoucher, total);
+                    } catch (IllegalStateException ignored) {}
+                }
+            } else {
+                if (!primaryOrderCode.isEmpty()) {
+                    appliedOrderVoucher = voucherService.validateForScope(primaryOrderCode, total, Voucher.SCOPE_ORDER);
+                    orderDiscount = voucherService.calculateDiscount(appliedOrderVoucher, total);
+                } else if (primaryFreeShipCode.isEmpty()) {
+                    throw new IllegalStateException("Vui lòng nhập mã khuyến mãi");
+                }
+
+                if (!primaryFreeShipCode.isEmpty()) {
+                    try {
+                        appliedFreeShipVoucher = voucherService.validateForScope(primaryFreeShipCode, total, Voucher.SCOPE_FREESHIP);
+                        shippingDiscount = voucherService.calculateShippingDiscount(appliedFreeShipVoucher, shippingFee);
+                    } catch (IllegalStateException ignored) {}
+                }
+            }
+
+            BigDecimal afterVoucher = total.subtract(orderDiscount).max(BigDecimal.ZERO);
             BigDecimal vipDiscount = BigDecimal.ZERO;
             if (authentication != null) {
                 User u = userRepository.findByUsername(authentication.getName()).orElse(null);
@@ -473,11 +529,23 @@ public class OrderController {
                             .multiply(new BigDecimal("1000"));
                 }
             }
+
+            BigDecimal finalShippingFee = shippingFee.subtract(shippingDiscount).max(BigDecimal.ZERO);
+            BigDecimal finalTotal = afterVoucher.subtract(vipDiscount).max(BigDecimal.ZERO).add(finalShippingFee);
+
             result.put("valid", true);
-            result.put("message", "Áp dụng mã " + v.getCode() + " thành công");
-            result.put("discount", discount);
+            result.put("scope", checkingFreeShip ? Voucher.SCOPE_FREESHIP : Voucher.SCOPE_ORDER);
+            result.put("message", checkingFreeShip
+                    ? ("Áp dụng mã Free Ship " + appliedFreeShipVoucher.getCode() + " thành công")
+                    : (appliedOrderVoucher != null
+                        ? ("Áp dụng mã " + appliedOrderVoucher.getCode() + " thành công")
+                        : "Đã cập nhật ưu đãi"));
+            result.put("discount", orderDiscount);
             result.put("vipDiscount", vipDiscount);
-            result.put("finalTotal", afterVoucher.subtract(vipDiscount).max(BigDecimal.ZERO));
+            result.put("shippingFee", shippingFee);
+            result.put("shippingDiscount", shippingDiscount);
+            result.put("finalShippingFee", finalShippingFee);
+            result.put("finalTotal", finalTotal);
         } catch (IllegalStateException e) {
             result.put("valid", false);
             result.put("message", e.getMessage());
@@ -525,12 +593,17 @@ public class OrderController {
         Map<String, Object> res = new HashMap<>();
         Cart cart = resolveCheckoutCart(session);
         BigDecimal total = (cart.getTotalAmount() != null) ? cart.getTotalAmount() : BigDecimal.ZERO;
+        BigDecimal shippingFee = ShippingFeeHelper.calculateShippingFee(total);
         res.put("orderTotal", total);
+        res.put("shippingFee", shippingFee);
 
         if (voucherRepository == null) {
             res.put("vouchers", List.of());
             res.put("eligibleCount", 0);
             res.put("totalCount", 0);
+            res.put("freeShipVouchers", List.of());
+            res.put("freeShipEligibleCount", 0);
+            res.put("freeShipTotalCount", 0);
             return res;
         }
 
@@ -543,7 +616,8 @@ public class OrderController {
         java.text.NumberFormat vnFmt = java.text.NumberFormat.getInstance(java.util.Locale.forLanguageTag("vi-VN"));
         vnFmt.setMaximumFractionDigits(0);
 
-        List<Map<String, Object>> items = new java.util.ArrayList<>();
+        List<Map<String, Object>> orderItems = new java.util.ArrayList<>();
+        List<Map<String, Object>> freeShipItems = new java.util.ArrayList<>();
         for (Voucher v : voucherRepository.findAll()) {
             if (v == null || !Boolean.TRUE.equals(v.getActive()) || v.getCode() == null || v.getCode().isBlank()) {
                 continue;
@@ -560,18 +634,32 @@ public class OrderController {
                 continue;
             }
 
+            boolean isFreeShip = v.isFreeShip();
             BigDecimal minOrder = v.getMinOrderAmount() != null ? v.getMinOrderAmount() : BigDecimal.ZERO;
             boolean eligible = total.compareTo(BigDecimal.ZERO) > 0 && total.compareTo(minOrder) >= 0;
             BigDecimal estimatedDiscount = BigDecimal.ZERO;
             if (eligible) {
-                BigDecimal calc = voucherService.calculateDiscount(v, total);
+                BigDecimal calc = isFreeShip
+                        ? voucherService.calculateShippingDiscount(v, shippingFee)
+                        : voucherService.calculateDiscount(v, total);
                 estimatedDiscount = calc != null ? calc : BigDecimal.ZERO;
             }
             BigDecimal missingAmount = eligible ? BigDecimal.ZERO : minOrder.subtract(total).max(BigDecimal.ZERO);
 
             String title;
             String subtitle;
-            if ("PERCENT".equalsIgnoreCase(v.getDiscountType())) {
+            if (isFreeShip) {
+                if ("PERCENT".equalsIgnoreCase(v.getDiscountType())) {
+                    String pct = v.getDiscountValue() != null ? v.getDiscountValue().stripTrailingZeros().toPlainString() : "0";
+                    title = "100".equals(pct) ? "Miễn phí vận chuyển 100%" : ("Giảm " + pct + "% phí vận chuyển");
+                    subtitle = (v.getMaxDiscount() != null && v.getMaxDiscount().compareTo(BigDecimal.ZERO) > 0)
+                            ? ("Hỗ trợ tối đa " + vnFmt.format(v.getMaxDiscount()) + " ₫ phí ship")
+                            : "Miễn phí toàn bộ phí vận chuyển";
+                } else {
+                    title = "Miễn phí vận chuyển đến " + vnFmt.format(v.getDiscountValue() != null ? v.getDiscountValue() : BigDecimal.ZERO) + " ₫";
+                    subtitle = "Áp dụng riêng cho phí giao hàng (dùng chung được với Voucher đơn hàng)";
+                }
+            } else if ("PERCENT".equalsIgnoreCase(v.getDiscountType())) {
                 String pct = v.getDiscountValue() != null ? v.getDiscountValue().stripTrailingZeros().toPlainString() : "0";
                 title = "Giảm " + pct + "%";
                 subtitle = (v.getMaxDiscount() != null && v.getMaxDiscount().compareTo(BigDecimal.ZERO) > 0)
@@ -585,6 +673,8 @@ public class OrderController {
             Map<String, Object> item = new java.util.LinkedHashMap<>();
             item.put("voucherId", v.getVoucherID());
             item.put("code", upperCode);
+            item.put("voucherScope", v.getNormalizedScope());
+            item.put("freeShip", isFreeShip);
             item.put("discountType", v.getDiscountType());
             item.put("discountValue", v.getDiscountValue());
             item.put("maxDiscount", v.getMaxDiscount());
@@ -600,10 +690,14 @@ public class OrderController {
             item.put("estimatedDiscount", estimatedDiscount);
             item.put("missingAmount", missingAmount);
             item.put("bestChoice", false);
-            items.add(item);
+            if (isFreeShip) {
+                freeShipItems.add(item);
+            } else {
+                orderItems.add(item);
+            }
         }
 
-        items.sort((a, b) -> {
+        java.util.Comparator<Map<String, Object>> voucherSorter = (a, b) -> {
             boolean ea = Boolean.TRUE.equals(a.get("eligible"));
             boolean eb = Boolean.TRUE.equals(b.get("eligible"));
             if (ea != eb) return ea ? -1 : 1;
@@ -619,10 +713,12 @@ public class OrderController {
                 if (cmp != 0) return cmp;
             }
             return String.valueOf(a.get("code")).compareTo(String.valueOf(b.get("code")));
-        });
+        };
+        orderItems.sort(voucherSorter);
+        freeShipItems.sort(voucherSorter);
 
         int eligibleCount = 0;
-        for (Map<String, Object> item : items) {
+        for (Map<String, Object> item : orderItems) {
             if (Boolean.TRUE.equals(item.get("eligible"))) {
                 eligibleCount++;
                 BigDecimal disc = (BigDecimal) item.get("estimatedDiscount");
@@ -631,10 +727,23 @@ public class OrderController {
                 }
             }
         }
+        int fsEligibleCount = 0;
+        for (Map<String, Object> item : freeShipItems) {
+            if (Boolean.TRUE.equals(item.get("eligible"))) {
+                fsEligibleCount++;
+                BigDecimal disc = (BigDecimal) item.get("estimatedDiscount");
+                if (fsEligibleCount == 1 && disc.compareTo(BigDecimal.ZERO) > 0) {
+                    item.put("bestChoice", true);
+                }
+            }
+        }
 
-        res.put("vouchers", items);
+        res.put("vouchers", orderItems);
         res.put("eligibleCount", eligibleCount);
-        res.put("totalCount", items.size());
+        res.put("totalCount", orderItems.size());
+        res.put("freeShipVouchers", freeShipItems);
+        res.put("freeShipEligibleCount", fsEligibleCount);
+        res.put("freeShipTotalCount", freeShipItems.size());
         return res;
     }
 
@@ -670,6 +779,7 @@ public class OrderController {
 
         for (Voucher v : voucherRepository.findAll()) {
             if (v == null || !Boolean.TRUE.equals(v.getActive()) || v.getCode() == null) continue;
+            if (v.isFreeShip()) continue; // Mã Free Ship áp dụng ở ô riêng, không đưa vào mã giảm giá đơn hàng
             if (v.getStartDate() != null && now.isBefore(v.getStartDate())) continue;
             if (v.getEndDate() != null && now.isAfter(v.getEndDate())) continue;
             int used = v.getUsedCount() != null ? v.getUsedCount() : 0;

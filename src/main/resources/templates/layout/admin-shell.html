@@ -5,8 +5,9 @@
 
 <!-- Thanh trên cùng: cùng màu đỏ & logo với cửa hàng -->
 <header th:fragment="titlebar" class="titlebar">
-    <script>(function(){try{if(localStorage.getItem('fh_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
-    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026e')}">
+    <script>(function(){try{var t=localStorage.getItem('fh_theme');if(t&&t!=='light'){document.documentElement.setAttribute('data-theme',t);if(t==='dark'||t==='halloween'||t==='vangogh'){document.documentElement.setAttribute('data-theme-mode','dark');}}}catch(e){}})();</script>
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026f')}">
+    <script defer th:src="@{/js/i18n.js(v='2026f')}"></script>
     <a th:href="@{/admin/dashboard}" class="tb-brand" aria-label="FlareHub quản trị">
         <span class="tb-badge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -19,15 +20,73 @@
         </span>
     </a>
     <div class="tb-right">
-        <button type="button"
-                class="fh-theme-toggle"
-                data-fh-theme-toggle="compact"
-                onclick="window.fhToggleTheme && window.fhToggleTheme()"
-                aria-label="Chuyển đổi giao diện Sáng / Tối"
-                title="Chuyển đổi giữa giao diện Sáng và giao diện Tối">
-            <span class="fh-theme-ico">🌙</span>
-            <span class="fh-theme-lbl">Tối</span>
-        </button>
+        <!-- Bộ chọn 6 Chủ đề Giao diện -->
+        <div class="fh-picker-wrap" data-fh-no-i18n="1">
+            <button type="button"
+                    class="fh-picker-btn"
+                    data-fh-theme-toggle="compact"
+                    onclick="window.fhTogglePickerMenu && window.fhTogglePickerMenu('fhThemeMenuAdmin', event)"
+                    aria-label="Chọn chủ đề giao diện">
+                <span class="fh-theme-ico">☀️</span>
+                <span class="fh-theme-lbl">Sáng</span>
+                <span style="font-size:9px;opacity:0.85;">▾</span>
+            </button>
+            <div id="fhThemeMenuAdmin" class="fh-picker-menu">
+                <div class="fh-picker-heading">🎨 Chủ đề giao diện</div>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="light" onclick="window.fhSetTheme && window.fhSetTheme('light')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#FFFFFF 50%,#D70018 50%);"></span>
+                    <span>☀️ Sáng mặc định</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="dark" onclick="window.fhSetTheme && window.fhSetTheme('dark')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#0B1120 50%,#EF4444 50%);"></span>
+                    <span>🌙 Tối (Tương phản cao)</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="tet2027" onclick="window.fhSetTheme && window.fhSetTheme('tet2027')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#B91C1C 50%,#FBBF24 50%);"></span>
+                    <span>🧧 Tết Đinh Mùi 2027</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="valentine" onclick="window.fhSetTheme && window.fhSetTheme('valentine')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#DB2777 50%,#FBCFE8 50%);"></span>
+                    <span>💝 Valentine 14/2</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="halloween" onclick="window.fhSetTheme && window.fhSetTheme('halloween')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#2E1065 50%,#F97316 50%);"></span>
+                    <span>🎃 Halloween 31/10</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-theme-opt="vangogh" onclick="window.fhSetTheme && window.fhSetTheme('vangogh')">
+                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#0F2758 50%,#FACC15 50%);"></span>
+                    <span>🎨 Van Gogh — Đêm Đầy Sao</span><span class="fh-picker-check">✓</span>
+                </button>
+            </div>
+        </div>
+        <!-- Bộ chọn 5 Ngôn ngữ -->
+        <div class="fh-picker-wrap" data-fh-no-i18n="1">
+            <button type="button"
+                    class="fh-picker-btn"
+                    onclick="window.fhTogglePickerMenu && window.fhTogglePickerMenu('fhLangMenuAdmin', event)"
+                    aria-label="Đổi ngôn ngữ">
+                <span data-fh-lang-label>🇻🇳 VI</span>
+                <span style="font-size:9px;opacity:0.85;">▾</span>
+            </button>
+            <div id="fhLangMenuAdmin" class="fh-picker-menu" style="min-width:176px;">
+                <div class="fh-picker-heading">🌐 Ngôn ngữ / Language</div>
+                <button type="button" class="fh-picker-item" data-fh-lang-opt="vi" onclick="window.fhSetLang && window.fhSetLang('vi')">
+                    <span>🇻🇳 Tiếng Việt</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-lang-opt="en" onclick="window.fhSetLang && window.fhSetLang('en')">
+                    <span>🇬🇧 English</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-lang-opt="zh" onclick="window.fhSetLang && window.fhSetLang('zh')">
+                    <span>🇨🇳 中文</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-lang-opt="fr" onclick="window.fhSetLang && window.fhSetLang('fr')">
+                    <span>🇫🇷 Français</span><span class="fh-picker-check">✓</span>
+                </button>
+                <button type="button" class="fh-picker-item" data-fh-lang-opt="ja" onclick="window.fhSetLang && window.fhSetLang('ja')">
+                    <span>🇯🇵 日本語</span><span class="fh-picker-check">✓</span>
+                </button>
+            </div>
+        </div>
         <a th:href="@{/products}" class="tb-link">Xem cửa hàng</a>
         <span class="tb-user">
             <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">A</span>
@@ -37,7 +96,7 @@
             <button type="submit" class="tb-logout">Đăng xuất</button>
         </form>
     </div>
-    <script th:src="@{/js/app.js(v='2026e')}"></script>
+    <script th:src="@{/js/app.js(v='2026f')}"></script>
 </header>
 
 <!-- Menu trái; active = overview | orders | products | categories | vouchers | inventory | bestsellers | reviews | users | reset -->
@@ -114,6 +173,14 @@
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             <span class="t">Thu cũ đổi mới</span>
             <span id="fhNavTradeInBadge" style="display:none;margin-left:auto;background:#D97706;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;" title="Hồ sơ thu cũ đổi mới chờ thẩm định">0</span>
+        </a>
+    </nav>
+
+    <div class="label">Nhân sự</div>
+    <nav class="nav">
+        <a th:href="@{/admin/attendance}" title="Chấm công nhân viên" th:classappend="${active == 'attendance'} ? 'active'">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="t">Chấm công</span>
         </a>
     </nav>
 

@@ -145,8 +145,16 @@
                             <strong>Phương thức thanh toán:</strong>
                             <span style="color: #B45309; font-weight: 800;">Thanh toán tiền mặt khi nhận hàng (COD)</span>
                         </div>
+                        <div th:if="${order.shippingFee != null and order.shippingFee > 0}">
+                            <strong>Phí vận chuyển:</strong>
+                            <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'POINT', 0, 'COMMA')} + ' ₫'">50.000 ₫</span>
+                            <span th:if="${order.freeShipVoucher != null and order.shippingDiscount != null and order.shippingDiscount > 0}"
+                                  style="color: #059669; font-weight: 800; margin-left: 6px;">
+                                (🚚 Mã <span th:text="${order.freeShipVoucher.code}"></span>: -<span th:text="${#numbers.formatDecimal(order.shippingDiscount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫)
+                            </span>
+                        </div>
                         <div th:if="${order.voucher != null}" style="color: #059669; font-weight: 700;">
-                            <strong>Voucher áp dụng:</strong> <span th:text="${order.voucher.code}"></span>
+                            <strong>Voucher giảm giá đơn hàng:</strong> <span th:text="${order.voucher.code}"></span>
                             (Giảm <span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')}">0</span> ₫)
                         </div>
                         <div th:if="${order.hasVatInvoiceRequest()}" style="margin-top: 8px; padding: 8px 10px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 6px; color: #991B1B; font-size: 12.5px;">
@@ -214,7 +222,7 @@
     </main>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js(v='2026e')}"></script>
+    <script th:src="@{/js/app.js(v='2026f')}"></script>
     <script th:inline="javascript">
         (function () {
             var orderId = /*[[${order.orderID}]]*/ 0;

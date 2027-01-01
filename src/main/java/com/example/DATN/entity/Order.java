@@ -46,6 +46,16 @@ public class Order {
     @Column(name = "vip_discount_amount", precision = 18, scale = 2)
     private BigDecimal vipDiscountAmount = BigDecimal.ZERO;
 
+    @Column(name = "shipping_fee", precision = 18, scale = 2)
+    private BigDecimal shippingFee = BigDecimal.ZERO;
+
+    @Column(name = "shipping_discount", precision = 18, scale = 2)
+    private BigDecimal shippingDiscount = BigDecimal.ZERO;
+
+    @ManyToOne
+    @JoinColumn(name = "FreeShipVoucherID")
+    private Voucher freeShipVoucher;
+
     @Column(name = "vat_company_name", columnDefinition = "NVARCHAR(200)")
     private String vatCompanyName;
 
@@ -151,5 +161,11 @@ public class Order {
 
     public boolean isVatInvoiceIssued() {
         return "ISSUED".equalsIgnoreCase(this.vatStatus);
+    }
+
+    public BigDecimal getFinalShippingFee() {
+        BigDecimal fee = this.shippingFee != null ? this.shippingFee : BigDecimal.ZERO;
+        BigDecimal disc = this.shippingDiscount != null ? this.shippingDiscount : BigDecimal.ZERO;
+        return fee.subtract(disc).max(BigDecimal.ZERO);
     }
 }

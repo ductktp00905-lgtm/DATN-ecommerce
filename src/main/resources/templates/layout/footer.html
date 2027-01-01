@@ -161,51 +161,51 @@
 
     <!-- WIDGET CHAT HỖ TRỢ KHÁCH HÀNG (TỰ ĐỘNG PHÂN CÔNG NHÂN VIÊN) -->
     <style>
-        /* Đảm bảo footer chế độ Sáng luôn sáng rõ, không xung đột với giao diện Tối */
-        html:not([data-theme="dark"]) .cps-footer {
+        /* Đảm bảo footer chế độ Sáng luôn sáng rõ, không xung đột với giao diện nền tối */
+        html:not([data-theme-mode="dark"]) .cps-footer {
             background: #FFFFFF !important;
             color: #374151 !important;
             border-top: 3px solid #D70018 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer-props {
+        html:not([data-theme-mode="dark"]) .cps-footer-props {
             background: #F8FAFC !important;
             border-bottom: 1px solid #E2E8F0 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col h4 {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col h4 {
             color: #111827 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col a {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col a {
             color: #374151;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col a:hover {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col a:hover {
             color: #D70018 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col p,
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col div {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col p,
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col div {
             color: #374151 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-col strong {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-col strong {
             color: #111827 !important;
         }
         .cps-footer .cps-footer-logo-badge {
             color: #FFFFFF !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-map-btn {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-map-btn {
             color: #D70018 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-footer-map-btn:hover {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-footer-map-btn:hover {
             background: #FFE4E6 !important;
             color: #B91C1C !important;
         }
-        html:not([data-theme="dark"]) .cps-footer .cps-pay-chip {
+        html:not([data-theme-mode="dark"]) .cps-footer .cps-pay-chip {
             color: #111827 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer-bottom {
+        html:not([data-theme-mode="dark"]) .cps-footer-bottom {
             background: #F8FAFC !important;
             color: #4B5563 !important;
             border-top: 1px solid #E2E8F0 !important;
         }
-        html:not([data-theme="dark"]) .cps-footer-bottom strong {
+        html:not([data-theme-mode="dark"]) .cps-footer-bottom strong {
             color: #111827 !important;
         }
         .fh-chat-fab {
@@ -232,16 +232,21 @@
             right: 22px;
             bottom: 78px;
             z-index: 9991;
-            width: min(390px, calc(100vw - 24px));
-            height: 520px;
+            width: min(510px, calc(100vw - 24px));
+            height: min(670px, calc(100vh - 102px));
             background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 16px;
-            box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.3);
+            border: 1.5px solid #E5E7EB;
+            border-radius: 18px;
+            box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.34);
             display: none;
             flex-direction: column;
             overflow: hidden;
             transform-origin: bottom right;
+            transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fh-chat-box.expanded {
+            width: min(760px, calc(100vw - 32px));
+            height: min(85vh, 820px);
         }
         .fh-chat-box.open {
             display: flex;
@@ -287,11 +292,11 @@
             gap: 10px;
         }
         .fh-msg {
-            max-width: 84%;
-            padding: 9px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-            line-height: 1.48;
+            max-width: 86%;
+            padding: 11px 14px;
+            border-radius: 13px;
+            font-size: 14px;
+            line-height: 1.55;
             word-break: break-word;
             white-space: pre-line;
         }
@@ -444,21 +449,21 @@
             align-items: flex-start;
         }
         .fh-chat-prod-img {
-            width: 58px;
-            height: 58px;
+            width: 70px;
+            height: 70px;
             object-fit: contain;
-            border-radius: 8px;
+            border-radius: 9px;
             background: #F8FAFC;
             border: 1px solid #E5E7EB;
             flex-shrink: 0;
         }
         .fh-chat-prod-title {
-            font-size: 12.5px;
+            font-size: 13.5px;
             font-weight: 700;
             color: #111827;
             text-decoration: none;
             display: block;
-            line-height: 1.35;
+            line-height: 1.4;
         }
         .fh-chat-prod-title:hover { text-decoration: underline; }
         .fh-chat-prod-price {
@@ -546,7 +551,12 @@
                 </div>
                 <div id="fhChatStaffLabel" style="font-size: 11px; opacity: 0.88; margin-top: 2px;">Đang kết nối trợ lý AI &amp; nhân viên...</div>
             </div>
-            <button type="button" id="fhChatCloseBtn" style="background: rgba(255,255,255,0.16); color: #fff; border: 0; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: 700;">&times;</button>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                <button type="button" id="fhChatExpandBtn" title="Phóng to / Thu gọn khung chat"
+                        style="background: rgba(255,255,255,0.18); color: #fff; border: 0; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;">⤢</button>
+                <button type="button" id="fhChatCloseBtn" title="Đóng khung chat"
+                        style="background: rgba(255,255,255,0.18); color: #fff; border: 0; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 17px; font-weight: 700;">&times;</button>
+            </div>
         </div>
         <div class="fh-chat-messages" id="fhChatMessages"></div>
         <div class="fh-chat-cart-drawer" id="fhChatCartDrawer"></div>
@@ -585,8 +595,23 @@
     <script>
         (function () {
             var toggleBtn = document.getElementById('fhChatToggleBtn');
+            var expandBtn = document.getElementById('fhChatExpandBtn');
             var closeBtn = document.getElementById('fhChatCloseBtn');
             var chatBox = document.getElementById('fhChatBox');
+            if (expandBtn && chatBox) {
+                try {
+                    if (sessionStorage.getItem('fh_chat_expanded') === '1') {
+                        chatBox.classList.add('expanded');
+                        expandBtn.textContent = '⤡';
+                    }
+                } catch (e) {}
+                expandBtn.addEventListener('click', function () {
+                    var isExp = chatBox.classList.toggle('expanded');
+                    expandBtn.textContent = isExp ? '⤡' : '⤢';
+                    expandBtn.title = isExp ? 'Thu gọn khung chat' : 'Phóng to khung chat';
+                    try { sessionStorage.setItem('fh_chat_expanded', isExp ? '1' : '0'); } catch (e) {}
+                });
+            }
             var msgBox = document.getElementById('fhChatMessages');
             var staffLabel = document.getElementById('fhChatStaffLabel');
             var chatForm = document.getElementById('fhChatForm');

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chấm công nhân viên — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .att-hero {
+            display: grid;
+            grid-template-columns: 1.1fr 1.3fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .att-card {
+            background: var(--card, #FFFFFF);
+            border: 1px solid var(--line, #E2E8F0);
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow-card);
+        }
+        .att-clock-box {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #7F1D1D 100%);
+            color: #FFFFFF;
+            border-radius: 14px;
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+        }
+        .att-clock-time {
+            font-size: 2.55rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            font-variant-numeric: tabular-nums;
+            color: #FEF08A;
+            line-height: 1.1;
+            margin: 8px 0 4px;
+        }
+        .att-clock-date {
+            font-size: 13.5px;
+            color: #E2E8F0;
+            font-weight: 600;
+        }
+        .att-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .att-kpi {
+            background: var(--card, #FFFFFF);
+            border: 1px solid var(--line, #E2E8F0);
+            border-radius: 12px;
+            padding: 15px 18px;
+            border-left: 4px solid #D70018;
+        }
+        .att-kpi-lbl {
+            font-size: 12px;
+            color: var(--muted, #64748B);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .att-kpi-val {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--text-heading, #0F172A);
+        }
+        .att-btn-in {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.30);
+        }
+        .att-btn-in:hover { filter: brightness(1.06); }
+        .att-btn-out {
+            background: linear-gradient(135deg, #D70018 0%, #B91C1C 100%);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(215, 0, 24, 0.30);
+        }
+        .att-btn-out:hover { filter: brightness(1.06); }
+        .att-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+        .att-pill-ontime { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+        .att-pill-late { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+        .att-pill-early { background: #FFFBEB; color: #B45309; border: 1px solid #FCD34D; }
+        .att-pill-ot { background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; }
+        .att-pill-working { background: #ECFDF5; color: #059669; border: 1px dashed #34D399; }
+        @media (max-width: 960px) {
+            .att-hero { grid-template-columns: 1fr; }
+            .att-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('attendance')}"></aside>
+
+        <main class="content">
+            <div class="toolbar" style="margin-bottom: 18px;">
+                <div>
+                    <h1>⏰ Chấm công nhân viên</h1>
+                    <div class="sub">
+                        Xin chào <strong th:text="${currentUser.fullName != null and !currentUser.fullName.isEmpty() ? currentUser.fullName : currentUser.username}">Nhân viên</strong>
+                        (<span th:text="${currentUser.role}">STAFF</span>) — Theo dõi giờ vào ca, ra về &amp; bảng công tháng <strong th:text="${selectedMonthLabel}">01/2027</strong>
+                    </div>
+                </div>
+                <form th:action="@{/admin/attendance}" method="get" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;">
+                    <label for="attMonthInp" style="font-size:12.5px;font-weight:700;">Tháng:</label>
+                    <input type="month" id="attMonthInp" name="month" th:value="${selectedMonth}"
+                           style="padding:6px 10px;border-radius:8px;border:1px solid var(--field-line);font-size:13px;">
+                    <select th:if="${isAdmin}" name="staffId" style="padding:6px 10px;border-radius:8px;border:1px solid var(--field-line);font-size:13px;">
+                        <option value="">Tất cả nhân sự</option>
+                        <option th:each="s : ${staffList}"
+                                th:value="${s.userID}"
+                                th:selected="${selectedStaffId != null and selectedStaffId == s.userID}"
+                                th:text="${(s.fullName != null and !s.fullName.isEmpty() ? s.fullName : s.username) + ' (' + s.role + ')'}"></option>
+                    </select>
+                    <button type="submit" class="btn" style="padding:7px 14px;">Lọc</button>
+                    <a th:if="${isAdmin}"
+                       th:href="@{/admin/attendance/export-csv(month=${selectedMonth}, staffId=${selectedStaffId})}"
+                       class="btn btn-plain"
+                       style="padding:7px 14px;text-decoration:none;font-weight:800;">
+                        📥 Xuất bảng công CSV
+                    </a>
+                </form>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- KHU VỰC ĐỒNG HỒ THỜI GIAN THỰC & THAO TÁC CHẤM CÔNG HÔM NAY -->
+            <div class="att-hero">
+                <div class="att-clock-box">
+                    <div>
+                        <div style="font-size:11.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FCA5A5;">
+                            ● HỆ THỐNG CHẤM CÔNG TRỰC TUYẾN FLAREHUB
+                        </div>
+                        <div id="attLiveClock" class="att-clock-time">--:--:--</div>
+                        <div id="attLiveDate" class="att-clock-date">Đang đồng bộ giờ Việt Nam...</div>
+                    </div>
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.16);font-size:12.5px;color:#CBD5E1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                        <span>🕒 Hành chính: <strong>08:00 - 17:30</strong></span>
+                        <span>⏳ Cho phép trễ: <strong>15 phút</strong></span>
+                    </div>
+                </div>
+
+                <div class="att-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                        <h2 style="margin:0;font-size:1.1rem;font-weight:900;">Trạng thái ca làm việc hôm nay</h2>
+                        <span th:if="${todayRecord == null}" class="att-pill att-pill-early">⚪ Chưa chấm công</span>
+                        <span th:if="${todayRecord != null and !todayRecord.checkedOut}" class="att-pill att-pill-working">🟢 Đang trong ca</span>
+                        <span th:if="${todayRecord != null and todayRecord.checkedOut}" class="att-pill att-pill-ontime">✅ Đã hoàn tất ca</span>
+                    </div>
+
+                    <!-- CHƯA CHẤM CÔNG -> FORM VÀO CA -->
+                    <form th:if="${todayRecord == null}" th:action="@{/admin/attendance/check-in}" method="post" style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div>
+                                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Chọn ca làm việc</label>
+                                <select name="shiftName" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--field-line);font-size:13px;">
+                                    <option value="HANH_CHINH">Hành chính (08:00 - 17:30)</option>
+                                    <option value="CA_SANG">Ca sáng (08:00 - 12:00)</option>
+                                    <option value="CA_CHIEU">Ca chiều (13:00 - 17:30)</option>
+                                    <option value="CA_TOI">Ca tối (17:30 - 21:30)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Ghi chú vào ca</label>
+                                <input type="text" name="note" maxlength="200" placeholder="Ghi chú ca làm việc (không bắt buộc)..."
+                                       style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--field-line);font-size:13px;box-sizing:border-box;">
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;">
+                            <span style="font-size:12px;color:var(--muted);">Hệ thống ghi nhận chính xác giờ máy chủ &amp; địa chỉ thiết bị.</span>
+                            <button type="submit" class="att-btn-in">
+                                <span>▶</span>
+                                <span>Chấm công vào ca</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- ĐANG TRONG CA -> HIỆN ĐỒNG HỒ ĐẾM GIỜ LÀM & FORM RA VỀ -->
+                    <div th:if="${todayRecord != null and !todayRecord.checkedOut}">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;padding:12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;">
+                            <div>
+                                <div style="font-size:11px;color:#64748B;font-weight:700;">Ca làm việc</div>
+                                <div style="font-size:13px;font-weight:800;color:#0F172A;" th:text="${todayRecord.shiftLabel}">Hành chính</div>
+                            </div>
+                            <div>
+                                <div style="font-size:11px;color:#64748B;font-weight:700;">Giờ vào ca</div>
+                                <div style="font-size:14px;font-weight:900;color:#059669;"
+                                     th:text="${todayRecord.checkInTime != null ? #temporals.format(todayRecord.checkInTime, 'HH:mm:ss') : '—'}">08:02:10</div>
+                            </div>
+                            <div>
+                                <div style="font-size:11px;color:#64748B;font-weight:700;">Thời gian đã làm</div>
+                                <div id="attElapsedTimer"
+                                     th:attr="data-checkin-iso=${todayRecord.checkInTime != null ? #temporals.formatISO(todayRecord.checkInTime) : ''}"
+                                     style="font-size:14px;font-weight:900;color:#D70018;font-variant-numeric:tabular-nums;">00g 00p 00s</div>
+                            </div>
+                        </div>
+                        <form th:action="@{/admin/attendance/check-out}" method="post" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <input type="text" name="note" maxlength="200" placeholder="Báo cáo nhanh cuối ca (không bắt buộc)..."
+                                   style="flex:1;min-width:200px;padding:10px 12px;border-radius:8px;border:1px solid var(--field-line);font-size:13px;">
+                            <button type="submit" class="att-btn-out" onclick="return confirm('Xác nhận chấm công RA VỀ kết thúc ca làm việc hôm nay?');">
+                                <span>⏹</span>
+                                <span>Chấm công ra về</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- ĐÃ HOÀN TẤT CA HÔM NAY -->
+                    <div th:if="${todayRecord != null and todayRecord.checkedOut}"
+                         style="padding:14px 16px;border-radius:10px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;font-size:13px;line-height:1.7;">
+                        <div style="font-weight:900;font-size:14px;margin-bottom:4px;">🎉 Bạn đã hoàn thành ca làm việc hôm nay!</div>
+                        <div>
+                            <strong>Ca:</strong> <span th:text="${todayRecord.shiftLabel}"></span> ·
+                            <strong>Vào:</strong> <strong th:text="${#temporals.format(todayRecord.checkInTime, 'HH:mm:ss')}"></strong> ·
+                            <strong>Ra:</strong> <strong th:text="${#temporals.format(todayRecord.checkOutTime, 'HH:mm:ss')}"></strong> ·
+                            <strong>Tổng giờ:</strong> <strong th:text="${todayRecord.formattedWorkedDuration}"></strong> ·
+                            <strong>Đánh giá:</strong> <strong th:text="${todayRecord.statusLabel}"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 CHỈ SỐ BẢNG CÔNG CÁ NHÂN TRONG THÁNG -->
+            <div class="att-kpi-grid">
+                <div class="att-kpi" style="border-left-color:#2563EB;">
+                    <div class="att-kpi-lbl">Số ngày công tháng này</div>
+                    <div class="att-kpi-val" th:text="${mySummary.totalDays} + ' ngày'">0 ngày</div>
+                </div>
+                <div class="att-kpi" style="border-left-color:#059669;">
+                    <div class="att-kpi-lbl">Tổng giờ làm việc</div>
+                    <div class="att-kpi-val" th:text="${mySummary.formattedTotalHours}">0g 00p</div>
+                </div>
+                <div class="att-kpi" style="border-left-color:#16A34A;">
+                    <div class="att-kpi-lbl">Ngày đi đúng giờ / Tăng ca</div>
+                    <div class="att-kpi-val" th:text="${mySummary.onTimeDays + mySummary.overtimeDays} + ' ngày'">0 ngày</div>
+                </div>
+                <div class="att-kpi" style="border-left-color:#D97706;">
+                    <div class="att-kpi-lbl">Đi muộn / Về sớm</div>
+                    <div class="att-kpi-val" th:text="${mySummary.lateDays + mySummary.earlyLeaveDays} + ' lượt'">0 lượt</div>
+                </div>
+            </div>
+
+            <!-- LỊCH SỬ CHẤM CÔNG CÁ NHÂN -->
+            <section class="panel" style="margin-bottom: 22px;">
+                <h2 style="margin-bottom: 12px;">📋 Lịch sử chấm công của tôi (Tháng <span th:text="${selectedMonthLabel}"></span>)</h2>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Ca làm việc</th>
+                                <th>Giờ vào</th>
+                                <th>Giờ ra</th>
+                                <th>Thời lượng</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${myRecords}">
+                                <td><strong th:text="${#temporals.format(r.workDate, 'dd/MM/yyyy')}">01/01/2027</strong></td>
+                                <td th:text="${r.shiftLabel}">Hành chính</td>
+                                <td style="font-weight:700;color:#059669;" th:text="${r.checkInTime != null ? #temporals.format(r.checkInTime, 'HH:mm:ss') : '—'}">08:00:00</td>
+                                <td style="font-weight:700;color:#D70018;" th:text="${r.checkOutTime != null ? #temporals.format(r.checkOutTime, 'HH:mm:ss') : 'Chưa ra ca'}">—</td>
+                                <td><strong th:text="${r.formattedWorkedDuration}">8g 30p</strong></td>
+                                <td>
+                                    <span class="att-pill"
+                                          th:classappend="${r.status == 'LATE'} ? 'att-pill-late' : (${r.status == 'EARLY_LEAVE'} ? 'att-pill-early' : (${r.status == 'OVERTIME'} ? 'att-pill-ot' : 'att-pill-ontime'))"
+                                          th:text="${r.statusLabel}">Đúng giờ</span>
+                                </td>
+                                <td th:text="${r.note != null ? r.note : '—'}">—</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(myRecords)}">
+                                <td colspan="7" class="empty">Chưa có dữ liệu chấm công trong tháng này. Hãy bấm "Chấm công vào ca" ở phía trên!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- BẢNG QUẢN LÝ CHẤM CÔNG TOÀN BỘ NHÂN VIÊN (CHỈ ADMIN XEM & HIỆU CHỈNH) -->
+            <section th:if="${isAdmin}" class="panel">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                    <div>
+                        <h2 style="margin:0;">👥 Bảng chấm công toàn đội ngũ (Quản trị viên)</h2>
+                        <div class="sub" style="margin-top:3px;">
+                            Hôm nay có <strong style="color:#059669;" th:text="${todayTeamCount}">0</strong> nhân sự đã chấm công
+                            (<strong th:text="${workingTodayCount}">0</strong> người đang trong ca) ·
+                            Tổng tháng: <strong th:text="${teamSummary.totalDays}">0</strong> công ·
+                            <strong th:text="${teamSummary.formattedTotalHours}">0g 00p</strong>
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Nhân viên</th>
+                                <th>Ca</th>
+                                <th>Vào / Ra</th>
+                                <th>Tổng giờ</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú</th>
+                                <th style="width:120px;text-align:center;">Hiệu chỉnh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${teamRecords}">
+                                <td><strong th:text="${#temporals.format(r.workDate, 'dd/MM/yyyy')}">01/01/2027</strong></td>
+                                <td>
+                                    <div style="font-weight:800;" th:text="${r.user != null and r.user.fullName != null and !r.user.fullName.isEmpty() ? r.user.fullName : (r.user != null ? r.user.username : '—')}">Nhân viên</div>
+                                    <small style="color:var(--muted);" th:text="${r.user != null ? '@' + r.user.username + ' · ' + r.user.role : ''}"></small>
+                                </td>
+                                <td th:text="${r.shiftLabel}">Hành chính</td>
+                                <td>
+                                    <div>Vào: <strong style="color:#059669;" th:text="${r.checkInTime != null ? #temporals.format(r.checkInTime, 'HH:mm') : '—'}">08:00</strong></div>
+                                    <div>Ra: <strong style="color:#D70018;" th:text="${r.checkOutTime != null ? #temporals.format(r.checkOutTime, 'HH:mm') : 'Đang làm'}">17:30</strong></div>
+                                </td>
+                                <td><strong th:text="${r.formattedWorkedDuration}">8g 30p</strong></td>
+                                <td>
+                                    <span class="att-pill"
+                                          th:classappend="${r.status == 'LATE'} ? 'att-pill-late' : (${r.status == 'EARLY_LEAVE'} ? 'att-pill-early' : (${r.status == 'OVERTIME'} ? 'att-pill-ot' : 'att-pill-ontime'))"
+                                          th:text="${r.statusLabel}">Đúng giờ</span>
+                                </td>
+                                <td>
+                                    <div th:text="${r.note != null ? r.note : '—'}"></div>
+                                    <small th:if="${r.updatedBy != null}" style="color:#64748B;" th:text="'(Sửa bởi: ' + ${r.updatedBy} + ')'"></small>
+                                </td>
+                                <td style="text-align:center;">
+                                    <button type="button" class="btn btn-plain"
+                                            style="padding:5px 10px;font-size:12px;"
+                                            th:data-id="${r.attendanceID}"
+                                            th:data-shift="${r.shiftName}"
+                                            th:data-status="${r.status}"
+                                            th:data-in="${r.checkInTime != null ? #temporals.format(r.checkInTime, 'HH:mm') : ''}"
+                                            th:data-out="${r.checkOutTime != null ? #temporals.format(r.checkOutTime, 'HH:mm') : ''}"
+                                            th:data-note="${r.note != null ? r.note : ''}"
+                                            onclick="openAdjustModal(this)">
+                                        ✏ Sửa công
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(teamRecords)}">
+                                <td colspan="8" class="empty">Chưa có bản ghi chấm công nào của đội ngũ trong tháng này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- MODAL HIỆU CHỈNH CHẤM CÔNG (ADMIN) -->
+<div id="attAdjustModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.58);z-index:10020;align-items:center;justify-content:center;padding:16px;">
+    <div class="att-card" style="width:100%;max-width:460px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:1.05rem;font-weight:900;">✏ Hiệu chỉnh bản ghi chấm công</h3>
+            <button type="button" onclick="closeAdjustModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);">✕</button>
+        </div>
+        <form id="attAdjustForm" method="post" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="month" th:value="${selectedMonth}">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Ca làm việc</label>
+                <select id="adjShift" name="shiftName" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--field-line);">
+                    <option value="HANH_CHINH">Hành chính (08:00 - 17:30)</option>
+                    <option value="CA_SANG">Ca sáng (08:00 - 12:00)</option>
+                    <option value="CA_CHIEU">Ca chiều (13:00 - 17:30)</option>
+                    <option value="CA_TOI">Ca tối (17:30 - 21:30)</option>
+                </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Giờ vào (HH:mm)</label>
+                    <input type="time" id="adjIn" name="checkInHHmm" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--field-line);box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Giờ ra (HH:mm)</label>
+                    <input type="time" id="adjOut" name="checkOutHHmm" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--field-line);box-sizing:border-box;">
+                </div>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Trạng thái công</label>
+                <select id="adjStatus" name="status" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--field-line);">
+                    <option value="ON_TIME">Đúng giờ</option>
+                    <option value="LATE">Đi muộn</option>
+                    <option value="EARLY_LEAVE">Về sớm</option>
+                    <option value="OVERTIME">Tăng ca</option>
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Ghi chú / Lý do hiệu chỉnh</label>
+                <input type="text" id="adjNote" name="note" maxlength="450" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--field-line);box-sizing:border-box;">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-plain" onclick="closeAdjustModal()">Hủy</button>
+                <button type="submit" class="btn">Lưu hiệu chỉnh</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var clockEl = document.getElementById('attLiveClock');
+        var dateEl = document.getElementById('attLiveDate');
+        var elapsedEl = document.getElementById('attElapsedTimer');
+        var days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+        function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+        function tick() {
+            var now = new Date();
+            if (clockEl) {
+                clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+            }
+            if (dateEl) {
+                dateEl.textContent = days[now.getDay()] + ', ngày ' + pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear();
+            }
+            if (elapsedEl) {
+                var iso = elapsedEl.getAttribute('data-checkin-iso');
+                if (iso) {
+                    var start = new Date(iso);
+                    if (!isNaN(start.getTime())) {
+                        var diffSec = Math.max(0, Math.floor((now.getTime() - start.getTime()) / 1000));
+                        var h = Math.floor(diffSec / 3600);
+                        var m = Math.floor((diffSec % 3600) / 60);
+                        var s = diffSec % 60;
+                        elapsedEl.textContent = pad(h) + 'g ' + pad(m) + 'p ' + pad(s) + 's';
+                    }
+                }
+            }
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        window.openAdjustModal = function (btn) {
+            var modal = document.getElementById('attAdjustModal');
+            var form = document.getElementById('attAdjustForm');
+            if (!modal || !form || !btn) return;
+            form.action = '/admin/attendance/admin-adjust/' + btn.getAttribute('data-id');
+            document.getElementById('adjShift').value = btn.getAttribute('data-shift') || 'HANH_CHINH';
+            document.getElementById('adjStatus').value = btn.getAttribute('data-status') || 'ON_TIME';
+            document.getElementById('adjIn').value = btn.getAttribute('data-in') || '';
+            document.getElementById('adjOut').value = btn.getAttribute('data-out') || '';
+            document.getElementById('adjNote').value = btn.getAttribute('data-note') || '';
+            modal.style.display = 'flex';
+        };
+        window.closeAdjustModal = function () {
+            var modal = document.getElementById('attAdjustModal');
+            if (modal) modal.style.display = 'none';
+        };
+    })();
+</script>
+</body>
+</html>

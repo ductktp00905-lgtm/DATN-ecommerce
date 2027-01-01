@@ -23,13 +23,30 @@ public class AdminVoucherController {
     private VoucherRepository voucherRepository;
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "1") int page,
+    public String list(@RequestParam(required = false, defaultValue = "ALL") String scope,
+                       @RequestParam(defaultValue = "1") int page,
                        @RequestParam(defaultValue = "10") int size,
                        Model model) {
-        PaginationUtil.PageResult<Voucher> pageResult = PaginationUtil.paginate(
-                voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "voucherID")), page, size);
+        java.util.List<Voucher> all = voucherRepository.findAll(Sort.by(Sort.Direction.DESC, "voucherID"));
+        long orderCount = all.stream().filter(v -> !v.isFreeShip()).count();
+        long freeShipCount = all.stream().filter(Voucher::isFreeShip).count();
+        String normScope = scope != null ? scope.trim().toUpperCase() : "ALL";
+        java.util.List<Voucher> filtered;
+        if (Voucher.SCOPE_FREESHIP.equals(normScope)) {
+            filtered = all.stream().filter(Voucher::isFreeShip).toList();
+        } else if (Voucher.SCOPE_ORDER.equals(normScope)) {
+            filtered = all.stream().filter(v -> !v.isFreeShip()).toList();
+        } else {
+            normScope = "ALL";
+            filtered = all;
+        }
+        PaginationUtil.PageResult<Voucher> pageResult = PaginationUtil.paginate(filtered, page, size);
         model.addAttribute("vouchers", pageResult.content());
         model.addAttribute("pageResult", pageResult);
+        model.addAttribute("activeScope", normScope);
+        model.addAttribute("allCount", all.size());
+        model.addAttribute("orderCount", orderCount);
+        model.addAttribute("freeShipCount", freeShipCount);
         return "admin/voucher-manage";
     }
 
@@ -37,6 +54,7 @@ public class AdminVoucherController {
     public String newForm(Model model) {
         Voucher v = new Voucher();
         v.setDiscountType("PERCENT");
+        v.setVoucherScope(Voucher.SCOPE_ORDER);
         model.addAttribute("voucher", v);
         return "admin/voucher-form";
     }
@@ -106,6 +124,11 @@ public class AdminVoucherController {
         Optional<Voucher> dup = voucherRepository.findByCodeIgnoreCase(v.getCode());
         if (dup.isPresent() && !dup.get().getVoucherID().equals(currentId)) {
             return "Mã \"" + v.getCode() + "\" đã tồn tại";
+        }
+        if (v.getVoucherScope() == null || !Voucher.SCOPE_FREESHIP.equalsIgnoreCase(v.getVoucherScope().trim())) {
+            v.setVoucherScope(Voucher.SCOPE_ORDER);
+        } else {
+            v.setVoucherScope(Voucher.SCOPE_FREESHIP);
         }
         if (!"PERCENT".equals(v.getDiscountType()) && !"AMOUNT".equals(v.getDiscountType())) {
             return "Loại giảm giá không hợp lệ";

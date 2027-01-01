@@ -10,6 +10,10 @@ public interface OrderService {
     Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode,
                    boolean orderBehalf, String behalfCustomerIdentifier,
                    String behalfRecipientName, String behalfRecipientPhone);
+    Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod,
+                   String voucherCode, String freeShipVoucherCode,
+                   boolean orderBehalf, String behalfCustomerIdentifier,
+                   String behalfRecipientName, String behalfRecipientPhone);
     Order cancelByCustomer(Integer orderId, Integer userId, String reason);
     record AutoDispatchResult(int newlyAssignedCount, int reassignedCount) {
         public int totalMoved() {

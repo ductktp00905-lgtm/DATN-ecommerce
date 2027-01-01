@@ -143,9 +143,58 @@ public class DataInitializer {
                 v4.setMinOrderAmount(BigDecimal.valueOf(25000000));
                 v4.setQuantity(50);
                 v4.setActive(true);
+                v4.setVoucherScope(Voucher.SCOPE_ORDER);
                 v4.setStartDate(LocalDateTime.now().minusDays(1));
                 v4.setEndDate(LocalDateTime.now().plusMonths(6));
                 voucherRepository.save(v4);
+            }
+            // Chuẩn hóa voucherScope cho dữ liệu cũ chưa có trường này
+            for (Voucher existing : voucherRepository.findAll()) {
+                if (existing.getVoucherScope() == null || existing.getVoucherScope().isBlank()) {
+                    existing.setVoucherScope(Voucher.SCOPE_ORDER);
+                    voucherRepository.save(existing);
+                }
+            }
+            // Khởi tạo bộ mã Miễn Phí Vận Chuyển (FREESHIP) tách riêng với mã giảm giá đơn hàng
+            if (voucherRepository.findByCodeIgnoreCase("FREESHIP30K").isEmpty()) {
+                Voucher fs1 = new Voucher();
+                fs1.setCode("FREESHIP30K");
+                fs1.setVoucherScope(Voucher.SCOPE_FREESHIP);
+                fs1.setDiscountType("AMOUNT");
+                fs1.setDiscountValue(BigDecimal.valueOf(30000));
+                fs1.setMinOrderAmount(BigDecimal.ZERO);
+                fs1.setQuantity(200);
+                fs1.setActive(true);
+                fs1.setStartDate(LocalDateTime.now().minusDays(1));
+                fs1.setEndDate(LocalDateTime.now().plusMonths(6));
+                voucherRepository.save(fs1);
+            }
+            if (voucherRepository.findByCodeIgnoreCase("FREESHIP50K").isEmpty()) {
+                Voucher fs2 = new Voucher();
+                fs2.setCode("FREESHIP50K");
+                fs2.setVoucherScope(Voucher.SCOPE_FREESHIP);
+                fs2.setDiscountType("AMOUNT");
+                fs2.setDiscountValue(BigDecimal.valueOf(50000));
+                fs2.setMinOrderAmount(BigDecimal.valueOf(2000000));
+                fs2.setQuantity(150);
+                fs2.setActive(true);
+                fs2.setStartDate(LocalDateTime.now().minusDays(1));
+                fs2.setEndDate(LocalDateTime.now().plusMonths(6));
+                voucherRepository.save(fs2);
+            }
+            if (voucherRepository.findByCodeIgnoreCase("FREESHIPMAX").isEmpty()) {
+                Voucher fs3 = new Voucher();
+                fs3.setCode("FREESHIPMAX");
+                fs3.setVoucherScope(Voucher.SCOPE_FREESHIP);
+                fs3.setDiscountType("PERCENT");
+                fs3.setDiscountValue(BigDecimal.valueOf(100));
+                fs3.setMaxDiscount(BigDecimal.valueOf(80000));
+                fs3.setMinOrderAmount(BigDecimal.valueOf(5000000));
+                fs3.setQuantity(100);
+                fs3.setActive(true);
+                fs3.setStartDate(LocalDateTime.now().minusDays(1));
+                fs3.setEndDate(LocalDateTime.now().plusMonths(6));
+                voucherRepository.save(fs3);
             }
         };
     }

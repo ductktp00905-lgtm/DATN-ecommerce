@@ -88,7 +88,9 @@ public class SecurityConfig {
                         "/admin/vouchers/edit/**",
                         "/admin/vouchers/toggle/**",
                         "/admin/inventory/restock",
-                        "/admin/inventory/export"
+                        "/admin/inventory/export",
+                        "/admin/attendance/admin-adjust/**",
+                        "/admin/attendance/export-csv"
                 ).hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/cart/**", "/orders/**").hasAnyRole("CUSTOMER", "ADMIN", "STAFF")

@@ -24,12 +24,28 @@
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <a th:href="@{/admin/vouchers(scope='ALL')}"
+                   class="btn btn-plain"
+                   th:style="${activeScope == null or activeScope == 'ALL'} ? 'background:#D70018;color:#FFFFFF;border-color:#D70018;font-weight:800;' : ''"
+                   th:text="'Tất cả (' + ${allCount != null ? allCount : 0} + ')'">Tất cả</a>
+                <a th:href="@{/admin/vouchers(scope='ORDER')}"
+                   class="btn btn-plain"
+                   th:style="${activeScope == 'ORDER'} ? 'background:#D70018;color:#FFFFFF;border-color:#D70018;font-weight:800;' : ''"
+                   th:text="'🎟 Mã giảm giá đơn hàng (' + ${orderCount != null ? orderCount : 0} + ')'">Mã giảm giá đơn hàng</a>
+                <a th:href="@{/admin/vouchers(scope='FREESHIP')}"
+                   class="btn btn-plain"
+                   th:style="${activeScope == 'FREESHIP'} ? 'background:#059669;color:#FFFFFF;border-color:#059669;font-weight:800;' : ''"
+                   th:text="'🚚 Mã miễn phí vận chuyển (' + ${freeShipCount != null ? freeShipCount : 0} + ')'">Mã miễn phí vận chuyển</a>
+            </div>
+
             <section class="panel">
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
                             <tr>
                                 <th>Mã</th>
+                                <th>Phạm vi</th>
                                 <th>Mức giảm</th>
                                 <th>Đơn tối thiểu</th>
                                 <th style="text-align: center;">Đã dùng</th>
@@ -41,6 +57,16 @@
                         <tbody>
                             <tr th:each="v : ${vouchers}">
                                 <td><strong style="color: var(--text-heading);" th:text="${v.code}">GIAM10</strong></td>
+                                <td>
+                                    <span th:if="${v.freeShip}"
+                                          style="display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:#047857;border:1px solid #6EE7B7;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">
+                                        🚚 Free Ship
+                                    </span>
+                                    <span th:unless="${v.freeShip}"
+                                          style="display:inline-flex;align-items:center;gap:4px;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">
+                                        🎟 Giảm đơn hàng
+                                    </span>
+                                </td>
                                 <td>
                                     <span th:if="${v.discountType == 'PERCENT'}">
                                         <span th:text="${#numbers.formatDecimal(v.discountValue, 0, 'POINT', 0, 'COMMA')}"></span>%
@@ -82,7 +108,7 @@
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(vouchers)}">
-                                <td colspan="7" class="empty">Chưa có voucher nào</td>
+                                <td colspan="8" class="empty">Chưa có voucher nào</td>
                             </tr>
                         </tbody>
                     </table>

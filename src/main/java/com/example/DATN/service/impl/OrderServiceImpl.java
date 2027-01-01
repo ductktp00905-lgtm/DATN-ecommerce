@@ -17,6 +17,7 @@ import com.example.DATN.service.OrderService;
 import com.example.DATN.service.ProductService;
 import com.example.DATN.service.VoucherService;
 import com.example.DATN.util.InvoiceHelper;
+import com.example.DATN.util.ShippingFeeHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,12 +89,22 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode) {
-        return checkout(userId, cart, shippingAddress, paymentMethod, voucherCode, false, null, null, null);
+        return checkout(userId, cart, shippingAddress, paymentMethod, voucherCode, null, false, null, null, null);
     }
 
     @Override
     @Transactional
     public Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod, String voucherCode,
+                          boolean orderBehalf, String behalfCustomerIdentifier,
+                          String behalfRecipientName, String behalfRecipientPhone) {
+        return checkout(userId, cart, shippingAddress, paymentMethod, voucherCode, null,
+                orderBehalf, behalfCustomerIdentifier, behalfRecipientName, behalfRecipientPhone);
+    }
+
+    @Override
+    @Transactional
+    public Order checkout(Integer userId, Cart cart, String shippingAddress, String paymentMethod,
+                          String voucherCode, String freeShipVoucherCode,
                           boolean orderBehalf, String behalfCustomerIdentifier,
                           String behalfRecipientName, String behalfRecipientPhone) {
         if (cart == null || cart.getItems().isEmpty()) {
@@ -167,17 +178,21 @@ public class OrderServiceImpl implements OrderService {
             total = total.add(detail.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
         }
 
+        // Tính phí vận chuyển thực tế (không mặc định miễn phí)
+        BigDecimal shippingFee = ShippingFeeHelper.calculateShippingFee(total);
+        order.setShippingFee(shippingFee);
+
+        // 1) Áp dụng mã giảm giá ĐƠN HÀNG (tách riêng với mã Free Ship)
         applyVoucherIfPresent(order, voucherCode, total);
         BigDecimal voucherDiscount = order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO;
         BigDecimal afterVoucher = total.subtract(voucherDiscount).max(BigDecimal.ZERO);
 
-        // Ưu đãi giảm giá trực tiếp theo hạng thẻ VIP F-Member (F-Silver -1%, F-Gold -2%, F-Diamond -3%)
+        // 2) Ưu đãi giảm giá trực tiếp theo hạng thẻ VIP F-Member (F-Silver -1%, F-Gold -2%, F-Diamond -3%)
         BigDecimal vipDiscount = BigDecimal.ZERO;
         int vipPct = placingUser != null ? placingUser.getMemberDiscountPercent() : 0;
         if (vipPct > 0 && afterVoucher.compareTo(BigDecimal.ZERO) > 0) {
             vipDiscount = afterVoucher.multiply(BigDecimal.valueOf(vipPct))
                     .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.HALF_UP);
-            // Làm tròn theo bội số 1.000đ cho đẹp
             BigDecimal thousand = new BigDecimal("1000");
             vipDiscount = vipDiscount.divide(thousand, 0, java.math.RoundingMode.HALF_UP).multiply(thousand);
             if (vipDiscount.compareTo(afterVoucher) > 0) {
@@ -186,7 +201,13 @@ public class OrderServiceImpl implements OrderService {
         }
         order.setVipDiscountAmount(vipDiscount);
         order.setDiscountAmount(voucherDiscount.add(vipDiscount));
-        order.setTotalAmount(total.subtract(order.getDiscountAmount()).max(BigDecimal.ZERO));
+
+        // 3) Áp dụng mã MIỄN PHÍ VẬN CHUYỂN (Free Ship) độc lập nếu khách có chọn
+        applyFreeShipVoucherIfPresent(order, freeShipVoucherCode, total, shippingFee);
+        BigDecimal finalShippingFee = order.getFinalShippingFee();
+
+        BigDecimal goodsPayable = total.subtract(order.getDiscountAmount()).max(BigDecimal.ZERO);
+        order.setTotalAmount(goodsPayable.add(finalShippingFee));
         order.setOrderDetails(details);
 
         // Chưa phân công nhân viên khi khách chưa ấn xác nhận hoàn tất đặt hàng (tránh tạo đơn sớm ở Admin/Staff)
@@ -1104,13 +1125,28 @@ public class OrderServiceImpl implements OrderService {
 
     private void applyVoucherIfPresent(Order order, String voucherCode, BigDecimal total) {
         if (voucherCode != null && !voucherCode.trim().isEmpty()) {
-            Voucher voucher = voucherService.validate(voucherCode, total);
+            Voucher voucher = voucherService.validateForScope(voucherCode, total, Voucher.SCOPE_ORDER);
             if (voucherRepository.increaseUsedCount(voucher.getVoucherID()) == 0) {
                 throw new IllegalStateException("Mã khuyến mãi đã hết lượt sử dụng");
             }
             BigDecimal discount = voucherService.calculateDiscount(voucher, total);
             order.setVoucher(voucher);
             order.setDiscountAmount(discount);
+        }
+    }
+
+    private void applyFreeShipVoucherIfPresent(Order order, String freeShipCode, BigDecimal goodsTotal, BigDecimal shippingFee) {
+        if (freeShipCode != null && !freeShipCode.trim().isEmpty()) {
+            Voucher fsVoucher = voucherService.validateForScope(freeShipCode, goodsTotal, Voucher.SCOPE_FREESHIP);
+            if (voucherRepository.increaseUsedCount(fsVoucher.getVoucherID()) == 0) {
+                throw new IllegalStateException("Mã miễn phí vận chuyển đã hết lượt sử dụng");
+            }
+            BigDecimal shipDiscount = voucherService.calculateShippingDiscount(fsVoucher, shippingFee);
+            order.setFreeShipVoucher(fsVoucher);
+            order.setShippingDiscount(shipDiscount);
+        } else {
+            order.setFreeShipVoucher(null);
+            order.setShippingDiscount(BigDecimal.ZERO);
         }
     }
 
@@ -1122,6 +1158,9 @@ public class OrderServiceImpl implements OrderService {
         }
         if (order.getVoucher() != null) {
             voucherRepository.decreaseUsedCount(order.getVoucher().getVoucherID());
+        }
+        if (order.getFreeShipVoucher() != null) {
+            voucherRepository.decreaseUsedCount(order.getFreeShipVoucher().getVoucherID());
         }
         Payment payment = paymentRepository.findByOrder_OrderID(order.getOrderID());
         if (payment != null && !"CANCELLED".equals(payment.getStatus())) {
