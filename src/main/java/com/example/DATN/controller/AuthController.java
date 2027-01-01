@@ -144,10 +144,52 @@ public class AuthController {
         return "auth/register";
     }
 
-    /** Chặn tạo tài khoản trực tiếp qua POST /auth/register bỏ qua bước xác thực OTP thật. */
+    /**
+     * Đăng ký tài khoản mới trực tiếp (chế độ linh hoạt — tạo được mọi tài khoản mới không cần kiểm tra Email/SĐT thật hay OTP).
+     */
     @PostMapping("/register")
-    public String blockDirectRegisterWithoutOtp() {
-        return "redirect:/auth/register?otpRequired=true";
+    public String registerSubmit(@ModelAttribute("registerRequest") RegisterRequest req,
+                                 @RequestParam(required = false) String confirmPassword,
+                                 Model model) {
+        String username = req.getUsername() != null ? req.getUsername().trim() : "";
+        String password = req.getPassword() != null ? req.getPassword() : "";
+        String email = req.getEmail() != null ? req.getEmail().trim() : "";
+        String fullName = req.getFullName() != null ? req.getFullName().trim() : "";
+        String phone = req.getPhone() != null ? req.getPhone().trim() : "";
+        String shippingAddress = req.getShippingAddress() != null ? req.getShippingAddress().trim() : "";
+
+        if (username.length() < 3 || username.length() > 50) {
+            model.addAttribute("errorMessage", "Tên đăng nhập phải từ 3 đến 50 ký tự.");
+            return "auth/register";
+        }
+        if (password.length() < 6) {
+            model.addAttribute("errorMessage", "Mật khẩu phải có ít nhất 6 ký tự.");
+            return "auth/register";
+        }
+        if (confirmPassword != null && !confirmPassword.isEmpty() && !password.equals(confirmPassword)) {
+            model.addAttribute("errorMessage", "Mật khẩu nhập lại không khớp. Vui lòng kiểm tra lại!");
+            return "auth/register";
+        }
+        if (email.isEmpty() || !email.contains("@") || email.length() > 100) {
+            model.addAttribute("errorMessage", "Vui lòng nhập địa chỉ Email hợp lệ (VD: tenban@gmail.com).");
+            return "auth/register";
+        }
+        if (phone.isEmpty()) {
+            model.addAttribute("errorMessage", "Vui lòng nhập số điện thoại.");
+            return "auth/register";
+        }
+        if (shippingAddress.isEmpty()) {
+            model.addAttribute("errorMessage", "Vui lòng nhập địa chỉ giao hàng mặc định.");
+            return "auth/register";
+        }
+
+        try {
+            userService.register(username, password, email, fullName, phone, shippingAddress);
+            return "redirect:/auth/login?registered";
+        } catch (IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "auth/register";
+        }
     }
 
     /**

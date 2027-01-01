@@ -9,7 +9,6 @@ import com.example.DATN.entity.User;
 import com.example.DATN.entity.UserAddress;
 import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
-import com.example.DATN.service.AccountVerificationService;
 import com.example.DATN.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,9 +30,6 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Autowired(required = false)
-    private AccountVerificationService accountVerificationService;
-
     @Override
     @Transactional
     public User register(String username, String rawPassword, String email, String fullName, String phone) {
@@ -47,27 +43,17 @@ public class UserServiceImpl implements UserService {
         String cleanEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
         String cleanPhone = phone != null ? phone.trim() : "";
 
+        if (cleanUser.isEmpty()) {
+            throw new IllegalStateException("Tên đăng nhập không được để trống");
+        }
         if (isUsernameTaken(cleanUser)) {
             throw new IllegalStateException("Tên đăng nhập đã tồn tại");
         }
-        if (accountVerificationService != null) {
-            AccountVerificationService.ValidationResult emailCheck = accountVerificationService.validateRealEmail(cleanEmail);
-            if (!emailCheck.valid()) {
-                throw new IllegalStateException(emailCheck.message());
-            }
-            cleanEmail = emailCheck.normalized();
-
-            AccountVerificationService.ValidationResult phoneCheck = accountVerificationService.validateRealPhone(cleanPhone);
-            if (!phoneCheck.valid()) {
-                throw new IllegalStateException(phoneCheck.message());
-            }
-            cleanPhone = phoneCheck.normalized();
+        if (cleanEmail.isEmpty() || !cleanEmail.contains("@")) {
+            throw new IllegalStateException("Email không hợp lệ");
         }
         if (isEmailTaken(cleanEmail)) {
             throw new IllegalStateException("Email đã được sử dụng");
-        }
-        if (userRepository.findByPhone(cleanPhone).isPresent()) {
-            throw new IllegalStateException("Số điện thoại này đã được đăng ký cho tài khoản khác");
         }
         if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
             throw new IllegalStateException("Vui lòng nhập ít nhất 1 địa chỉ giao hàng");

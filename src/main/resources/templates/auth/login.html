@@ -65,13 +65,16 @@
             color: #B45309;
         }
         .social-login-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 9px;
             margin-bottom: 16px;
         }
         .social-login-btn {
             position: relative;
+            flex: 0 0 calc(33.333% - 6px);
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -314,7 +317,7 @@
             background: #DBEAFE;
         }
         @media (max-width: 460px) {
-            .social-login-grid { grid-template-columns: repeat(2, 1fr); }
+            .social-login-btn { flex: 0 0 calc(50% - 5px); }
             .fh-otp-box { height: 46px; font-size: 19px; }
         }
         /* Tương thích hoàn hảo Chế độ Tối & 12 Chủ đề lễ hội */
@@ -399,13 +402,13 @@
                         </span>
                     </a>
                     <h2>Đăng nhập tài khoản</h2>
-                    <p>Tài khoản đã đăng ký đăng nhập thẳng bằng mật khẩu · Đăng nhập nhanh qua nền tảng &amp; Đăng ký mới xác thực OTP 6 số thật</p>
-                    <div class="auth-2fa-badge">🔐 Đăng nhập tài khoản vào thẳng · Nền tảng &amp; Đăng ký mới bảo vệ OTP thật</div>
+                    <p>Đăng nhập thẳng bằng tài khoản FlareHub hoặc tiếp tục nhanh qua Google, Facebook &amp; các nền tảng bên dưới</p>
+                    <div class="auth-2fa-badge">🔐 Đăng nhập tài khoản vào thẳng · Hỗ trợ Google &amp; Facebook 1 chạm</div>
                 </div>
 
                 <!-- Thông báo trạng thái qua URL param -->
                 <div th:if="${param.registered}" class="alert alert-success" role="alert">
-                    <span>✓ Đăng ký tài khoản thành công! Mời bạn nhập thông tin đăng nhập &amp; xác thực OTP từ Email/SMS thật.</span>
+                    <span>✓ Đăng ký tài khoản thành công! Mời bạn đăng nhập bằng tài khoản vừa tạo.</span>
                 </div>
                 <div th:if="${param.locked}" class="alert alert-error" role="alert">
                     <span>🔒 Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.</span>
@@ -474,13 +477,6 @@
                         <span>Facebook</span>
                     </button>
 
-                    <button type="button" class="social-login-btn" onclick="handlePlatformClick('EMAIL')">
-                        <span class="social-ico-circle" style="background:#0284C7;color:#FFFFFF;">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                        </span>
-                        <span>Email</span>
-                    </button>
-
                     <button type="button" class="social-login-btn" onclick="handlePlatformClick('TIKTOK')">
                         <span th:if="${tiktokOAuthConfigured}" class="social-oauth-tag">⚡ 1 chạm</span>
                         <span class="social-ico-circle" style="background:#0F172A;color:#FFFFFF;">
@@ -507,7 +503,7 @@
 
                 <div class="switch-link">
                     Chưa có tài khoản FlareHub?
-                    <a th:href="@{/auth/register}">Đăng ký tài khoản thật ngay</a>
+                    <a th:href="@{/auth/register}">Đăng ký tài khoản mới</a>
                 </div>
             </div>
         </div>

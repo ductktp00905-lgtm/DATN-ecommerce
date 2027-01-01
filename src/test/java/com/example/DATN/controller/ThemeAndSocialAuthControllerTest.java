@@ -1,6 +1,7 @@
 package com.example.DATN.controller;
 
 import com.example.DATN.controller.admin.AdminThemeController;
+import com.example.DATN.dto.request.RegisterRequest;
 import com.example.DATN.entity.StoreSetting;
 import com.example.DATN.entity.User;
 import com.example.DATN.repository.StoreSettingRepository;
@@ -19,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.ui.ConcurrentModel;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import java.time.LocalDateTime;
@@ -123,80 +125,59 @@ class ThemeAndSocialAuthControllerTest {
     }
 
     @Test
-    void registration_requiresRealEmailOtpBeforeSavingUserThenPasswordLoginSkipsOtp() {
+    void demoRegistration_allowsAnyDemoEmailAndPhoneDirectlyThenPasswordLoginSkipsOtp() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        AtomicReference<String> mailOut = new AtomicReference<>();
-        AuthController ctrl = buildRealAuthController(encoder, true, false, false, mailOut, null, null);
+        AuthController ctrl = buildRealAuthController(encoder, false, false, false, null, null, null);
 
-        assertEquals("redirect:/auth/register?otpRequired=true", ctrl.blockDirectRegisterWithoutOtp());
+        // 1) Mật khẩu nhập lại không khớp -> trả về form kèm lỗi
+        RegisterRequest badReq = new RegisterRequest();
+        badReq.setUsername("khachdemo01");
+        badReq.setPassword("123456");
+        badReq.setEmail("demo.khach@example.com");
+        badReq.setFullName("Khách Demo");
+        badReq.setPhone("0123456789");
+        badReq.setShippingAddress("125 Cầu Giấy, Hà Nội");
 
-        MockHttpServletRequest req = new MockHttpServletRequest();
-        MockHttpSession session = new MockHttpSession();
-        req.setSession(session);
-
-        Map<String, Object> mismatch = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "KhacPass!", "nguyenvanan@gmail.com",
-                "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
-        assertEquals(Boolean.FALSE, mismatch.get("ok"));
-
-        Map<String, Object> badDomain = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "an@khongtontai999.vn",
-                "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
-        assertEquals(Boolean.FALSE, badDomain.get("ok"));
-
-        Map<String, Object> badPhone = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "nguyenvanan@gmail.com",
-                "Nguyễn Văn An", "0999999999", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
-        assertEquals(Boolean.FALSE, badPhone.get("ok"));
-
-        when(userRepository.existsByUsername("nguyenvanan")).thenReturn(false);
-        when(userRepository.existsByEmail("nguyenvanan@gmail.com")).thenReturn(false);
-        when(userRepository.findByPhone("0988123456")).thenReturn(Optional.empty());
-
-        Map<String, Object> sent = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "nguyenvanan@gmail.com",
-                "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
-        assertEquals(Boolean.TRUE, sent.get("ok"));
-        assertFalse(sent.containsKey("demoOtp"));
+        ConcurrentModel m1 = new ConcurrentModel();
+        assertEquals("auth/register", ctrl.registerSubmit(badReq, "khacpass", m1));
+        assertNotNull(m1.getAttribute("errorMessage"));
         verify(userService, never()).register(any(), any(), any(), any(), any(), any());
 
-        String regOtp = String.valueOf(session.getAttribute(AuthController.SESSION_REG_OTP_CODE));
-        assertEquals(6, regOtp.length());
-        assertTrue(mailOut.get().contains(regOtp));
-
-        assertEquals(Boolean.FALSE, ctrl.resendRegisterOtp(req, session).get("ok"));
-
-        String wrong = "000000".equals(regOtp) ? "111111" : "000000";
-        assertEquals(Boolean.FALSE, ctrl.verifyRegisterOtp(wrong, req, session).get("ok"));
-        verify(userService, never()).register(any(), any(), any(), any(), any(), any());
-
+        // 2) Thông tin demo bất kỳ (kể cả example.com & 0123456789) -> tạo tài khoản trực tiếp KHÔNG cần OTP!
         User created = new User();
         created.setUserID(101);
-        created.setUsername("nguyenvanan");
-        created.setPassword(encoder.encode("Pass1234!"));
-        created.setEmail("nguyenvanan@gmail.com");
-        created.setPhone("0988123456");
-        created.setFullName("Nguyễn Văn An");
+        created.setUsername("khachdemo01");
+        created.setPassword(encoder.encode("123456"));
+        created.setEmail("demo.khach@example.com");
+        created.setPhone("0123456789");
+        created.setFullName("Khách Demo");
         created.setRole("CUSTOMER");
         created.setIsActive(true);
         created.setRequireFirstLoginOtp(false);
 
-        when(userService.register("nguyenvanan", "Pass1234!", "nguyenvanan@gmail.com",
-                "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội")).thenReturn(created);
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(userService.register("khachdemo01", "123456", "demo.khach@example.com",
+                "Khách Demo", "0123456789", "125 Cầu Giấy, Hà Nội")).thenReturn(created);
 
-        Map<String, Object> verified = ctrl.verifyRegisterOtp(regOtp, req, session);
-        assertEquals(Boolean.TRUE, verified.get("ok"));
-        assertEquals("/home", verified.get("redirectUrl"));
-        assertEquals(Boolean.TRUE, created.getEmailVerified());
-        assertEquals(Boolean.FALSE, created.getRequireFirstLoginOtp());
+        ConcurrentModel m2 = new ConcurrentModel();
+        String view = ctrl.registerSubmit(badReq, "123456", m2);
+        assertEquals("redirect:/auth/login?registered", view);
 
-        // Lần sau đăng nhập truyền thống bằng Tài khoản + Mật khẩu -> vào thẳng KHÔNG CẦN OTP!
-        SecurityContextHolder.clearContext();
+        // 3) Đăng nhập bằng tài khoản demo vừa tạo (username hoặc email example.com) -> vào thẳng KHÔNG cần OTP!
+        MockHttpServletRequest req = new MockHttpServletRequest();
         MockHttpSession loginSession = new MockHttpSession();
         req.setSession(loginSession);
-        when(userRepository.findByUsername("nguyenvanan")).thenReturn(Optional.of(created));
+        when(userRepository.findByUsername("khachdemo01")).thenReturn(Optional.of(created));
+        when(userRepository.findByEmail("demo.khach@example.com")).thenReturn(Optional.of(created));
 
-        Map<String, Object> directLogin = ctrl.sendPasswordLoginOtp("nguyenvanan", "Pass1234!", "AUTO", req, loginSession);
-        assertEquals(Boolean.TRUE, directLogin.get("ok"));
-        assertEquals(Boolean.FALSE, directLogin.get("requireOtp"));
+        Map<String, Object> directByUser = ctrl.sendPasswordLoginOtp("khachdemo01", "123456", "AUTO", req, loginSession);
+        assertEquals(Boolean.TRUE, directByUser.get("ok"));
+        assertEquals(Boolean.FALSE, directByUser.get("requireOtp"));
         assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+
+        SecurityContextHolder.clearContext();
+        Map<String, Object> directByEmail = ctrl.sendPasswordLoginOtp("demo.khach@example.com", "123456", "AUTO", req, new MockHttpSession());
+        assertEquals(Boolean.TRUE, directByEmail.get("ok"));
+        assertEquals(Boolean.FALSE, directByEmail.get("requireOtp"));
     }
 
     @Test
