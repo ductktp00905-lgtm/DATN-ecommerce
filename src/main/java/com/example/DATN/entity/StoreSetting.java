@@ -41,6 +41,27 @@ public class StoreSetting {
     @Column(name = "auto_process_delay_minutes")
     private Integer autoProcessDelayMinutes = 15;
 
+    @Column(name = "site_theme", length = 40)
+    private String siteTheme = "default";
+
+    @Column(name = "site_theme_mode", length = 12)
+    private String siteThemeMode = "light";
+
+    @Column(name = "site_theme_banner", columnDefinition = "NVARCHAR(300)")
+    private String siteThemeBanner = "";
+
+    @Column(name = "custom_primary_color", length = 20)
+    private String customPrimaryColor = "#D70018";
+
+    @Column(name = "custom_accent_color", length = 20)
+    private String customAccentColor = "#F59E0B";
+
+    @Column(name = "custom_effect", length = 24)
+    private String customEffect = "none";
+
+    @Column(name = "theme_version")
+    private Long themeVersion = 1L;
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -140,5 +161,61 @@ public class StoreSetting {
 
     public void setAutoProcessDelayMinutes(Integer autoProcessDelayMinutes) {
         this.autoProcessDelayMinutes = autoProcessDelayMinutes;
+    }
+
+    public String getSiteTheme() {
+        return (siteTheme == null || siteTheme.isBlank()) ? "default" : siteTheme;
+    }
+
+    public void setSiteTheme(String siteTheme) {
+        this.siteTheme = (siteTheme == null || siteTheme.isBlank()) ? "default" : siteTheme.trim();
+    }
+
+    public String getSiteThemeMode() {
+        return "dark".equalsIgnoreCase(siteThemeMode) ? "dark" : "light";
+    }
+
+    public void setSiteThemeMode(String siteThemeMode) {
+        this.siteThemeMode = "dark".equalsIgnoreCase(siteThemeMode) ? "dark" : "light";
+    }
+
+    public String getSiteThemeBanner() {
+        return siteThemeBanner != null ? siteThemeBanner : "";
+    }
+
+    public void setSiteThemeBanner(String siteThemeBanner) {
+        this.siteThemeBanner = siteThemeBanner != null ? siteThemeBanner : "";
+    }
+
+    public String getCustomPrimaryColor() {
+        return (customPrimaryColor == null || customPrimaryColor.isBlank()) ? "#D70018" : customPrimaryColor;
+    }
+
+    public void setCustomPrimaryColor(String customPrimaryColor) {
+        this.customPrimaryColor = customPrimaryColor;
+    }
+
+    public String getCustomAccentColor() {
+        return (customAccentColor == null || customAccentColor.isBlank()) ? "#F59E0B" : customAccentColor;
+    }
+
+    public void setCustomAccentColor(String customAccentColor) {
+        this.customAccentColor = customAccentColor;
+    }
+
+    public String getCustomEffect() {
+        return (customEffect == null || customEffect.isBlank()) ? "none" : customEffect;
+    }
+
+    public void setCustomEffect(String customEffect) {
+        this.customEffect = customEffect;
+    }
+
+    public Long getThemeVersion() {
+        return themeVersion != null ? themeVersion : 1L;
+    }
+
+    public void setThemeVersion(Long themeVersion) {
+        this.themeVersion = themeVersion;
     }
 }

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giao diện &amp; Chủ đề Lễ hội — FlareHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v='2026c')}">
+    <style>
+        .ts-banner-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #7F1D1D 100%);
+            color: #FFFFFF;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+        }
+        .ts-mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .ts-mode-choice {
+            flex: 1 1 220px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid var(--line, #E2E8F0);
+            background: var(--card, #FFFFFF);
+            cursor: pointer;
+            transition: all 160ms ease;
+        }
+        .ts-mode-choice.selected {
+            border-color: #D70018;
+            box-shadow: 0 6px 18px rgba(215, 0, 24, 0.16);
+        }
+        .ts-preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .theme-preset-card {
+            position: relative;
+            border: 2px solid var(--line, #E2E8F0);
+            border-radius: 14px;
+            padding: 15px 16px;
+            background: var(--card, #FFFFFF);
+            cursor: pointer;
+            transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .theme-preset-card:hover {
+            transform: translateY(-2px);
+            border-color: #94A3B8;
+        }
+        .theme-preset-card.selected {
+            border-color: #D70018 !important;
+            box-shadow: 0 8px 22px rgba(215, 0, 24, 0.18) !important;
+        }
+        .ts-swatch-bar {
+            height: 26px;
+            border-radius: 8px;
+            display: flex;
+            overflow: hidden;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+        }
+        .ts-season-pill {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            white-space: nowrap;
+        }
+        .ts-save-dock {
+            position: sticky;
+            bottom: 14px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+            border-radius: 14px;
+            background: var(--card, #FFFFFF);
+            border: 2px solid #D70018;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div th:replace="~{layout/admin-shell :: titlebar}"></div>
+    <div class="body">
+        <aside th:replace="~{layout/admin-shell :: sidebar('themes')}"></aside>
+
+        <main class="content">
+            <div class="toolbar" style="margin-bottom: 16px;">
+                <div>
+                    <h1>🎨 Tùy chỉnh Giao diện &amp; Chủ đề Ngày lễ toàn hệ thống</h1>
+                    <div class="sub">
+                        Chọn chủ đề ngày lễ quanh năm hoặc phối màu riêng. Khi bấm <strong>Lưu &amp; Áp dụng</strong>, cả Trang Quản Trị lẫn Trang Khách Hàng đều đổi theo ngay lập tức (khách vẫn có thể tự lưu giao diện riêng nếu muốn).
+                    </div>
+                </div>
+                <form th:action="@{/admin/themes/reset}" method="post" style="margin:0;"
+                      onsubmit="return confirm('Khôi phục giao diện Mặc định FlareHub (Sáng) cho toàn hệ thống?');">
+                    <button type="submit" class="btn btn-plain">↺ Khôi phục mặc định</button>
+                </form>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="ts-banner-box">
+                <div>
+                    <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;color:#FDE047;text-transform:uppercase;">
+                        ● ĐANG PHÁT HÀNH TOÀN HỆ THỐNG
+                    </div>
+                    <div style="font-size:1.15rem;font-weight:900;margin-top:4px;">
+                        Chủ đề: <span id="tsLiveThemeName" th:text="${setting.siteTheme}">default</span>
+                        · Chế độ: <span id="tsLiveModeName" th:text="${setting.siteThemeMode == 'dark' ? '🌙 Tối (WCAG AAA)' : '☀️ Sáng'}">☀️ Sáng</span>
+                    </div>
+                    <div style="font-size:12.5px;color:#E2E8F0;margin-top:3px;">
+                        Bạn đang xem trước trực tiếp (Live Preview) khi bấm chọn bên dưới — bấm nút <strong>💾 Lưu &amp; Áp dụng</strong> ở cuối để xuất bản cho toàn bộ khách hàng!
+                    </div>
+                </div>
+                <a th:href="@{/products}" target="_blank" class="btn" style="background:#FDE047;color:#111827 !important;border:none;font-weight:900;text-decoration:none;">
+                    👁 Xem Trang Khách Hàng &nearr;
+                </a>
+            </div>
+
+            <form id="adminThemeForm" th:action="@{/admin/themes/save}" method="post">
+                <input type="hidden" id="siteThemeInput" name="siteTheme" th:value="${setting.siteTheme}">
+                <input type="hidden" id="siteThemeModeInput" name="siteThemeMode" th:value="${setting.siteThemeMode}">
+
+                <!-- 1. CHỌN CHẾ ĐỘ SÁNG / TỐI (HOẠT ĐỘNG ĐẸP VỚI MỌI CHỦ ĐỀ!) -->
+                <section class="panel" style="margin-bottom: 18px;">
+                    <h2 style="margin-bottom: 12px;">1. Chọn chế độ Sáng / Tối mặc định</h2>
+                    <div class="ts-mode-bar">
+                        <div class="ts-mode-choice" id="tsModeLight"
+                             th:classappend="${setting.siteThemeMode != 'dark'} ? 'selected' : ''"
+                             onclick="pickAdminMode('light')">
+                            <span style="font-size:26px;">☀️</span>
+                            <div>
+                                <div style="font-weight:900;font-size:14px;">Giao diện Sáng (Light)</div>
+                                <div style="font-size:12px;color:var(--muted);">Nền sáng tươi, thẻ trắng sắc nét, chữ đậm dễ đọc với mọi chủ đề lễ hội.</div>
+                            </div>
+                        </div>
+                        <div class="ts-mode-choice" id="tsModeDark"
+                             th:classappend="${setting.siteThemeMode == 'dark'} ? 'selected' : ''"
+                             onclick="pickAdminMode('dark')">
+                            <span style="font-size:26px;">🌙</span>
+                            <div>
+                                <div style="font-weight:900;font-size:14px;">Giao diện Tối (Dark WCAG AAA)</div>
+                                <div style="font-size:12px;color:var(--muted);">Nền tối dịu mắt theo tông chủ đề, tự động bảo vệ độ tương phản chữ sáng rõ 100%.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. BỘ SƯU TẬP 12 CHỦ ĐỀ NGÀY LỄ QUANH NĂM & NGHỆ THUẬT -->
+                <section class="panel" style="margin-bottom: 18px;">
+                    <h2 style="margin-bottom: 6px;">2. Chọn Chủ đề Ngày lễ trong năm hoặc Nghệ thuật</h2>
+                    <div class="sub" style="margin-bottom: 14px;">Bấm vào bất kỳ chủ đề nào để xem trước ngay lập tức ở cả chế độ Sáng lẫn Tối.</div>
+
+                    <div class="ts-preset-grid">
+                        <div th:each="p : ${presets}"
+                             class="theme-preset-card"
+                             th:classappend="${setting.siteTheme == p.key} ? 'selected' : ''"
+                             th:attr="data-preset-key=${p.key}, data-preset-name=${p.name}, data-suggested-banner=${p.suggestedBanner}"
+                             onclick="pickAdminTheme(this)">
+                            <div class="ts-swatch-bar">
+                                <div style="flex:1;" th:style="'flex:1;background:' + ${p.swatchA}"></div>
+                                <div style="flex:1;" th:style="'flex:1;background:' + ${p.swatchB}"></div>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                <strong style="font-size:13.5px;" th:text="${p.icon} + ' ' + ${p.name}">Chủ đề</strong>
+                                <span class="ts-season-pill" th:text="${p.seasonBadge}">Lễ</span>
+                            </div>
+                            <div style="font-size:12px;color:var(--muted);line-height:1.45;" th:text="${p.description}">Mô tả</div>
+                        </div>
+
+                        <!-- CHỦ ĐỀ THỨ 13: TỰ PHỐI MÀU RIÊNG -->
+                        <div class="theme-preset-card"
+                             th:classappend="${setting.siteTheme == 'custom'} ? 'selected' : ''"
+                             data-preset-key="custom"
+                             data-preset-name="Tùy chỉnh màu riêng"
+                             data-suggested-banner=""
+                             onclick="pickAdminTheme(this)">
+                            <div class="ts-swatch-bar">
+                                <div id="tsCustomSwatchA" style="flex:1;" th:style="'flex:1;background:' + ${setting.customPrimaryColor}"></div>
+                                <div id="tsCustomSwatchB" style="flex:1;" th:style="'flex:1;background:' + ${setting.customAccentColor}"></div>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                <strong style="font-size:13.5px;">🎛️ Tự phối màu chủ đề riêng</strong>
+                                <span class="ts-season-pill" style="background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;">Custom</span>
+                            </div>
+                            <div style="font-size:12px;color:var(--muted);line-height:1.45;">
+                                Admin tự chọn màu chủ đạo, màu điểm nhấn &amp; hiệu ứng hạt cho sự kiện hoặc ngày lễ riêng của shop!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BẢNG TÙY CHỈNH MÀU RIÊNG (HIỆN KHI CHỌN CUSTOM) -->
+                    <div id="tsCustomColorBox"
+                         th:style="${setting.siteTheme == 'custom'} ? 'display:block;' : 'display:none;'"
+                         style="padding:16px 18px;border-radius:12px;border:1.5px dashed #3B82F6;background:#EFF6FF;margin-top:8px;">
+                        <div style="font-weight:900;font-size:13.5px;margin-bottom:10px;">🎛️ Tùy chỉnh bảng màu &amp; hiệu ứng cho chủ đề riêng</div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+                            <div>
+                                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu chủ đạo (Header &amp; Nút)</label>
+                                <input type="color" id="customPrimaryColor" name="customPrimaryColor"
+                                       th:value="${setting.customPrimaryColor}"
+                                       oninput="previewCustomColors()"
+                                       style="width:100%;height:40px;border-radius:8px;cursor:pointer;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu điểm nhấn (Viền &amp; Gradient)</label>
+                                <input type="color" id="customAccentColor" name="customAccentColor"
+                                       th:value="${setting.customAccentColor}"
+                                       oninput="previewCustomColors()"
+                                       style="width:100%;height:40px;border-radius:8px;cursor:pointer;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Hiệu ứng nền lễ hội</label>
+                                <select id="customEffect" name="customEffect" onchange="previewCustomColors()"
+                                        style="width:100%;height:40px;padding:6px 10px;border-radius:8px;">
+                                    <option value="none" th:selected="${setting.customEffect == 'none'}">Không dùng hạt rơi</option>
+                                    <option value="tet" th:selected="${setting.customEffect == 'tet'}">🌼 Hoa mai &amp; Hoa đào Tết</option>
+                                    <option value="hearts" th:selected="${setting.customEffect == 'hearts'}">💕 Trái tim Valentine</option>
+                                    <option value="flowers" th:selected="${setting.customEffect == 'flowers'}">🌷 Hoa tulip 8/3 – 20/10</option>
+                                    <option value="snow" th:selected="${setting.customEffect == 'snow'}">❄️ Tuyết rơi Giáng Sinh</option>
+                                    <option value="lanterns" th:selected="${setting.customEffect == 'lanterns'}">🏮 Đèn lồng Trung Thu</option>
+                                    <option value="fireworks" th:selected="${setting.customEffect == 'fireworks'}">🎆 Pháo hoa &amp; Sao vàng</option>
+                                    <option value="halloween" th:selected="${setting.customEffect == 'halloween'}">🎃 Bí ngô Halloween</option>
+                                    <option value="vangogh" th:selected="${setting.customEffect == 'vangogh'}">✦ Sao đêm Van Gogh</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. DẢI BĂNG RÔN CHÀO MỪNG NGÀY LỄ TRÊN CỬA HÀNG -->
+                <section class="panel">
+                    <h2 style="margin-bottom: 6px;">3. Dải thông điệp chào mừng ngày lễ (tùy chọn)</h2>
+                    <div class="sub" style="margin-bottom: 10px;">Hiển thị gọn đẹp ngay đầu Trang Khách Hàng (để trống nếu không muốn hiện băng rôn).</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="text" id="siteThemeBannerInput" name="siteThemeBanner" maxlength="280"
+                               th:value="${setting.siteThemeBanner}"
+                               placeholder="VD: 🧧 Chúc Mừng Năm Mới Xuân Đinh Mùi 2027 — Săn Sale Điện Máy Giảm Đến 50%!"
+                               style="flex:1;min-width:260px;padding:10px 13px;border-radius:9px;font-size:13.5px;">
+                        <button type="button" class="btn btn-plain" onclick="fillSuggestedBanner()">✨ Gợi ý theo chủ đề</button>
+                        <button type="button" class="btn btn-plain" onclick="document.getElementById('siteThemeBannerInput').value=''">✕ Xóa chữ</button>
+                    </div>
+                </section>
+
+                <!-- THANH NÚT LƯU CỐ ĐỊNH PHÍA DƯỚI -->
+                <div class="ts-save-dock">
+                    <div style="font-size:13px;font-weight:700;">
+                        💾 Bấm <strong>Lưu &amp; Áp dụng</strong> để phát hành giao diện này tới toàn bộ Trang Quản Trị &amp; Trang Khách Hàng.
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <button type="submit" class="btn"
+                                onclick="try{localStorage.removeItem('fh_user_theme_override');}catch(e){}"
+                                style="background:#D70018;color:#FFFFFF !important;border:none;padding:11px 24px;font-size:14px;font-weight:900;border-radius:10px;box-shadow:0 6px 18px rgba(215,0,24,0.32);">
+                            💾 Lưu &amp; Áp dụng cho toàn hệ thống
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var curTheme = document.getElementById('siteThemeInput').value || 'default';
+        var curMode = document.getElementById('siteThemeModeInput').value || 'light';
+        var lastSuggestedBanner = '';
+
+        function applyPreview() {
+            var pCol = document.getElementById('customPrimaryColor') ? document.getElementById('customPrimaryColor').value : '#D70018';
+            var aCol = document.getElementById('customAccentColor') ? document.getElementById('customAccentColor').value : '#F59E0B';
+            var eff = document.getElementById('customEffect') ? document.getElementById('customEffect').value : 'none';
+            if (window.fhApplyThemeVisual) {
+                window.fhApplyThemeVisual(curTheme, curMode, {
+                    customPrimary: pCol,
+                    customAccent: aCol,
+                    customEffect: eff
+                });
+            }
+            var lblT = document.getElementById('tsLiveThemeName');
+            var lblM = document.getElementById('tsLiveModeName');
+            if (lblT) lblT.textContent = curTheme;
+            if (lblM) lblM.textContent = curMode === 'dark' ? '🌙 Tối (WCAG AAA)' : '☀️ Sáng';
+        }
+
+        window.pickAdminTheme = function (cardEl) {
+            if (!cardEl) return;
+            curTheme = cardEl.getAttribute('data-preset-key') || 'default';
+            lastSuggestedBanner = cardEl.getAttribute('data-suggested-banner') || '';
+            document.getElementById('siteThemeInput').value = curTheme;
+            document.querySelectorAll('.theme-preset-card').forEach(function (c) {
+                c.classList.toggle('selected', c === cardEl);
+            });
+            var customBox = document.getElementById('tsCustomColorBox');
+            if (customBox) customBox.style.display = curTheme === 'custom' ? 'block' : 'none';
+            applyPreview();
+        };
+
+        window.pickAdminMode = function (mode) {
+            curMode = mode === 'dark' ? 'dark' : 'light';
+            document.getElementById('siteThemeModeInput').value = curMode;
+            var l = document.getElementById('tsModeLight');
+            var d = document.getElementById('tsModeDark');
+            if (l) l.classList.toggle('selected', curMode !== 'dark');
+            if (d) d.classList.toggle('selected', curMode === 'dark');
+            applyPreview();
+        };
+
+        window.previewCustomColors = function () {
+            var pCol = document.getElementById('customPrimaryColor').value;
+            var aCol = document.getElementById('customAccentColor').value;
+            var sa = document.getElementById('tsCustomSwatchA');
+            var sb = document.getElementById('tsCustomSwatchB');
+            if (sa) sa.style.background = pCol;
+            if (sb) sb.style.background = aCol;
+            if (curTheme === 'custom') applyPreview();
+        };
+
+        window.fillSuggestedBanner = function () {
+            var selected = document.querySelector('.theme-preset-card.selected');
+            var sug = selected ? (selected.getAttribute('data-suggested-banner') || '') : lastSuggestedBanner;
+            document.getElementById('siteThemeBannerInput').value = sug;
+        };
+    })();
+</script>
+</body>
+</html>

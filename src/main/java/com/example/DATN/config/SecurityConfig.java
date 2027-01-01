@@ -60,12 +60,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/error", "/error/**").permitAll()
-                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/installation", "/installation/**", "/trade-in", "/trade-in/**", "/api/restock-alerts/**", "/api/live-sync/**", "/loyalty", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
+                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/installation", "/installation/**", "/trade-in", "/trade-in/**", "/api/restock-alerts/**", "/api/live-sync/**", "/api/theme/**", "/loyalty", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/live-signature").permitAll()
                 .requestMatchers(
                         "/admin/users/**",
                         "/admin/system/**",
                         "/admin/store-settings/**",
+                        "/admin/themes/**",
                         "/admin/revenue/**",
                         "/admin/agent-center/**",
                         "/admin/flash-sales/**",

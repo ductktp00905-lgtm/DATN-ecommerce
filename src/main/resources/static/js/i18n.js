@@ -172,7 +172,10 @@
         'AI Agent': ['AI Agent', 'AI 智能助手', 'Agent IA', 'AIエージェント'],
         'Người dùng': ['Users', '用户管理', 'Utilisateurs', 'ユーザー管理'],
         'Cửa hàng & Map': ['Store & Map', '门店与地图', 'Boutique & Carte', '店舗・マップ'],
+        'Giao diện & Lễ hội': ['Themes & Holidays', '节日主题设置', 'Thèmes & Fêtes', 'テーマ・祝日設定'],
         'Reset dữ liệu': ['Reset Data', '重置数据', 'Réinitialiser', 'データ初期化'],
+        'Hoặc đăng nhập nhanh bằng': ['Or sign in quickly with', '或使用以下方式快速登录', 'Ou connexion rapide avec', 'またはクイックログイン'],
+        'Đăng nhập tài khoản': ['Sign In to Account', '账户登录', 'Connexion au compte', 'アカウントにログイン'],
 
         // --- Trang Chấm công ---
         'Chấm công nhân viên': ['Staff Attendance & Timekeeping', '员工考勤打卡', 'Pointage du personnel', 'スタッフ勤怠管理'],

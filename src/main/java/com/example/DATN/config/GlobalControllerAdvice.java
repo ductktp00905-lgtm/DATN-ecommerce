@@ -60,6 +60,13 @@ public class GlobalControllerAdvice {
         StoreSetting setting = loadStoreSetting();
         model.addAttribute("storeSetting", setting);
         model.addAttribute("storeMapUrl", resolveSafeMapEmbedUrl(setting));
+        model.addAttribute("globalSiteTheme", setting.getSiteTheme());
+        model.addAttribute("globalSiteThemeMode", setting.getSiteThemeMode());
+        model.addAttribute("globalSiteThemeBanner", setting.getSiteThemeBanner());
+        model.addAttribute("globalCustomPrimary", setting.getCustomPrimaryColor());
+        model.addAttribute("globalCustomAccent", setting.getCustomAccentColor());
+        model.addAttribute("globalCustomEffect", setting.getCustomEffect());
+        model.addAttribute("globalThemeVersion", setting.getThemeVersion());
     }
 
     @ModelAttribute("globalCategories")

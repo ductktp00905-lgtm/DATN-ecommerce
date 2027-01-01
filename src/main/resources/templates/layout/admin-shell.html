@@ -5,9 +5,36 @@
 
 <!-- Thanh trên cùng: cùng màu đỏ & logo với cửa hàng -->
 <header th:fragment="titlebar" class="titlebar">
-    <script>(function(){try{var t=localStorage.getItem('fh_theme');if(t&&t!=='light'){document.documentElement.setAttribute('data-theme',t);if(t==='dark'||t==='halloween'||t==='vangogh'){document.documentElement.setAttribute('data-theme-mode','dark');}}}catch(e){}})();</script>
-    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026f')}">
-    <script defer th:src="@{/js/i18n.js(v='2026f')}"></script>
+    <script th:inline="javascript">
+        (function(){
+            var g = {
+                theme: /*[[${globalSiteTheme != null ? globalSiteTheme : 'default'}]]*/ 'default',
+                mode: /*[[${globalSiteThemeMode != null ? globalSiteThemeMode : 'light'}]]*/ 'light',
+                banner: /*[[${globalSiteThemeBanner != null ? globalSiteThemeBanner : ''}]]*/ '',
+                customPrimary: /*[[${globalCustomPrimary != null ? globalCustomPrimary : '#D70018'}]]*/ '#D70018',
+                customAccent: /*[[${globalCustomAccent != null ? globalCustomAccent : '#F59E0B'}]]*/ '#F59E0B',
+                customEffect: /*[[${globalCustomEffect != null ? globalCustomEffect : 'none'}]]*/ 'none',
+                version: /*[[${globalThemeVersion != null ? globalThemeVersion : 1}]]*/ 1
+            };
+            window.__FH_GLOBAL_THEME__ = g;
+            var t = g.theme, m = g.mode;
+            try {
+                var raw = localStorage.getItem('fh_user_theme_override');
+                if (raw) {
+                    var ov = JSON.parse(raw);
+                    if (ov && ov.theme) { t = ov.theme; m = ov.mode || 'light'; }
+                }
+            } catch(e) {}
+            if (t && t !== 'default') document.documentElement.setAttribute('data-theme', t);
+            if (m === 'dark') document.documentElement.setAttribute('data-theme-mode', 'dark');
+            if (t === 'custom') {
+                document.documentElement.style.setProperty('--fh-custom-primary', g.customPrimary);
+                document.documentElement.style.setProperty('--fh-custom-accent', g.customAccent);
+            }
+        })();
+    </script>
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026g')}">
+    <script defer th:src="@{/js/i18n.js(v='2026g')}"></script>
     <a th:href="@{/admin/dashboard}" class="tb-brand" aria-label="FlareHub quản trị">
         <span class="tb-badge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -20,7 +47,7 @@
         </span>
     </a>
     <div class="tb-right">
-        <!-- Bộ chọn 6 Chủ đề Giao diện -->
+        <!-- Bộ chọn 12 Chủ đề Ngày lễ & Sáng/Tối (có nút Lưu) -->
         <div class="fh-picker-wrap" data-fh-no-i18n="1">
             <button type="button"
                     class="fh-picker-btn"
@@ -32,31 +59,35 @@
                 <span style="font-size:9px;opacity:0.85;">▾</span>
             </button>
             <div id="fhThemeMenuAdmin" class="fh-picker-menu">
-                <div class="fh-picker-heading">🎨 Chủ đề giao diện</div>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="light" onclick="window.fhSetTheme && window.fhSetTheme('light')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#FFFFFF 50%,#D70018 50%);"></span>
-                    <span>☀️ Sáng mặc định</span><span class="fh-picker-check">✓</span>
-                </button>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="dark" onclick="window.fhSetTheme && window.fhSetTheme('dark')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#0B1120 50%,#EF4444 50%);"></span>
-                    <span>🌙 Tối (Tương phản cao)</span><span class="fh-picker-check">✓</span>
-                </button>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="tet2027" onclick="window.fhSetTheme && window.fhSetTheme('tet2027')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#B91C1C 50%,#FBBF24 50%);"></span>
-                    <span>🧧 Tết Đinh Mùi 2027</span><span class="fh-picker-check">✓</span>
-                </button>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="valentine" onclick="window.fhSetTheme && window.fhSetTheme('valentine')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#DB2777 50%,#FBCFE8 50%);"></span>
-                    <span>💝 Valentine 14/2</span><span class="fh-picker-check">✓</span>
-                </button>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="halloween" onclick="window.fhSetTheme && window.fhSetTheme('halloween')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#2E1065 50%,#F97316 50%);"></span>
-                    <span>🎃 Halloween 31/10</span><span class="fh-picker-check">✓</span>
-                </button>
-                <button type="button" class="fh-picker-item" data-fh-theme-opt="vangogh" onclick="window.fhSetTheme && window.fhSetTheme('vangogh')">
-                    <span class="fh-picker-swatch" style="background:linear-gradient(135deg,#0F2758 50%,#FACC15 50%);"></span>
-                    <span>🎨 Van Gogh — Đêm Đầy Sao</span><span class="fh-picker-check">✓</span>
-                </button>
+                <div class="fh-picker-heading">
+                    <span>🎨 Chủ đề cá nhân</span>
+                    <a th:href="@{/admin/themes}" sec:authorize="hasRole('ADMIN')" style="font-size:10.5px;color:#2563EB;text-decoration:underline;">Cài đặt toàn trang &rarr;</a>
+                </div>
+                <div class="fh-mode-switch">
+                    <button type="button" class="fh-mode-btn" data-fh-mode-opt="light" onclick="window.fhPreviewMode && window.fhPreviewMode('light')">☀️ Sáng</button>
+                    <button type="button" class="fh-mode-btn" data-fh-mode-opt="dark" onclick="window.fhPreviewMode && window.fhPreviewMode('dark')">🌙 Tối (Rõ nét)</button>
+                </div>
+                <div class="fh-theme-scroll">
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="default" onclick="window.fhPreviewTheme && window.fhPreviewTheme('default')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#FFFFFF 50%,#D70018 50%);"></span><span>🏠 Mặc định FlareHub</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="tet2027" onclick="window.fhPreviewTheme && window.fhPreviewTheme('tet2027')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#B91C1C 50%,#FBBF24 50%);"></span><span>🧧 Tết Đinh Mùi 2027</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="valentine" onclick="window.fhPreviewTheme && window.fhPreviewTheme('valentine')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#BE123C 50%,#F472B6 50%);"></span><span>💝 Valentine 14/2</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="women83" onclick="window.fhPreviewTheme && window.fhPreviewTheme('women83')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#9333EA 50%,#EC4899 50%);"></span><span>🌷 Phụ nữ 8/3 &amp; 20/10</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="april30" onclick="window.fhPreviewTheme && window.fhPreviewTheme('april30')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#DC2626 50%,#FACC15 50%);"></span><span>🇻🇳 Đại lễ 30/4 – 1/5</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="midautumn" onclick="window.fhPreviewTheme && window.fhPreviewTheme('midautumn')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#312E81 50%,#FBBF24 50%);"></span><span>🏮 Tết Trung Thu</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="national92" onclick="window.fhPreviewTheme && window.fhPreviewTheme('national92')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#991B1B 50%,#F59E0B 50%);"></span><span>🎆 Quốc Khánh 2/9</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="halloween" onclick="window.fhPreviewTheme && window.fhPreviewTheme('halloween')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#581C87 50%,#F97316 50%);"></span><span>🎃 Halloween 31/10</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="teacher2011" onclick="window.fhPreviewTheme && window.fhPreviewTheme('teacher2011')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#047857 50%,#F59E0B 50%);"></span><span>📚 Nhà giáo VN 20/11</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="blackfriday" onclick="window.fhPreviewTheme && window.fhPreviewTheme('blackfriday')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#111827 50%,#EF4444 50%);"></span><span>⚡ Black Friday Sale</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="christmas" onclick="window.fhPreviewTheme && window.fhPreviewTheme('christmas')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#166534 50%,#DC2626 50%);"></span><span>🎄 Giáng Sinh 24/12</span><span class="fh-picker-check">✓</span></button>
+                    <button type="button" class="fh-picker-item" data-fh-theme-opt="vangogh" onclick="window.fhPreviewTheme && window.fhPreviewTheme('vangogh')"><span class="fh-picker-swatch" style="background:linear-gradient(135deg,#0F2758 50%,#FACC15 50%);"></span><span>🎨 Van Gogh — Đêm Đầy Sao</span><span class="fh-picker-check">✓</span></button>
+                </div>
+                <div class="fh-picker-footer">
+                    <div class="fh-picker-draft-note" data-fh-draft-note>⚠ Đang xem trước — bấm "Lưu giao diện" để giữ lại!</div>
+                    <div class="fh-picker-actions">
+                        <button type="button" class="fh-picker-reset-btn" onclick="window.fhResetToStoreTheme && window.fhResetToStoreTheme()">↺ Theo cửa hàng</button>
+                        <button type="button" class="fh-picker-save-btn" onclick="window.fhSaveUserTheme && window.fhSaveUserTheme()">💾 Lưu giao diện</button>
+                    </div>
+                </div>
             </div>
         </div>
         <!-- Bộ chọn 5 Ngôn ngữ -->
@@ -96,7 +127,7 @@
             <button type="submit" class="tb-logout">Đăng xuất</button>
         </form>
     </div>
-    <script th:src="@{/js/app.js(v='2026f')}"></script>
+    <script th:src="@{/js/app.js(v='2026g')}"></script>
 </header>
 
 <!-- Menu trái; active = overview | orders | products | categories | vouchers | inventory | bestsellers | reviews | users | reset -->
@@ -198,6 +229,10 @@
         <a th:href="@{/admin/store-settings}" title="Cửa hàng &amp; Bản đồ" th:classappend="${active == 'store'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <span class="t">Cửa hàng &amp; Map</span>
+        </a>
+        <a th:href="@{/admin/themes}" title="Giao diện &amp; Chủ đề Ngày lễ" th:classappend="${active == 'themes'} ? 'active'">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="t">Giao diện &amp; Lễ hội</span>
         </a>
         <a class="danger" th:href="@{/admin/system/reset}" title="Reset dữ liệu" th:classappend="${active == 'reset'} ? 'active'">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>

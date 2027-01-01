@@ -1,15 +1,12 @@
 /* ==========================================================================
-   FLAREHUB MULTI-THEME MASTER STYLESHEET (6 CHỦ ĐỀ CHUẨN TƯƠNG PHẢN CAO)
-   1. light     — Sáng mặc định
-   2. dark      — Tối tương phản cao (WCAG AAA)
-   3. tet2027   — Tết Đinh Mùi 2027 (Đỏ Son & Hoàng Kim, hoa mai/hoa đào)
-   4. valentine — Valentine 14/2 (Hồng Ruby & Lãng Mạn)
-   5. halloween — Halloween 31/10 (Tím Huyền Bí & Cam Bí Ngô — nền tối WCAG AAA)
-   6. vangogh   — Nghệ Thuật Van Gogh: Đêm Đầy Sao (Xanh Phổ & Xoáy Vàng — nền tối WCAG AAA)
+   FLAREHUB MULTI-THEME & DUAL-MODE (SÁNG / TỐI) MASTER STYLESHEET
+   12 Chủ đề Ngày lễ & Nghệ thuật + 1 Chủ đề Tùy chỉnh Admin — TẤT CẢ đều hỗ trợ
+   cả Chế độ Sáng (data-theme-mode="light") và Chế độ Tối (data-theme-mode="dark")
+   đạt độ tương phản cao chuẩn WCAG AA+/AAA, tuyệt đối không mờ chữ!
    ========================================================================== */
 
 /* ==========================================================================
-   A. BỘ NỀN TỐI TƯƠNG PHẢN CAO (Áp dụng chung cho dark, halloween, vangogh)
+   A. BỘ NỀN TỐI TƯƠNG PHẢN CAO CHUẨN (Áp dụng cho MỌI chủ đề ở chế độ Tối)
    ========================================================================== */
 html[data-theme-mode="dark"],
 html[data-theme="dark"] {
@@ -83,7 +80,7 @@ html[data-theme-mode="dark"] body {
 html[data-theme-mode="dark"] .cps-topbar {
     background-color: #7F1D1D !important;
     color: #F8FAFC !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 html[data-theme-mode="dark"] .cps-header,
@@ -120,30 +117,22 @@ html[data-theme-mode="dark"] .sidebar {
     border-color: var(--border) !important;
     color: var(--text) !important;
 }
-html[data-theme-mode="dark"] .cps-cat-item {
-    color: #F1F5F9 !important;
-}
+html[data-theme-mode="dark"] .cps-cat-item { color: #F1F5F9 !important; }
 html[data-theme-mode="dark"] .cps-cat-item:hover,
 html[data-theme-mode="dark"] .nav a:hover {
     background: var(--hover) !important;
     color: #FFFFFF !important;
 }
-html[data-theme-mode="dark"] .cps-cat-divider {
-    background: var(--border) !important;
-}
-html[data-theme-mode="dark"] .nav a {
-    color: var(--text) !important;
-}
+html[data-theme-mode="dark"] .cps-cat-divider { background: var(--border) !important; }
+html[data-theme-mode="dark"] .nav a { color: var(--text) !important; }
 html[data-theme-mode="dark"] .nav a.active {
     background: var(--primary-light) !important;
-    color: #FCA5A5 !important;
+    color: #FEF08A !important;
     border-left-color: var(--primary) !important;
 }
-html[data-theme-mode="dark"] .sidebar .label {
-    color: #94A3B8 !important;
-}
+html[data-theme-mode="dark"] .sidebar .label { color: #94A3B8 !important; }
 
-/* ---- Card, Panel, Modal, Khung nội dung ---- */
+/* Card, Panel, Modal, Khung nội dung */
 html[data-theme-mode="dark"] .card,
 html[data-theme-mode="dark"] .panel,
 html[data-theme-mode="dark"] .stat,
@@ -190,6 +179,9 @@ html[data-theme-mode="dark"] .cps-rating-summary,
 html[data-theme-mode="dark"] .warranty-card,
 html[data-theme-mode="dark"] .booking-card,
 html[data-theme-mode="dark"] .att-card,
+html[data-theme-mode="dark"] .att-kpi,
+html[data-theme-mode="dark"] .theme-preset-card,
+html[data-theme-mode="dark"] .social-login-btn,
 html[data-theme-mode="dark"] .fh-toast {
     background: var(--card) !important;
     border-color: var(--border) !important;
@@ -212,7 +204,7 @@ html[data-theme-mode="dark"] .add-note-box {
     color: var(--text) !important;
 }
 
-/* ---- Footer nền tối ---- */
+/* Footer nền tối */
 html[data-theme-mode="dark"] footer.cps-footer {
     background: var(--sidebar) !important;
     color: var(--text) !important;
@@ -232,19 +224,11 @@ html[data-theme-mode="dark"] footer.cps-footer .cps-prop-icon {
 }
 html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col h4,
 html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col strong,
-html[data-theme-mode="dark"] footer.cps-footer .cps-footer-bottom strong {
-    color: #F8FAFC !important;
-}
-html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a {
-    color: #E2E8F0 !important;
-}
-html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a:hover {
-    color: #FFFFFF !important;
-}
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-bottom strong { color: #F8FAFC !important; }
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a { color: #E2E8F0 !important; }
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col a:hover { color: #FFFFFF !important; }
 html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col p,
-html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col div {
-    color: #CBD5E1 !important;
-}
+html[data-theme-mode="dark"] footer.cps-footer .cps-footer-col div { color: #CBD5E1 !important; }
 html[data-theme-mode="dark"] footer.cps-footer .cps-pay-chip {
     background: var(--hover) !important;
     color: #F1F5F9 !important;
@@ -261,20 +245,7 @@ html[data-theme-mode="dark"] footer.cps-footer .cps-footer-bottom {
     border-top: 1px solid var(--border) !important;
 }
 
-/* Trạng thái chọn */
-html[data-theme-mode="dark"] .shopee-v-card.selected,
-html[data-theme-mode="dark"] .payment-option-card.selected,
-html[data-theme-mode="dark"] .variant-pill-btn.active,
-html[data-theme-mode="dark"] .loy-day-tile.today {
-    background: var(--primary-light) !important;
-    border-color: #F87171 !important;
-}
-html[data-theme-mode="dark"] .loy-day-tile.done {
-    background: rgba(16, 185, 129, 0.20) !important;
-    border-color: #34D399 !important;
-}
-
-/* Tiêu đề & chữ chuẩn */
+/* Tiêu đề & chữ nền tối */
 html[data-theme-mode="dark"] h1,
 html[data-theme-mode="dark"] h2,
 html[data-theme-mode="dark"] h3,
@@ -285,6 +256,7 @@ html[data-theme-mode="dark"] .content h1,
 html[data-theme-mode="dark"] .panel h2,
 html[data-theme-mode="dark"] .stat .num,
 html[data-theme-mode="dark"] .ti-kpi-val,
+html[data-theme-mode="dark"] .att-kpi-val,
 html[data-theme-mode="dark"] .cps-product-title,
 html[data-theme-mode="dark"] .product-title,
 html[data-theme-mode="dark"] .shopee-item-name,
@@ -294,13 +266,12 @@ html[data-theme-mode="dark"] .detail-card-title,
 html[data-theme-mode="dark"] .info-card-title,
 html[data-theme-mode="dark"] .shopee-v-title,
 html[data-theme-mode="dark"] .auth-header h2,
-html[data-theme-mode="dark"] .brand-title {
-    color: var(--text-heading) !important;
-}
+html[data-theme-mode="dark"] .brand-title { color: var(--text-heading) !important; }
 
 html[data-theme-mode="dark"] .content .sub,
 html[data-theme-mode="dark"] .stat .name,
 html[data-theme-mode="dark"] .ti-kpi-lbl,
+html[data-theme-mode="dark"] .att-kpi-lbl,
 html[data-theme-mode="dark"] .pay-opt-desc,
 html[data-theme-mode="dark"] .shopee-v-sub,
 html[data-theme-mode="dark"] .shopee-v-meta,
@@ -308,24 +279,16 @@ html[data-theme-mode="dark"] .auth-header p,
 html[data-theme-mode="dark"] .switch-link,
 html[data-theme-mode="dark"] label,
 html[data-theme-mode="dark"] p,
-html[data-theme-mode="dark"] small {
-    color: var(--text-muted);
-}
+html[data-theme-mode="dark"] small { color: var(--text-muted); }
 
 html[data-theme-mode="dark"] .switch-link a,
-html[data-theme-mode="dark"] a.link-primary {
-    color: #93C5FD !important;
-}
+html[data-theme-mode="dark"] a.link-primary { color: #93C5FD !important; }
 html[data-theme-mode="dark"] .cps-product-price,
-html[data-theme-mode="dark"] .product-price {
-    color: var(--cps-red) !important;
-}
+html[data-theme-mode="dark"] .product-price { color: var(--cps-red) !important; }
 html[data-theme-mode="dark"] .cps-price-old,
-html[data-theme-mode="dark"] .price-old {
-    color: #94A3B8 !important;
-}
+html[data-theme-mode="dark"] .price-old { color: #94A3B8 !important; }
 
-/* Bảng dữ liệu */
+/* Bảng & Form nền tối */
 html[data-theme-mode="dark"] table { color: var(--text) !important; }
 html[data-theme-mode="dark"] th,
 html[data-theme-mode="dark"] .shopee-table-header {
@@ -333,32 +296,14 @@ html[data-theme-mode="dark"] .shopee-table-header {
     color: var(--text-heading) !important;
     border-color: var(--border-hover) !important;
 }
-html[data-theme-mode="dark"] td {
-    border-color: var(--border) !important;
-    color: var(--text) !important;
-}
+html[data-theme-mode="dark"] td { border-color: var(--border) !important; color: var(--text) !important; }
 html[data-theme-mode="dark"] tbody tr:hover { background: var(--hover) !important; }
 html[data-theme-mode="dark"] tr.priority-row,
 html[data-theme-mode="dark"] .priority-row { background-color: rgba(245, 158, 11, 0.16) !important; }
-html[data-theme-mode="dark"] .inv-row-highlight {
-    background: rgba(16, 185, 129, 0.22) !important;
-    outline-color: #34D399 !important;
-}
-html[data-theme-mode="dark"] .inv-updated-pill {
-    background: rgba(16, 185, 129, 0.26) !important;
-    border-color: rgba(52, 211, 153, 0.50) !important;
-    color: #A7F3D0 !important;
-}
-html[data-theme-mode="dark"] .inv-btn-history {
-    background: rgba(59, 130, 246, 0.22) !important;
-    color: #93C5FD !important;
-    border-color: rgba(96, 165, 250, 0.45) !important;
-}
-html[data-theme-mode="dark"] .inv-btn-export {
-    background: rgba(245, 158, 11, 0.22) !important;
-    color: #FCD34D !important;
-    border-color: rgba(251, 191, 36, 0.45) !important;
-}
+html[data-theme-mode="dark"] .inv-row-highlight { background: rgba(16, 185, 129, 0.22) !important; outline-color: #34D399 !important; }
+html[data-theme-mode="dark"] .inv-updated-pill { background: rgba(16, 185, 129, 0.26) !important; border-color: rgba(52, 211, 153, 0.50) !important; color: #A7F3D0 !important; }
+html[data-theme-mode="dark"] .inv-btn-history { background: rgba(59, 130, 246, 0.22) !important; color: #93C5FD !important; border-color: rgba(96, 165, 250, 0.45) !important; }
+html[data-theme-mode="dark"] .inv-btn-export { background: rgba(245, 158, 11, 0.22) !important; color: #FCD34D !important; border-color: rgba(251, 191, 36, 0.45) !important; }
 html[data-theme-mode="dark"] .filter-badge { background: var(--hover) !important; color: #F1F5F9 !important; }
 html[data-theme-mode="dark"] .filter-badge-pending { background: rgba(245, 158, 11, 0.28) !important; color: #FDE68A !important; }
 html[data-theme-mode="dark"] .priority-tag { background: rgba(239, 68, 68, 0.28) !important; color: #FECACA !important; }
@@ -366,8 +311,7 @@ html[data-theme-mode="dark"] .spec-table tr:nth-child(odd) { background: var(--c
 html[data-theme-mode="dark"] .spec-table tr:nth-child(even) { background: var(--card) !important; }
 html[data-theme-mode="dark"] .spec-table td { color: var(--text) !important; }
 
-/* Form Inputs, Selects, Textareas */
-html[data-theme-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-theme-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="color"]),
 html[data-theme-mode="dark"] select,
 html[data-theme-mode="dark"] textarea {
     background-color: var(--field) !important;
@@ -378,7 +322,7 @@ html[data-theme-mode="dark"] input::placeholder,
 html[data-theme-mode="dark"] textarea::placeholder { color: #94A3B8 !important; }
 html[data-theme-mode="dark"] select option { background-color: var(--field); color: #F8FAFC; }
 
-/* Nút phụ & Phân trang */
+/* Nút, Badges, Alerts nền tối */
 html[data-theme-mode="dark"] .btn-plain,
 html[data-theme-mode="dark"] .btn-outline,
 html[data-theme-mode="dark"] .btn-secondary,
@@ -420,26 +364,15 @@ html[data-theme-mode="dark"] .btn-review-order.reviewed {
     color: #6EE7B7 !important;
     border-color: rgba(52, 211, 153, 0.45) !important;
 }
-html[data-theme-mode="dark"] .delivery-confirm-detail.pending,
-html[data-theme-mode="dark"] .delivery-confirm-box.pending {
-    background: rgba(245, 158, 11, 0.18) !important;
-    border-color: rgba(251, 191, 36, 0.45) !important;
-    color: #FDE68A !important;
-}
-html[data-theme-mode="dark"] .delivery-confirm-detail.received,
-html[data-theme-mode="dark"] .delivery-confirm-box.received {
-    background: rgba(16, 185, 129, 0.18) !important;
-    border-color: rgba(52, 211, 153, 0.45) !important;
-    color: #A7F3D0 !important;
-}
-
-/* Badges & Alerts */
 html[data-theme-mode="dark"] .badge { background: var(--hover); color: #F1F5F9; }
 html[data-theme-mode="dark"] .badge-pending,
-html[data-theme-mode="dark"] .badge-confirm {
-    background: rgba(245, 158, 11, 0.24) !important;
+html[data-theme-mode="dark"] .badge-confirm,
+html[data-theme-mode="dark"] .alert-warn,
+html[data-theme-mode="dark"] .delivery-confirm-detail.pending,
+html[data-theme-mode="dark"] .delivery-confirm-box.pending {
+    background: rgba(245, 158, 11, 0.22) !important;
     color: #FDE68A !important;
-    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-color: rgba(251, 191, 36, 0.45) !important;
 }
 html[data-theme-mode="dark"] .badge-shipping {
     background: rgba(59, 130, 246, 0.24) !important;
@@ -447,7 +380,9 @@ html[data-theme-mode="dark"] .badge-shipping {
     border: 1px solid rgba(96, 165, 250, 0.45);
 }
 html[data-theme-mode="dark"] .badge-completed,
-html[data-theme-mode="dark"] .alert-success {
+html[data-theme-mode="dark"] .alert-success,
+html[data-theme-mode="dark"] .delivery-confirm-detail.received,
+html[data-theme-mode="dark"] .delivery-confirm-box.received {
     background: rgba(16, 185, 129, 0.20) !important;
     color: #A7F3D0 !important;
     border-color: rgba(52, 211, 153, 0.45) !important;
@@ -459,18 +394,13 @@ html[data-theme-mode="dark"] .alert-danger {
     color: #FECACA !important;
     border-color: rgba(248, 113, 113, 0.45) !important;
 }
-html[data-theme-mode="dark"] .alert-warn {
-    background: rgba(245, 158, 11, 0.20) !important;
-    color: #FDE68A !important;
-    border-color: rgba(251, 191, 36, 0.45) !important;
-}
 html[data-theme-mode="dark"] code {
     background: var(--hover) !important;
     color: #93C5FD !important;
     border-color: var(--border-hover) !important;
 }
 
-/* Cửa sổ Chat Hỗ Trợ */
+/* Cửa sổ Chat Hỗ Trợ nền tối */
 html[data-theme-mode="dark"] .fh-chat-box,
 html[data-theme-mode="dark"] .fh-chat-panel,
 html[data-theme-mode="dark"] #fhChatPanel,
@@ -479,10 +409,7 @@ html[data-theme-mode="dark"] .sup-thread {
     border-color: var(--border-hover) !important;
     color: var(--text) !important;
 }
-html[data-theme-mode="dark"] .fh-chat-messages {
-    background: var(--bg) !important;
-    border-color: var(--border) !important;
-}
+html[data-theme-mode="dark"] .fh-chat-messages { background: var(--bg) !important; border-color: var(--border) !important; }
 html[data-theme-mode="dark"] .fh-chat-footer,
 html[data-theme-mode="dark"] .fh-chat-quickbar,
 html[data-theme-mode="dark"] .fh-chat-input-bar,
@@ -516,10 +443,7 @@ html[data-theme-mode="dark"] .fh-msg-system {
     color: #BFDBFE !important;
     border-color: rgba(96, 165, 250, 0.45) !important;
 }
-html[data-theme-mode="dark"] .fh-msg-meta {
-    color: #CBD5E1 !important;
-    opacity: 0.92 !important;
-}
+html[data-theme-mode="dark"] .fh-msg-meta { color: #CBD5E1 !important; opacity: 0.92 !important; }
 html[data-theme-mode="dark"] .fh-chat-chip:not(.fh-chat-chip-primary) {
     background: var(--hover) !important;
     color: #F1F5F9 !important;
@@ -534,7 +458,7 @@ html[data-theme-mode="dark"] .fh-chat-prod-title { color: #F8FAFC !important; }
 html[data-theme-mode="dark"] .fh-chat-prod-price { color: var(--cps-red) !important; }
 html[data-theme-mode="dark"] .fh-chat-prod-meta { color: #CBD5E1 !important; }
 
-/* Khung ảnh sản phẩm giữ nền trắng sạch */
+/* Khung ảnh sản phẩm luôn trắng sạch */
 html[data-theme-mode="dark"] .cps-product-img,
 html[data-theme-mode="dark"] .product-img-wrap,
 html[data-theme-mode="dark"] .gallery-main-stage,
@@ -549,7 +473,7 @@ html[data-theme-mode="dark"] .fh-product-thumb {
     border-color: var(--border-hover) !important;
 }
 
-/* Ghi đè an toàn inline style nền sáng trong nền tối */
+/* Ghi đè an toàn các inline style nền sáng khi ở chế độ Tối */
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: white" i],
@@ -570,166 +494,88 @@ html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.recei
     border-color: var(--border-hover) !important;
 }
 
-/* Nền pastel -> tint tối */
+/* Pastel tint tối */
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eff6ff" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#eff6ff" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #e0f2fe" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dbeafe" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dbeafe" i] {
-    background: rgba(37, 99, 235, 0.22) !important;
-    border-color: rgba(96, 165, 250, 0.42) !important;
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dbeafe" i] {
+    background: rgba(37, 99, 235, 0.22) !important; border-color: rgba(96, 165, 250, 0.42) !important;
 }
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ecfdf5" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#ecfdf5" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dcfce7" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dcfce7" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #f0fdf4" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#f0fdf4" i] {
-    background: rgba(16, 185, 129, 0.20) !important;
-    border-color: rgba(52, 211, 153, 0.44) !important;
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #f0fdf4" i] {
+    background: rgba(16, 185, 129, 0.20) !important; border-color: rgba(52, 211, 153, 0.44) !important;
 }
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef2f2" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef2f2" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fee2e2" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fee2e2" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff1f2" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fff1f2" i] {
-    background: rgba(239, 68, 68, 0.20) !important;
-    border-color: rgba(248, 113, 113, 0.44) !important;
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff1f2" i] {
+    background: rgba(239, 68, 68, 0.20) !important; border-color: rgba(248, 113, 113, 0.44) !important;
 }
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fffbeb" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fffbeb" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef3c7" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef3c7" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ffedd5" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff7ed" i] {
-    background: rgba(245, 158, 11, 0.20) !important;
-    border-color: rgba(251, 191, 36, 0.44) !important;
-}
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ede9fe" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eef2ff" i] {
-    background: rgba(139, 92, 246, 0.22) !important;
-    border-color: rgba(167, 139, 250, 0.45) !important;
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ffedd5" i] {
+    background: rgba(245, 158, 11, 0.20) !important; border-color: rgba(251, 191, 36, 0.44) !important;
 }
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fff" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fff" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fff" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fef" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fef" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #f0fdf4" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#f0fdf4" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fef" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(180deg, #fff" i] {
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #f0fdf4" i] {
     background: var(--card-subtle) !important;
 }
 
 /* Chữ tối inline -> chữ sáng rõ */
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color: #111827" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*="; color: #111827" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color: #111827" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color:#111827" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color:#111827" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0f172a" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0f172a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color: #0f172a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color:#0f172a" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#0f172a" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1f2937" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1f2937" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e293b" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e293b" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1e293b" i] {
-    color: #F8FAFC !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e293b" i] { color: #F8FAFC !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #374151" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #374151" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#374151" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #334155" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #334155" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#334155" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #4b5563" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #4b5563" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #475569" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #475569" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#475569" i] {
-    color: #E2E8F0 !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #475569" i] { color: #E2E8F0 !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6b7280" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6b7280" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#6b7280" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #64748b" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #64748b" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#64748b" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #9ca3af" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #9ca3af" i] {
-    color: #CBD5E1 !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #9ca3af" i] { color: #CBD5E1 !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d70018" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d70018" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#d70018" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #dc2626" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #dc2626" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#dc2626" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b91c1c" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b91c1c" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#b91c1c" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #991b1b" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #991b1b" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7f1d1d" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7f1d1d" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #be123c" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #be123c" i] {
-    color: #FF7A88 !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b91c1c" i] { color: #FF7A88 !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1d4ed8" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1d4ed8" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1d4ed8" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #2563eb" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #2563eb" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e3a8a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e3a8a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e40af" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e40af" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0369a1" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0369a1" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #005baa" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #005baa" i] {
-    color: #93C5FD !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #2563eb" i] { color: #93C5FD !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #15803d" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #15803d" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#15803d" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #16a34a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #16a34a" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #166534" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #166534" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #047857" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #047857" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#047857" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #065f46" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #065f46" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #059669" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #059669" i] {
-    color: #6EE7B7 !important;
-}
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #92400e" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #92400e" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #059669" i] { color: #6EE7B7 !important; }
+
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b45309" i],
 html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b45309" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d97706" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d97706" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #ea580c" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #ea580c" i] {
-    color: #FCD34D !important;
-}
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6d28d9" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6d28d9" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7c3aed" i],
-html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7c3aed" i] {
-    color: #C4B5FD !important;
-}
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #92400e" i],
+html[data-theme-mode="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #92400e" i] { color: #FCD34D !important; }
 
-/* Bảo vệ nút CTA màu đặc */
+/* Bảo vệ nút CTA đặc, nhãn vàng VIP và tờ Hóa đơn A4 */
 html[data-theme-mode="dark"] .btn-primary,
 html[data-theme-mode="dark"] .btn-shopee-checkout,
 html[data-theme-mode="dark"] .cps-btn-buynow,
@@ -743,320 +589,276 @@ html[data-theme-mode="dark"] .btn-complete-cod,
 html[data-theme-mode="dark"] .fh-chat-chip-primary,
 html[data-theme-mode="dark"] .fh-chat-fab,
 html[data-theme-mode="dark"] .fh-chat-input-bar button,
-html[data-theme-mode="dark"] .inv-btn-restock {
-    color: #FFFFFF !important;
-}
+html[data-theme-mode="dark"] .inv-btn-restock { color: #FFFFFF !important; }
 
-/* Bảo vệ nhãn vàng nổi #FDE047 */
 html[data-theme-mode="dark"] [style*="background: #FDE047" i],
 html[data-theme-mode="dark"] [style*="background:#FDE047" i],
-html[data-theme-mode="dark"] .loy-tier-badge {
-    background: #FDE047 !important;
-    color: #111827 !important;
-}
+html[data-theme-mode="dark"] .loy-tier-badge { background: #FDE047 !important; color: #111827 !important; }
 html[data-theme-mode="dark"] [style*="background: #FDE047" i] *,
-html[data-theme-mode="dark"] [style*="background:#FDE047" i] * {
-    color: #111827 !important;
-}
+html[data-theme-mode="dark"] [style*="background:#FDE047" i] * { color: #111827 !important; }
 
-/* Bảo vệ tờ hóa đơn / phiếu nhập kho A4 giấy trắng */
 html[data-theme-mode="dark"] .receipt-sheet,
-html[data-theme-mode="dark"] .receipt-sheet * {
-    color-scheme: light;
-}
-html[data-theme-mode="dark"] .receipt-sheet {
-    background: #FFFFFF !important;
-    color: #111827 !important;
-}
+html[data-theme-mode="dark"] .receipt-sheet * { color-scheme: light; }
+html[data-theme-mode="dark"] .receipt-sheet { background: #FFFFFF !important; color: #111827 !important; }
 
 /* ==========================================================================
-   B. CHỦ ĐỀ 3: TẾT ĐINH MÙI 2027 (ĐỎ SON & HOÀNG KIM PHÚ QUÝ)
+   B. 11 CHỦ ĐỀ NGÀY LỄ & NGHỆ THUẬT + 1 CHỦ ĐỀ TÙY CHỈNH (CẢ SÁNG & TỐI ĐỀU ĐẸP!)
    ========================================================================== */
-html[data-theme="tet2027"] {
-    --bg: #FFF9EB;
-    --window: #FFF9EB;
-    --card: #FFFFFF;
-    --card-subtle: #FFF4D6;
-    --sidebar: #FFFDF7;
-    --border: #F3D19E;
-    --border-hover: #D97706;
-    --line: #F3D19E;
-    --primary: #B91C1C;
-    --primary-hover: #991B1B;
-    --accent: #B91C1C;
-    --cps-bg: #FFF9EB;
-    --cps-card: #FFFFFF;
-    --cps-border: #F3D19E;
-    --cps-red: #B91C1C;
+
+/* ---- 1. TẾT NGUYÊN ĐÁN 2027 (ĐINH MÙI) ---- */
+html[data-theme="tet2027"]:not([data-theme-mode="dark"]) {
+    --bg: #FFF9EB; --window: #FFF9EB; --card: #FFFFFF; --card-subtle: #FFF3D1;
+    --sidebar: #FFFDF7; --border: #F3D19E; --line: #F3D19E; --primary: #B91C1C; --cps-red: #B91C1C;
 }
-html[data-theme="tet2027"] body {
-    background:
-        radial-gradient(circle at 12% 16%, rgba(251, 191, 36, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(220, 38, 38, 0.10), transparent 34%),
-        #FFF9EB !important;
+html[data-theme="tet2027"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 12% 14%, rgba(251, 191, 36, 0.18), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(220, 38, 38, 0.10), transparent 34%), #FFF9EB !important;
 }
-html[data-theme="tet2027"] .cps-topbar {
-    background: linear-gradient(90deg, #7C1414 0%, #991B1B 50%, #7C1414 100%) !important;
-    border-bottom: 1.5px solid #F59E0B !important;
+html[data-theme="tet2027"][data-theme-mode="dark"] {
+    --bg: #16080B; --window: #16080B; --card: #240E13; --card-subtle: #2F1219; --card-hover: #3B1720;
+    --sidebar: #1D0B0F; --border: #6B2D20; --border-hover: #F59E0B; --line: #6B2D20; --hover: #3A171E;
+    --field: #1B0A0E; --primary: #DC2626; --cps-red: #FBBF24; --text-heading: #FEFCE8;
 }
+html[data-theme="tet2027"] .cps-topbar { background: linear-gradient(90deg, #7C1414 0%, #991B1B 50%, #7C1414 100%) !important; border-bottom: 1.5px solid #F59E0B !important; }
 html[data-theme="tet2027"] .cps-header,
-html[data-theme="tet2027"] .titlebar {
-    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 55%, #7F1D1D 100%) !important;
-    border-bottom: 3px solid #FBBF24 !important;
-    box-shadow: 0 6px 22px rgba(185, 28, 28, 0.28) !important;
-}
+html[data-theme="tet2027"] .titlebar { background: linear-gradient(135deg, #B91C1C 0%, #991B1B 55%, #7F1D1D 100%) !important; border-bottom: 3px solid #FBBF24 !important; }
 html[data-theme="tet2027"] .cps-brand-name span,
-html[data-theme="tet2027"] .tb-name span {
-    color: #FDE047 !important;
-}
-html[data-theme="tet2027"] .card,
-html[data-theme="tet2027"] .panel,
-html[data-theme="tet2027"] .cps-product-card,
-html[data-theme="tet2027"] .shopee-address-box,
-html[data-theme="tet2027"] .shopee-products-card,
-html[data-theme="tet2027"] .shopee-payment-card {
-    border-color: #F3D19E !important;
-    box-shadow: 0 4px 16px rgba(180, 83, 9, 0.08) !important;
-}
-html[data-theme="tet2027"] .cps-product-card:hover {
-    border-color: #D97706 !important;
-    box-shadow: 0 10px 26px rgba(185, 28, 28, 0.14) !important;
-}
-html[data-theme="tet2027"] .sidebar {
-    background: linear-gradient(180deg, #FFFDF7 0%, #FEF3C7 100%) !important;
-    border-right-color: #F3D19E !important;
-}
-html[data-theme="tet2027"] .nav a.active {
-    background: #FEF2F2 !important;
-    color: #991B1B !important;
-    border-left-color: #D97706 !important;
-}
-html[data-theme="tet2027"] .fh-chat-fab,
-html[data-theme="tet2027"] .fh-chat-head {
-    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 75%, #B45309 100%) !important;
-}
-html[data-theme="tet2027"] footer.cps-footer {
-    border-top: 4px solid #D97706 !important;
-}
+html[data-theme="tet2027"] .tb-name span { color: #FDE047 !important; }
+html[data-theme="tet2027"] footer.cps-footer { border-top: 3.5px solid #D97706 !important; }
 
-/* ==========================================================================
-   C. CHỦ ĐỀ 4: VALENTINE 14/2 (HỒNG RUBY & LÃNG MẠN)
-   ========================================================================== */
-html[data-theme="valentine"] {
-    --bg: #FFF1F5;
-    --window: #FFF1F5;
-    --card: #FFFFFF;
-    --card-subtle: #FFE4EE;
-    --sidebar: #FFF7FA;
-    --border: #FBCFE8;
-    --border-hover: #EC4899;
-    --line: #FBCFE8;
-    --primary: #BE123C;
-    --primary-hover: #9F1239;
-    --accent: #DB2777;
-    --cps-bg: #FFF1F5;
-    --cps-card: #FFFFFF;
-    --cps-border: #FBCFE8;
-    --cps-red: #BE123C;
+/* ---- 2. VALENTINE 14/2 ---- */
+html[data-theme="valentine"]:not([data-theme-mode="dark"]) {
+    --bg: #FFF1F5; --window: #FFF1F5; --card: #FFFFFF; --card-subtle: #FFE4EE;
+    --sidebar: #FFF7FA; --border: #FBCFE8; --line: #FBCFE8; --primary: #BE123C; --cps-red: #BE123C;
 }
-html[data-theme="valentine"] body {
-    background:
-        radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.16), transparent 36%),
-        radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.10), transparent 34%),
-        #FFF1F5 !important;
+html[data-theme="valentine"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 14% 16%, rgba(244, 114, 182, 0.16), transparent 36%), #FFF1F5 !important;
 }
-html[data-theme="valentine"] .cps-topbar {
-    background: linear-gradient(90deg, #831843 0%, #9D174D 50%, #831843 100%) !important;
-    border-bottom: 1px solid rgba(251, 207, 232, 0.35) !important;
+html[data-theme="valentine"][data-theme-mode="dark"] {
+    --bg: #170912; --window: #170912; --card: #26101E; --card-subtle: #331528; --card-hover: #421B34;
+    --sidebar: #1F0D18; --border: #6D284B; --border-hover: #F472B6; --line: #6D284B; --hover: #3D1930;
+    --field: #1D0B16; --primary: #EC4899; --cps-red: #F9A8D4; --text-heading: #FFF1F5;
 }
+html[data-theme="valentine"] .cps-topbar { background: linear-gradient(90deg, #831843 0%, #9D174D 50%, #831843 100%) !important; }
 html[data-theme="valentine"] .cps-header,
-html[data-theme="valentine"] .titlebar {
-    background: linear-gradient(135deg, #BE123C 0%, #DB2777 60%, #9D174D 100%) !important;
-    border-bottom: 2.5px solid #F9A8D4 !important;
-    box-shadow: 0 6px 22px rgba(190, 18, 60, 0.25) !important;
-}
-html[data-theme="valentine"] .card,
-html[data-theme="valentine"] .panel,
-html[data-theme="valentine"] .cps-product-card,
-html[data-theme="valentine"] .shopee-address-box,
-html[data-theme="valentine"] .shopee-products-card,
-html[data-theme="valentine"] .shopee-payment-card {
-    border-color: #FBCFE8 !important;
-    box-shadow: 0 4px 16px rgba(219, 39, 119, 0.08) !important;
-}
-html[data-theme="valentine"] .sidebar {
-    background: linear-gradient(180deg, #FFF7FA 0%, #FCE7F3 100%) !important;
-    border-right-color: #FBCFE8 !important;
-}
-html[data-theme="valentine"] .nav a.active {
-    background: #FCE7F3 !important;
-    color: #9D174D !important;
-    border-left-color: #DB2777 !important;
-}
-html[data-theme="valentine"] .btn-primary,
-html[data-theme="valentine"] .btn-shopee-checkout,
-html[data-theme="valentine"] .cps-btn-buynow,
-html[data-theme="valentine"] .fh-chat-fab,
-html[data-theme="valentine"] .fh-chat-head {
-    background: linear-gradient(135deg, #E11D48 0%, #DB2777 100%) !important;
-}
-html[data-theme="valentine"] footer.cps-footer {
-    border-top: 3px solid #DB2777 !important;
-}
+html[data-theme="valentine"] .titlebar { background: linear-gradient(135deg, #BE123C 0%, #DB2777 60%, #9D174D 100%) !important; border-bottom: 2.5px solid #F9A8D4 !important; }
+html[data-theme="valentine"] footer.cps-footer { border-top: 3px solid #DB2777 !important; }
 
-/* ==========================================================================
-   D. CHỦ ĐỀ 5: HALLOWEEN 31/10 (TÍM HUYỀN BÍ & CAM BÍ NGÔ — NỀN TỐI WCAG AAA)
-   ========================================================================== */
-html[data-theme="halloween"] {
-    --bg: #0D0817;
-    --window: #0D0817;
-    --card: #18102B;
-    --card-hover: #241740;
-    --card-subtle: #21153B;
-    --sidebar: #130B24;
-    --border: #3B2466;
-    --border-hover: #F97316;
-    --line: #3B2466;
-    --hover: #2A1B4A;
-    --field: #120B21;
-    --field-line: #4C2F82;
-    --primary: #F97316;
-    --primary-hover: #EA580C;
-    --primary-light: rgba(249, 115, 22, 0.22);
-    --accent: #F97316;
-    --cps-red: #FB923C;
-    --cps-bg: #0D0817;
-    --cps-card: #18102B;
-    --cps-border: #3B2466;
+/* ---- 3. QUỐC TẾ PHỤ NỮ 8/3 & 20/10 ---- */
+html[data-theme="women83"]:not([data-theme-mode="dark"]) {
+    --bg: #FAF5FF; --window: #FAF5FF; --card: #FFFFFF; --card-subtle: #F3E8FF;
+    --sidebar: #FCF9FF; --border: #E9D5FF; --line: #E9D5FF; --primary: #9333EA; --cps-red: #A21CAF;
 }
-html[data-theme="halloween"] body {
-    background:
-        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.20), transparent 38%),
-        radial-gradient(circle at 84% 18%, rgba(249, 115, 22, 0.16), transparent 34%),
-        #0D0817 !important;
+html[data-theme="women83"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 15% 15%, rgba(192, 132, 252, 0.16), transparent 36%),
+                radial-gradient(circle at 86% 18%, rgba(244, 114, 182, 0.12), transparent 34%), #FAF5FF !important;
 }
-html[data-theme="halloween"] .cps-topbar {
-    background: #1B0E33 !important;
-    border-bottom: 1px solid rgba(249, 115, 22, 0.40) !important;
+html[data-theme="women83"][data-theme-mode="dark"] {
+    --bg: #13091F; --window: #13091F; --card: #201033; --card-subtle: #2C1647; --card-hover: #381C5A;
+    --sidebar: #1A0D2B; --border: #5B2B8C; --border-hover: #C084FC; --line: #5B2B8C; --hover: #341A54;
+    --field: #170B26; --primary: #A855F7; --cps-red: #F0ABFC; --text-heading: #FAF5FF;
 }
+html[data-theme="women83"] .cps-topbar { background: linear-gradient(90deg, #581C87 0%, #7E22CE 50%, #86198F 100%) !important; }
+html[data-theme="women83"] .cps-header,
+html[data-theme="women83"] .titlebar { background: linear-gradient(135deg, #7E22CE 0%, #A21CAF 55%, #DB2777 100%) !important; border-bottom: 2.5px solid #F0ABFC !important; }
+html[data-theme="women83"] footer.cps-footer { border-top: 3px solid #9333EA !important; }
+
+/* ---- 4. GIẢI PHÓNG 30/4 & QUỐC TẾ LAO ĐỘNG 1/5 ---- */
+html[data-theme="april30"]:not([data-theme-mode="dark"]) {
+    --bg: #FFF8F3; --window: #FFF8F3; --card: #FFFFFF; --card-subtle: #FEF2F2;
+    --sidebar: #FFFBF8; --border: #FECACA; --line: #FECACA; --primary: #DC2626; --cps-red: #DC2626;
+}
+html[data-theme="april30"][data-theme-mode="dark"] {
+    --bg: #140B10; --window: #140B10; --card: #21121A; --card-subtle: #2E1824; --card-hover: #3D2030;
+    --sidebar: #1B0E15; --border: #7F1D1D; --border-hover: #FACC15; --line: #7F1D1D; --hover: #381C2B;
+    --field: #180C12; --primary: #EF4444; --cps-red: #FDE047; --text-heading: #FEFCE8;
+}
+html[data-theme="april30"] .cps-topbar { background: #881313 !important; border-bottom: 1.5px solid #FACC15 !important; }
+html[data-theme="april30"] .cps-header,
+html[data-theme="april30"] .titlebar { background: linear-gradient(135deg, #DC2626 0%, #B91C1C 65%, #991B1B 100%) !important; border-bottom: 3px solid #FACC15 !important; }
+html[data-theme="april30"] footer.cps-footer { border-top: 3px solid #EAB308 !important; }
+
+/* ---- 5. TẾT TRUNG THU (RẰM THÁNG 8) ---- */
+html[data-theme="midautumn"]:not([data-theme-mode="dark"]) {
+    --bg: #FFFBEB; --window: #FFFBEB; --card: #FFFFFF; --card-subtle: #FEF3C7;
+    --sidebar: #FFFDF4; --border: #FDE68A; --line: #FDE68A; --primary: #B45309; --cps-red: #B45309;
+}
+html[data-theme="midautumn"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 86% 12%, rgba(251, 191, 36, 0.24), transparent 32%), #FFFBEB !important;
+}
+html[data-theme="midautumn"][data-theme-mode="dark"] {
+    --bg: #0E1026; --window: #0E1026; --card: #181C3E; --card-subtle: #222754; --card-hover: #2C336B;
+    --sidebar: #131633; --border: #4338CA; --border-hover: #FBBF24; --line: #4338CA; --hover: #262C5E;
+    --field: #111430; --primary: #D97706; --cps-red: #FCD34D; --text-heading: #FEFCE8;
+}
+html[data-theme="midautumn"] .cps-topbar { background: linear-gradient(90deg, #1E1B4B 0%, #312E81 55%, #78350F 100%) !important; }
+html[data-theme="midautumn"] .cps-header,
+html[data-theme="midautumn"] .titlebar { background: linear-gradient(135deg, #312E81 0%, #991B1B 52%, #B45309 100%) !important; border-bottom: 3px solid #FBBF24 !important; }
+html[data-theme="midautumn"] footer.cps-footer { border-top: 3px solid #F59E0B !important; }
+
+/* ---- 6. QUỐC KHÁNH 2/9 ---- */
+html[data-theme="national92"]:not([data-theme-mode="dark"]) {
+    --bg: #FFF7F5; --window: #FFF7F5; --card: #FFFFFF; --card-subtle: #FEE2E2;
+    --sidebar: #FFFBF9; --border: #FCA5A5; --line: #FCA5A5; --primary: #991B1B; --cps-red: #B91C1C;
+}
+html[data-theme="national92"][data-theme-mode="dark"] {
+    --bg: #0B0E1D; --window: #0B0E1D; --card: #161B33; --card-subtle: #202747; --card-hover: #2A335C;
+    --sidebar: #111529; --border: #7F1D1D; --border-hover: #F59E0B; --line: #7F1D1D; --hover: #272E52;
+    --field: #101426; --primary: #DC2626; --cps-red: #FDE047; --text-heading: #FEFCE8;
+}
+html[data-theme="national92"] .cps-topbar { background: linear-gradient(90deg, #7F1D1D 0%, #991B1B 50%, #1E1B4B 100%) !important; }
+html[data-theme="national92"] .cps-header,
+html[data-theme="national92"] .titlebar { background: linear-gradient(135deg, #991B1B 0%, #B91C1C 62%, #B45309 100%) !important; border-bottom: 3px solid #F59E0B !important; }
+
+/* ---- 7. HALLOWEEN 31/10 (ĐẸP CẢ BẢN SÁNG LẪN BẢN TỐI!) ---- */
+html[data-theme="halloween"]:not([data-theme-mode="dark"]) {
+    --bg: #FFF7ED; --window: #FFF7ED; --card: #FFFFFF; --card-subtle: #FFEDD5;
+    --sidebar: #FFFBF5; --border: #FDBA74; --line: #FDBA74; --primary: #EA580C; --cps-red: #EA580C;
+}
+html[data-theme="halloween"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 14% 14%, rgba(168, 85, 247, 0.12), transparent 34%),
+                radial-gradient(circle at 86% 16%, rgba(249, 115, 22, 0.14), transparent 34%), #FFF7ED !important;
+}
+html[data-theme="halloween"][data-theme-mode="dark"] {
+    --bg: #0D0817; --window: #0D0817; --card: #18102B; --card-subtle: #21153B; --card-hover: #2C1C4F;
+    --sidebar: #130B24; --border: #3B2466; --border-hover: #F97316; --line: #3B2466; --hover: #2A1B4A;
+    --field: #120B21; --primary: #F97316; --cps-red: #FB923C; --text-heading: #FFF7ED;
+}
+html[data-theme="halloween"][data-theme-mode="dark"] body {
+    background: radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.22), transparent 38%),
+                radial-gradient(circle at 84% 18%, rgba(249, 115, 22, 0.16), transparent 34%), #0D0817 !important;
+}
+html[data-theme="halloween"] .cps-topbar { background: #1B0E33 !important; border-bottom: 1px solid rgba(249, 115, 22, 0.45) !important; }
 html[data-theme="halloween"] .cps-header,
-html[data-theme="halloween"] .titlebar {
-    background: linear-gradient(135deg, #2E1065 0%, #581C87 48%, #9A3412 100%) !important;
-    border-bottom: 2.5px solid #F97316 !important;
-}
-html[data-theme="halloween"] .nav a.active {
-    background: rgba(249, 115, 22, 0.22) !important;
-    color: #FDBA74 !important;
-    border-left-color: #F97316 !important;
-}
-html[data-theme="halloween"] .btn-primary,
-html[data-theme="halloween"] .btn-shopee-checkout,
-html[data-theme="halloween"] .cps-btn-buynow,
-html[data-theme="halloween"] .fh-chat-fab,
-html[data-theme="halloween"] .fh-chat-head {
-    background: linear-gradient(135deg, #EA580C 0%, #C2410C 55%, #7E22CE 100%) !important;
-    border-color: #F97316 !important;
-}
+html[data-theme="halloween"] .titlebar { background: linear-gradient(135deg, #2E1065 0%, #581C87 48%, #9A3412 100%) !important; border-bottom: 2.5px solid #F97316 !important; }
+html[data-theme="halloween"] footer.cps-footer { border-top: 3px solid #F97316 !important; }
 
-/* ==========================================================================
-   E. CHỦ ĐỀ 6: NGHỆ THUẬT VAN GOGH — ĐÊM ĐẦY SAO (THE STARRY NIGHT, 1889)
-   Xanh Phổ Sâu Thẳm · Xoáy Ánh Trăng Vàng Ochre · Tương Phản Cao WCAG AAA
-   ========================================================================== */
-html[data-theme="vangogh"] {
-    --bg: #071329;
-    --window: #071329;
-    --card: #0F2042;
-    --card-hover: #173061;
-    --card-subtle: #152B56;
-    --sidebar: #0A1836;
-    --border: #254785;
-    --border-hover: #FACC15;
-    --line: #254785;
-    --hover: #1B376E;
-    --field: #0A1733;
-    --field-line: #335EA8;
-    --text: #E6F0FF;
-    --text-heading: #FEFCE8;
-    --text-muted: #CBD5E1;
-    --primary: #D97706;
-    --primary-hover: #B45309;
-    --primary-light: rgba(250, 204, 21, 0.20);
-    --accent: #FACC15;
-    --cps-red: #FDE047;
-    --cps-bg: #071329;
-    --cps-card: #0F2042;
-    --cps-border: #254785;
+/* ---- 8. NGÀY NHÀ GIÁO VIỆT NAM 20/11 ---- */
+html[data-theme="teacher2011"]:not([data-theme-mode="dark"]) {
+    --bg: #F0FDF4; --window: #F0FDF4; --card: #FFFFFF; --card-subtle: #DCFCE7;
+    --sidebar: #F7FEF9; --border: #A7F3D0; --line: #A7F3D0; --primary: #047857; --cps-red: #047857;
 }
-html[data-theme="vangogh"] body {
+html[data-theme="teacher2011"][data-theme-mode="dark"] {
+    --bg: #071712; --window: #071712; --card: #0F2920; --card-subtle: #15382C; --card-hover: #1C4A3A;
+    --sidebar: #0B2019; --border: #1F5C47; --border-hover: #F59E0B; --line: #1F5C47; --hover: #184032;
+    --field: #0A1D16; --primary: #10B981; --cps-red: #FCD34D; --text-heading: #ECFDF5;
+}
+html[data-theme="teacher2011"] .cps-topbar { background: #064E3B !important; border-bottom: 1px solid rgba(251, 191, 36, 0.40) !important; }
+html[data-theme="teacher2011"] .cps-header,
+html[data-theme="teacher2011"] .titlebar { background: linear-gradient(135deg, #065F46 0%, #047857 60%, #B45309 100%) !important; border-bottom: 2.5px solid #FBBF24 !important; }
+html[data-theme="teacher2011"] footer.cps-footer { border-top: 3px solid #059669 !important; }
+
+/* ---- 9. BLACK FRIDAY / SIÊU SALE 11.11 – 12.12 ---- */
+html[data-theme="blackfriday"]:not([data-theme-mode="dark"]) {
+    --bg: #F3F4F6; --window: #F3F4F6; --card: #FFFFFF; --card-subtle: #E5E7EB;
+    --sidebar: #F9FAFB; --border: #D1D5DB; --line: #D1D5DB; --primary: #DC2626; --cps-red: #DC2626;
+}
+html[data-theme="blackfriday"][data-theme-mode="dark"] {
+    --bg: #09090B; --window: #09090B; --card: #141418; --card-subtle: #1D1D24; --card-hover: #272730;
+    --sidebar: #0F0F12; --border: #3F3F46; --border-hover: #EF4444; --line: #3F3F46; --hover: #24242D;
+    --field: #111115; --primary: #EF4444; --cps-red: #FACC15; --text-heading: #FFFFFF;
+}
+html[data-theme="blackfriday"] .cps-topbar { background: #09090B !important; border-bottom: 1px solid #FACC15 !important; }
+html[data-theme="blackfriday"] .cps-header,
+html[data-theme="blackfriday"] .titlebar { background: linear-gradient(135deg, #09090B 0%, #18181B 52%, #B91C1C 100%) !important; border-bottom: 2.5px solid #FACC15 !important; }
+html[data-theme="blackfriday"] footer.cps-footer { border-top: 3px solid #EF4444 !important; }
+
+/* ---- 10. GIÁNG SINH NOEL 24/12 ---- */
+html[data-theme="christmas"]:not([data-theme-mode="dark"]) {
+    --bg: #F0F9FF; --window: #F0F9FF; --card: #FFFFFF; --card-subtle: #E0F2FE;
+    --sidebar: #F8FCFF; --border: #BAE6FD; --line: #BAE6FD; --primary: #B91C1C; --cps-red: #B91C1C;
+}
+html[data-theme="christmas"]:not([data-theme-mode="dark"]) body {
+    background: radial-gradient(circle at 18% 12%, rgba(22, 163, 74, 0.10), transparent 36%),
+                radial-gradient(circle at 85% 15%, rgba(220, 38, 38, 0.09), transparent 36%), #F0F9FF !important;
+}
+html[data-theme="christmas"][data-theme-mode="dark"] {
+    --bg: #071612; --window: #071612; --card: #0F261F; --card-subtle: #16362C; --card-hover: #1E473A;
+    --sidebar: #0A1E18; --border: #1E5442; --border-hover: #F87171; --line: #1E5442; --hover: #193D32;
+    --field: #0A1B16; --primary: #DC2626; --cps-red: #FCA5A5; --text-heading: #F8FAFC;
+}
+html[data-theme="christmas"] .cps-topbar { background: linear-gradient(90deg, #14532D 0%, #166534 55%, #7F1D1D 100%) !important; }
+html[data-theme="christmas"] .cps-header,
+html[data-theme="christmas"] .titlebar { background: linear-gradient(135deg, #166534 0%, #15803D 45%, #B91C1C 100%) !important; border-bottom: 3px solid #FDE047 !important; }
+html[data-theme="christmas"] footer.cps-footer { border-top: 3px solid #15803D !important; }
+
+/* ---- 11. NGHỆ THUẬT VAN GOGH — ĐÊM ĐẦY SAO (ĐẸP CẢ BẢN SÁNG LẪN BẢN TỐI!) ---- */
+html[data-theme="vangogh"]:not([data-theme-mode="dark"]) {
+    --bg: #EFF6FF; --window: #EFF6FF; --card: #FFFFFF; --card-subtle: #DBEAFE;
+    --sidebar: #F5F9FF; --border: #93C5FD; --line: #93C5FD; --primary: #1D4ED8; --cps-red: #1E40AF;
+}
+html[data-theme="vangogh"]:not([data-theme-mode="dark"]) body {
+    background:
+        radial-gradient(circle at 84% 14%, rgba(250, 204, 21, 0.24), transparent 28%),
+        radial-gradient(ellipse at 22% 20%, rgba(59, 130, 246, 0.16), transparent 38%),
+        #EFF6FF !important;
+}
+html[data-theme="vangogh"][data-theme-mode="dark"] {
+    --bg: #071329; --window: #071329; --card: #0F2042; --card-subtle: #152B56; --card-hover: #1C3970;
+    --sidebar: #0A1836; --border: #254785; --border-hover: #FACC15; --line: #254785; --hover: #1B376E;
+    --field: #0A1733; --primary: #D97706; --cps-red: #FDE047; --text-heading: #FEFCE8;
+}
+html[data-theme="vangogh"][data-theme-mode="dark"] body {
     background:
         radial-gradient(circle at 82% 16%, rgba(250, 204, 21, 0.26) 0%, rgba(250, 204, 21, 0.08) 12%, transparent 28%),
         radial-gradient(ellipse at 28% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 38%),
         radial-gradient(ellipse at 60% 52%, rgba(96, 165, 250, 0.16) 0%, transparent 44%),
-        radial-gradient(circle at 14% 78%, rgba(253, 224, 71, 0.12) 0%, transparent 32%),
-        repeating-linear-gradient(
-            -18deg,
-            rgba(56, 189, 248, 0.03) 0px,
-            rgba(56, 189, 248, 0.03) 8px,
-            rgba(250, 204, 21, 0.025) 8px,
-            rgba(250, 204, 21, 0.025) 16px
-        ),
+        repeating-linear-gradient(-18deg, rgba(56, 189, 248, 0.03) 0px, rgba(56, 189, 248, 0.03) 8px, rgba(250, 204, 21, 0.025) 8px, rgba(250, 204, 21, 0.025) 16px),
         #071329 !important;
     background-attachment: fixed !important;
 }
-html[data-theme="vangogh"] .cps-topbar {
-    background: linear-gradient(90deg, #091736 0%, #142B5E 50%, #091736 100%) !important;
-    border-bottom: 1px solid rgba(250, 204, 21, 0.45) !important;
-}
+html[data-theme="vangogh"] .cps-topbar { background: linear-gradient(90deg, #091736 0%, #142B5E 50%, #091736 100%) !important; border-bottom: 1px solid rgba(250, 204, 21, 0.50) !important; }
 html[data-theme="vangogh"] .cps-header,
-html[data-theme="vangogh"] .titlebar {
-    background: linear-gradient(135deg, #0F2758 0%, #1D4ED8 52%, #1E3A8A 82%, #B45309 100%) !important;
-    border-bottom: 2.5px solid #FACC15 !important;
-    box-shadow: 0 6px 26px rgba(15, 39, 88, 0.65) !important;
-}
+html[data-theme="vangogh"] .titlebar { background: linear-gradient(135deg, #0F2758 0%, #1D4ED8 52%, #1E3A8A 82%, #B45309 100%) !important; border-bottom: 2.5px solid #FACC15 !important; }
 html[data-theme="vangogh"] .cps-brand-name span,
-html[data-theme="vangogh"] .tb-name span {
-    color: #FDE047 !important;
+html[data-theme="vangogh"] .tb-name span { color: #FDE047 !important; }
+html[data-theme="vangogh"] footer.cps-footer { border-top: 3px solid #FACC15 !important; }
+
+/* ---- 12. CHỦ ĐỀ TÙY CHỈNH RIÊNG CỦA ADMIN (CUSTOM COLORS) ---- */
+html[data-theme="custom"] .cps-topbar {
+    background: var(--fh-custom-primary, #D70018) !important;
+    filter: brightness(0.84);
 }
-html[data-theme="vangogh"] .card,
-html[data-theme="vangogh"] .panel,
-html[data-theme="vangogh"] .cps-product-card,
-html[data-theme="vangogh"] .shopee-address-box,
-html[data-theme="vangogh"] .shopee-products-card,
-html[data-theme="vangogh"] .shopee-payment-card {
-    background: rgba(15, 32, 66, 0.92) !important;
-    border: 1px solid rgba(96, 165, 250, 0.36) !important;
-    box-shadow: 0 8px 24px rgba(3, 9, 24, 0.55), inset 0 1px 0 rgba(250, 204, 21, 0.14) !important;
+html[data-theme="custom"] .cps-header,
+html[data-theme="custom"] .titlebar {
+    background: linear-gradient(135deg, var(--fh-custom-primary, #D70018) 0%, var(--fh-custom-accent, #F59E0B) 100%) !important;
+    border-bottom: 2.5px solid var(--fh-custom-accent, #F59E0B) !important;
 }
-html[data-theme="vangogh"] .cps-product-card:hover {
-    border-color: #FACC15 !important;
-    box-shadow: 0 10px 30px rgba(250, 204, 21, 0.18) !important;
-}
-html[data-theme="vangogh"] .nav a.active {
-    background: rgba(250, 204, 21, 0.18) !important;
-    color: #FEF08A !important;
-    border-left-color: #FACC15 !important;
-}
-html[data-theme="vangogh"] .btn-primary,
-html[data-theme="vangogh"] .btn-shopee-checkout,
-html[data-theme="vangogh"] .cps-btn-buynow,
-html[data-theme="vangogh"] .fh-chat-fab,
-html[data-theme="vangogh"] .fh-chat-head {
-    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 62%, #B45309 100%) !important;
-    border: 1px solid rgba(250, 204, 21, 0.55) !important;
-    color: #FFFFFF !important;
-}
-html[data-theme="vangogh"] footer.cps-footer {
-    border-top: 3px solid #FACC15 !important;
+html[data-theme="custom"] footer.cps-footer {
+    border-top: 3px solid var(--fh-custom-primary, #D70018) !important;
 }
 
 /* ==========================================================================
-   F. HIỆU ỨNG HẠT CHỦ ĐỀ (HOA MAI / TRÁI TIM / SAO VAN GOGH / HALLOWEEN)
+   C. DẢI BĂNG RÔN CHÀO MỪNG NGÀY LỄ TOÀN CỬA HÀNG (DO ADMIN CẤU HÌNH)
+   ========================================================================== */
+.fh-holiday-banner {
+    background: linear-gradient(90deg, #991B1B 0%, #B45309 50%, #991B1B 100%);
+    color: #FEFCE8;
+    text-align: center;
+    padding: 7px 16px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    line-height: 1.4;
+}
+html[data-theme="valentine"] .fh-holiday-banner { background: linear-gradient(90deg, #9D174D 0%, #DB2777 50%, #9D174D 100%); }
+html[data-theme="women83"] .fh-holiday-banner { background: linear-gradient(90deg, #6B21A8 0%, #A21CAF 50%, #6B21A8 100%); }
+html[data-theme="halloween"] .fh-holiday-banner { background: linear-gradient(90deg, #3B0764 0%, #C2410C 50%, #3B0764 100%); }
+html[data-theme="christmas"] .fh-holiday-banner { background: linear-gradient(90deg, #14532D 0%, #B91C1C 50%, #14532D 100%); }
+html[data-theme="teacher2011"] .fh-holiday-banner { background: linear-gradient(90deg, #065F46 0%, #B45309 50%, #065F46 100%); }
+html[data-theme="vangogh"] .fh-holiday-banner { background: linear-gradient(90deg, #0F2758 0%, #1D4ED8 50%, #B45309 100%); color: #FEF08A; }
+html[data-theme="blackfriday"] .fh-holiday-banner { background: linear-gradient(90deg, #09090B 0%, #B91C1C 50%, #09090B 100%); color: #FDE047; }
+html[data-theme="custom"] .fh-holiday-banner { background: linear-gradient(90deg, var(--fh-custom-primary, #B91C1C) 0%, var(--fh-custom-accent, #F59E0B) 100%); color: #FFFFFF; }
+
+/* ==========================================================================
+   D. HIỆU ỨNG HẠT LỄ HỘI & BỘ CHỌN CHỦ ĐỀ / NGÔN NGỮ CÓ NÚT LƯU
    ========================================================================== */
 #fhAmbientLayer {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 9950;
+    z-index: 9940;
     overflow: hidden;
 }
 .fh-ambient-particle {
@@ -1066,7 +868,7 @@ html[data-theme="vangogh"] footer.cps-footer {
     pointer-events: none;
     opacity: 0.72;
     animation: fhAmbientFall linear infinite;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
 }
 .fh-ambient-star {
     position: absolute;
@@ -1079,7 +881,7 @@ html[data-theme="vangogh"] footer.cps-footer {
 @keyframes fhAmbientFall {
     0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
     12% { opacity: 0.78; }
-    88% { opacity: 0.68; }
+    88% { opacity: 0.65; }
     100% { transform: translate3d(42px, 105vh, 0) rotate(320deg); opacity: 0; }
 }
 @keyframes fhStarTwinkle {
@@ -1087,9 +889,6 @@ html[data-theme="vangogh"] footer.cps-footer {
     50% { opacity: 0.95; transform: scale(1.22) rotate(24deg); }
 }
 
-/* ==========================================================================
-   G. BỘ CHỌN CHỦ ĐỀ & NGÔN NGỮ (DROPDOWN POPOVER HEADER & ADMIN)
-   ========================================================================== */
 .fh-picker-wrap {
     position: relative;
     display: inline-flex;
@@ -1102,8 +901,8 @@ html[data-theme="vangogh"] footer.cps-footer {
     gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.40);
+    background: rgba(15, 23, 42, 0.30);
     color: #FFFFFF !important;
     font-size: 11.5px;
     font-weight: 800;
@@ -1114,59 +913,86 @@ html[data-theme="vangogh"] footer.cps-footer {
 }
 .fh-picker-btn:hover,
 .fh-theme-toggle:hover {
-    background: rgba(15, 23, 42, 0.52);
-    border-color: rgba(255, 255, 255, 0.78);
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(255, 255, 255, 0.80);
 }
 .fh-picker-menu {
     display: none;
     position: absolute;
     top: calc(100% + 7px);
     right: 0;
-    min-width: 228px;
+    min-width: 280px;
     background: #FFFFFF;
     color: #111827;
     border: 1.5px solid #E2E8F0;
-    border-radius: 12px;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
-    padding: 6px;
+    border-radius: 14px;
+    box-shadow: 0 22px 48px rgba(15, 23, 42, 0.32);
+    padding: 8px;
     z-index: 10050;
 }
-.fh-picker-menu.open {
-    display: block;
-}
+.fh-picker-menu.open { display: block; }
 .fh-picker-heading {
     font-size: 10.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: #64748B;
-    padding: 5px 9px 6px;
+    padding: 4px 8px 6px;
     border-bottom: 1px solid #F1F5F9;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.fh-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #F1F5F9;
+}
+.fh-mode-btn {
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: transparent;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 140ms ease;
+}
+.fh-mode-btn.active {
+    background: #FFFFFF;
+    color: #B91C1C;
+    border-color: #FCA5A5;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+}
+.fh-theme-scroll {
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 2px;
 }
 .fh-picker-item {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 7px 9px;
     border: none;
     border-radius: 8px;
     background: transparent;
     color: #0F172A;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
     transition: background 130ms ease;
 }
-.fh-picker-item:hover {
-    background: #F1F5F9;
-}
-.fh-picker-item.active {
-    background: #FEF2F2;
-    color: #B91C1C;
-}
+.fh-picker-item:hover { background: #F1F5F9; }
+.fh-picker-item.active { background: #FEF2F2; color: #B91C1C; }
 .fh-picker-swatch {
     width: 16px;
     height: 16px;
@@ -1174,32 +1000,66 @@ html[data-theme="vangogh"] footer.cps-footer {
     border: 1.5px solid rgba(15, 23, 42, 0.22);
     flex-shrink: 0;
 }
-.fh-picker-check {
-    margin-left: auto;
-    font-weight: 900;
+.fh-picker-check { margin-left: auto; font-weight: 900; font-size: 12px; opacity: 0; }
+.fh-picker-item.active .fh-picker-check { opacity: 1; }
+.fh-picker-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.fh-picker-draft-note {
+    font-size: 11px;
+    font-weight: 700;
+    color: #D97706;
+    text-align: center;
+    display: none;
+}
+.fh-picker-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.fh-picker-reset-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.fh-picker-reset-btn:hover { background: #E2E8F0; }
+.fh-picker-save-btn {
+    flex: 1.3;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, #D70018 0%, #B91C1C 100%);
+    color: #FFFFFF !important;
     font-size: 12px;
-    opacity: 0;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(215, 0, 24, 0.28);
 }
-.fh-picker-item.active .fh-picker-check {
-    opacity: 1;
-}
+.fh-picker-save-btn:hover { filter: brightness(1.08); }
+
 html[data-theme-mode="dark"] .fh-picker-menu {
     background: var(--card) !important;
     border-color: var(--border-hover) !important;
     color: #F8FAFC !important;
-    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65) !important;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68) !important;
 }
-html[data-theme-mode="dark"] .fh-picker-heading {
-    color: #94A3B8 !important;
-    border-bottom-color: var(--border) !important;
-}
-html[data-theme-mode="dark"] .fh-picker-item {
-    color: #F1F5F9 !important;
-}
-html[data-theme-mode="dark"] .fh-picker-item:hover {
-    background: var(--hover) !important;
-}
-html[data-theme-mode="dark"] .fh-picker-item.active {
-    background: var(--primary-light) !important;
-    color: #FEF08A !important;
-}
+html[data-theme-mode="dark"] .fh-picker-heading { color: #94A3B8 !important; border-bottom-color: var(--border) !important; }
+html[data-theme-mode="dark"] .fh-mode-switch { background: var(--field) !important; }
+html[data-theme-mode="dark"] .fh-mode-btn { color: #CBD5E1 !important; }
+html[data-theme-mode="dark"] .fh-mode-btn.active { background: var(--hover) !important; color: #FEF08A !important; border-color: #FACC15 !important; }
+html[data-theme-mode="dark"] .fh-picker-item { color: #F1F5F9 !important; }
+html[data-theme-mode="dark"] .fh-picker-item:hover { background: var(--hover) !important; }
+html[data-theme-mode="dark"] .fh-picker-item.active { background: var(--primary-light) !important; color: #FEF08A !important; }
+html[data-theme-mode="dark"] .fh-picker-footer { border-top-color: var(--border) !important; }
+html[data-theme-mode="dark"] .fh-picker-reset-btn { background: var(--hover) !important; color: #E2E8F0 !important; border-color: var(--border-hover) !important; }
