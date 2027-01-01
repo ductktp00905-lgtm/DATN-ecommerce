@@ -286,8 +286,8 @@ public class RealOtpDeliveryService {
         SmtpConfig cfg = resolveSmtpConfig();
         if (!cfg.isReady()) {
             return DeliveryResult.fail("EMAIL",
-                    "Máy chủ chưa được cấu hình Gmail SMTP thật (chưa có SMTP Username & App Password). "
-                            + "Quản trị viên vui lòng cấu hình tại Quản trị → Cửa hàng & Cổng OTP (hoặc application.properties) để gửi mã OTP thật về hộp thư Gmail.");
+                    "Hệ thống gửi mã xác thực qua Email của cửa hàng chưa được kích hoạt. "
+                            + "Chủ cửa hàng (Admin) cần cấu hình 1 lần duy nhất hòm thư gửi OTP tại trang Quản trị → Cửa hàng & Cổng OTP.");
         }
         if (toEmail == null || toEmail.isBlank() || toEmail.endsWith(".local")) {
             return DeliveryResult.fail("EMAIL", "Tài khoản này chưa có địa chỉ Email thật hợp lệ để nhận mã OTP.");
@@ -314,8 +314,8 @@ public class RealOtpDeliveryService {
         SmsConfig cfg = resolveSmsConfig();
         if (!cfg.isReady()) {
             return DeliveryResult.fail("SMS",
-                    "Cổng gửi tin nhắn SMS / WhatsApp thật chưa được cấu hình (Twilio / eSMS / SpeedSMS). "
-                            + "Bạn có thể chọn nhận mã OTP qua Email thật (Gmail) hoặc cấu hình cổng SMS trong Quản trị → Cửa hàng & Cổng OTP.");
+                    "Tổng đài gửi tin nhắn SMS của cửa hàng chưa được kích hoạt. "
+                            + "Vui lòng nhận mã xác thực qua hộp thư Email của bạn hoặc liên hệ CSKH.");
         }
         if (toPhone == null || toPhone.isBlank()) {
             return DeliveryResult.fail("SMS", "Tài khoản này chưa đăng ký số điện thoại thật để nhận tin nhắn SMS OTP.");

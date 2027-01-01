@@ -385,14 +385,8 @@
                         </span>
                     </a>
                     <h2>Đăng nhập tài khoản</h2>
-                    <p>Xác thực tài khoản thật + Mật khẩu + Mã OTP gửi về Hộp thư / Điện thoại</p>
-                    <div class="auth-2fa-badge">🔐 Bảo mật 2 lớp (2FA) thực tế — Không hiển thị mã OTP lên màn hình</div>
-                    <div class="auth-gw-status">
-                        <span class="auth-gw-pill" th:classappend="${emailOtpConfigured} ? ' ready' : ' warn'"
-                              th:text="${emailOtpConfigured} ? '✅ Email SMTP thật: Sẵn sàng' : '⚠ Email SMTP: Chưa cấu hình'"></span>
-                        <span class="auth-gw-pill" th:classappend="${smsOtpConfigured} ? ' ready' : ' warn'"
-                              th:text="${smsOtpConfigured} ? '✅ SMS / WhatsApp thật: Sẵn sàng' : '📱 SMS Gateway: Chưa bật'"></span>
-                    </div>
+                    <p>Nhập tài khoản &amp; mật khẩu — hệ thống sẽ tự động gửi mã OTP 6 chữ số về Email hoặc Điện thoại của bạn</p>
+                    <div class="auth-2fa-badge">🔐 Bảo mật 2 lớp chuẩn quốc tế · Tự động gửi mã OTP về Hộp thư / SMS</div>
                 </div>
 
                 <!-- Thông báo trạng thái qua URL param -->
@@ -438,22 +432,22 @@
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-top:8px;">
+                    <div class="form-group" style="margin-top:8px;" th:if="${emailOtpConfigured and smsOtpConfigured}">
                         <label>Nhận mã xác thực OTP 6 chữ số qua:</label>
                         <div class="fh-channel-radio-row">
                             <label class="fh-channel-radio">
                                 <input type="radio" name="mainOtpChannel" value="EMAIL" checked>
-                                <span>📧 Email thật<small>Mở Gmail / Hộp thư</small></span>
+                                <span>📧 Hộp thư Email<small>Tự động gửi về Gmail/Mail</small></span>
                             </label>
                             <label class="fh-channel-radio">
                                 <input type="radio" name="mainOtpChannel" value="SMS">
-                                <span>📱 Tin nhắn SMS<small>Mở điện thoại</small></span>
+                                <span>📱 Tin nhắn SMS<small>Tự động gửi về điện thoại</small></span>
                             </label>
                         </div>
                     </div>
 
                     <button type="submit" id="fhPasswordSubmitBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
-                        <span>🔐 Đăng nhập &amp; Gửi mã OTP thật</span>
+                        <span>🔐 Đăng nhập</span>
                     </button>
                 </form>
 
@@ -570,22 +564,22 @@
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-top:12px;">
-                        <label>Chọn nơi nhận mã OTP 6 chữ số thật *</label>
+                    <div class="form-group" id="fhPlatformChannelBox" style="margin-top:12px;">
+                        <label>Nhận mã xác thực OTP tự động qua:</label>
                         <div class="fh-channel-radio-row">
                             <label class="fh-channel-radio" id="fhPlatChEmailWrap">
                                 <input type="radio" name="platformOtpChannel" value="EMAIL" checked>
-                                <span>📧 Email thật<small id="fhPlatChEmailMask">Kiểm tra Gmail</small></span>
+                                <span>📧 Hộp thư Email<small id="fhPlatChEmailMask">Tự động gửi về Mail</small></span>
                             </label>
                             <label class="fh-channel-radio" id="fhPlatChSmsWrap">
                                 <input type="radio" name="platformOtpChannel" value="SMS">
-                                <span>📱 SMS điện thoại<small id="fhPlatChSmsMask">Kiểm tra tin nhắn</small></span>
+                                <span>📱 Tin nhắn SMS<small id="fhPlatChSmsMask">Tự động gửi về SĐT</small></span>
                             </label>
                         </div>
                     </div>
 
                     <button type="submit" id="fhPlatformSendOtpBtn" class="btn btn-primary btn-block" style="margin-top:14px;padding:11px;font-weight:900;">
-                        📩 Xác thực mật khẩu &amp; Gửi OTP thật &rarr;
+                        🔐 Đăng nhập &amp; Nhận mã xác thực &rarr;
                     </button>
                 </form>
             </div>
@@ -803,13 +797,13 @@
                 var params = new URLSearchParams();
                 params.append('username', document.getElementById('username').value.trim());
                 params.append('password', document.getElementById('password').value);
-                params.append('otpChannel', chEl ? chEl.value : 'EMAIL');
+                params.append('otpChannel', chEl ? chEl.value : 'AUTO');
 
                 fetch('/auth/password-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         btn.disabled = false;
-                        btn.innerHTML = '<span>🔐 Đăng nhập &amp; Gửi mã OTP thật</span>';
+                        btn.innerHTML = '<span>🔐 Đăng nhập</span>';
                         if (d && d.ok) {
                             openUniversalOtpModal(d);
                         } else {
@@ -819,7 +813,7 @@
                     })
                     .catch(function () {
                         btn.disabled = false;
-                        btn.innerHTML = '<span>🔐 Đăng nhập &amp; Gửi mã OTP thật</span>';
+                        btn.innerHTML = '<span>🔐 Đăng nhập</span>';
                         errBox.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
                         errBox.style.display = 'block';
                     });
@@ -896,6 +890,13 @@
                             document.getElementById('fhPlatChEmailMask').textContent = d.maskedEmail ? d.maskedEmail : 'Chưa có Email thật';
                             document.getElementById('fhPlatChSmsMask').textContent = d.maskedPhone ? d.maskedPhone : 'Chưa có SĐT';
 
+                            var chBox = document.getElementById('fhPlatformChannelBox');
+                            if (chBox) {
+                                // Chỉ hiện lựa chọn Email / SMS nếu hệ thống bật cả 2 cổng và tài khoản có đủ cả 2; còn không tự động gửi thẳng!
+                                var showBoth = !!(d.emailOtpReady && d.smsOtpReady && d.hasRealEmail && d.hasRealPhone);
+                                chBox.style.display = showBoth ? 'block' : 'none';
+                            }
+
                             var emailRadio = document.querySelector('input[name="platformOtpChannel"][value="EMAIL"]');
                             var smsRadio = document.querySelector('input[name="platformOtpChannel"][value="SMS"]');
                             if ((prov === 'WHATSAPP' || prov === 'ZALO') && d.hasRealPhone && d.smsOtpReady && smsRadio) {
@@ -934,8 +935,9 @@
                 var prov = document.getElementById('fhPlatformProvider').value;
                 var ident = document.getElementById('fhPlatformIdent').value.trim();
                 var pass = document.getElementById('fhPlatformPassword').value;
+                var chBox = document.getElementById('fhPlatformChannelBox');
                 var chEl = document.querySelector('input[name="platformOtpChannel"]:checked');
-                var ch = chEl ? chEl.value : 'EMAIL';
+                var ch = (chBox && chBox.style.display !== 'none' && chEl) ? chEl.value : 'AUTO';
 
                 var url = prov === 'EMAIL' ? '/auth/email-otp/send' : '/auth/social-otp/send';
                 var params = new URLSearchParams();
@@ -953,7 +955,7 @@
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         btn.disabled = false;
-                        btn.textContent = '📩 Xác thực mật khẩu & Gửi OTP thật →';
+                        btn.textContent = '🔐 Đăng nhập & Nhận mã xác thực →';
                         if (d && d.ok) {
                             openUniversalOtpModal(d);
                         } else {
@@ -963,7 +965,7 @@
                     })
                     .catch(function () {
                         btn.disabled = false;
-                        btn.textContent = '📩 Xác thực mật khẩu & Gửi OTP thật →';
+                        btn.textContent = '🔐 Đăng nhập & Nhận mã xác thực →';
                         errBox.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
                         errBox.style.display = 'block';
                     });
