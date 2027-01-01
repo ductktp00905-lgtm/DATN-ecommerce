@@ -385,8 +385,8 @@
                         </span>
                     </a>
                     <h2>Đăng nhập tài khoản</h2>
-                    <p>Nhập tài khoản &amp; mật khẩu — hệ thống sẽ tự động gửi mã OTP 6 chữ số về Email hoặc Điện thoại của bạn</p>
-                    <div class="auth-2fa-badge">🔐 Bảo mật 2 lớp chuẩn quốc tế · Tự động gửi mã OTP về Hộp thư / SMS</div>
+                    <p>Tài khoản đã xác thực đăng nhập thẳng bằng mật khẩu · Tài khoản mới tạo xác thực OTP lần đầu qua Email / SMS thật</p>
+                    <div class="auth-2fa-badge">🔐 Xác thực thông minh chuẩn thực tế · Tự động bảo vệ tài khoản mới</div>
                 </div>
 
                 <!-- Thông báo trạng thái qua URL param -->
@@ -564,7 +564,11 @@
                         </div>
                     </div>
 
-                    <div class="form-group" id="fhPlatformChannelBox" style="margin-top:12px;">
+                    <div id="fhFirstOtpBadge" style="display:none;margin-top:10px;padding:9px 11px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12px;font-weight:700;line-height:1.45;">
+                        🔐 Tài khoản mới tạo: Sau khi nhập đúng mật khẩu, hệ thống sẽ tự động gửi mã OTP 6 chữ số về Email / SĐT của bạn để xác minh lần đầu.
+                    </div>
+
+                    <div class="form-group" id="fhPlatformChannelBox" style="margin-top:12px;display:none;">
                         <label>Nhận mã xác thực OTP tự động qua:</label>
                         <div class="fh-channel-radio-row">
                             <label class="fh-channel-radio" id="fhPlatChEmailWrap">
@@ -791,7 +795,7 @@
                 var btn = document.getElementById('fhPasswordSubmitBtn');
                 errBox.style.display = 'none';
                 btn.disabled = true;
-                btn.innerHTML = '<span>Đang kiểm tra tài khoản &amp; gửi OTP thật...</span>';
+                btn.innerHTML = '<span>Đang kiểm tra tài khoản...</span>';
 
                 var chEl = document.querySelector('input[name="mainOtpChannel"]:checked');
                 var params = new URLSearchParams();
@@ -802,11 +806,17 @@
                 fetch('/auth/password-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
-                        btn.disabled = false;
-                        btn.innerHTML = '<span>🔐 Đăng nhập</span>';
                         if (d && d.ok) {
+                            if (d.requireOtp === false) {
+                                window.location.href = d.redirectUrl || '/home';
+                                return;
+                            }
+                            btn.disabled = false;
+                            btn.innerHTML = '<span>🔐 Đăng nhập</span>';
                             openUniversalOtpModal(d);
                         } else {
+                            btn.disabled = false;
+                            btn.innerHTML = '<span>🔐 Đăng nhập</span>';
                             errBox.textContent = (d && d.message) ? d.message : 'Tên đăng nhập hoặc mật khẩu không chính xác.';
                             errBox.style.display = 'block';
                         }
@@ -890,11 +900,20 @@
                             document.getElementById('fhPlatChEmailMask').textContent = d.maskedEmail ? d.maskedEmail : 'Chưa có Email thật';
                             document.getElementById('fhPlatChSmsMask').textContent = d.maskedPhone ? d.maskedPhone : 'Chưa có SĐT';
 
+                            var needOtp = d.requireOtp === true;
+                            var firstBadge = document.getElementById('fhFirstOtpBadge');
+                            if (firstBadge) firstBadge.style.display = needOtp ? 'block' : 'none';
+
                             var chBox = document.getElementById('fhPlatformChannelBox');
                             if (chBox) {
-                                // Chỉ hiện lựa chọn Email / SMS nếu hệ thống bật cả 2 cổng và tài khoản có đủ cả 2; còn không tự động gửi thẳng!
-                                var showBoth = !!(d.emailOtpReady && d.smsOtpReady && d.hasRealEmail && d.hasRealPhone);
+                                // Chỉ hiện lựa chọn Email / SMS nếu là tài khoản mới cần OTP lần đầu và có đủ cả 2 cổng
+                                var showBoth = !!(needOtp && d.emailOtpReady && d.smsOtpReady && d.hasRealEmail && d.hasRealPhone);
                                 chBox.style.display = showBoth ? 'block' : 'none';
+                            }
+
+                            var sendBtn = document.getElementById('fhPlatformSendOtpBtn');
+                            if (sendBtn) {
+                                sendBtn.textContent = needOtp ? '🔐 Xác thực mật khẩu & Gửi mã OTP →' : '🔐 Đăng nhập ngay →';
                             }
 
                             var emailRadio = document.querySelector('input[name="platformOtpChannel"][value="EMAIL"]');
@@ -954,12 +973,18 @@
                 fetch(url, { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
-                        btn.disabled = false;
-                        btn.textContent = '🔐 Đăng nhập & Nhận mã xác thực →';
                         if (d && d.ok) {
+                            if (d.requireOtp === false) {
+                                window.location.href = d.redirectUrl || '/home';
+                                return;
+                            }
+                            btn.disabled = false;
+                            btn.textContent = '🔐 Đăng nhập & Nhận mã xác thực →';
                             openUniversalOtpModal(d);
                         } else {
-                            errBox.textContent = (d && d.message) ? d.message : 'Xác thực mật khẩu hoặc gửi mã OTP thất bại.';
+                            btn.disabled = false;
+                            btn.textContent = '🔐 Đăng nhập ngay →';
+                            errBox.textContent = (d && d.message) ? d.message : 'Mật khẩu không chính xác hoặc gửi mã OTP thất bại.';
                             errBox.style.display = 'block';
                         }
                     })

@@ -92,6 +92,8 @@ public class DataInitializer {
                 admin.setFullName("Administrator");
                 admin.setRole("ADMIN");
                 admin.setIsActive(true);
+                admin.setEmailVerified(true);
+                admin.setRequireFirstLoginOtp(false);
                 userRepository.save(admin);
                 System.out.println(">>> Da tao tai khoan admin / admin123");
             }

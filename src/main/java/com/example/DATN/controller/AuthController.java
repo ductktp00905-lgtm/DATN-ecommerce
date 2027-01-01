@@ -155,6 +155,7 @@ public class AuthController {
         boolean hasRealPhone = user.getPhone() != null && !user.getPhone().isBlank();
         res.put("ok", true);
         res.put("exists", true);
+        res.put("requireOtp", user.needsFirstLoginOtp());
         res.put("displayName", user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
         res.put("hasRealEmail", hasRealEmail);
         res.put("hasRealPhone", hasRealPhone);
@@ -265,6 +266,11 @@ public class AuthController {
         }
         if (user.isCurrentlyLocked()) {
             return "redirect:/auth/login?locked";
+        }
+        if (!user.needsFirstLoginOtp()) {
+            clearOtpSession(session);
+            authenticateUserInSession(user, request);
+            return "redirect:/home";
         }
 
         Map<String, Object> otpRes = dispatchRealOtpForVerifiedUser(user, prov, "EMAIL", request, session);
@@ -400,7 +406,21 @@ public class AuthController {
         }
         verifier().clearFailedPasswordAttempts(rateKey);
 
-        // 5) Gửi mã OTP 6 chữ số THẬT về Hộp thư Email thật HOẶC Tin nhắn SMS thật (KHÔNG trả mã OTP lên web!)
+        // 5) Tài khoản đã có sẵn / đã từng xác thực (Admin, Staff, khách cũ hoặc từ lần đăng nhập thứ 2 trở đi)
+        //    -> Đăng nhập thẳng vào website ngay sau khi khớp mật khẩu, KHÔNG bắt nhập lại mã OTP nữa!
+        if (!user.needsFirstLoginOtp()) {
+            clearOtpSession(session);
+            authenticateUserInSession(user, request);
+            res.put("ok", true);
+            res.put("requireOtp", false);
+            res.put("provider", provider);
+            res.put("displayName", user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
+            res.put("redirectUrl", "/home");
+            res.put("message", "Đăng nhập thành công!");
+            return res;
+        }
+
+        // 6) Tài khoản MỚI TẠO đăng nhập lần đầu -> BẮT BUỘC gửi mã OTP 6 chữ số THẬT về Hộp thư Email / Tin nhắn SMS thật!
         return dispatchRealOtpForVerifiedUser(user, provider, requestedChannel, request, session);
     }
 
@@ -509,6 +529,7 @@ public class AuthController {
 
         // TUYỆT ĐỐI KHÔNG BAO GIỜ ĐƯA MÃ OTP (demoOtp) VÀO PHẢN HỒI JSON!
         res.put("ok", true);
+        res.put("requireOtp", true);
         res.put("provider", provider);
         res.put("deliveryChannel", finalChannel);
         res.put("senderTitle", senderTitle);
@@ -657,9 +678,13 @@ public class AuthController {
             return res;
         }
 
-        // Đánh dấu đã xác thực Email / SĐT thật sau khi vượt qua OTP thành công
+        // Đánh dấu đã xác thực tài khoản mới (từ lần đăng nhập thứ 2 trở đi vào thẳng, không cần OTP nữa!)
         String ch = channelObj != null ? channelObj.toString() : "";
         boolean dirty = false;
+        if (Boolean.TRUE.equals(user.getRequireFirstLoginOtp())) {
+            user.setRequireFirstLoginOtp(false);
+            dirty = true;
+        }
         if ("EMAIL".equals(ch) && !Boolean.TRUE.equals(user.getEmailVerified())) {
             user.setEmailVerified(true);
             dirty = true;

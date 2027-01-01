@@ -40,8 +40,12 @@ public class User {
 
     private LocalDateTime createdDate = LocalDateTime.now();
     
-        private Boolean emailVerified = false;
+    private Boolean emailVerified = false;
     private Boolean phoneVerified = false;
+
+    /** Chỉ bắt buộc xác thực OTP lần đầu đối với tài khoản MỚI TẠO (tài khoản có sẵn / đã xác thực đăng nhập thẳng). */
+    @Column(name = "require_first_login_otp")
+    private Boolean requireFirstLoginOtp = false;
 
     private String emailVerifyCode;
     private LocalDateTime emailVerifyExpiry;
@@ -74,6 +78,11 @@ public class User {
 
     @Column(name = "last_spin_date")
     private LocalDate lastSpinDate;
+
+    @Transient
+    public boolean needsFirstLoginOtp() {
+        return Boolean.TRUE.equals(requireFirstLoginOtp);
+    }
 
     @Transient
     public int getSafeLoyaltyPoints() {
