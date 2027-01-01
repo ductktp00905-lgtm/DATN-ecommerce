@@ -62,6 +62,49 @@ public class StoreSetting {
     @Column(name = "theme_version")
     private Long themeVersion = 1L;
 
+    /* ===== CẤU HÌNH CỔNG GỬI MÃ OTP THẬT (EMAIL SMTP / SMS / WHATSAPP / OAUTH2) ===== */
+    @Column(name = "smtp_host", length = 120)
+    private String smtpHost = "smtp.gmail.com";
+
+    @Column(name = "smtp_port")
+    private Integer smtpPort = 587;
+
+    @Column(name = "smtp_username", length = 150)
+    private String smtpUsername = "";
+
+    @Column(name = "smtp_password", length = 255)
+    private String smtpPassword = "";
+
+    @Column(name = "smtp_from_name", columnDefinition = "NVARCHAR(120)")
+    private String smtpFromName = "FlareHub Security";
+
+    @Column(name = "sms_provider", length = 30)
+    private String smsProvider = "NONE";
+
+    @Column(name = "sms_api_key", length = 200)
+    private String smsApiKey = "";
+
+    @Column(name = "sms_api_secret", length = 200)
+    private String smsApiSecret = "";
+
+    @Column(name = "sms_sender", length = 80)
+    private String smsSender = "";
+
+    @Column(name = "sms_webhook_url", length = 500)
+    private String smsWebhookUrl = "";
+
+    @Column(name = "google_client_id", length = 255)
+    private String googleClientId = "";
+
+    @Column(name = "google_client_secret", length = 255)
+    private String googleClientSecret = "";
+
+    @Column(name = "facebook_client_id", length = 255)
+    private String facebookClientId = "";
+
+    @Column(name = "facebook_client_secret", length = 255)
+    private String facebookClientSecret = "";
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -218,4 +261,46 @@ public class StoreSetting {
     public void setThemeVersion(Long themeVersion) {
         this.themeVersion = themeVersion;
     }
+
+    public String getSmtpHost() { return smtpHost != null ? smtpHost : "smtp.gmail.com"; }
+    public void setSmtpHost(String smtpHost) { this.smtpHost = smtpHost; }
+
+    public Integer getSmtpPort() { return smtpPort != null ? smtpPort : 587; }
+    public void setSmtpPort(Integer smtpPort) { this.smtpPort = smtpPort; }
+
+    public String getSmtpUsername() { return smtpUsername != null ? smtpUsername : ""; }
+    public void setSmtpUsername(String smtpUsername) { this.smtpUsername = smtpUsername; }
+
+    public String getSmtpPassword() { return smtpPassword != null ? smtpPassword : ""; }
+    public void setSmtpPassword(String smtpPassword) { this.smtpPassword = smtpPassword; }
+
+    public String getSmtpFromName() { return (smtpFromName == null || smtpFromName.isBlank()) ? "FlareHub Security" : smtpFromName; }
+    public void setSmtpFromName(String smtpFromName) { this.smtpFromName = smtpFromName; }
+
+    public String getSmsProvider() { return (smsProvider == null || smsProvider.isBlank()) ? "NONE" : smsProvider; }
+    public void setSmsProvider(String smsProvider) { this.smsProvider = smsProvider; }
+
+    public String getSmsApiKey() { return smsApiKey != null ? smsApiKey : ""; }
+    public void setSmsApiKey(String smsApiKey) { this.smsApiKey = smsApiKey; }
+
+    public String getSmsApiSecret() { return smsApiSecret != null ? smsApiSecret : ""; }
+    public void setSmsApiSecret(String smsApiSecret) { this.smsApiSecret = smsApiSecret; }
+
+    public String getSmsSender() { return smsSender != null ? smsSender : ""; }
+    public void setSmsSender(String smsSender) { this.smsSender = smsSender; }
+
+    public String getSmsWebhookUrl() { return smsWebhookUrl != null ? smsWebhookUrl : ""; }
+    public void setSmsWebhookUrl(String smsWebhookUrl) { this.smsWebhookUrl = smsWebhookUrl; }
+
+    public String getGoogleClientId() { return googleClientId != null ? googleClientId : ""; }
+    public void setGoogleClientId(String googleClientId) { this.googleClientId = googleClientId; }
+
+    public String getGoogleClientSecret() { return googleClientSecret != null ? googleClientSecret : ""; }
+    public void setGoogleClientSecret(String googleClientSecret) { this.googleClientSecret = googleClientSecret; }
+
+    public String getFacebookClientId() { return facebookClientId != null ? facebookClientId : ""; }
+    public void setFacebookClientId(String facebookClientId) { this.facebookClientId = facebookClientId; }
+
+    public String getFacebookClientSecret() { return facebookClientSecret != null ? facebookClientSecret : ""; }
+    public void setFacebookClientSecret(String facebookClientSecret) { this.facebookClientSecret = facebookClientSecret; }
 }

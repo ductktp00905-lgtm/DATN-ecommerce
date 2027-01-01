@@ -3,10 +3,14 @@ package com.example.DATN.controller;
 import com.example.DATN.dto.request.RegisterRequest;
 import com.example.DATN.entity.User;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.AccountVerificationService;
+import com.example.DATN.service.RealOtpDeliveryService;
 import com.example.DATN.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,25 +25,37 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.regex.Pattern;
 
+/**
+ * Bộ điều khiển Xác thực Bảo mật 2 Lớp (2FA) chuẩn thực tế:
+ *  - Kiểm tra TỒN TẠI THẬT của Email (DNS MX) / Số điện thoại di động thật & Tài khoản trong DB.
+ *  - BẮT BUỘC nhập & xác thực Mật khẩu BCrypt cho mọi phương thức đăng nhập (trừ OAuth2 chính thức).
+ *  - Gửi mã OTP 6 chữ số THẬT về hộp thư Email (SMTP Gmail/Outlook) hoặc Tin nhắn SMS/WhatsApp thật.
+ *  - TUYỆT ĐỐI KHÔNG trả mã OTP ra giao diện web hay phản hồi JSON trình duyệt!
+ */
 @Controller
 @RequestMapping("/auth")
 public class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     public static final String SESSION_OTP_CODE = "fhPendingLoginOtpCode";
     public static final String SESSION_OTP_PROVIDER = "fhPendingLoginOtpProvider";
     public static final String SESSION_OTP_IDENTIFIER = "fhPendingLoginOtpIdentifier";
-    public static final String SESSION_OTP_DISPLAY_NAME = "fhPendingLoginOtpDisplayName";
+    public static final String SESSION_OTP_DELIVERY_CHANNEL = "fhPendingLoginOtpChannel";
+    public static final String SESSION_OTP_DELIVERY_TARGET = "fhPendingLoginOtpTarget";
     public static final String SESSION_OTP_DELIVERY = "fhPendingLoginOtpDelivery";
     public static final String SESSION_OTP_USER_ID = "fhPendingLoginOtpUserId";
     public static final String SESSION_OTP_EXPIRY = "fhPendingLoginOtpExpiry";
+    public static final String SESSION_OTP_LAST_SENT = "fhPendingLoginOtpLastSent";
     public static final String SESSION_OTP_ATTEMPTS = "fhPendingLoginOtpAttempts";
+    public static final String SESSION_OAUTH_STATE = "fhOAuthState";
     public static final int MAX_OTP_ATTEMPTS = 5;
+    public static final int RESEND_COOLDOWN_SECONDS = 60;
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Set<String> SOCIAL_PROVIDERS = Set.of("GOOGLE", "FACEBOOK", "TIKTOK", "WHATSAPP", "ZALO");
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -52,8 +68,37 @@ public class AuthController {
     @Autowired(required = false)
     private PasswordEncoder passwordEncoder;
 
+    @Autowired(required = false)
+    private AccountVerificationService accountVerificationService;
+
+    @Autowired(required = false)
+    private RealOtpDeliveryService realOtpDeliveryService;
+
+    private AccountVerificationService verifier() {
+        if (accountVerificationService == null) {
+            accountVerificationService = new AccountVerificationService();
+        }
+        return accountVerificationService;
+    }
+
+    private RealOtpDeliveryService otpDelivery() {
+        if (realOtpDeliveryService == null) {
+            realOtpDeliveryService = new RealOtpDeliveryService();
+        }
+        return realOtpDeliveryService;
+    }
+
     @GetMapping("/login")
-    public String loginPage() {
+    public String loginPage(Model model, HttpSession session) {
+        model.addAttribute("emailOtpConfigured", otpDelivery().isEmailSmtpConfigured());
+        model.addAttribute("smsOtpConfigured", otpDelivery().isSmsGatewayConfigured());
+        model.addAttribute("googleOAuthConfigured", otpDelivery().isGoogleOAuthConfigured());
+        model.addAttribute("facebookOAuthConfigured", otpDelivery().isFacebookOAuthConfigured());
+
+        if (session != null && session.getAttribute(SESSION_OTP_CODE) != null) {
+            model.addAttribute("pendingOtpDelivery", session.getAttribute(SESSION_OTP_DELIVERY));
+            model.addAttribute("pendingOtpChannel", session.getAttribute(SESSION_OTP_DELIVERY_CHANNEL));
+        }
         return "auth/login";
     }
 
@@ -76,7 +121,6 @@ public class AuthController {
         if (result.hasErrors()) {
             return "auth/register";
         }
-
         try {
             userService.register(request.getUsername(), request.getPassword(),
                     request.getEmail(), request.getFullName(), request.getPhone(),
@@ -85,330 +129,501 @@ public class AuthController {
             model.addAttribute("errorMessage", e.getMessage());
             return "auth/register";
         }
-
         return "redirect:/auth/login?registered=true";
     }
 
     /**
-     * BƯỚC 1 (Đăng nhập bằng Tài khoản & Mật khẩu):
-     * Kiểm tra mật khẩu -> BẮT BUỘC gửi mã OTP 6 số về SĐT / Email / Thiết bị bảo mật của tài khoản.
+     * BƯỚC 0 (Kiểm tra tài khoản CÓ TỒN TẠI THẬT trước khi cho nhập mật khẩu / chọn kênh OTP — chuẩn Google / Shopee):
+     * Kiểm tra định dạng thật + DNS MX thật (Email) / Đầu số thật (SĐT) + Tồn tại trong DB FlareHub.
+     */
+    @PostMapping("/check-account")
+    @ResponseBody
+    public Map<String, Object> checkAccountExists(@RequestParam(defaultValue = "PASSWORD") String provider,
+                                                  @RequestParam String identifier) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "PASSWORD";
+        LookupOutcome lookup = lookupExistingAccount(prov, identifier);
+        if (!lookup.ok()) {
+            res.put("ok", false);
+            res.put("exists", false);
+            res.put("accountNotFound", lookup.notFound());
+            res.put("message", lookup.errorMessage());
+            return res;
+        }
+        User user = lookup.user();
+        boolean hasRealEmail = hasRealEmail(user);
+        boolean hasRealPhone = user.getPhone() != null && !user.getPhone().isBlank();
+        res.put("ok", true);
+        res.put("exists", true);
+        res.put("displayName", user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
+        res.put("hasRealEmail", hasRealEmail);
+        res.put("hasRealPhone", hasRealPhone);
+        res.put("maskedEmail", hasRealEmail ? maskEmail(user.getEmail()) : "");
+        res.put("maskedPhone", hasRealPhone ? maskPhone(user.getPhone()) : "");
+        res.put("emailOtpReady", otpDelivery().isEmailSmtpConfigured());
+        res.put("smsOtpReady", otpDelivery().isSmsGatewayConfigured());
+        return res;
+    }
+
+    /**
+     * BƯỚC 1A (Đăng nhập bằng Tài khoản FlareHub + Mật khẩu):
+     * Kiểm tra tài khoản tồn tại -> kiểm tra mật khẩu BCrypt -> Gửi mã OTP 6 số THẬT qua Email SMTP / SMS thật.
      */
     @PostMapping("/password-otp/send")
     @ResponseBody
     public Map<String, Object> sendPasswordLoginOtp(@RequestParam String username,
                                                     @RequestParam String password,
+                                                    @RequestParam(required = false, defaultValue = "AUTO") String otpChannel,
+                                                    HttpServletRequest request,
                                                     HttpSession session) {
-        Map<String, Object> res = new LinkedHashMap<>();
-        String cleanUser = username != null ? username.trim() : "";
-        if (cleanUser.isEmpty() || password == null || password.isEmpty()) {
-            res.put("ok", false);
-            res.put("message", "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
-            return res;
-        }
-        if (userRepository == null || passwordEncoder == null) {
-            res.put("ok", false);
-            res.put("message", "Hệ thống xác thực tạm thời bảo trì.");
-            return res;
-        }
-
-        User user = userRepository.findByUsername(cleanUser)
-                .or(() -> userRepository.findByEmail(cleanUser.toLowerCase(Locale.ROOT)))
-                .or(() -> userRepository.findByPhone(cleanUser))
-                .orElse(null);
-
-        if (user == null || user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword())) {
-            res.put("ok", false);
-            res.put("message", "Tên đăng nhập hoặc mật khẩu không chính xác.");
-            return res;
-        }
-        if (user.isCurrentlyLocked()) {
-            res.put("ok", false);
-            res.put("message", "Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
-            return res;
-        }
-
-        String channelLabel;
-        String maskedTarget;
-        if (user.getPhone() != null && !user.getPhone().isBlank()) {
-            channelLabel = "📱 SMS Điện thoại đăng ký";
-            maskedTarget = maskPhone(user.getPhone());
-        } else if (user.getEmail() != null && !user.getEmail().isBlank()) {
-            channelLabel = "📧 Email bảo mật đăng ký";
-            maskedTarget = maskEmail(user.getEmail());
-        } else {
-            channelLabel = "🔔 Thiết bị bảo mật FlareHub";
-            maskedTarget = "@" + user.getUsername();
-        }
-
-        String otp = issueOtpInSession(session, "PASSWORD", user.getUsername(),
-                user.getFullName(), channelLabel + " (" + maskedTarget + ")", user.getUserID());
-
-        res.put("ok", true);
-        res.put("provider", "PASSWORD");
-        res.put("senderTitle", channelLabel);
-        res.put("maskedTarget", maskedTarget);
-        res.put("demoOtp", otp);
-        res.put("expiresInSeconds", 300);
-        res.put("message", "Đã gửi mã OTP 6 chữ số tới " + channelLabel + " (" + maskedTarget + ").");
-        return res;
+        return authenticateAndDispatchRealOtp("PASSWORD", username, password, otpChannel, request, session);
     }
 
     /**
-     * BƯỚC 1 (Đăng nhập bằng Email): BẮT BUỘC gửi mã OTP 6 số về hộp thư Email.
+     * BƯỚC 1B (Đăng nhập bằng Email):
+     * Kiểm tra Email thật (DNS MX) -> Kiểm tra tài khoản tồn tại trong DB -> BẮT BUỘC xác thực Mật khẩu -> Gửi OTP THẬT về hộp thư Gmail/Email!
      */
     @PostMapping("/email-otp/send")
     @ResponseBody
-    public Map<String, Object> sendEmailLoginOtp(@RequestParam String email, HttpSession session) {
-        Map<String, Object> res = new LinkedHashMap<>();
-        String cleanEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
-        if (!EMAIL_PATTERN.matcher(cleanEmail).matches()) {
-            res.put("ok", false);
-            res.put("message", "Vui lòng nhập địa chỉ Email hợp lệ (VD: nguyenvanan@gmail.com).");
-            return res;
-        }
-        if (userRepository != null) {
-            User existing = userRepository.findByEmail(cleanEmail).orElse(null);
-            if (existing != null && existing.isCurrentlyLocked()) {
-                res.put("ok", false);
-                res.put("message", "Tài khoản gắn với Email này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
-                return res;
-            }
-        }
-
-        String masked = maskEmail(cleanEmail);
-        String sender = "📧 Hộp thư Email xác thực";
-        String otp = issueOtpInSession(session, "EMAIL", cleanEmail, null, sender + " (" + masked + ")", null);
-
-        res.put("ok", true);
-        res.put("provider", "EMAIL");
-        res.put("email", cleanEmail);
-        res.put("senderTitle", sender);
-        res.put("maskedTarget", masked);
-        res.put("demoOtp", otp);
-        res.put("expiresInSeconds", 300);
-        res.put("message", "Đã gửi mã OTP 6 chữ số tới hộp thư " + masked + " (hiệu lực 5 phút).");
-        return res;
+    public Map<String, Object> sendEmailLoginOtp(@RequestParam String email,
+                                                 @RequestParam(required = false) String password,
+                                                 HttpServletRequest request,
+                                                 HttpSession session) {
+        return authenticateAndDispatchRealOtp("EMAIL", email, password, "EMAIL", request, session);
     }
 
     /**
-     * BƯỚC 1 (Đăng nhập đa nền tảng: Google, Facebook, TikTok, WhatsApp, Zalo):
-     * BẮT BUỘC gửi mã OTP 6 số về điện thoại hoặc thiết bị đang đăng nhập sẵn nền tảng đó!
+     * BƯỚC 1C (Đăng nhập đa nền tảng: Google, Facebook, TikTok, WhatsApp, Zalo):
+     * Kiểm tra Email/SĐT thật (DNS MX / Đầu số di động) -> Kiểm tra tài khoản tồn tại thật trong DB ->
+     * BẮT BUỘC nhập đúng Mật khẩu -> Gửi OTP 6 chữ số THẬT về Email hoặc SMS điện thoại đăng ký!
      */
     @PostMapping("/social-otp/send")
     @ResponseBody
     public Map<String, Object> sendSocialLoginOtp(@RequestParam String provider,
                                                   @RequestParam String identifier,
-                                                  @RequestParam(required = false) String displayName,
-                                                  @RequestParam(required = false, defaultValue = "DEVICE") String otpChannel,
-                                                  @RequestParam(required = false) String otpPhone,
+                                                  @RequestParam(required = false) String password,
+                                                  @RequestParam(required = false, defaultValue = "AUTO") String otpChannel,
+                                                  HttpServletRequest request,
                                                   HttpSession session) {
-        Map<String, Object> res = new LinkedHashMap<>();
         String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "";
-        String ident = identifier != null ? identifier.trim() : "";
-
         if (!SOCIAL_PROVIDERS.contains(prov)) {
+            Map<String, Object> res = new LinkedHashMap<>();
             res.put("ok", false);
-            res.put("message", "Phương thức đăng nhập không được hỗ trợ.");
+            res.put("message", "Nền tảng đăng nhập không được hỗ trợ.");
             return res;
         }
-        if (ident.isEmpty()) {
-            res.put("ok", false);
-            res.put("message", "Vui lòng nhập thông tin tài khoản " + providerLabel(prov) + " để nhận mã OTP.");
-            return res;
-        }
-
-        String normalizedIdent;
-        if ("WHATSAPP".equals(prov) || "ZALO".equals(prov)) {
-            String digits = ident.replaceAll("[^0-9+]", "");
-            if (digits.replace("+", "").length() < 9 || digits.replace("+", "").length() > 15) {
-                res.put("ok", false);
-                res.put("message", "Vui lòng nhập số điện thoại " + providerLabel(prov) + " hợp lệ (9–15 chữ số).");
-                return res;
-            }
-            normalizedIdent = digits;
-            if (userRepository != null) {
-                User existing = userRepository.findByPhone(digits).orElse(null);
-                if (existing != null && existing.isCurrentlyLocked()) {
-                    res.put("ok", false);
-                    res.put("message", "Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
-                    return res;
-                }
-            }
-        } else if ("TIKTOK".equals(prov)) {
-            String handle = ident.startsWith("@") ? ident.substring(1) : ident;
-            String slug = slugify(handle);
-            if (slug.isEmpty()) {
-                res.put("ok", false);
-                res.put("message", "Vui lòng nhập TikTok ID (VD: @minhanh_tech) hoặc Email hợp lệ.");
-                return res;
-            }
-            normalizedIdent = EMAIL_PATTERN.matcher(ident).matches() ? ident.toLowerCase(Locale.ROOT) : ("@" + handle);
-            if (userRepository != null) {
-                String checkEmail = EMAIL_PATTERN.matcher(ident).matches()
-                        ? ident.toLowerCase(Locale.ROOT) : ("tt_" + slug + "@tiktok.flarehub.vn");
-                User existing = userRepository.findByEmail(checkEmail).orElse(null);
-                if (existing != null && existing.isCurrentlyLocked()) {
-                    res.put("ok", false);
-                    res.put("message", "Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
-                    return res;
-                }
-            }
-        } else {
-            String cleanEmail = EMAIL_PATTERN.matcher(ident).matches()
-                    ? ident.toLowerCase(Locale.ROOT)
-                    : (slugify(ident) + ("GOOGLE".equals(prov) ? "@gmail.com" : "@facebook.flarehub.vn"));
-            if (!EMAIL_PATTERN.matcher(cleanEmail).matches()) {
-                res.put("ok", false);
-                res.put("message", "Vui lòng nhập Email tài khoản " + providerLabel(prov) + " hợp lệ.");
-                return res;
-            }
-            normalizedIdent = cleanEmail;
-            if (userRepository != null) {
-                User existing = userRepository.findByEmail(cleanEmail).orElse(null);
-                if (existing != null && existing.isCurrentlyLocked()) {
-                    res.put("ok", false);
-                    res.put("message", "Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
-                    return res;
-                }
-            }
-        }
-
-        boolean sendToSmsPhone = "PHONE".equalsIgnoreCase(otpChannel) && otpPhone != null && !otpPhone.trim().isEmpty();
-        String senderTitle;
-        String maskedTarget;
-
-        if (sendToSmsPhone) {
-            String cleanOtpPhone = otpPhone.replaceAll("[^0-9+]", "");
-            if (cleanOtpPhone.replace("+", "").length() < 9 || cleanOtpPhone.replace("+", "").length() > 15) {
-                res.put("ok", false);
-                res.put("message", "Số điện thoại nhận SMS OTP không hợp lệ (9–15 chữ số).");
-                return res;
-            }
-            senderTitle = "📱 Tin nhắn SMS Điện thoại";
-            maskedTarget = maskPhone(cleanOtpPhone);
-        } else {
-            senderTitle = switch (prov) {
-                case "GOOGLE" -> "🔔 Thiết bị đang đăng nhập Google (Google Prompt)";
-                case "FACEBOOK" -> "📘 Thông báo Trung tâm bảo mật Facebook";
-                case "TIKTOK" -> "🎵 Thông báo trên ứng dụng TikTok đang đăng nhập";
-                case "WHATSAPP" -> "💬 Tin nhắn xác thực trên ứng dụng WhatsApp";
-                case "ZALO" -> "🔵 Tin nhắn xác thực Zalo ZNS trên điện thoại";
-                default -> "📱 Thiết bị xác thực";
-            };
-            maskedTarget = ("WHATSAPP".equals(prov) || "ZALO".equals(prov))
-                    ? maskPhone(normalizedIdent)
-                    : (normalizedIdent.contains("@") && !normalizedIdent.startsWith("@")
-                        ? maskEmail(normalizedIdent) : normalizedIdent);
-        }
-
-        String otp = issueOtpInSession(session, prov, normalizedIdent, displayName,
-                senderTitle + " (" + maskedTarget + ")", null);
-
-        res.put("ok", true);
-        res.put("provider", prov);
-        res.put("senderTitle", senderTitle);
-        res.put("maskedTarget", maskedTarget);
-        res.put("demoOtp", otp);
-        res.put("expiresInSeconds", 300);
-        res.put("message", "Đã gửi mã OTP 6 chữ số đến " + senderTitle + " (" + maskedTarget + ").");
-        return res;
-    }
-
-    /** Gửi lại mã OTP mới cho phiên đăng nhập đang chờ xác thực. */
-    @PostMapping("/otp/resend")
-    @ResponseBody
-    public Map<String, Object> resendPendingOtp(HttpSession session) {
-        Map<String, Object> res = new LinkedHashMap<>();
-        Object prov = session.getAttribute(SESSION_OTP_PROVIDER);
-        Object ident = session.getAttribute(SESSION_OTP_IDENTIFIER);
-        Object delivery = session.getAttribute(SESSION_OTP_DELIVERY);
-        if (prov == null || ident == null) {
-            res.put("ok", false);
-            res.put("message", "Phiên xác thực đã hết hạn. Vui lòng nhập lại thông tin đăng nhập.");
-            return res;
-        }
-        String newOtp = String.format("%06d", RANDOM.nextInt(1_000_000));
-        session.setAttribute(SESSION_OTP_CODE, newOtp);
-        session.setAttribute(SESSION_OTP_EXPIRY, LocalDateTime.now().plusMinutes(5));
-        session.setAttribute(SESSION_OTP_ATTEMPTS, 0);
-
-        res.put("ok", true);
-        res.put("demoOtp", newOtp);
-        res.put("expiresInSeconds", 300);
-        res.put("message", "Đã gửi lại mã OTP mới tới " + (delivery != null ? delivery : "thiết bị của bạn") + ".");
-        return res;
+        return authenticateAndDispatchRealOtp(prov, identifier, password, otpChannel, request, session);
     }
 
     /**
-     * BƯỚC 2 (Xác thực OTP BẮT BUỘC cho MỌI phương thức đăng nhập):
-     * Password, Email, Google, Facebook, TikTok, WhatsApp, Zalo đều phải đi qua bước kiểm tra mã OTP 6 số này!
+     * OAuth2 CHÍNH THỨC (Google / Facebook): Chuyển hướng thẳng sang máy chủ Google/Facebook
+     * để Google/Facebook xác thực tài khoản & mật khẩu thật rồi mới gửi OTP 2 lớp.
+     */
+    @GetMapping("/oauth2/authorize/{provider}")
+    public String startRealOAuth2(@PathVariable String provider, HttpServletRequest request, HttpSession session) {
+        String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "";
+        String state = UUID.randomUUID().toString();
+        session.setAttribute(SESSION_OAUTH_STATE, prov + ":" + state);
+        String redirectUri = buildOAuthCallbackUri(request, prov.toLowerCase(Locale.ROOT));
+
+        String url = null;
+        if ("GOOGLE".equals(prov) && otpDelivery().isGoogleOAuthConfigured()) {
+            url = otpDelivery().buildGoogleOAuthAuthorizeUrl(redirectUri, state);
+        } else if ("FACEBOOK".equals(prov) && otpDelivery().isFacebookOAuthConfigured()) {
+            url = otpDelivery().buildFacebookOAuthAuthorizeUrl(redirectUri, state);
+        }
+        if (url == null) {
+            return "redirect:/auth/login?oauthNotConfigured=" + prov;
+        }
+        return "redirect:" + url;
+    }
+
+    @GetMapping("/oauth2/callback/{provider}")
+    public String handleRealOAuth2Callback(@PathVariable String provider,
+                                           @RequestParam(required = false) String code,
+                                           @RequestParam(required = false) String state,
+                                           HttpServletRequest request,
+                                           HttpSession session) {
+        String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "";
+        Object savedState = session.getAttribute(SESSION_OAUTH_STATE);
+        session.removeAttribute(SESSION_OAUTH_STATE);
+        if (savedState == null || state == null || !savedState.toString().equals(prov + ":" + state) || code == null) {
+            return "redirect:/auth/login?oauthError=invalid_state";
+        }
+
+        String redirectUri = buildOAuthCallbackUri(request, prov.toLowerCase(Locale.ROOT));
+        String verifiedEmail = "GOOGLE".equals(prov)
+                ? otpDelivery().exchangeGoogleCodeForVerifiedEmail(code, redirectUri)
+                : ("FACEBOOK".equals(prov) ? otpDelivery().exchangeFacebookCodeForVerifiedEmail(code, redirectUri) : null);
+
+        if (verifiedEmail == null || verifiedEmail.isBlank() || userRepository == null) {
+            return "redirect:/auth/login?oauthError=verify_failed";
+        }
+        User user = userRepository.findByEmail(verifiedEmail.trim().toLowerCase(Locale.ROOT)).orElse(null);
+        if (user == null) {
+            return "redirect:/auth/login?oauthError=account_not_found";
+        }
+        if (user.isCurrentlyLocked()) {
+            return "redirect:/auth/login?locked";
+        }
+
+        Map<String, Object> otpRes = dispatchRealOtpForVerifiedUser(user, prov, "EMAIL", request, session);
+        if (!Boolean.TRUE.equals(otpRes.get("ok"))) {
+            return "redirect:/auth/login?oauthError=otp_delivery_failed";
+        }
+        return "redirect:/auth/login?oauthOtpPending=true";
+    }
+
+    /** Gửi lại mã OTP 6 chữ số mới THẬT qua Email / SMS (có thời gian chờ chống spam 60 giây). */
+    @PostMapping("/otp/resend")
+    @ResponseBody
+    public Map<String, Object> resendPendingOtp(HttpServletRequest request, HttpSession session) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        Object provObj = session.getAttribute(SESSION_OTP_PROVIDER);
+        Object userIdObj = session.getAttribute(SESSION_OTP_USER_ID);
+        Object channelObj = session.getAttribute(SESSION_OTP_DELIVERY_CHANNEL);
+        Object lastSentObj = session.getAttribute(SESSION_OTP_LAST_SENT);
+
+        if (provObj == null || !(userIdObj instanceof Integer uid) || userRepository == null) {
+            res.put("ok", false);
+            res.put("message", "Phiên xác thực đã hết hạn. Vui lòng nhập lại tài khoản và mật khẩu.");
+            return res;
+        }
+        if (lastSentObj instanceof LocalDateTime lastSent) {
+            long elapsed = Duration.between(lastSent, LocalDateTime.now()).getSeconds();
+            if (elapsed < RESEND_COOLDOWN_SECONDS) {
+                long wait = RESEND_COOLDOWN_SECONDS - elapsed;
+                res.put("ok", false);
+                res.put("cooldownSeconds", wait);
+                res.put("message", "Vui lòng đợi " + wait + " giây trước khi yêu cầu gửi lại mã OTP mới.");
+                return res;
+            }
+        }
+        User user = userRepository.findById(uid).orElse(null);
+        if (user == null || user.isCurrentlyLocked()) {
+            clearOtpSession(session);
+            res.put("ok", false);
+            res.put("message", "Tài khoản không khả dụng hoặc đã bị khóa.");
+            return res;
+        }
+
+        String channel = channelObj != null ? channelObj.toString() : "AUTO";
+        return dispatchRealOtpForVerifiedUser(user, provObj.toString(), channel, request, session);
+    }
+
+    /**
+     * BƯỚC 2 (Xác thực mã OTP 6 số BẮT BUỘC cho MỌI phương thức đăng nhập):
+     * Chỉ mở phiên đăng nhập khi khách nhập đúng mã OTP lấy từ Email thật hoặc SMS điện thoại thật!
      */
     @PostMapping({"/otp/verify", "/password-otp/verify", "/social-otp/verify"})
     @ResponseBody
     public Map<String, Object> verifyUniversalLoginOtp(@RequestParam String otp,
                                                        HttpServletRequest request,
                                                        HttpSession session) {
-        return completeOtpVerification(null, otp, null, request, session);
+        return completeOtpVerification(null, otp, request, session);
     }
 
-    /** Giữ tương thích đường dẫn /auth/email-otp/verify cũ -> gọi chung bộ xác thực OTP bắt buộc. */
     @PostMapping("/email-otp/verify")
     @ResponseBody
     public Map<String, Object> verifyEmailLoginOtp(@RequestParam String email,
                                                    @RequestParam String otp,
-                                                   @RequestParam(required = false) String fullName,
                                                    HttpServletRequest request,
                                                    HttpSession session) {
-        return completeOtpVerification(email, otp, fullName, request, session);
+        return completeOtpVerification(email, otp, request, session);
     }
 
-    /** Chặn tuyệt đối đăng nhập mạng xã hội trực tiếp bỏ qua bước OTP. */
+    /** Chặn tuyệt đối đăng nhập mạng xã hội trực tiếp bỏ qua bước mật khẩu & OTP. */
     @PostMapping("/social-login")
     @ResponseBody
     public Map<String, Object> blockDirectSocialLoginWithoutOtp() {
         Map<String, Object> res = new LinkedHashMap<>();
         res.put("ok", false);
         res.put("requireOtp", true);
-        res.put("message", "Bắt buộc xác thực mã OTP 6 chữ số gửi về điện thoại hoặc thiết bị đang đăng nhập trước khi đăng nhập!");
+        res.put("message", "Bắt buộc xác thực tài khoản tồn tại, mật khẩu và mã OTP 6 chữ số gửi về Email hoặc SMS điện thoại thật!");
         return res;
     }
 
-    private Map<String, Object> completeOtpVerification(String expectedEmailFilter, String otp, String extraFullName,
+    /* =========================================================================
+       LÕI XÁC THỰC THỰC TẾ: TỒN TẠI TÀI KHOẢN + MẬT KHẨU + GỬI OTP THẬT
+       ========================================================================= */
+
+    private Map<String, Object> authenticateAndDispatchRealOtp(String provider,
+                                                               String rawIdentifier,
+                                                               String rawPassword,
+                                                               String requestedChannel,
+                                                               HttpServletRequest request,
+                                                               HttpSession session) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        if (userRepository == null || passwordEncoder == null) {
+            res.put("ok", false);
+            res.put("message", "Hệ thống xác thực tạm thời bảo trì.");
+            return res;
+        }
+
+        // 1) Kiểm tra tài khoản CÓ TỒN TẠI THẬT (Định dạng thật + DNS MX / Đầu số di động + Bản ghi trong DB)
+        LookupOutcome lookup = lookupExistingAccount(provider, rawIdentifier);
+        if (!lookup.ok()) {
+            res.put("ok", false);
+            res.put("accountNotFound", lookup.notFound());
+            res.put("message", lookup.errorMessage());
+            return res;
+        }
+        User user = lookup.user();
+
+        // 2) BẮT BUỘC nhập Mật khẩu cho mọi phương thức
+        if (rawPassword == null || rawPassword.isEmpty()) {
+            res.put("ok", false);
+            res.put("passwordRequired", true);
+            res.put("message", "Vui lòng nhập mật khẩu của tài khoản " + providerLabel(provider) + " để tiếp tục xác thực.");
+            return res;
+        }
+
+        // 3) Kiểm tra chống dò mật khẩu (Brute-Force Rate Limiter)
+        String rateKey = "user:" + user.getUserID();
+        long lockRemain = verifier().remainingPasswordLockSeconds(rateKey);
+        if (lockRemain > 0) {
+            res.put("ok", false);
+            res.put("message", "Bạn đã nhập sai mật khẩu quá 5 lần liên tiếp. Vui lòng thử lại sau " + lockRemain + " giây.");
+            return res;
+        }
+
+        // 4) So khớp Mật khẩu thật (BCrypt)
+        if (user.getPassword() == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
+            int remaining = verifier().recordFailedPasswordAttempt(rateKey);
+            res.put("ok", false);
+            if (remaining <= 0) {
+                res.put("message", "Mật khẩu không chính xác! Tài khoản tạm khóa đăng nhập 5 phút để bảo vệ an toàn.");
+            } else {
+                res.put("message", "Mật khẩu tài khoản " + providerLabel(provider) + " không chính xác (còn " + remaining + " lần thử).");
+            }
+            return res;
+        }
+        verifier().clearFailedPasswordAttempts(rateKey);
+
+        // 5) Gửi mã OTP 6 chữ số THẬT về Hộp thư Email thật HOẶC Tin nhắn SMS thật (KHÔNG trả mã OTP lên web!)
+        return dispatchRealOtpForVerifiedUser(user, provider, requestedChannel, request, session);
+    }
+
+    private Map<String, Object> dispatchRealOtpForVerifiedUser(User user,
+                                                               String provider,
+                                                               String requestedChannel,
+                                                               HttpServletRequest request,
+                                                               HttpSession session) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
+        String clientIp = extractClientIp(request);
+        String displayName = (user.getFullName() != null && !user.getFullName().isBlank()) ? user.getFullName() : user.getUsername();
+
+        boolean emailReady = otpDelivery().isEmailSmtpConfigured();
+        boolean smsReady = otpDelivery().isSmsGatewayConfigured();
+        boolean userHasRealEmail = hasRealEmail(user);
+        boolean userHasRealPhone = user.getPhone() != null && !user.getPhone().isBlank();
+
+        String pref = requestedChannel != null ? requestedChannel.trim().toUpperCase(Locale.ROOT) : "AUTO";
+        if ("DEVICE".equals(pref) || "PHONE".equals(pref)) {
+            pref = "PHONE".equals(pref) ? "SMS" : "AUTO";
+        }
+        if ("AUTO".equals(pref)) {
+            if (("WHATSAPP".equals(provider) || "ZALO".equals(provider)) && smsReady && userHasRealPhone) {
+                pref = "SMS";
+            } else if (emailReady && userHasRealEmail) {
+                pref = "EMAIL";
+            } else if (smsReady && userHasRealPhone) {
+                pref = "SMS";
+            } else {
+                pref = "EMAIL";
+            }
+        }
+
+        RealOtpDeliveryService.DeliveryResult deliveryResult;
+        String finalChannel;
+        String senderTitle;
+        String maskedTarget;
+        String inboxHint;
+
+        if ("SMS".equals(pref)) {
+            if (!userHasRealPhone) {
+                res.put("ok", false);
+                res.put("message", "Tài khoản này chưa cập nhật số điện thoại thật để nhận SMS OTP. Vui lòng chọn nhận mã qua Email thật.");
+                return res;
+            }
+            deliveryResult = otpDelivery().sendSmsOtp(user.getPhone(), otp, providerLabel(provider));
+            finalChannel = "SMS";
+            senderTitle = "📱 Tin nhắn SMS / Điện thoại thật";
+            maskedTarget = maskPhone(user.getPhone());
+            inboxHint = "Hãy mở ứng dụng Tin nhắn (SMS / WhatsApp) trên điện thoại " + maskedTarget + " để lấy mã OTP 6 chữ số.";
+        } else {
+            if (!userHasRealEmail) {
+                // Nếu là Admin local (admin@flarehub.local) chưa có email thật & có SMS -> thử SMS; không thì kiểm tra bootstrap
+                if (smsReady && userHasRealPhone) {
+                    deliveryResult = otpDelivery().sendSmsOtp(user.getPhone(), otp, providerLabel(provider));
+                    finalChannel = "SMS";
+                    senderTitle = "📱 Tin nhắn SMS / Điện thoại thật";
+                    maskedTarget = maskPhone(user.getPhone());
+                    inboxHint = "Hãy mở ứng dụng Tin nhắn (SMS) trên điện thoại " + maskedTarget + " để lấy mã OTP 6 chữ số.";
+                } else {
+                    deliveryResult = RealOtpDeliveryService.DeliveryResult.fail("EMAIL",
+                            "Tài khoản này chưa gắn địa chỉ Email thật hợp lệ (không thể gửi thư tới " + user.getEmail() + ").");
+                    finalChannel = "EMAIL";
+                    senderTitle = "📧 Hộp thư Email thật";
+                    maskedTarget = maskEmail(user.getEmail());
+                    inboxHint = "";
+                }
+            } else {
+                deliveryResult = otpDelivery().sendEmailOtp(user.getEmail(), displayName, otp, providerLabel(provider), clientIp);
+                finalChannel = "EMAIL";
+                senderTitle = "📧 Hộp thư Email thật (" + extractMailProviderName(user.getEmail()) + ")";
+                maskedTarget = maskEmail(user.getEmail());
+                inboxHint = "Hãy mở ứng dụng Gmail / Hộp thư đến của " + maskedTarget + " (kiểm tra thêm mục Thư rác/Spam) để lấy mã OTP 6 chữ số.";
+            }
+        }
+
+        // Trường hợp đặc biệt CHỈ dành cho Quản trị viên (ROLE_ADMIN) khởi tạo lần đầu trên máy chủ localhost khi chưa điền Gmail SMTP:
+        // KHÔNG BAO GIỜ hiện mã lên web hay trả trong JSON — chỉ in ra Console máy chủ (NetBeans/Terminal) để Admin vào /admin/store-settings cấu hình Gmail SMTP thật!
+        if (!deliveryResult.delivered()
+                && "ADMIN".equalsIgnoreCase(user.getRole())
+                && !emailReady && !smsReady
+                && isLocalhostRequest(request)) {
+            log.warn("\n======================================================================\n"
+                    + "[FLAREHUB ADMIN BOOTSTRAP OTP — CHI HIEN TREN CONSOLE MAY CHU]\n"
+                    + "Tai khoan Admin: {} | Ma OTP 6 so: {} (Hieu luc 5 phut)\n"
+                    + "Vui long dang nhap xong vao /admin/store-settings de nhap Gmail & App Password gui OTP that!\n"
+                    + "======================================================================",
+                    user.getUsername(), otp);
+            finalChannel = "ADMIN_CONSOLE";
+            senderTitle = "🖥️ Console máy chủ quản trị (Khởi tạo lần đầu)";
+            maskedTarget = "localhost terminal";
+            inboxHint = "Máy chủ chưa cấu hình Gmail SMTP. Với tài khoản ADMIN trên localhost, hãy xem mã OTP 6 chữ số trong cửa sổ Console/Output của NetBeans rồi vào «Cửa hàng & Cổng OTP» để cấu hình Gmail thật!";
+            deliveryResult = RealOtpDeliveryService.DeliveryResult.ok("ADMIN_CONSOLE");
+        }
+
+        if (!deliveryResult.delivered()) {
+            res.put("ok", false);
+            res.put("gatewayNotConfigured", !emailReady && !smsReady);
+            res.put("message", deliveryResult.errorMessage());
+            return res;
+        }
+
+        String deliveryDesc = senderTitle + " (" + maskedTarget + ")";
+        storeOtpInSession(session, otp, provider, user.getUsername(), finalChannel, maskedTarget, deliveryDesc, user.getUserID());
+
+        // TUYỆT ĐỐI KHÔNG BAO GIỜ ĐƯA MÃ OTP (demoOtp) VÀO PHẢN HỒI JSON!
+        res.put("ok", true);
+        res.put("provider", provider);
+        res.put("deliveryChannel", finalChannel);
+        res.put("senderTitle", senderTitle);
+        res.put("maskedTarget", maskedTarget);
+        res.put("inboxHint", inboxHint);
+        res.put("expiresInSeconds", 300);
+        res.put("resendCooldownSeconds", RESEND_COOLDOWN_SECONDS);
+        res.put("message", "Đã gửi mã OTP 6 chữ số thật tới " + maskedTarget + ".");
+        return res;
+    }
+
+    private record LookupOutcome(boolean ok, boolean notFound, User user, String errorMessage) {
+        static LookupOutcome found(User u) { return new LookupOutcome(true, false, u, null); }
+        static LookupOutcome missing(String msg) { return new LookupOutcome(false, true, null, msg); }
+        static LookupOutcome invalid(String msg) { return new LookupOutcome(false, false, null, msg); }
+    }
+
+    private LookupOutcome lookupExistingAccount(String provider, String rawIdentifier) {
+        String ident = rawIdentifier != null ? rawIdentifier.trim() : "";
+        if (ident.isEmpty()) {
+            return LookupOutcome.invalid("Vui lòng nhập thông tin tài khoản " + providerLabel(provider) + ".");
+        }
+        if (userRepository == null) {
+            return LookupOutcome.invalid("Hệ thống xác thực tạm thời bảo trì.");
+        }
+
+        User user = null;
+        if ("PASSWORD".equals(provider)) {
+            if (ident.contains("@")) {
+                String lower = ident.toLowerCase(Locale.ROOT);
+                user = userRepository.findByEmail(lower).orElse(null);
+                if (user == null) {
+                    AccountVerificationService.ValidationResult vr = verifier().validateRealEmail(lower);
+                    if (!vr.valid()) return LookupOutcome.invalid(vr.message());
+                }
+            } else {
+                user = userRepository.findByUsername(ident)
+                        .or(() -> userRepository.findByPhone(normalizePhoneLoose(ident)))
+                        .or(() -> userRepository.findByPhone(ident))
+                        .orElse(null);
+            }
+        } else if ("EMAIL".equals(provider) || "GOOGLE".equals(provider) || "FACEBOOK".equals(provider)) {
+            AccountVerificationService.ValidationResult emailCheck = verifier().validateRealEmail(ident);
+            if (!emailCheck.valid()) {
+                return LookupOutcome.invalid(emailCheck.message());
+            }
+            String cleanEmail = emailCheck.normalized();
+            if ("GOOGLE".equals(provider) && !(cleanEmail.endsWith("@gmail.com") || cleanEmail.endsWith("@googlemail.com") || cleanEmail.contains("."))) {
+                return LookupOutcome.invalid("Vui lòng nhập đúng địa chỉ Email Google (@gmail.com hoặc Google Workspace) của bạn.");
+            }
+            user = userRepository.findByEmail(cleanEmail).orElse(null);
+        } else if ("WHATSAPP".equals(provider) || "ZALO".equals(provider)) {
+            AccountVerificationService.ValidationResult phoneCheck = verifier().validateRealPhone(ident);
+            if (!phoneCheck.valid()) {
+                return LookupOutcome.invalid(phoneCheck.message());
+            }
+            String cleanPhone = phoneCheck.normalized();
+            user = userRepository.findByPhone(cleanPhone)
+                    .or(() -> userRepository.findByPhone(ident))
+                    .orElse(null);
+        } else if ("TIKTOK".equals(provider)) {
+            if (ident.contains("@") && !ident.startsWith("@")) {
+                AccountVerificationService.ValidationResult emailCheck = verifier().validateRealEmail(ident);
+                if (!emailCheck.valid()) return LookupOutcome.invalid(emailCheck.message());
+                user = userRepository.findByEmail(emailCheck.normalized()).orElse(null);
+            } else if (ident.replaceAll("[^0-9+]", "").length() >= 9 && !ident.startsWith("@")) {
+                AccountVerificationService.ValidationResult phoneCheck = verifier().validateRealPhone(ident);
+                if (!phoneCheck.valid()) return LookupOutcome.invalid(phoneCheck.message());
+                user = userRepository.findByPhone(phoneCheck.normalized()).orElse(null);
+            } else {
+                String handle = ident.startsWith("@") ? ident.substring(1).trim() : ident;
+                user = userRepository.findByUsername(handle).orElse(null);
+            }
+        }
+
+        if (user == null) {
+            return LookupOutcome.missing("Tài khoản \"" + ident + "\" không tồn tại hoặc chưa đăng ký trên hệ thống FlareHub! "
+                    + "Vui lòng kiểm tra lại đúng Email/SĐT thật hoặc bấm «Đăng ký tài khoản mới».");
+        }
+        if (user.isCurrentlyLocked()) {
+            return LookupOutcome.invalid("Tài khoản của bạn đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
+        }
+        return LookupOutcome.found(user);
+    }
+
+    private Map<String, Object> completeOtpVerification(String expectedEmailFilter, String otp,
                                                         HttpServletRequest request, HttpSession session) {
         Map<String, Object> res = new LinkedHashMap<>();
         String cleanOtp = otp != null ? otp.trim().replaceAll("\\s+", "") : "";
 
         Object expectedOtpObj = session.getAttribute(SESSION_OTP_CODE);
         Object providerObj = session.getAttribute(SESSION_OTP_PROVIDER);
-        Object identObj = session.getAttribute(SESSION_OTP_IDENTIFIER);
-        Object displayObj = session.getAttribute(SESSION_OTP_DISPLAY_NAME);
         Object userIdObj = session.getAttribute(SESSION_OTP_USER_ID);
+        Object channelObj = session.getAttribute(SESSION_OTP_DELIVERY_CHANNEL);
         Object expiryObj = session.getAttribute(SESSION_OTP_EXPIRY);
         int attempts = session.getAttribute(SESSION_OTP_ATTEMPTS) instanceof Integer a ? a : 0;
 
-        if (expectedOtpObj == null || providerObj == null || identObj == null || !(expiryObj instanceof LocalDateTime expiry)) {
+        if (expectedOtpObj == null || providerObj == null || !(userIdObj instanceof Integer uid)
+                || !(expiryObj instanceof LocalDateTime expiry)) {
             res.put("ok", false);
-            res.put("message", "Chưa có mã OTP hợp lệ. Vui lòng yêu cầu gửi mã OTP trước.");
+            res.put("message", "Phiên OTP không tồn tại hoặc đã hết hạn. Vui lòng đăng nhập lại từ Bước 1.");
             return res;
         }
         if (LocalDateTime.now().isAfter(expiry)) {
             clearOtpSession(session);
             res.put("ok", false);
-            res.put("message", "Mã OTP đã hết hạn (quá 5 phút). Vui lòng bấm \"Gửi lại mã OTP\".");
+            res.put("message", "Mã OTP đã hết hạn (quá 5 phút). Vui lòng yêu cầu gửi lại mã OTP mới.");
             return res;
         }
-        if (expectedEmailFilter != null && !expectedEmailFilter.isBlank()
-                && !expectedEmailFilter.trim().equalsIgnoreCase(identObj.toString())) {
-            res.put("ok", false);
-            res.put("message", "Email không khớp với phiên OTP đang chờ xác thực.");
-            return res;
-        }
-        if (cleanOtp.isEmpty() || !cleanOtp.equals(expectedOtpObj.toString())) {
+        if (cleanOtp.length() != 6 || !cleanOtp.equals(expectedOtpObj.toString())) {
             attempts++;
             if (attempts >= MAX_OTP_ATTEMPTS) {
                 clearOtpSession(session);
                 res.put("ok", false);
-                res.put("message", "Bạn đã nhập sai OTP quá " + MAX_OTP_ATTEMPTS + " lần. Vui lòng yêu cầu gửi mã OTP mới!");
+                res.put("message", "Bạn đã nhập sai mã OTP quá " + MAX_OTP_ATTEMPTS + " lần. Phiên OTP đã bị hủy — vui lòng yêu cầu gửi mã mới!");
             } else {
                 session.setAttribute(SESSION_OTP_ATTEMPTS, attempts);
                 res.put("ok", false);
@@ -416,82 +631,25 @@ public class AuthController {
             }
             return res;
         }
-
         if (userRepository == null) {
             res.put("ok", false);
             res.put("message", "Hệ thống xác thực tạm thời bảo trì.");
             return res;
         }
 
-        String provider = providerObj.toString();
-        String ident = identObj.toString();
-        String displayName = (extraFullName != null && !extraFullName.trim().isEmpty())
-                ? extraFullName.trim()
-                : (displayObj != null ? displayObj.toString() : null);
-
-        User user = null;
-        boolean isNew = false;
-
-        if ("PASSWORD".equals(provider)) {
-            if (userIdObj instanceof Integer uid) {
-                user = userRepository.findById(uid).orElse(null);
-            }
-            if (user == null) {
-                user = userRepository.findByUsername(ident).orElse(null);
-            }
-            if (user == null) {
-                clearOtpSession(session);
-                res.put("ok", false);
-                res.put("message", "Không tìm thấy tài khoản. Vui lòng đăng nhập lại.");
-                return res;
-            }
-        } else if ("EMAIL".equals(provider)) {
-            user = userRepository.findByEmail(ident).orElse(null);
-            if (user == null) {
-                String base = ident.substring(0, ident.indexOf('@'));
-                String name = (displayName != null && !displayName.isBlank()) ? displayName : beautifyName(base);
-                user = createSocialOrEmailCustomer("email_" + slugify(base), ident, name, null, true, false);
-                isNew = true;
-            }
-        } else if ("WHATSAPP".equals(provider) || "ZALO".equals(provider)) {
-            user = userRepository.findByPhone(ident).orElse(null);
-            if (user == null) {
-                String prefix = "WHATSAPP".equals(provider) ? "wa_" : "zalo_";
-                String cleanDigits = ident.replace("+", "");
-                String synthEmail = prefix + cleanDigits + "@social.flarehub.vn";
-                user = userRepository.findByEmail(synthEmail).orElse(null);
-                if (user == null) {
-                    String name = (displayName != null && !displayName.isBlank())
-                            ? displayName
-                            : (providerLabel(provider) + " User " + cleanDigits.substring(Math.max(0, cleanDigits.length() - 4)));
-                    user = createSocialOrEmailCustomer(prefix + cleanDigits, synthEmail, name, ident, false, true);
-                    isNew = true;
-                }
-            }
-        } else if ("TIKTOK".equals(provider)) {
-            String handle = ident.startsWith("@") ? ident.substring(1) : ident;
-            String slug = slugify(handle);
-            String email = EMAIL_PATTERN.matcher(ident).matches()
-                    ? ident.toLowerCase(Locale.ROOT)
-                    : ("tt_" + slug + "@tiktok.flarehub.vn");
-            user = userRepository.findByEmail(email).orElse(null);
-            if (user == null) {
-                String name = (displayName != null && !displayName.isBlank()) ? displayName : ("TikTok @" + handle);
-                user = createSocialOrEmailCustomer("tt_" + slug, email, name, null, true, false);
-                isNew = true;
-            }
-        } else {
-            // GOOGLE hoặc FACEBOOK
-            user = userRepository.findByEmail(ident).orElse(null);
-            if (user == null) {
-                String prefix = "GOOGLE".equals(provider) ? "gg_" : "fb_";
-                String base = ident.contains("@") ? ident.substring(0, ident.indexOf('@')) : ident;
-                String name = (displayName != null && !displayName.isBlank()) ? displayName : beautifyName(base);
-                user = createSocialOrEmailCustomer(prefix + slugify(base), ident, name, null, true, false);
-                isNew = true;
-            }
+        User user = userRepository.findById(uid).orElse(null);
+        if (user == null) {
+            clearOtpSession(session);
+            res.put("ok", false);
+            res.put("message", "Tài khoản không tồn tại trong hệ thống.");
+            return res;
         }
-
+        if (expectedEmailFilter != null && !expectedEmailFilter.isBlank()
+                && (user.getEmail() == null || !expectedEmailFilter.trim().equalsIgnoreCase(user.getEmail()))) {
+            res.put("ok", false);
+            res.put("message", "Email không khớp với phiên OTP đang xác thực.");
+            return res;
+        }
         if (user.isCurrentlyLocked()) {
             clearOtpSession(session);
             res.put("ok", false);
@@ -499,59 +657,44 @@ public class AuthController {
             return res;
         }
 
+        // Đánh dấu đã xác thực Email / SĐT thật sau khi vượt qua OTP thành công
+        String ch = channelObj != null ? channelObj.toString() : "";
+        boolean dirty = false;
+        if ("EMAIL".equals(ch) && !Boolean.TRUE.equals(user.getEmailVerified())) {
+            user.setEmailVerified(true);
+            dirty = true;
+        } else if ("SMS".equals(ch) && !Boolean.TRUE.equals(user.getPhoneVerified())) {
+            user.setPhoneVerified(true);
+            dirty = true;
+        }
+        if (dirty) {
+            userRepository.save(user);
+        }
+
+        String provider = providerObj.toString();
         clearOtpSession(session);
         authenticateUserInSession(user, request);
 
         res.put("ok", true);
         res.put("provider", provider);
-        res.put("isNewAccount", isNew);
         res.put("displayName", user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
         res.put("redirectUrl", "/home");
-        res.put("message", "Xác thực OTP & Đăng nhập bằng " + providerLabel(provider) + " thành công!");
+        res.put("message", "Xác thực OTP thật & Đăng nhập bằng " + providerLabel(provider) + " thành công!");
         return res;
     }
 
-    private String issueOtpInSession(HttpSession session, String provider, String identifier,
-                                     String displayName, String deliveryDesc, Integer userId) {
-        String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
+    private void storeOtpInSession(HttpSession session, String otp, String provider, String identifier,
+                                   String channel, String maskedTarget, String deliveryDesc, Integer userId) {
         session.setAttribute(SESSION_OTP_CODE, otp);
         session.setAttribute(SESSION_OTP_PROVIDER, provider);
         session.setAttribute(SESSION_OTP_IDENTIFIER, identifier);
-        session.setAttribute(SESSION_OTP_DISPLAY_NAME, displayName != null ? displayName.trim() : "");
+        session.setAttribute(SESSION_OTP_DELIVERY_CHANNEL, channel);
+        session.setAttribute(SESSION_OTP_DELIVERY_TARGET, maskedTarget);
         session.setAttribute(SESSION_OTP_DELIVERY, deliveryDesc);
         session.setAttribute(SESSION_OTP_USER_ID, userId);
         session.setAttribute(SESSION_OTP_EXPIRY, LocalDateTime.now().plusMinutes(5));
+        session.setAttribute(SESSION_OTP_LAST_SENT, LocalDateTime.now());
         session.setAttribute(SESSION_OTP_ATTEMPTS, 0);
-        return otp;
-    }
-
-    private User createSocialOrEmailCustomer(String baseUsername, String email, String fullName,
-                                             String phone, boolean emailVerified, boolean phoneVerified) {
-        String candidate = baseUsername.length() > 40 ? baseUsername.substring(0, 40) : baseUsername;
-        if (candidate.isBlank()) candidate = "user";
-        String uniqueUsername = candidate;
-        int suffix = 1;
-        while (userRepository.existsByUsername(uniqueUsername)) {
-            String s = String.valueOf(suffix++);
-            int maxBase = Math.max(1, 48 - s.length());
-            uniqueUsername = (candidate.length() > maxBase ? candidate.substring(0, maxBase) : candidate) + s;
-        }
-
-        String rawSecret = UUID.randomUUID().toString();
-        String encoded = passwordEncoder != null ? passwordEncoder.encode(rawSecret) : "{noop}" + rawSecret;
-
-        User u = new User();
-        u.setUsername(uniqueUsername);
-        u.setPassword(encoded);
-        u.setEmail(email);
-        u.setFullName(fullName != null && fullName.length() > 100 ? fullName.substring(0, 100) : fullName);
-        u.setPhone(phone);
-        u.setRole("CUSTOMER");
-        u.setIsActive(true);
-        u.setEmailVerified(emailVerified);
-        u.setPhoneVerified(phoneVerified);
-        u.setCreatedDate(LocalDateTime.now());
-        return userRepository.save(u);
     }
 
     private void authenticateUserInSession(User user, HttpServletRequest request) {
@@ -579,11 +722,57 @@ public class AuthController {
         session.removeAttribute(SESSION_OTP_CODE);
         session.removeAttribute(SESSION_OTP_PROVIDER);
         session.removeAttribute(SESSION_OTP_IDENTIFIER);
-        session.removeAttribute(SESSION_OTP_DISPLAY_NAME);
+        session.removeAttribute(SESSION_OTP_DELIVERY_CHANNEL);
+        session.removeAttribute(SESSION_OTP_DELIVERY_TARGET);
         session.removeAttribute(SESSION_OTP_DELIVERY);
         session.removeAttribute(SESSION_OTP_USER_ID);
         session.removeAttribute(SESSION_OTP_EXPIRY);
+        session.removeAttribute(SESSION_OTP_LAST_SENT);
         session.removeAttribute(SESSION_OTP_ATTEMPTS);
+    }
+
+    private boolean hasRealEmail(User user) {
+        if (user == null || user.getEmail() == null || user.getEmail().isBlank()) return false;
+        String em = user.getEmail().trim().toLowerCase(Locale.ROOT);
+        return em.contains("@") && !em.endsWith(".local") && !em.endsWith(".flarehub.vn");
+    }
+
+    private String normalizePhoneLoose(String raw) {
+        if (raw == null) return "";
+        String c = raw.replaceAll("[\\s().-]", "");
+        if (c.startsWith("+84")) return "0" + c.substring(3);
+        return c;
+    }
+
+    private String extractClientIp(HttpServletRequest req) {
+        if (req == null) return "localhost";
+        String xff = req.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) return xff.split(",")[0].trim();
+        return req.getRemoteAddr() != null ? req.getRemoteAddr() : "localhost";
+    }
+
+    private boolean isLocalhostRequest(HttpServletRequest req) {
+        if (req == null) return true;
+        String addr = req.getRemoteAddr();
+        return "127.0.0.1".equals(addr) || "0:0:0:0:0:0:0:1".equals(addr) || "::1".equals(addr) || "localhost".equalsIgnoreCase(addr);
+    }
+
+    private String buildOAuthCallbackUri(HttpServletRequest req, String providerLower) {
+        String scheme = req.getScheme();
+        String host = req.getServerName();
+        int port = req.getServerPort();
+        boolean defaultPort = ("http".equals(scheme) && port == 80) || ("https".equals(scheme) && port == 443);
+        return scheme + "://" + host + (defaultPort ? "" : (":" + port)) + "/auth/oauth2/callback/" + providerLower;
+    }
+
+    private String extractMailProviderName(String email) {
+        if (email == null || !email.contains("@")) return "Email";
+        String d = email.substring(email.indexOf('@') + 1).toLowerCase(Locale.ROOT);
+        if (d.contains("gmail")) return "Gmail";
+        if (d.contains("outlook") || d.contains("hotmail") || d.contains("live")) return "Outlook";
+        if (d.contains("yahoo")) return "Yahoo Mail";
+        if (d.contains("icloud")) return "iCloud Mail";
+        return d;
     }
 
     private String maskPhone(String phone) {
@@ -596,18 +785,6 @@ public class AuthController {
         int at = email.indexOf('@');
         if (at <= 2) return email.charAt(0) + "***" + email.substring(at);
         return email.substring(0, 2) + "***" + email.substring(at);
-    }
-
-    private String slugify(String raw) {
-        if (raw == null) return "";
-        return raw.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "").replaceAll("^_+|_+$", "");
-    }
-
-    private String beautifyName(String raw) {
-        if (raw == null || raw.isBlank()) return "Khách hàng FlareHub";
-        String spaced = raw.replaceAll("[._-]+", " ").trim();
-        if (spaced.isEmpty()) return "Khách hàng FlareHub";
-        return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
     }
 
     private String providerLabel(String prov) {

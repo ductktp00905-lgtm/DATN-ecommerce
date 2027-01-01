@@ -9,6 +9,7 @@ import com.example.DATN.entity.User;
 import com.example.DATN.entity.UserAddress;
 import com.example.DATN.repository.UserAddressRepository;
 import com.example.DATN.repository.UserRepository;
+import com.example.DATN.service.AccountVerificationService;
 import com.example.DATN.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -29,6 +31,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired(required = false)
+    private AccountVerificationService accountVerificationService;
+
     @Override
     @Transactional
     public User register(String username, String rawPassword, String email, String fullName, String phone) {
@@ -38,25 +43,45 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User register(String username, String rawPassword, String email, String fullName, String phone, String shippingAddress) {
-        if (isUsernameTaken(username)) {
+        String cleanUser = username != null ? username.trim() : "";
+        String cleanEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
+        String cleanPhone = phone != null ? phone.trim() : "";
+
+        if (isUsernameTaken(cleanUser)) {
             throw new IllegalStateException("Tên đăng nhập đã tồn tại");
         }
-        if (isEmailTaken(email)) {
+        if (accountVerificationService != null) {
+            AccountVerificationService.ValidationResult emailCheck = accountVerificationService.validateRealEmail(cleanEmail);
+            if (!emailCheck.valid()) {
+                throw new IllegalStateException(emailCheck.message());
+            }
+            cleanEmail = emailCheck.normalized();
+
+            AccountVerificationService.ValidationResult phoneCheck = accountVerificationService.validateRealPhone(cleanPhone);
+            if (!phoneCheck.valid()) {
+                throw new IllegalStateException(phoneCheck.message());
+            }
+            cleanPhone = phoneCheck.normalized();
+        }
+        if (isEmailTaken(cleanEmail)) {
             throw new IllegalStateException("Email đã được sử dụng");
+        }
+        if (userRepository.findByPhone(cleanPhone).isPresent()) {
+            throw new IllegalStateException("Số điện thoại này đã được đăng ký cho tài khoản khác");
         }
         if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
             throw new IllegalStateException("Vui lòng nhập ít nhất 1 địa chỉ giao hàng");
         }
-        if (phone == null || phone.trim().isEmpty()) {
+        if (cleanPhone.isEmpty()) {
             throw new IllegalStateException("Vui lòng nhập số điện thoại");
         }
 
         User user = new User();
-        user.setUsername(username);
+        user.setUsername(cleanUser);
         user.setPassword(passwordEncoder.encode(rawPassword));
-        user.setEmail(email);
+        user.setEmail(cleanEmail);
         user.setFullName(fullName);
-        user.setPhone(phone.trim());
+        user.setPhone(cleanPhone);
         user.setRole("CUSTOMER");
         user.setIsActive(true);
 
@@ -64,8 +89,8 @@ public class UserServiceImpl implements UserService {
 
         UserAddress defaultAddr = new UserAddress();
         defaultAddr.setUser(saved);
-        defaultAddr.setRecipientName(fullName != null && !fullName.trim().isEmpty() ? fullName.trim() : username);
-        defaultAddr.setPhone(phone.trim());
+        defaultAddr.setRecipientName(fullName != null && !fullName.trim().isEmpty() ? fullName.trim() : cleanUser);
+        defaultAddr.setPhone(cleanPhone);
         defaultAddr.setDetailAddress(shippingAddress.trim());
         defaultAddr.setAddressLabel("Nhà riêng");
         defaultAddr.setIsDefault(true);
