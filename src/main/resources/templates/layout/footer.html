@@ -57,7 +57,7 @@
                 </p>
 
                 <div style="font-size: 12.5px; line-height: 1.85; color: #374151;">
-                    <div>Gọi mua hàng: <a th:href="'tel:' + ${storeSetting.phone}" style="color: #D70018 !important; font-weight: 800; font-size: 14px;" th:text="${storeSetting.phone}">1800.2097</a> (Miễn cước)</div>
+                    <div>Gọi mua hàng: <a th:href="'tel:' + ${storeSetting.phone}" style="color: #D70018; font-weight: 800; font-size: 14px;" th:text="${storeSetting.phone}">1800.2097</a> (Miễn cước)</div>
                     <div>Khiếu nại, góp ý: <strong style="color: #111827;">1800.2063</strong></div>
                     <div>Bảo hành &amp; Kỹ thuật: <strong style="color: #111827;">1800.2064</strong></div>
                     <div>Email: <strong style="color: #111827;" th:text="${storeSetting.email}">cskh@flarehub.vn</strong></div>
@@ -71,8 +71,8 @@
                     <li th:each="cat : ${globalCategories}">
                         <a th:href="@{/products(categoryId=${cat.categoryID})} + '#productCatalog'" th:text="${cat.categoryName}">Danh mục</a>
                     </li>
-                    <li><a th:href="@{/trade-in}" style="color: #15803D !important; font-weight: 700;">♻️ Thu cũ đổi mới trợ giá đến 2tr</a></li>
-                    <li><a th:href="@{/info/tra-gop}" style="color: #1D4ED8 !important; font-weight: 700;">Mua trả góp 0% lãi suất</a></li>
+                    <li><a th:href="@{/trade-in}" style="color: #15803D; font-weight: 700;">♻️ Thu cũ đổi mới trợ giá đến 2tr</a></li>
+                    <li><a th:href="@{/info/tra-gop}" style="color: #1D4ED8; font-weight: 700;">Mua trả góp 0% lãi suất</a></li>
                 </ul>
             </div>
 
@@ -80,10 +80,10 @@
             <div class="cps-footer-col">
                 <h4>Chính sách bán hàng</h4>
                 <ul>
-                    <li><a th:href="@{/warranty}" style="color: #D70018 !important; font-weight: 700;">Tra cứu bảo hành điện tử &amp; Đổi 1-1</a></li>
-                    <li><a th:href="@{/installation}" style="color: #059669 !important; font-weight: 700;">Đặt lịch Lắp đặt &amp; Bảo trì tận nhà</a></li>
-                    <li><a th:href="@{/trade-in}" style="color: #15803D !important; font-weight: 700;">Định giá Thu cũ đổi mới trực tuyến</a></li>
-                    <li><a th:href="@{/loyalty}" style="color: #B45309 !important; font-weight: 700;">Tích điểm F-Member VIP · Điểm danh &amp; Vòng quay</a></li>
+                    <li><a th:href="@{/warranty}" style="color: #D70018; font-weight: 700;">Tra cứu bảo hành điện tử &amp; Đổi 1-1</a></li>
+                    <li><a th:href="@{/installation}" style="color: #059669; font-weight: 700;">Đặt lịch Lắp đặt &amp; Bảo trì tận nhà</a></li>
+                    <li><a th:href="@{/trade-in}" style="color: #15803D; font-weight: 700;">Định giá Thu cũ đổi mới trực tuyến</a></li>
+                    <li><a th:href="@{/loyalty}" style="color: #B45309; font-weight: 700;">Tích điểm F-Member VIP · Điểm danh &amp; Vòng quay</a></li>
                     <li><a th:href="@{/info/chinh-sach-bao-hanh}">Chính sách bảo hành 12 - 24 tháng</a></li>
                     <li><a th:href="@{/info/chinh-sach-doi-tra}">Chính sách 1 đổi 1 trong 30 ngày</a></li>
                     <li><a th:href="@{/info/giao-hang-lap-dat}">Chính sách giao hàng siêu tốc 2h</a></li>
@@ -121,7 +121,7 @@
                 <a th:href="@{'https://www.google.com/maps/search/?api=1&query=' + ${#strings.replace(storeSetting.address, ' ', '+')}}"
                    target="_blank"
                    class="cps-footer-map-btn"
-                   style="display: inline-flex; align-items: center; gap: 5px; background: #FFF1F2; border: 1px solid #FECDD3; color: #D70018 !important; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 11.5px; text-decoration: none;">
+                   style="display: inline-flex; align-items: center; gap: 5px; background: #FFF1F2; border: 1px solid #FECDD3; color: #D70018; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 11.5px; text-decoration: none;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
                     <span>Xem trên Google Maps</span>
                     <span>&nearr;</span>
@@ -161,51 +161,51 @@
 
     <!-- WIDGET CHAT HỖ TRỢ KHÁCH HÀNG (TỰ ĐỘNG PHÂN CÔNG NHÂN VIÊN) -->
     <style>
-        /* Đảm bảo footer luôn sáng rõ, tương phản cao kể cả khi trình duyệt cache CSS cũ */
-        .cps-footer {
+        /* Đảm bảo footer chế độ Sáng luôn sáng rõ, không xung đột với giao diện Tối */
+        html:not([data-theme="dark"]) .cps-footer {
             background: #FFFFFF !important;
             color: #374151 !important;
             border-top: 3px solid #D70018 !important;
         }
-        .cps-footer-props {
+        html:not([data-theme="dark"]) .cps-footer-props {
             background: #F8FAFC !important;
             border-bottom: 1px solid #E2E8F0 !important;
         }
-        .cps-footer .cps-footer-col h4 {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col h4 {
             color: #111827 !important;
         }
-        .cps-footer .cps-footer-col a {
-            color: #374151 !important;
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col a {
+            color: #374151;
         }
-        .cps-footer .cps-footer-col a:hover {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col a:hover {
             color: #D70018 !important;
         }
-        .cps-footer .cps-footer-col p,
-        .cps-footer .cps-footer-col div {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col p,
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col div {
             color: #374151 !important;
         }
-        .cps-footer .cps-footer-col strong {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-col strong {
             color: #111827 !important;
         }
         .cps-footer .cps-footer-logo-badge {
             color: #FFFFFF !important;
         }
-        .cps-footer .cps-footer-map-btn {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-map-btn {
             color: #D70018 !important;
         }
-        .cps-footer .cps-footer-map-btn:hover {
+        html:not([data-theme="dark"]) .cps-footer .cps-footer-map-btn:hover {
             background: #FFE4E6 !important;
             color: #B91C1C !important;
         }
-        .cps-footer .cps-pay-chip {
+        html:not([data-theme="dark"]) .cps-footer .cps-pay-chip {
             color: #111827 !important;
         }
-        .cps-footer-bottom {
+        html:not([data-theme="dark"]) .cps-footer-bottom {
             background: #F8FAFC !important;
             color: #4B5563 !important;
             border-top: 1px solid #E2E8F0 !important;
         }
-        .cps-footer-bottom strong {
+        html:not([data-theme="dark"]) .cps-footer-bottom strong {
             color: #111827 !important;
         }
         .fh-chat-fab {

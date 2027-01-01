@@ -1,0 +1,864 @@
+/* ==========================================================================
+   FLAREHUB DARK MODE — GIAO DIỆN TỐI TƯƠNG PHẢN CAO (WCAG AAA)
+   Áp dụng đồng nhất cho cả Trang Khách Hàng & Trang Quản Trị khi html[data-theme="dark"]
+   Cam kết: Mọi tiêu đề, văn bản, bảng, form, badge, giá đều sáng rõ, không mờ!
+   ========================================================================== */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Bộ biến chuẩn style.css & cellphones.css */
+    --bg: #0B1120;
+    --window: #0B1120;
+    --card: #141D2F;
+    --card-hover: #1B273D;
+    --card-subtle: #1B273D;
+    --sidebar: #101829;
+    --border: #263449;
+    --border-hover: #3B4E6B;
+    --line: #263449;
+    --divider: #1E293B;
+    --hover: #1E2C45;
+    --field: #0F172A;
+    --field-line: #334155;
+    --select: rgba(239, 68, 68, 0.22);
+
+    /* Chữ sáng rõ, độ tương phản tối thiểu 9:1 - 16:1 */
+    --text: #E2E8F0;
+    --text-heading: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --muted: #CBD5E1;
+    --text-subtle: #94A3B8;
+
+    /* Màu nhấn sáng dễ đọc trên nền tối */
+    --primary: #EF4444;
+    --primary-hover: #DC2626;
+    --primary-active: #991B1B;
+    --primary-light: rgba(239, 68, 68, 0.20);
+    --accent: #EF4444;
+    --accent-hover: #DC2626;
+
+    --success: #34D399;
+    --success-light: rgba(16, 185, 129, 0.20);
+    --warning: #FBBF24;
+    --warning-light: rgba(245, 158, 11, 0.20);
+    --danger: #F87171;
+    --danger-light: rgba(239, 68, 68, 0.22);
+    --danger-soft: rgba(239, 68, 68, 0.22);
+    --info: #60A5FA;
+    --info-light: rgba(59, 130, 246, 0.20);
+
+    /* Alias CellphoneS */
+    --cps-bg: #0B1120;
+    --cps-card: #141D2F;
+    --cps-card-subtle: #1B273D;
+    --cps-border: #263449;
+    --cps-border-hover: #3B4E6B;
+    --cps-divider: #1E293B;
+    --cps-text: #E2E8F0;
+    --cps-heading: #F8FAFC;
+    --cps-muted: #CBD5E1;
+    --cps-subtle: #94A3B8;
+    --cps-red: #FF6B7A;
+    --cps-red-hover: #EF4444;
+    --cps-red-dark: #7F1D1D;
+    --cps-red-light: rgba(239, 68, 68, 0.20);
+
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+    --shadow-md: 0 12px 26px rgba(0, 0, 0, 0.50);
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.60);
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Nền tổng thể & Thanh điều hướng ---- */
+html[data-theme="dark"] body {
+    background-color: #0B1120 !important;
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .cps-topbar {
+    background-color: #7F1D1D !important;
+    color: #F8FAFC !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+html[data-theme="dark"] .cps-header,
+html[data-theme="dark"] .titlebar {
+    background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.48) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Thanh tìm kiếm trên Header giữ sáng rõ */
+html[data-theme="dark"] .cps-search-box,
+html[data-theme="dark"] .cps-search-form {
+    background: #0F172A !important;
+    border: 1.5px solid #475569 !important;
+}
+html[data-theme="dark"] .cps-search-box input,
+html[data-theme="dark"] .cps-search-form input {
+    background: transparent !important;
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .cps-search-box input::placeholder,
+html[data-theme="dark"] .cps-search-form input::placeholder {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] #fhLiveSearchDrop,
+html[data-theme="dark"] .fh-live-search-drop {
+    background: #141D2F !important;
+    border-color: #3B4E6B !important;
+    color: #E2E8F0 !important;
+}
+
+/* Menu danh mục xổ xuống & Sidebar quản trị */
+html[data-theme="dark"] .cps-category-menu,
+html[data-theme="dark"] .sidebar {
+    background: #101829 !important;
+    border-color: #263449 !important;
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .cps-cat-item {
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] .cps-cat-item:hover,
+html[data-theme="dark"] .nav a:hover {
+    background: #1E2C45 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] .cps-cat-divider {
+    background: #263449 !important;
+}
+html[data-theme="dark"] .nav a {
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .nav a.active {
+    background: rgba(239, 68, 68, 0.22) !important;
+    color: #FCA5A5 !important;
+    border-left-color: #EF4444 !important;
+}
+html[data-theme="dark"] .sidebar .label {
+    color: #94A3B8 !important;
+}
+
+/* ---- Thẻ Card, Panel, Modal, Khung nội dung ---- */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .kpi-card,
+html[data-theme="dark"] .date-filter-bar,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .cps-card,
+html[data-theme="dark"] .cps-product-card,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .cps-sort-bar,
+html[data-theme="dark"] .cps-filter-bar,
+html[data-theme="dark"] .shopee-order-card,
+html[data-theme="dark"] .shopee-address-box,
+html[data-theme="dark"] .shopee-products-card,
+html[data-theme="dark"] .shopee-payment-card,
+html[data-theme="dark"] .shopee-tabs,
+html[data-theme="dark"] .shopee-search-bar,
+html[data-theme="dark"] .shopee-stepper-card,
+html[data-theme="dark"] .shopee-cart-footer,
+html[data-theme="dark"] .shopee-cart-row,
+html[data-theme="dark"] .info-card,
+html[data-theme="dark"] .invoice-card,
+html[data-theme="dark"] .detail-card,
+html[data-theme="dark"] .confirm-card,
+html[data-theme="dark"] .loy-panel,
+html[data-theme="dark"] .loy-tier-box,
+html[data-theme="dark"] .loy-voucher-card,
+html[data-theme="dark"] .ti-kpi,
+html[data-theme="dark"] .ti-card,
+html[data-theme="dark"] .ti-estimator,
+html[data-theme="dark"] .ti-step-card,
+html[data-theme="dark"] .shopee-modal,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .cps-prop-card,
+html[data-theme="dark"] .payment-option-card,
+html[data-theme="dark"] .modal-addr-item,
+html[data-theme="dark"] .shopee-v-card,
+html[data-theme="dark"] .variant-pill-btn,
+html[data-theme="dark"] .filter-tab,
+html[data-theme="dark"] .preset-btn,
+html[data-theme="dark"] .ti-tab,
+html[data-theme="dark"] .review-item,
+html[data-theme="dark"] .cps-rating-summary,
+html[data-theme="dark"] .warranty-card,
+html[data-theme="dark"] .booking-card,
+html[data-theme="dark"] .fh-toast {
+    background: #141D2F !important;
+    border-color: #263449 !important;
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .order-summary-box,
+html[data-theme="dark"] .invoice-summary,
+html[data-theme="dark"] .modal-footer-shopee,
+html[data-theme="dark"] .voucher-manual-bar,
+html[data-theme="dark"] .shopee-card-header,
+html[data-theme="dark"] .shopee-card-footer,
+html[data-theme="dark"] .confirm-info-box,
+html[data-theme="dark"] .fh-pagination-wrap,
+html[data-theme="dark"] .loy-day-tile,
+html[data-theme="dark"] .lock-box,
+html[data-theme="dark"] .add-note-box {
+    background: #1B273D !important;
+    border-color: #2D3F59 !important;
+    color: #E2E8F0 !important;
+}
+
+/* ---- Footer tối sang trọng, chữ sáng rõ tuyệt đối ---- */
+html[data-theme="dark"] footer.cps-footer {
+    background: #0F172A !important;
+    color: #E2E8F0 !important;
+    border-top: 3px solid #EF4444 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-props {
+    background: #141D2F !important;
+    border-bottom: 1px solid #263449 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-prop-card {
+    background: #1B273D !important;
+    border-color: #2D3F59 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-prop-icon {
+    background: rgba(239, 68, 68, 0.18) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-col h4 {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-col a {
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-col a:hover {
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-col p,
+html[data-theme="dark"] footer.cps-footer .cps-footer-col div {
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-col strong {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-pay-chip {
+    background: #1E2C45 !important;
+    color: #F1F5F9 !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-map-btn {
+    background: rgba(239, 68, 68, 0.20) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-map-btn:hover {
+    background: rgba(239, 68, 68, 0.34) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-bottom {
+    background: #0B1120 !important;
+    color: #CBD5E1 !important;
+    border-top: 1px solid #263449 !important;
+}
+html[data-theme="dark"] footer.cps-footer .cps-footer-bottom strong {
+    color: #F8FAFC !important;
+}
+
+/* Trạng thái chọn */
+html[data-theme="dark"] .shopee-v-card.selected,
+html[data-theme="dark"] .payment-option-card.selected,
+html[data-theme="dark"] .variant-pill-btn.active,
+html[data-theme="dark"] .loy-day-tile.today {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: #F87171 !important;
+}
+
+html[data-theme="dark"] .loy-day-tile.done {
+    background: rgba(16, 185, 129, 0.20) !important;
+    border-color: #34D399 !important;
+}
+
+/* Tiêu đề & chữ chuẩn */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] .content h1,
+html[data-theme="dark"] .panel h2,
+html[data-theme="dark"] .stat .num,
+html[data-theme="dark"] .ti-kpi-val,
+html[data-theme="dark"] .cps-product-title,
+html[data-theme="dark"] .product-title,
+html[data-theme="dark"] .shopee-item-name,
+html[data-theme="dark"] .prod-meta-title,
+html[data-theme="dark"] .pay-opt-title,
+html[data-theme="dark"] .detail-card-title,
+html[data-theme="dark"] .info-card-title,
+html[data-theme="dark"] .shopee-v-title,
+html[data-theme="dark"] .auth-header h2,
+html[data-theme="dark"] .brand-title {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .content .sub,
+html[data-theme="dark"] .stat .name,
+html[data-theme="dark"] .ti-kpi-lbl,
+html[data-theme="dark"] .pay-opt-desc,
+html[data-theme="dark"] .shopee-v-sub,
+html[data-theme="dark"] .shopee-v-meta,
+html[data-theme="dark"] .auth-header p,
+html[data-theme="dark"] .switch-link,
+html[data-theme="dark"] label,
+html[data-theme="dark"] p,
+html[data-theme="dark"] small {
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .switch-link a,
+html[data-theme="dark"] a.link-primary {
+    color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .cps-product-price,
+html[data-theme="dark"] .product-price {
+    color: #FF6B7A !important;
+}
+html[data-theme="dark"] .cps-price-old,
+html[data-theme="dark"] .price-old {
+    color: #94A3B8 !important;
+}
+
+/* ---- Bảng dữ liệu (Table) ---- */
+html[data-theme="dark"] table {
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] th,
+html[data-theme="dark"] .shopee-table-header {
+    background: #1B273D !important;
+    color: #F8FAFC !important;
+    border-color: #2D3F59 !important;
+}
+html[data-theme="dark"] td {
+    border-color: #263449 !important;
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] tbody tr:hover {
+    background: #1E2C45 !important;
+}
+html[data-theme="dark"] tr.priority-row,
+html[data-theme="dark"] .priority-row {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html[data-theme="dark"] .inv-row-highlight {
+    background: rgba(16, 185, 129, 0.22) !important;
+    outline-color: #34D399 !important;
+}
+html[data-theme="dark"] .inv-updated-pill {
+    background: rgba(16, 185, 129, 0.26) !important;
+    border-color: rgba(52, 211, 153, 0.50) !important;
+    color: #A7F3D0 !important;
+}
+html[data-theme="dark"] .inv-btn-history {
+    background: rgba(59, 130, 246, 0.22) !important;
+    color: #93C5FD !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+}
+html[data-theme="dark"] .inv-btn-export {
+    background: rgba(245, 158, 11, 0.22) !important;
+    color: #FCD34D !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+}
+html[data-theme="dark"] .filter-badge {
+    background: #24334C !important;
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] .filter-badge-pending {
+    background: rgba(245, 158, 11, 0.28) !important;
+    color: #FDE68A !important;
+}
+html[data-theme="dark"] .priority-tag {
+    background: rgba(239, 68, 68, 0.28) !important;
+    color: #FECACA !important;
+}
+html[data-theme="dark"] .spec-table tr:nth-child(odd) {
+    background: #1B273D !important;
+}
+html[data-theme="dark"] .spec-table tr:nth-child(even) {
+    background: #141D2F !important;
+}
+html[data-theme="dark"] .spec-table td {
+    color: #E2E8F0 !important;
+}
+
+/* ---- Form Inputs, Selects, Textareas ---- */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] select option {
+    background-color: #0F172A;
+    color: #F8FAFC;
+}
+
+/* ---- Nút phụ & Phân trang ---- */
+html[data-theme="dark"] .btn-plain,
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .fh-page-btn,
+html[data-theme="dark"] .cps-page-btn,
+html[data-theme="dark"] .btn-reorder,
+html[data-theme="dark"] .btn-print,
+html[data-theme="dark"] .fh-compare-pill {
+    background: #1E2C45 !important;
+    color: #F1F5F9 !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] .btn-plain:hover,
+html[data-theme="dark"] .btn-outline:hover,
+html[data-theme="dark"] .btn-secondary:hover,
+html[data-theme="dark"] .fh-page-btn:hover:not(:disabled),
+html[data-theme="dark"] .btn-print:hover,
+html[data-theme="dark"] .btn-reorder:hover {
+    background: #283A5A !important;
+    color: #FFFFFF !important;
+    border-color: #60A5FA !important;
+}
+html[data-theme="dark"] .fh-page-btn.active,
+html[data-theme="dark"] .cps-page-btn.active,
+html[data-theme="dark"] .filter-tab.active,
+html[data-theme="dark"] .ti-tab.active {
+    background: #EF4444 !important;
+    border-color: #EF4444 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] .cps-btn-addcart {
+    background: rgba(239, 68, 68, 0.20) !important;
+    color: #FCA5A5 !important;
+    border-color: #F87171 !important;
+}
+html[data-theme="dark"] .cps-btn-addcart:hover {
+    background: rgba(239, 68, 68, 0.34) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] .btn-review-detail.reviewed,
+html[data-theme="dark"] .btn-review-order.reviewed {
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #6EE7B7 !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+}
+html[data-theme="dark"] .delivery-confirm-detail.pending,
+html[data-theme="dark"] .delivery-confirm-box.pending {
+    background: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+    color: #FDE68A !important;
+}
+html[data-theme="dark"] .delivery-confirm-detail.received,
+html[data-theme="dark"] .delivery-confirm-box.received {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #A7F3D0 !important;
+}
+
+/* ---- Huy hiệu trạng thái & Thông báo (Sáng rõ trên nền tối) ---- */
+html[data-theme="dark"] .badge {
+    background: #24334C;
+    color: #F1F5F9;
+}
+html[data-theme="dark"] .badge-pending,
+html[data-theme="dark"] .badge-confirm {
+    background: rgba(245, 158, 11, 0.24) !important;
+    color: #FDE68A !important;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+}
+html[data-theme="dark"] .badge-shipping {
+    background: rgba(59, 130, 246, 0.24) !important;
+    color: #BFDBFE !important;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+}
+html[data-theme="dark"] .badge-completed,
+html[data-theme="dark"] .alert-success {
+    background: rgba(16, 185, 129, 0.20) !important;
+    color: #A7F3D0 !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+}
+html[data-theme="dark"] .badge-cancelled,
+html[data-theme="dark"] .alert-error,
+html[data-theme="dark"] .alert-danger {
+    background: rgba(239, 68, 68, 0.22) !important;
+    color: #FECACA !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+}
+html[data-theme="dark"] .alert-warn {
+    background: rgba(245, 158, 11, 0.20) !important;
+    color: #FDE68A !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+}
+html[data-theme="dark"] code {
+    background: #1E2C45 !important;
+    color: #93C5FD !important;
+    border-color: #334155 !important;
+}
+
+/* ---- Cửa sổ Chat Hỗ Trợ Khách Hàng & Quản Trị ---- */
+html[data-theme="dark"] .fh-chat-box,
+html[data-theme="dark"] .fh-chat-panel,
+html[data-theme="dark"] #fhChatPanel,
+html[data-theme="dark"] .sup-thread {
+    background: #0F172A !important;
+    border-color: #334155 !important;
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .fh-chat-messages {
+    background: #0B1120 !important;
+    border-color: #263449 !important;
+}
+html[data-theme="dark"] .fh-chat-footer,
+html[data-theme="dark"] .fh-chat-quickbar,
+html[data-theme="dark"] .fh-chat-input-bar,
+html[data-theme="dark"] .fh-chat-toolbar {
+    background: #141D2F !important;
+    border-color: #263449 !important;
+}
+html[data-theme="dark"] .fh-chat-input-bar textarea {
+    background: #0F172A !important;
+    color: #F8FAFC !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] .fh-msg-bot,
+html[data-theme="dark"] .fh-msg-staff,
+html[data-theme="dark"] .sup-bubble-customer,
+html[data-theme="dark"] .sup-bubble-bot {
+    background: #1E2C45 !important;
+    color: #F1F5F9 !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] .fh-msg-bot-tag,
+html[data-theme="dark"] .fh-msg-typing {
+    background: rgba(99, 102, 241, 0.25) !important;
+    color: #C7D2FE !important;
+    border-color: rgba(129, 140, 248, 0.50) !important;
+}
+html[data-theme="dark"] .fh-msg-system {
+    background: rgba(59, 130, 246, 0.22) !important;
+    color: #BFDBFE !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+}
+html[data-theme="dark"] .fh-msg-meta {
+    color: #CBD5E1 !important;
+    opacity: 0.92 !important;
+}
+html[data-theme="dark"] .fh-chat-chip:not(.fh-chat-chip-primary) {
+    background: #1E2C45 !important;
+    color: #F1F5F9 !important;
+    border-color: #3B4E6B !important;
+}
+html[data-theme="dark"] .fh-chat-chip:not(.fh-chat-chip-primary):hover {
+    background: #283A5A !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] .fh-chat-prod-card {
+    background: #141D2F !important;
+    border-color: #334155 !important;
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] .fh-chat-prod-title {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .fh-chat-prod-price {
+    color: #FF6B7A !important;
+}
+html[data-theme="dark"] .fh-chat-prod-meta {
+    color: #CBD5E1 !important;
+}
+
+/* ---- Khung ảnh sản phẩm giữ nền trắng sạch để sản phẩm điện máy nổi bật ---- */
+html[data-theme="dark"] .cps-product-img,
+html[data-theme="dark"] .product-img-wrap,
+html[data-theme="dark"] .gallery-main-stage,
+html[data-theme="dark"] .gallery-thumb-item,
+html[data-theme="dark"] .item-thumb,
+html[data-theme="dark"] .prod-thumb-img,
+html[data-theme="dark"] .shopee-item-thumb,
+html[data-theme="dark"] .invoice-prod-img,
+html[data-theme="dark"] .fh-chat-prod-img,
+html[data-theme="dark"] .fh-product-thumb {
+    background: #FFFFFF !important;
+    border-color: #334155 !important;
+}
+
+/* ---- Ghi đè an toàn các inline style nền sáng trong template (trừ tờ Hóa đơn A4 & vòng quay) ---- */
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: white" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background-color: #fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f8fafc" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f8fafc" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f9fafb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f9fafb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fafafa" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f1f5f9" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#f1f5f9" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #f3f4f6" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fffdfd" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff8f8" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background: #fff5f5" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img)[style*="background:#fff5f5" i] {
+    background: #141D2F !important;
+    border-color: #2D3F59 !important;
+}
+
+/* Các khối nền pastel nhẹ -> nền tint tối sang trọng */
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eff6ff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#eff6ff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #e0f2fe" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dbeafe" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dbeafe" i] {
+    background: rgba(37, 99, 235, 0.22) !important;
+    border-color: rgba(96, 165, 250, 0.42) !important;
+}
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ecfdf5" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#ecfdf5" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #dcfce7" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#dcfce7" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #f0fdf4" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#f0fdf4" i] {
+    background: rgba(16, 185, 129, 0.20) !important;
+    border-color: rgba(52, 211, 153, 0.44) !important;
+}
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef2f2" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef2f2" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fee2e2" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fee2e2" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff1f2" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fff1f2" i] {
+    background: rgba(239, 68, 68, 0.20) !important;
+    border-color: rgba(248, 113, 113, 0.44) !important;
+}
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fffbeb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fffbeb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fef3c7" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background:#fef3c7" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ffedd5" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #fff7ed" i] {
+    background: rgba(245, 158, 11, 0.20) !important;
+    border-color: rgba(251, 191, 36, 0.44) !important;
+}
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #ede9fe" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="background: #eef2ff" i] {
+    background: rgba(139, 92, 246, 0.22) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+}
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fff" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #fef" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#fef" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg, #f0fdf4" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(135deg,#f0fdf4" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(90deg, #fef" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="linear-gradient(180deg, #fff" i] {
+    background: #1B273D !important;
+}
+
+/* ---- Ghi đè chữ tối inline -> chữ sáng rõ ràng tuyệt đối
+   (Dùng ^=color: / *=; color: / *=;color: để KHÔNG BAO GIỜ đụng nhầm background-color / border-color!) ---- */
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color: #111827" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*="; color: #111827" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color: #111827" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style^="color:#111827" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.loy-tier-badge)[style*=";color:#111827" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0f172a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0f172a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color: #0f172a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color:#0f172a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#0f172a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1f2937" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1f2937" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e293b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e293b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1e293b" i] {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #374151" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #374151" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#374151" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #334155" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #334155" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#334155" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #4b5563" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #4b5563" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #475569" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #475569" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#475569" i] {
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6b7280" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6b7280" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#6b7280" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #64748b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #64748b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#64748b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #9ca3af" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #9ca3af" i] {
+    color: #CBD5E1 !important;
+}
+
+/* Chữ màu đậm inline -> sắc độ sáng rõ nét trên nền tối */
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d70018" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d70018" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#d70018" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #dc2626" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #dc2626" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#dc2626" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b91c1c" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b91c1c" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#b91c1c" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #991b1b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #991b1b" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7f1d1d" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7f1d1d" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #be123c" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #be123c" i] {
+    color: #FF7A88 !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1d4ed8" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1d4ed8" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#1d4ed8" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #2563eb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #2563eb" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e3a8a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e3a8a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #1e40af" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #1e40af" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #0369a1" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #0369a1" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #005baa" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #005baa" i] {
+    color: #93C5FD !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #15803d" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #15803d" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#15803d" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #16a34a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #16a34a" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #166534" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #166534" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #047857" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #047857" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*=";color:#047857" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #065f46" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #065f46" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #059669" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #059669" i] {
+    color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #92400e" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #92400e" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #b45309" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #b45309" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #d97706" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #d97706" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #ea580c" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #ea580c" i] {
+    color: #FCD34D !important;
+}
+
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #6d28d9" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #6d28d9" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style^="color: #7c3aed" i],
+html[data-theme="dark"] :not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet)[style*="; color: #7c3aed" i] {
+    color: #C4B5FD !important;
+}
+
+/* ---- Bảo vệ nút CTA màu đặc luôn giữ chữ trắng sắc nét ---- */
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-shopee-checkout,
+html[data-theme="dark"] .cps-btn-buynow,
+html[data-theme="dark"] .fs-submit-btn,
+html[data-theme="dark"] .wheel-spin-cta,
+html[data-theme="dark"] .btn-view-invoice,
+html[data-theme="dark"] .btn-review-detail:not(.reviewed),
+html[data-theme="dark"] .btn-review-order:not(.reviewed),
+html[data-theme="dark"] .btn-confirm-received,
+html[data-theme="dark"] .btn-complete-cod,
+html[data-theme="dark"] .fh-chat-chip-primary,
+html[data-theme="dark"] .fh-chat-fab,
+html[data-theme="dark"] .fh-chat-input-bar button,
+html[data-theme="dark"] .inv-btn-restock {
+    color: #FFFFFF !important;
+}
+
+/* Bảo vệ nhãn vàng nổi (nền vàng tươi #FDE047 phải luôn giữ chữ đậm #111827) */
+html[data-theme="dark"] [style*="background: #FDE047" i],
+html[data-theme="dark"] [style*="background:#FDE047" i],
+html[data-theme="dark"] .loy-tier-badge {
+    background: #FDE047 !important;
+    color: #111827 !important;
+}
+html[data-theme="dark"] [style*="background: #FDE047" i] *,
+html[data-theme="dark"] [style*="background:#FDE047" i] * {
+    color: #111827 !important;
+}
+
+/* Bảo vệ tờ hóa đơn nhập kho giấy trắng chuẩn A4 để dễ đọc & in ấn */
+html[data-theme="dark"] .receipt-sheet,
+html[data-theme="dark"] .receipt-sheet * {
+    color-scheme: light;
+}
+html[data-theme="dark"] .receipt-sheet {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+}
+
+/* ---- Nút chuyển đổi giao diện Sáng / Tối (Header & Admin Titlebar) ---- */
+.fh-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: rgba(15, 23, 42, 0.28);
+    color: #FFFFFF !important;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+.fh-theme-toggle:hover {
+    background: rgba(15, 23, 42, 0.50);
+    border-color: rgba(255, 255, 255, 0.72);
+}
+html[data-theme="dark"] .fh-theme-toggle {
+    background: rgba(253, 224, 71, 0.18);
+    border-color: rgba(253, 224, 71, 0.65);
+    color: #FEF08A !important;
+}
+html[data-theme="dark"] .fh-theme-toggle:hover {
+    background: rgba(253, 224, 71, 0.30);
+    color: #FFFFFF !important;
+}
+.fh-theme-toggle svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}

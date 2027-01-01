@@ -3,6 +3,10 @@
         th:fragment="header"
         class="cps-header-wrapper">
 
+    <!-- Áp dụng ngay giao diện Sáng / Tối trước khi vẽ để không nhấp nháy trắng -->
+    <script>(function(){try{if(localStorage.getItem('fh_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026e')}">
+
     <!-- CSRF token toàn cục cho mọi yêu cầu AJAX POST (Combo, Vòng quay may mắn, Báo hàng về...) -->
     <input type="hidden" id="fhGlobalCsrfToken" th:if="${_csrf != null}"
            th:attr="data-header=${_csrf.headerName},data-param=${_csrf.parameterName}"
@@ -50,6 +54,16 @@
                 </a>
                 <span style="opacity: 0.6;">|</span>
                 <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
+                <span style="opacity: 0.6;">|</span>
+                <button type="button"
+                        class="fh-theme-toggle"
+                        data-fh-theme-toggle="full"
+                        onclick="window.fhToggleTheme && window.fhToggleTheme()"
+                        aria-label="Chuyển đổi giao diện Sáng / Tối"
+                        title="Chuyển đổi giữa giao diện Sáng và giao diện Tối">
+                    <span class="fh-theme-ico">🌙</span>
+                    <span class="fh-theme-lbl">Giao diện tối</span>
+                </button>
             </div>
         </div>
     </div>
@@ -229,7 +243,7 @@
                     <div class="cps-cat-divider"></div>
 
                     <!-- Thu cũ đổi mới -->
-                    <a th:href="@{/trade-in}" class="cps-cat-item" style="color: #059669 !important;">
+                    <a th:href="@{/trade-in}" class="cps-cat-item" style="color: #059669;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-swap">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -242,7 +256,7 @@
                     </a>
 
                     <!-- Trả góp -->
-                    <a th:href="@{/info/tra-gop}" class="cps-cat-item" style="color: #DC2626 !important;">
+                    <a th:href="@{/info/tra-gop}" class="cps-cat-item" style="color: #DC2626;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon cat-pay">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -255,7 +269,7 @@
                     </a>
 
                     <!-- Tra cứu bảo hành điện tử -->
-                    <a th:href="@{/warranty}" class="cps-cat-item" style="color: #1D4ED8 !important;">
+                    <a th:href="@{/warranty}" class="cps-cat-item" style="color: #1D4ED8;">
                         <div class="cps-cat-item-left">
                             <span class="cat-icon" style="background: #DBEAFE; color: #1D4ED8;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">

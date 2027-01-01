@@ -5,6 +5,8 @@
 
 <!-- Thanh trên cùng: cùng màu đỏ & logo với cửa hàng -->
 <header th:fragment="titlebar" class="titlebar">
+    <script>(function(){try{if(localStorage.getItem('fh_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026e')}">
     <a th:href="@{/admin/dashboard}" class="tb-brand" aria-label="FlareHub quản trị">
         <span class="tb-badge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -17,6 +19,15 @@
         </span>
     </a>
     <div class="tb-right">
+        <button type="button"
+                class="fh-theme-toggle"
+                data-fh-theme-toggle="compact"
+                onclick="window.fhToggleTheme && window.fhToggleTheme()"
+                aria-label="Chuyển đổi giao diện Sáng / Tối"
+                title="Chuyển đổi giữa giao diện Sáng và giao diện Tối">
+            <span class="fh-theme-ico">🌙</span>
+            <span class="fh-theme-lbl">Tối</span>
+        </button>
         <a th:href="@{/products}" class="tb-link">Xem cửa hàng</a>
         <span class="tb-user">
             <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">A</span>
@@ -26,7 +37,7 @@
             <button type="submit" class="tb-logout">Đăng xuất</button>
         </form>
     </div>
-    <script th:src="@{/js/app.js(v='2026d')}"></script>
+    <script th:src="@{/js/app.js(v='2026e')}"></script>
 </header>
 
 <!-- Menu trái; active = overview | orders | products | categories | vouchers | inventory | bestsellers | reviews | users | reset -->

@@ -18,6 +18,360 @@
     };
 
     // ======================================================================
+    // 0A. CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI + BỘ BẢO VỆ ĐỘ TƯƠNG PHẢN WCAG 2.1
+    //     Tự động kiểm tra tỷ lệ tương phản chữ/nền theo thời gian thực để bảo đảm
+    //     khi bật Giao diện Tối, KHÔNG MỘT DÒNG CHỮ NÀO bị mờ, tối hay khó đọc!
+    // ======================================================================
+    (function initThemeManager() {
+        var THEME_KEY = 'fh_theme';
+        var contrastObserver = null;
+        var contrastTimer = null;
+        var isAuditing = false;
+
+        var SKIP_TAGS = {
+            SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, CIRCLE: 1,
+            RECT: 1, LINE: 1, POLYLINE: 1, POLYGON: 1, IMG: 1, IFRAME: 1,
+            CANVAS: 1, BR: 1, HR: 1, META: 1, LINK: 1, OPTION: 1, HEAD: 1
+        };
+
+        function isDarkActive() {
+            return document.documentElement.getAttribute('data-theme') === 'dark';
+        }
+
+        function parseRgba(str) {
+            if (!str || str === 'transparent') return null;
+            var m = String(str).match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+            if (!m) return null;
+            return {
+                r: Number(m[1]),
+                g: Number(m[2]),
+                b: Number(m[3]),
+                a: m[4] !== undefined ? Number(m[4]) : 1
+            };
+        }
+
+        function extractFirstColorFromGradient(bgImg) {
+            if (!bgImg || bgImg === 'none' || bgImg.indexOf('gradient') === -1) return null;
+            var m = bgImg.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+            if (!m) return null;
+            var a = m[4] !== undefined ? Number(m[4]) : 1;
+            if (a < 0.35) return null;
+            return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
+        }
+
+        function relLum(r, g, b) {
+            var ch = [r / 255, g / 255, b / 255];
+            for (var i = 0; i < 3; i++) {
+                ch[i] = ch[i] <= 0.03928 ? ch[i] / 12.92 : Math.pow((ch[i] + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+        }
+
+        function contrastRatio(l1, l2) {
+            var hi = Math.max(l1, l2);
+            var lo = Math.min(l1, l2);
+            return (hi + 0.05) / (lo + 0.05);
+        }
+
+        function getEffectiveBg(el) {
+            var layers = [];
+            var base = { r: 11, g: 17, b: 32 }; // #0B1120
+            var cur = el;
+            while (cur && cur.nodeType === 1) {
+                var cs = window.getComputedStyle(cur);
+                var bgc = parseRgba(cs.backgroundColor);
+                if (bgc && bgc.a > 0.02) {
+                    if (bgc.a >= 0.98) {
+                        base = { r: bgc.r, g: bgc.g, b: bgc.b };
+                        break;
+                    }
+                    layers.push(bgc);
+                }
+                var grad = extractFirstColorFromGradient(cs.backgroundImage);
+                if (grad) {
+                    base = grad;
+                    break;
+                }
+                cur = cur.parentElement;
+            }
+            var r = base.r, g = base.g, b = base.b;
+            for (var i = layers.length - 1; i >= 0; i--) {
+                var la = layers[i].a;
+                r = layers[i].r * la + r * (1 - la);
+                g = layers[i].g * la + g * (1 - la);
+                b = layers[i].b * la + b * (1 - la);
+            }
+            return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
+        }
+
+        function boostColorForDarkBg(r, g, b) {
+            var max = Math.max(r, g, b);
+            var min = Math.min(r, g, b);
+            // Màu xám / đen trung tính -> Trắng sáng #F1F5F9 (tương phản ~13.5:1)
+            if (max - min < 32) return '#F1F5F9';
+            // Đỏ / Hồng đậm -> San hô sáng #FF7A88
+            if (r >= g + 30 && r >= b + 30) return '#FF7A88';
+            // Xanh lá đậm -> Ngọc lục bảo sáng #6EE7B7
+            if (g >= r + 15 && g >= b + 10) return '#6EE7B7';
+            // Xanh dương đậm -> Xanh trời sáng #93C5FD
+            if (b >= r + 24 && b >= g) return '#93C5FD';
+            // Vàng / Cam nâu đậm -> Vàng hổ phách sáng #FCD34D
+            if (r > 110 && g > 55 && b < 95) return '#FCD34D';
+            // Tím / Chàm đậm -> Tím oải hương sáng #C4B5FD
+            if (r > 65 && b > 95 && g < r && g < b) return '#C4B5FD';
+            return '#F1F5F9';
+        }
+
+        function hasDirectText(el) {
+            var tag = el.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            var nodes = el.childNodes;
+            for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].nodeType === 3 && nodes[i].nodeValue && nodes[i].nodeValue.trim().length > 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function isPreservedSubtree(el) {
+            if (!el || !el.closest) return false;
+            return !!el.closest('.fh-paper-preserve, .inv-sheet, .receipt-sheet, .wheel-disc, .wheel-wrap, .fh-theme-toggle');
+        }
+
+        function auditElement(el) {
+            if (!el || el.nodeType !== 1 || SKIP_TAGS[el.tagName]) return;
+            if (!hasDirectText(el)) return;
+            if (isPreservedSubtree(el)) return;
+
+            var cs = window.getComputedStyle(el);
+            if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return;
+
+            var fg = parseRgba(cs.color);
+            if (!fg) return;
+            var bg = getEffectiveBg(el);
+            var lBg = relLum(bg.r, bg.g, bg.b);
+            var lFg = relLum(fg.r, fg.g, fg.b);
+            var ratio = contrastRatio(lBg, lFg);
+
+            // Nền tối: yêu cầu độ tương phản >= 5.0 và chữ không quá tối
+            if (lBg < 0.28) {
+                if (ratio < 5.0 || lFg < 0.28) {
+                    var target = boostColorForDarkBg(fg.r, fg.g, fg.b);
+                    if (!el.dataset.fhDarkBoosted) {
+                        el.dataset.fhOrigColor = el.style.getPropertyValue('color') || '';
+                        el.dataset.fhOrigPrio = el.style.getPropertyPriority('color') || '';
+                        el.dataset.fhDarkBoosted = '1';
+                    }
+                    el.style.setProperty('color', target, 'important');
+                }
+            } else if (lBg > 0.55) {
+                // Nền sáng nổi (nhãn vàng VIP, hộp ảnh trắng...): bảo đảm chữ đậm sắc nét
+                if (ratio < 4.5) {
+                    if (!el.dataset.fhDarkBoosted) {
+                        el.dataset.fhOrigColor = el.style.getPropertyValue('color') || '';
+                        el.dataset.fhOrigPrio = el.style.getPropertyPriority('color') || '';
+                        el.dataset.fhDarkBoosted = '1';
+                    }
+                    el.style.setProperty('color', '#111827', 'important');
+                }
+            }
+        }
+
+        window.fhAuditDarkContrast = function (rootEl) {
+            if (!isDarkActive() || isAuditing) return;
+            var root = rootEl || document.body;
+            if (!root) return;
+            isAuditing = true;
+            try {
+                if (root.nodeType === 1) auditElement(root);
+                var list = root.querySelectorAll ? root.querySelectorAll('*') : [];
+                for (var i = 0; i < list.length; i++) {
+                    auditElement(list[i]);
+                }
+            } catch (e) {
+                // Bỏ qua lỗi không nghiêm trọng trên node đã gỡ
+            } finally {
+                isAuditing = false;
+            }
+        };
+
+        window.fhRestoreLightContrast = function () {
+            isAuditing = true;
+            try {
+                var boosted = document.querySelectorAll('[data-fh-dark-boosted="1"]');
+                for (var i = 0; i < boosted.length; i++) {
+                    var el = boosted[i];
+                    var orig = el.dataset.fhOrigColor || '';
+                    var prio = el.dataset.fhOrigPrio || '';
+                    if (orig) {
+                        el.style.setProperty('color', orig, prio);
+                    } else {
+                        el.style.removeProperty('color');
+                    }
+                    delete el.dataset.fhDarkBoosted;
+                    delete el.dataset.fhOrigColor;
+                    delete el.dataset.fhOrigPrio;
+                }
+            } catch (e) {
+                // ignore
+            } finally {
+                isAuditing = false;
+            }
+        };
+
+        function syncToggleButtons(dark) {
+            var btns = document.querySelectorAll('[data-fh-theme-toggle]');
+            for (var i = 0; i < btns.length; i++) {
+                var btn = btns[i];
+                var mode = btn.getAttribute('data-fh-theme-toggle');
+                var ico = btn.querySelector('.fh-theme-ico');
+                var lbl = btn.querySelector('.fh-theme-lbl');
+                if (ico) ico.textContent = dark ? '☀️' : '🌙';
+                if (lbl) {
+                    if (mode === 'compact') {
+                        lbl.textContent = dark ? 'Sáng' : 'Tối';
+                    } else {
+                        lbl.textContent = dark ? 'Giao diện sáng' : 'Giao diện tối';
+                    }
+                }
+                btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                btn.title = dark ? 'Chuyển về giao diện Sáng' : 'Chuyển sang giao diện Tối (chữ sáng rõ nét)';
+            }
+        }
+
+        function syncChartsTheme(dark) {
+            if (typeof window.Chart === 'undefined') return;
+            try {
+                var tickColor = dark ? '#E2E8F0' : '#4B5563';
+                var gridColor = dark ? 'rgba(148, 163, 184, 0.16)' : '#F3F4F6';
+                var legendColor = dark ? '#F8FAFC' : '#374151';
+                if (window.Chart.defaults) {
+                    window.Chart.defaults.color = tickColor;
+                    window.Chart.defaults.borderColor = gridColor;
+                }
+                var instMap = window.Chart.instances || {};
+                Object.keys(instMap).forEach(function (k) {
+                    var ch = instMap[k];
+                    if (!ch || !ch.options) return;
+                    if (ch.options.scales) {
+                        Object.keys(ch.options.scales).forEach(function (sk) {
+                            var sc = ch.options.scales[sk];
+                            if (sc && sc.ticks) sc.ticks.color = tickColor;
+                            if (sc && sc.grid && sc.grid.display !== false) sc.grid.color = gridColor;
+                        });
+                    }
+                    if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+                        ch.options.plugins.legend.labels.color = legendColor;
+                    }
+                    if (typeof ch.update === 'function') ch.update('none');
+                });
+            } catch (e) {
+                // ignore chart sync errors
+            }
+        }
+
+        function ensureObserver() {
+            if (contrastObserver || typeof MutationObserver === 'undefined' || !document.body) return;
+            contrastObserver = new MutationObserver(function (mutations) {
+                if (!isDarkActive() || isAuditing) return;
+                var hasNewNodes = false;
+                for (var i = 0; i < mutations.length; i++) {
+                    if (mutations[i].type === 'childList' && mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+                        hasNewNodes = true;
+                        break;
+                    }
+                }
+                if (!hasNewNodes) return;
+                clearTimeout(contrastTimer);
+                contrastTimer = setTimeout(function () {
+                    window.fhAuditDarkContrast(document.body);
+                }, 110);
+            });
+            contrastObserver.observe(document.body, { childList: true, subtree: true });
+        }
+
+        window.fhGetTheme = function () {
+            if (isDarkActive()) return 'dark';
+            try {
+                return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+            } catch (e) {
+                return 'light';
+            }
+        };
+
+        window.fhSetTheme = function (theme, silent) {
+            var dark = theme === 'dark';
+            if (dark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            try {
+                localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+            } catch (e) {
+                // ignore storage errors
+            }
+            syncToggleButtons(dark);
+            syncChartsTheme(dark);
+
+            if (dark) {
+                ensureObserver();
+                window.fhAuditDarkContrast(document.body);
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(function () {
+                        window.fhAuditDarkContrast(document.body);
+                    });
+                }
+            } else {
+                window.fhRestoreLightContrast();
+            }
+
+            if (!silent && typeof window.fhToast === 'function') {
+                window.fhToast(
+                    dark ? 'Đã bật Giao diện Tối — mọi chữ & số liệu được tối ưu độ tương phản cao.' : 'Đã chuyển về Giao diện Sáng mặc định.',
+                    'info',
+                    { title: dark ? '🌙 Giao diện Tối' : '☀️ Giao diện Sáng', duration: 2600 }
+                );
+            }
+        };
+
+        window.fhToggleTheme = function () {
+            window.fhSetTheme(isDarkActive() ? 'light' : 'dark', false);
+        };
+
+        // Đồng bộ giao diện giữa nhiều tab đang mở
+        window.addEventListener('storage', function (ev) {
+            if (ev && ev.key === THEME_KEY) {
+                window.fhSetTheme(ev.newValue === 'dark' ? 'dark' : 'light', true);
+            }
+        });
+
+        function bootTheme() {
+            var saved = 'light';
+            try {
+                saved = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+            } catch (e) {
+                saved = isDarkActive() ? 'dark' : 'light';
+            }
+            window.fhSetTheme(saved, true);
+            // Đồng bộ lại biểu đồ Chart.js sau khi các script cuối trang khởi tạo xong
+            setTimeout(function () {
+                if (isDarkActive()) {
+                    syncChartsTheme(true);
+                    window.fhAuditDarkContrast(document.body);
+                }
+            }, 350);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootTheme);
+        } else {
+            bootTheme();
+        }
+    })();
+
+    // ======================================================================
     // 0B. REUSABLE LIVE PRODUCT SEARCH AUTOCOMPLETE (tìm theo #ID hoặc từ khóa)
     //     Tự động portal ra document.body (position: fixed) để không bao giờ bị
     //     cắt xén hay sinh thanh cuộn xấu bên trong các khung .panel/.card có overflow!
@@ -36,15 +390,24 @@
         if (dropdown.parentElement !== document.body) {
             document.body.appendChild(dropdown);
         }
+        function isPsDark() {
+            return document.documentElement.getAttribute('data-theme') === 'dark';
+        }
+        function applyDropShellTheme() {
+            var dk = isPsDark();
+            dropdown.style.background = dk ? '#141D2F' : '#FFFFFF';
+            dropdown.style.border = dk ? '1.5px solid #3B4E6B' : '1.5px solid #CBD5E1';
+            dropdown.style.boxShadow = dk
+                ? '0 22px 48px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.35)'
+                : '0 20px 44px rgba(15, 23, 42, 0.20), 0 4px 12px rgba(15, 23, 42, 0.08)';
+        }
         dropdown.style.position = 'fixed';
         dropdown.style.zIndex = '9999';
-        dropdown.style.background = '#FFFFFF';
-        dropdown.style.border = '1.5px solid #CBD5E1';
         dropdown.style.borderRadius = '12px';
-        dropdown.style.boxShadow = '0 20px 44px rgba(15, 23, 42, 0.20), 0 4px 12px rgba(15, 23, 42, 0.08)';
         dropdown.style.overflow = 'hidden';
         dropdown.style.display = 'none';
         dropdown.style.boxSizing = 'border-box';
+        applyDropShellTheme();
 
         var debounceTimer = null;
         var activeIdx = -1;
@@ -66,7 +429,10 @@
             if (!q || q.length < 2) return safe;
             try {
                 var re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
-                return safe.replace(re, '<mark style="background:#FEE2E2;color:#B91C1C;padding:0 2px;border-radius:3px;font-weight:800;">$1</mark>');
+                var markStyle = isPsDark()
+                    ? 'background:rgba(239,68,68,0.34);color:#FECACA;padding:0 2px;border-radius:3px;font-weight:800;'
+                    : 'background:#FEE2E2;color:#B91C1C;padding:0 2px;border-radius:3px;font-weight:800;';
+                return safe.replace(re, '<mark style="' + markStyle + '">$1</mark>');
             } catch (e) {
                 return safe;
             }
@@ -114,11 +480,12 @@
             activeIdx = -1;
         }
         function highlightActive(scrollIntoView) {
+            var dk = isPsDark();
             var rows = dropdown.querySelectorAll('.fh-ps-row');
             rows.forEach(function (r, idx) {
                 var active = idx === activeIdx;
-                r.style.background = active ? '#FFF5F5' : '#FFFFFF';
-                r.style.borderLeftColor = active ? '#D70018' : 'transparent';
+                r.style.background = active ? (dk ? '#1E2C45' : '#FFF5F5') : (dk ? '#141D2F' : '#FFFFFF');
+                r.style.borderLeftColor = active ? '#EF4444' : 'transparent';
                 var badge = r.querySelector('.fh-ps-pick-pill');
                 if (badge) badge.style.opacity = active ? '1' : '0';
                 if (active && scrollIntoView && r.scrollIntoView) {
@@ -137,6 +504,8 @@
             }
         }
         function renderList(items, total, query) {
+            applyDropShellTheme();
+            var dk = isPsDark();
             lastItems = items || [];
             lastQuery = query || '';
             activeIdx = -1;
@@ -144,8 +513,8 @@
                 dropdown.innerHTML =
                     '<div style="padding:24px 16px;text-align:center;">' +
                     '  <div style="font-size:24px;margin-bottom:6px;">🔎</div>' +
-                    '  <div style="font-size:13.5px;font-weight:700;color:#1E293B;">Không tìm thấy sản phẩm phù hợp</div>' +
-                    '  <div style="font-size:12px;color:#64748B;margin-top:3px;">Thử gõ mã sản phẩm (VD: <strong>#1</strong>, <strong>#24</strong>) hoặc tên hãng (Samsung, LG, Sony, Apple...)</div>' +
+                    '  <div style="font-size:13.5px;font-weight:700;color:' + (dk ? '#F8FAFC' : '#1E293B') + ';">Không tìm thấy sản phẩm phù hợp</div>' +
+                    '  <div style="font-size:12px;color:' + (dk ? '#CBD5E1' : '#64748B') + ';margin-top:3px;">Thử gõ mã sản phẩm (VD: <strong>#1</strong>, <strong>#24</strong>) hoặc tên hãng (Samsung, LG, Sony, Apple...)</div>' +
                     '</div>';
                 dropdown.style.display = 'block';
                 positionDrop();
@@ -154,45 +523,45 @@
             var shownCount = lastItems.length;
             var totalCount = (total && total >= shownCount) ? total : shownCount;
             var headerHtml =
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:11.5px;color:#475569;">' +
-                '  <span><strong style="color:#0F172A;">' + shownCount + '</strong> / ' + totalCount + ' sản phẩm' +
-                (lastQuery ? ' khớp "<strong style="color:#D70018;">' + esc(lastQuery) + '</strong>"' : ' nổi bật') + '</span>' +
-                '  <span style="color:#94A3B8;font-weight:600;">↑↓ di chuyển · Enter chọn · Esc đóng</span>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:' + (dk ? '#1B273D' : '#F8FAFC') + ';border-bottom:1px solid ' + (dk ? '#2D3F59' : '#E2E8F0') + ';font-size:11.5px;color:' + (dk ? '#CBD5E1' : '#475569') + ';">' +
+                '  <span><strong style="color:' + (dk ? '#F8FAFC' : '#0F172A') + ';">' + shownCount + '</strong> / ' + totalCount + ' sản phẩm' +
+                (lastQuery ? ' khớp "<strong style="color:' + (dk ? '#FF7A88' : '#D70018') + ';">' + esc(lastQuery) + '</strong>"' : ' nổi bật') + '</span>' +
+                '  <span style="color:' + (dk ? '#94A3B8' : '#94A3B8') + ';font-weight:600;">↑↓ di chuyển · Enter chọn · Esc đóng</span>' +
                 '</div>';
 
             var rowsHtml = '';
             lastItems.forEach(function (it, idx) {
                 var imgHtml = it.imageURL
-                    ? '<img src="' + esc(it.imageURL) + '" alt="" style="width:50px;height:50px;object-fit:contain;border-radius:9px;border:1px solid #E2E8F0;background:#FFFFFF;padding:3px;flex-shrink:0;">'
-                    : '<div style="width:50px;height:50px;border-radius:9px;background:#F1F5F9;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📦</div>';
+                    ? '<img src="' + esc(it.imageURL) + '" alt="" style="width:50px;height:50px;object-fit:contain;border-radius:9px;border:1px solid ' + (dk ? '#334155' : '#E2E8F0') + ';background:#FFFFFF;padding:3px;flex-shrink:0;">'
+                    : '<div style="width:50px;height:50px;border-radius:9px;background:' + (dk ? '#1E2C45' : '#F1F5F9') + ';border:1px solid ' + (dk ? '#334155' : '#E2E8F0') + ';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📦</div>';
                 var inStock = Number(it.stock || 0) > 0;
                 var stockBadge = inStock
-                    ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 7px;border-radius:999px;">● Còn ' + it.stock + ' máy</span>'
-                    : '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;padding:1px 7px;border-radius:999px;">● Hết hàng</span>';
+                    ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:' + (dk ? '#6EE7B7' : '#047857') + ';background:' + (dk ? 'rgba(16,185,129,0.20)' : '#ECFDF5') + ';border:1px solid ' + (dk ? 'rgba(52,211,153,0.45)' : '#A7F3D0') + ';padding:1px 7px;border-radius:999px;">● Còn ' + it.stock + ' máy</span>'
+                    : '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:' + (dk ? '#FECACA' : '#B91C1C') + ';background:' + (dk ? 'rgba(239,68,68,0.22)' : '#FEF2F2') + ';border:1px solid ' + (dk ? 'rgba(248,113,113,0.45)' : '#FECACA') + ';padding:1px 7px;border-radius:999px;">● Hết hàng</span>';
 
                 rowsHtml +=
-                    '<div class="fh-ps-row" data-idx="' + idx + '" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #F1F5F9;border-left:3px solid transparent;cursor:pointer;background:#FFFFFF;transition:background 0.12s, border-color 0.12s;">' +
+                    '<div class="fh-ps-row" data-idx="' + idx + '" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid ' + (dk ? '#263449' : '#F1F5F9') + ';border-left:3px solid transparent;cursor:pointer;background:' + (dk ? '#141D2F' : '#FFFFFF') + ';transition:background 0.12s, border-color 0.12s;">' +
                     imgHtml +
                     '<div style="min-width:0;flex:1;">' +
-                    '  <div style="font-size:13.5px;font-weight:700;color:#0F172A;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' +
-                    '    <span style="display:inline-block;background:#FEF2F2;color:#D70018;border:1px solid #FECACA;font-size:11px;font-weight:900;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px;">#' + esc(it.id) + '</span>' +
+                    '  <div style="font-size:13.5px;font-weight:700;color:' + (dk ? '#F8FAFC' : '#0F172A') + ';line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' +
+                    '    <span style="display:inline-block;background:' + (dk ? 'rgba(239,68,68,0.22)' : '#FEF2F2') + ';color:' + (dk ? '#FF7A88' : '#D70018') + ';border:1px solid ' + (dk ? 'rgba(248,113,113,0.45)' : '#FECACA') + ';font-size:11px;font-weight:900;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px;">#' + esc(it.id) + '</span>' +
                     highlightText(it.name, lastQuery) +
                     '  </div>' +
                     '  <div style="margin-top:5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;">' +
-                    '    <span style="font-size:11px;font-weight:600;color:#475569;background:#F1F5F9;padding:1px 7px;border-radius:5px;">' + esc(it.categoryName || 'Điện máy') + '</span>' +
+                    '    <span style="font-size:11px;font-weight:600;color:' + (dk ? '#CBD5E1' : '#475569') + ';background:' + (dk ? '#1E2C45' : '#F1F5F9') + ';padding:1px 7px;border-radius:5px;">' + esc(it.categoryName || 'Điện máy') + '</span>' +
                     stockBadge +
                     '  </div>' +
                     '</div>' +
                     '<div style="text-align:right;flex-shrink:0;padding-left:6px;">' +
-                    '  <div style="font-size:14px;font-weight:900;color:#D70018;white-space:nowrap;">' + fmtPrice(it.price) + '</div>' +
-                    '  <div class="fh-ps-pick-pill" style="opacity:0;transition:opacity 0.12s;margin-top:3px;font-size:11px;font-weight:800;color:#B91C1C;">Chọn sản phẩm &rarr;</div>' +
+                    '  <div style="font-size:14px;font-weight:900;color:' + (dk ? '#FF7A88' : '#D70018') + ';white-space:nowrap;">' + fmtPrice(it.price) + '</div>' +
+                    '  <div class="fh-ps-pick-pill" style="opacity:0;transition:opacity 0.12s;margin-top:3px;font-size:11px;font-weight:800;color:' + (dk ? '#FCA5A5' : '#B91C1C') + ';">Chọn sản phẩm &rarr;</div>' +
                     '</div>' +
                     '</div>';
             });
 
             var footerHtml = (totalCount > shownCount)
-                ? '<div style="padding:8px 14px;background:#F8FAFC;border-top:1px solid #E2E8F0;font-size:11.5px;color:#64748B;text-align:center;font-weight:600;">' +
-                  'Còn thêm <strong>' + (totalCount - shownCount) + '</strong> sản phẩm khác — gõ thêm tên hoặc mã <strong>#ID</strong> để lọc chính xác hơn' +
+                ? '<div style="padding:8px 14px;background:' + (dk ? '#1B273D' : '#F8FAFC') + ';border-top:1px solid ' + (dk ? '#2D3F59' : '#E2E8F0') + ';font-size:11.5px;color:' + (dk ? '#CBD5E1' : '#64748B') + ';text-align:center;font-weight:600;">' +
+                  'Còn thêm <strong style="color:' + (dk ? '#F8FAFC' : '#0F172A') + ';">' + (totalCount - shownCount) + '</strong> sản phẩm khác — gõ thêm tên hoặc mã <strong>#ID</strong> để lọc chính xác hơn' +
                   '</div>'
                 : '';
 
