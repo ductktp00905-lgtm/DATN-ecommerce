@@ -50,7 +50,10 @@ public class AuthController {
     public static final String SESSION_OTP_EXPIRY = "fhPendingLoginOtpExpiry";
     public static final String SESSION_OTP_LAST_SENT = "fhPendingLoginOtpLastSent";
     public static final String SESSION_OTP_ATTEMPTS = "fhPendingLoginOtpAttempts";
+    public static final String SESSION_OTP_APP_URL = "fhPendingLoginOtpAppUrl";
+    public static final String SESSION_OTP_APP_LABEL = "fhPendingLoginOtpAppLabel";
     public static final String SESSION_OAUTH_STATE = "fhOAuthState";
+    public static final String SESSION_OAUTH_PKCE_VERIFIER = "fhOAuthPkceVerifier";
 
     // Phiên chờ xác thực OTP khi ĐĂNG KÝ tài khoản mới (chỉ tạo tài khoản trong DB sau khi nhập đúng OTP thật!)
     public static final String SESSION_REG_OTP_CODE = "fhPendingRegOtpCode";
@@ -107,12 +110,22 @@ public class AuthController {
     public String loginPage(Model model, HttpSession session) {
         model.addAttribute("emailOtpConfigured", otpDelivery().isEmailSmtpConfigured());
         model.addAttribute("smsOtpConfigured", otpDelivery().isSmsGatewayConfigured());
+        model.addAttribute("whatsappOtpConfigured", otpDelivery().isWhatsAppOtpConfigured());
+        model.addAttribute("zaloOtpConfigured", otpDelivery().isZaloOtpConfigured());
+        model.addAttribute("facebookMessengerConfigured", otpDelivery().isFacebookMessengerConfigured());
+        model.addAttribute("tiktokOtpConfigured", otpDelivery().isTikTokOtpConfigured());
+
         model.addAttribute("googleOAuthConfigured", otpDelivery().isGoogleOAuthConfigured());
         model.addAttribute("facebookOAuthConfigured", otpDelivery().isFacebookOAuthConfigured());
+        model.addAttribute("tiktokOAuthConfigured", otpDelivery().isTikTokOAuthConfigured());
+        model.addAttribute("zaloOAuthConfigured", otpDelivery().isZaloOAuthConfigured());
 
         if (session != null && session.getAttribute(SESSION_OTP_CODE) != null) {
             model.addAttribute("pendingOtpDelivery", session.getAttribute(SESSION_OTP_DELIVERY));
             model.addAttribute("pendingOtpChannel", session.getAttribute(SESSION_OTP_DELIVERY_CHANNEL));
+            model.addAttribute("pendingOtpTarget", session.getAttribute(SESSION_OTP_DELIVERY_TARGET));
+            model.addAttribute("pendingOtpAppUrl", session.getAttribute(SESSION_OTP_APP_URL));
+            model.addAttribute("pendingOtpAppLabel", session.getAttribute(SESSION_OTP_APP_LABEL));
         }
         return "auth/login";
     }
@@ -441,7 +454,7 @@ public class AuthController {
         User user = lookup.user();
         boolean hasRealEmail = hasRealEmail(user);
         boolean hasRealPhone = user.getPhone() != null && !user.getPhone().isBlank();
-        // Đăng nhập nhanh nền tảng (Google / Facebook / Email / TikTok / WhatsApp / Zalo) LUÔN yêu cầu mã OTP;
+        // Đăng nhập nhanh nền tảng (Google / Facebook / Email / TikTok / WhatsApp / Zalo) LUÔN yêu cầu mã OTP ĐÚNG NỀN TẢNG;
         // Đăng nhập truyền thống (Tài khoản + Mật khẩu) vào thẳng luôn không cần OTP!
         boolean platformNeedsOtp = !"PASSWORD".equals(prov);
         res.put("ok", true);
@@ -454,6 +467,7 @@ public class AuthController {
         res.put("maskedPhone", hasRealPhone ? maskPhone(user.getPhone()) : "");
         res.put("emailOtpReady", otpDelivery().isEmailSmtpConfigured());
         res.put("smsOtpReady", otpDelivery().isSmsGatewayConfigured());
+        res.put("platformNativeDesc", describePlatformNativeOtpDestination(prov, user));
         return res;
     }
 
@@ -508,14 +522,18 @@ public class AuthController {
     }
 
     /**
-     * OAuth2 CHÍNH THỨC (Google / Facebook): Chuyển hướng thẳng sang máy chủ Google/Facebook
-     * để Google/Facebook xác thực tài khoản & mật khẩu thật rồi mới gửi OTP 2 lớp.
+     * OAuth2 CHÍNH THỨC (Google / Facebook / TikTok / Zalo):
+     * Mở thẳng trang đăng nhập thật của nền tảng ("Tiếp tục dưới tên...", "Chọn tài khoản Google...", "Tiếp tục bằng Zalo / TikTok")!
      */
     @GetMapping("/oauth2/authorize/{provider}")
     public String startRealOAuth2(@PathVariable String provider, HttpServletRequest request, HttpSession session) {
         String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "";
         String state = UUID.randomUUID().toString();
+        String pkceVerifier = otpDelivery().generatePkceVerifier();
+        String pkceChallenge = otpDelivery().pkceS256Challenge(pkceVerifier);
+
         session.setAttribute(SESSION_OAUTH_STATE, prov + ":" + state);
+        session.setAttribute(SESSION_OAUTH_PKCE_VERIFIER, pkceVerifier);
         String redirectUri = buildOAuthCallbackUri(request, prov.toLowerCase(Locale.ROOT));
 
         String url = null;
@@ -523,6 +541,10 @@ public class AuthController {
             url = otpDelivery().buildGoogleOAuthAuthorizeUrl(redirectUri, state);
         } else if ("FACEBOOK".equals(prov) && otpDelivery().isFacebookOAuthConfigured()) {
             url = otpDelivery().buildFacebookOAuthAuthorizeUrl(redirectUri, state);
+        } else if ("TIKTOK".equals(prov) && otpDelivery().isTikTokOAuthConfigured()) {
+            url = otpDelivery().buildTikTokOAuthAuthorizeUrl(redirectUri, state, pkceChallenge);
+        } else if ("ZALO".equals(prov) && otpDelivery().isZaloOAuthConfigured()) {
+            url = otpDelivery().buildZaloOAuthAuthorizeUrl(redirectUri, state, pkceChallenge);
         }
         if (url == null) {
             return "redirect:/auth/login?oauthNotConfigured=" + prov;
@@ -534,37 +556,51 @@ public class AuthController {
     public String handleRealOAuth2Callback(@PathVariable String provider,
                                            @RequestParam(required = false) String code,
                                            @RequestParam(required = false) String state,
+                                           @RequestParam(required = false) String error,
                                            HttpServletRequest request,
                                            HttpSession session) {
         String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "";
+        if (error != null && !error.isBlank()) {
+            return "redirect:/auth/login?oauthError=cancelled";
+        }
         Object savedState = session.getAttribute(SESSION_OAUTH_STATE);
+        Object savedVerifier = session.getAttribute(SESSION_OAUTH_PKCE_VERIFIER);
         session.removeAttribute(SESSION_OAUTH_STATE);
+        session.removeAttribute(SESSION_OAUTH_PKCE_VERIFIER);
         if (savedState == null || state == null || !savedState.toString().equals(prov + ":" + state) || code == null) {
             return "redirect:/auth/login?oauthError=invalid_state";
         }
 
         String redirectUri = buildOAuthCallbackUri(request, prov.toLowerCase(Locale.ROOT));
-        String verifiedEmail = "GOOGLE".equals(prov)
-                ? otpDelivery().exchangeGoogleCodeForVerifiedEmail(code, redirectUri)
-                : ("FACEBOOK".equals(prov) ? otpDelivery().exchangeFacebookCodeForVerifiedEmail(code, redirectUri) : null);
+        String codeVerifier = savedVerifier != null ? savedVerifier.toString() : null;
+        RealOtpDeliveryService.VerifiedOAuthProfile profile =
+                otpDelivery().exchangeOAuthCodeForProfile(prov, code, redirectUri, codeVerifier);
 
-        if (verifiedEmail == null || verifiedEmail.isBlank() || userRepository == null) {
+        if (profile == null || userRepository == null) {
             return "redirect:/auth/login?oauthError=verify_failed";
         }
-        User user = userRepository.findByEmail(verifiedEmail.trim().toLowerCase(Locale.ROOT)).orElse(null);
+
+        User user = findOrProvisionVerifiedOAuthUser(profile);
         if (user == null) {
-            return "redirect:/auth/login?oauthError=account_not_found";
+            return "redirect:/auth/login?oauthError=verify_failed";
         }
         if (user.isCurrentlyLocked()) {
             return "redirect:/auth/login?locked";
         }
 
-        // Đăng nhập nhanh qua nền tảng OAuth2 (Google / Facebook) -> luôn gửi mã OTP 6 số xác thực
-        Map<String, Object> otpRes = dispatchRealOtpForVerifiedUser(user, prov, "EMAIL", request, session);
-        if (!Boolean.TRUE.equals(otpRes.get("ok"))) {
-            return "redirect:/auth/login?oauthError=otp_delivery_failed";
+        // Nếu cổng OTP ĐÚNG NỀN TẢNG này (Gmail cho Google, Messenger cho Facebook, ZNS cho Zalo, Webhook/SMS cho TikTok)
+        // cũng đang bật & người dùng đủ điều kiện nhận -> gửi tiếp lớp OTP 6 số về đúng nền tảng đó;
+        // Ngược lại, bản thân Google / Facebook / TikTok / Zalo vừa xác thực trực tiếp trên trang thật ("Tiếp tục dưới tên...") -> đăng nhập thẳng vào /home!
+        if (canDeliverPlatformNativeOtp(prov, user)) {
+            Map<String, Object> otpRes = dispatchRealOtpForVerifiedUser(user, prov, "PLATFORM_NATIVE", request, session);
+            if (Boolean.TRUE.equals(otpRes.get("ok"))) {
+                return "redirect:/auth/login?oauthOtpPending=true";
+            }
         }
-        return "redirect:/auth/login?oauthOtpPending=true";
+
+        clearOtpSession(session);
+        authenticateUserInSession(user, request);
+        return "redirect:/home";
     }
 
     /** Gửi lại mã OTP 6 chữ số mới THẬT qua Email / SMS (có thời gian chờ chống spam 60 giây). */
@@ -600,7 +636,7 @@ public class AuthController {
             return res;
         }
 
-        String channel = channelObj != null ? channelObj.toString() : "AUTO";
+        String channel = channelObj != null ? channelObj.toString() : "PLATFORM_NATIVE";
         return dispatchRealOtpForVerifiedUser(user, provObj.toString(), channel, request, session);
     }
 
@@ -712,6 +748,15 @@ public class AuthController {
         return dispatchRealOtpForVerifiedUser(user, provider, requestedChannel, request, session);
     }
 
+    /**
+     * ĐỊNH TUYẾN CHẶT THEO ĐÚNG NỀN TẢNG:
+     *  - GOOGLE   -> Hộp thư Gmail của tài khoản Google
+     *  - EMAIL    -> Đúng hộp thư Email của khách (Gmail / Outlook / Yahoo / iCloud...)
+     *  - WHATSAPP -> Trực tiếp vào ứng dụng WhatsApp (Meta Cloud API / Twilio WhatsApp) — KHÔNG gửi sang Gmail!
+     *  - ZALO     -> Trực tiếp vào ứng dụng Zalo (Zalo OA ZNS / Zalo Webhook) — KHÔNG gửi sang Gmail!
+     *  - FACEBOOK -> Trực tiếp vào Facebook Messenger (Meta Graph API / Messenger Webhook) — KHÔNG gửi sang Gmail!
+     *  - TIKTOK   -> Kênh TikTok Webhook / SMS về đúng SĐT gắn TikTok — KHÔNG gửi sang Gmail!
+     */
     private Map<String, Object> dispatchRealOtpForVerifiedUser(User user,
                                                                String provider,
                                                                String requestedChannel,
@@ -721,112 +766,286 @@ public class AuthController {
         String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
         String clientIp = extractClientIp(request);
         String displayName = (user.getFullName() != null && !user.getFullName().isBlank()) ? user.getFullName() : user.getUsername();
+        String prov = provider != null ? provider.trim().toUpperCase(Locale.ROOT) : "EMAIL";
 
-        boolean emailReady = otpDelivery().isEmailSmtpConfigured();
-        boolean smsReady = otpDelivery().isSmsGatewayConfigured();
         boolean userHasRealEmail = hasRealEmail(user);
         boolean userHasRealPhone = user.getPhone() != null && !user.getPhone().isBlank();
-
-        String pref = requestedChannel != null ? requestedChannel.trim().toUpperCase(Locale.ROOT) : "AUTO";
-        if ("DEVICE".equals(pref) || "PHONE".equals(pref)) {
-            pref = "PHONE".equals(pref) ? "SMS" : "AUTO";
-        }
-        if ("AUTO".equals(pref)) {
-            if (("WHATSAPP".equals(provider) || "ZALO".equals(provider)) && smsReady && userHasRealPhone) {
-                pref = "SMS";
-            } else if (emailReady && userHasRealEmail) {
-                pref = "EMAIL";
-            } else if (smsReady && userHasRealPhone) {
-                pref = "SMS";
-            } else {
-                pref = "EMAIL";
-            }
-        }
 
         RealOtpDeliveryService.DeliveryResult deliveryResult;
         String finalChannel;
         String senderTitle;
         String maskedTarget;
         String inboxHint;
+        String quickAppUrl = "";
+        String quickAppLabel = "";
+        boolean gatewayReady;
 
-        if ("SMS".equals(pref)) {
-            if (!userHasRealPhone) {
-                res.put("ok", false);
-                res.put("message", "Tài khoản này chưa cập nhật số điện thoại thật để nhận SMS OTP. Vui lòng chọn nhận mã qua Email thật.");
-                return res;
-            }
-            deliveryResult = otpDelivery().sendSmsOtp(user.getPhone(), otp, providerLabel(provider));
-            finalChannel = "SMS";
-            senderTitle = "📱 Tin nhắn SMS / Điện thoại thật";
-            maskedTarget = maskPhone(user.getPhone());
-            inboxHint = "Hãy mở ứng dụng Tin nhắn (SMS / WhatsApp) trên điện thoại " + maskedTarget + " để lấy mã OTP 6 chữ số.";
-        } else {
-            if (!userHasRealEmail) {
-                // Nếu là Admin local (admin@flarehub.local) chưa có email thật & có SMS -> thử SMS; không thì kiểm tra bootstrap
-                if (smsReady && userHasRealPhone) {
-                    deliveryResult = otpDelivery().sendSmsOtp(user.getPhone(), otp, providerLabel(provider));
-                    finalChannel = "SMS";
-                    senderTitle = "📱 Tin nhắn SMS / Điện thoại thật";
-                    maskedTarget = maskPhone(user.getPhone());
-                    inboxHint = "Hãy mở ứng dụng Tin nhắn (SMS) trên điện thoại " + maskedTarget + " để lấy mã OTP 6 chữ số.";
+        switch (prov) {
+            case "WHATSAPP" -> {
+                gatewayReady = otpDelivery().isWhatsAppOtpConfigured();
+                finalChannel = "WHATSAPP";
+                senderTitle = "💬 Ứng dụng WhatsApp trên điện thoại";
+                maskedTarget = userHasRealPhone ? maskPhone(user.getPhone()) : "***";
+                quickAppUrl = "https://web.whatsapp.com/";
+                quickAppLabel = "💬 Mở ứng dụng WhatsApp ↗";
+                if (!userHasRealPhone) {
+                    deliveryResult = RealOtpDeliveryService.DeliveryResult.fail("WHATSAPP",
+                            "Tài khoản này chưa gắn số điện thoại WhatsApp thật để nhận mã xác thực.");
+                    inboxHint = "";
                 } else {
+                    deliveryResult = otpDelivery().sendWhatsAppOtp(user.getPhone(), otp);
+                    inboxHint = "Mã OTP 6 chữ số đã được gửi trực tiếp vào ứng dụng WhatsApp của số " + maskedTarget
+                            + ". Vui lòng mở WhatsApp trên điện thoại hoặc máy tính để lấy mã!";
+                }
+            }
+            case "ZALO" -> {
+                gatewayReady = otpDelivery().isZaloOtpConfigured();
+                finalChannel = "ZALO";
+                senderTitle = "💙 Ứng dụng Zalo (Zalo OA FlareHub)";
+                maskedTarget = userHasRealPhone ? maskPhone(user.getPhone()) : "***";
+                quickAppUrl = "https://chat.zalo.me/";
+                quickAppLabel = "💙 Mở ứng dụng Zalo ↗";
+                if (!userHasRealPhone) {
+                    deliveryResult = RealOtpDeliveryService.DeliveryResult.fail("ZALO",
+                            "Tài khoản này chưa gắn số điện thoại Zalo thật để nhận tin nhắn Zalo ZNS.");
+                    inboxHint = "";
+                } else {
+                    deliveryResult = otpDelivery().sendZaloOtp(user.getPhone(), otp);
+                    inboxHint = "Mã OTP 6 chữ số đã được gửi trực tiếp qua Zalo ZNS (OA FlareHub) tới ứng dụng Zalo của số "
+                            + maskedTarget + ". Hãy mở app Zalo để nhập mã!";
+                }
+            }
+            case "FACEBOOK" -> {
+                gatewayReady = otpDelivery().isFacebookMessengerConfigured();
+                finalChannel = "FACEBOOK";
+                senderTitle = "🔵 Hộp thư Facebook Messenger";
+                maskedTarget = userHasRealEmail ? maskEmail(user.getEmail()) : displayName;
+                quickAppUrl = "https://www.messenger.com/";
+                quickAppLabel = "💬 Mở Facebook Messenger ↗";
+                deliveryResult = otpDelivery().sendFacebookMessengerOtp(user.getFacebookPsid(), user.getEmail(), otp);
+                inboxHint = "Mã OTP 6 chữ số đã được gửi trực tiếp vào hộp thư Facebook Messenger của tài khoản "
+                        + maskedTarget + ". Hãy mở Messenger / ứng dụng Facebook để lấy mã!";
+            }
+            case "TIKTOK" -> {
+                gatewayReady = otpDelivery().isTikTokOtpConfigured();
+                finalChannel = "TIKTOK";
+                senderTitle = "🎵 Xác thực TikTok (Thông báo / SMS gắn tài khoản TikTok)";
+                maskedTarget = userHasRealPhone ? maskPhone(user.getPhone()) : ("@" + user.getUsername());
+                quickAppUrl = "https://www.tiktok.com/";
+                quickAppLabel = "🎵 Mở ứng dụng TikTok ↗";
+                deliveryResult = otpDelivery().sendTikTokOtp(user.getPhone(), user.getUsername(), otp);
+                if (deliveryResult.delivered() && "TIKTOK_SMS".equals(deliveryResult.channel())) {
+                    finalChannel = "TIKTOK_SMS";
+                    senderTitle = "🎵 Tin nhắn SMS xác thực tài khoản TikTok";
+                    inboxHint = "Mã OTP 6 chữ số xác thực đăng nhập TikTok đã được gửi về tin nhắn điện thoại "
+                            + maskedTarget + " đang liên kết tài khoản TikTok của bạn.";
+                } else {
+                    inboxHint = "Mã OTP 6 chữ số đã được gửi qua kênh xác thực TikTok cho tài khoản "
+                            + maskedTarget + ". Vui lòng kiểm tra thông báo trên thiết bị TikTok!";
+                }
+            }
+            case "GOOGLE" -> {
+                gatewayReady = otpDelivery().isEmailSmtpConfigured();
+                finalChannel = "EMAIL";
+                senderTitle = "📨 Hộp thư Google (Gmail)";
+                maskedTarget = userHasRealEmail ? maskEmail(user.getEmail()) : "***";
+                quickAppUrl = "https://mail.google.com/";
+                quickAppLabel = "📨 Mở hộp thư Gmail ↗";
+                if (!userHasRealEmail) {
                     deliveryResult = RealOtpDeliveryService.DeliveryResult.fail("EMAIL",
-                            "Tài khoản này chưa gắn địa chỉ Email thật hợp lệ (không thể gửi thư tới " + user.getEmail() + ").");
+                            "Tài khoản này chưa gắn địa chỉ Email Google (@gmail.com) thật hợp lệ.");
+                    inboxHint = "";
+                } else {
+                    deliveryResult = otpDelivery().sendEmailOtp(user.getEmail(), displayName, otp, "Google", clientIp);
+                    inboxHint = "Mã OTP 6 chữ số đã được gửi tới hộp thư Gmail của tài khoản Google (" + maskedTarget
+                            + "). Hãy mở Gmail (kiểm tra cả mục Thư rác/Spam) để lấy mã!";
+                }
+            }
+            default -> {
+                // EMAIL hoặc PASSWORD (tài khoản mới)
+                gatewayReady = otpDelivery().isEmailSmtpConfigured() || otpDelivery().isSmsGatewayConfigured();
+                String pref = requestedChannel != null ? requestedChannel.trim().toUpperCase(Locale.ROOT) : "AUTO";
+                boolean useSms = "SMS".equals(pref)
+                        || (!"EMAIL".equals(pref) && !otpDelivery().isEmailSmtpConfigured() && otpDelivery().isSmsGatewayConfigured() && userHasRealPhone);
+                if (useSms && userHasRealPhone) {
+                    finalChannel = "SMS";
+                    senderTitle = "📱 Tin nhắn SMS điện thoại thật";
+                    maskedTarget = maskPhone(user.getPhone());
+                    deliveryResult = otpDelivery().sendSmsOtp(user.getPhone(), otp, providerLabel(prov));
+                    inboxHint = "Hãy mở ứng dụng Tin nhắn (SMS) trên điện thoại " + maskedTarget + " để lấy mã OTP 6 chữ số.";
+                } else if (!userHasRealEmail) {
                     finalChannel = "EMAIL";
                     senderTitle = "📧 Hộp thư Email thật";
                     maskedTarget = maskEmail(user.getEmail());
+                    deliveryResult = RealOtpDeliveryService.DeliveryResult.fail("EMAIL",
+                            "Tài khoản này chưa gắn địa chỉ Email thật hợp lệ (không thể gửi thư tới " + user.getEmail() + ").");
                     inboxHint = "";
+                } else {
+                    finalChannel = "EMAIL";
+                    String mailProv = extractMailProviderName(user.getEmail());
+                    senderTitle = "📧 Hộp thư Email thật (" + mailProv + ")";
+                    maskedTarget = maskEmail(user.getEmail());
+                    quickAppUrl = resolveWebmailUrl(user.getEmail());
+                    quickAppLabel = !quickAppUrl.isEmpty() ? ("📨 Mở " + mailProv + " ↗") : "";
+                    deliveryResult = otpDelivery().sendEmailOtp(user.getEmail(), displayName, otp, providerLabel(prov), clientIp);
+                    inboxHint = "Hãy mở hộp thư đến " + mailProv + " của " + maskedTarget
+                            + " (kiểm tra thêm mục Thư rác/Spam) để lấy mã OTP 6 chữ số.";
                 }
-            } else {
-                deliveryResult = otpDelivery().sendEmailOtp(user.getEmail(), displayName, otp, providerLabel(provider), clientIp);
-                finalChannel = "EMAIL";
-                senderTitle = "📧 Hộp thư Email thật (" + extractMailProviderName(user.getEmail()) + ")";
-                maskedTarget = maskEmail(user.getEmail());
-                inboxHint = "Hãy mở ứng dụng Gmail / Hộp thư đến của " + maskedTarget + " (kiểm tra thêm mục Thư rác/Spam) để lấy mã OTP 6 chữ số.";
             }
         }
 
-        // Trường hợp đặc biệt CHỈ dành cho Quản trị viên (ROLE_ADMIN) khởi tạo lần đầu trên máy chủ localhost khi chưa điền Gmail SMTP:
-        // KHÔNG BAO GIỜ hiện mã lên web hay trả trong JSON — chỉ in ra Console máy chủ (NetBeans/Terminal) để Admin vào /admin/store-settings cấu hình Gmail SMTP thật!
+        // Bootstrap đặc biệt CHỈ dành cho ADMIN trên localhost khi chưa cấu hình SMTP
         if (!deliveryResult.delivered()
                 && "ADMIN".equalsIgnoreCase(user.getRole())
-                && !emailReady && !smsReady
+                && !gatewayReady
                 && isLocalhostRequest(request)) {
             log.warn("\n======================================================================\n"
                     + "[FLAREHUB ADMIN BOOTSTRAP OTP — CHI HIEN TREN CONSOLE MAY CHU]\n"
-                    + "Tai khoan Admin: {} | Ma OTP 6 so: {} (Hieu luc 5 phut)\n"
-                    + "Vui long dang nhap xong vao /admin/store-settings de nhap Gmail & App Password gui OTP that!\n"
+                    + "Tai khoan Admin: {} | Nen tang: {} | Ma OTP 6 so: {} (Hieu luc 5 phut)\n"
+                    + "Vui long vao /admin/store-settings#otpGatewaySection de cau hinh cong OTP!\n"
                     + "======================================================================",
-                    user.getUsername(), otp);
+                    user.getUsername(), prov, otp);
             finalChannel = "ADMIN_CONSOLE";
             senderTitle = "🖥️ Console máy chủ quản trị (Khởi tạo lần đầu)";
             maskedTarget = "localhost terminal";
-            inboxHint = "Máy chủ chưa cấu hình Gmail SMTP. Với tài khoản ADMIN trên localhost, hãy xem mã OTP 6 chữ số trong cửa sổ Console/Output của NetBeans rồi vào «Cửa hàng & Cổng OTP» để cấu hình Gmail thật!";
+            quickAppUrl = "";
+            quickAppLabel = "";
+            inboxHint = "Máy chủ chưa cấu hình cổng OTP cho " + providerLabel(prov)
+                    + ". Với tài khoản ADMIN trên localhost, hãy xem mã OTP 6 chữ số trong Console/Output của NetBeans rồi vào «Cửa hàng & Cổng OTP» để cấu hình!";
             deliveryResult = RealOtpDeliveryService.DeliveryResult.ok("ADMIN_CONSOLE");
         }
 
         if (!deliveryResult.delivered()) {
             res.put("ok", false);
-            res.put("gatewayNotConfigured", !emailReady && !smsReady);
+            res.put("gatewayNotConfigured", !gatewayReady);
+            res.put("provider", prov);
             res.put("message", deliveryResult.errorMessage());
             return res;
         }
 
         String deliveryDesc = senderTitle + " (" + maskedTarget + ")";
-        storeOtpInSession(session, otp, provider, user.getUsername(), finalChannel, maskedTarget, deliveryDesc, user.getUserID());
+        storeOtpInSession(session, otp, prov, user.getUsername(), finalChannel, maskedTarget, deliveryDesc, user.getUserID(), quickAppUrl, quickAppLabel);
 
         // TUYỆT ĐỐI KHÔNG BAO GIỜ ĐƯA MÃ OTP (demoOtp) VÀO PHẢN HỒI JSON!
         res.put("ok", true);
         res.put("requireOtp", true);
-        res.put("provider", provider);
+        res.put("provider", prov);
         res.put("deliveryChannel", finalChannel);
         res.put("senderTitle", senderTitle);
         res.put("maskedTarget", maskedTarget);
         res.put("inboxHint", inboxHint);
+        res.put("quickAppUrl", quickAppUrl);
+        res.put("quickAppLabel", quickAppLabel);
         res.put("expiresInSeconds", 300);
         res.put("resendCooldownSeconds", RESEND_COOLDOWN_SECONDS);
-        res.put("message", "Đã gửi mã OTP 6 chữ số thật tới " + maskedTarget + ".");
+        res.put("message", "Đã gửi mã OTP 6 chữ số thật qua " + providerLabel(prov) + " tới " + maskedTarget + ".");
         return res;
+    }
+
+    /** Tìm tài khoản đã liên kết OAuth2 (Google / Facebook / TikTok / Zalo) hoặc tự tạo tài khoản đã xác thực chính chủ từ hồ sơ thật do nền tảng trả về. */
+    private User findOrProvisionVerifiedOAuthUser(RealOtpDeliveryService.VerifiedOAuthProfile profile) {
+        if (profile == null || userRepository == null) return null;
+        String prov = profile.provider();
+        String pid = profile.providerUserId() != null ? profile.providerUserId().trim() : "";
+        String email = (profile.email() != null && !profile.email().isBlank())
+                ? profile.email().trim().toLowerCase(Locale.ROOT) : "";
+
+        User user = switch (prov) {
+            case "GOOGLE" -> !pid.isEmpty() ? userRepository.findByGoogleId(pid).orElse(null) : null;
+            case "FACEBOOK" -> !pid.isEmpty() ? userRepository.findByFacebookId(pid).orElse(null) : null;
+            case "TIKTOK" -> !pid.isEmpty() ? userRepository.findByTiktokId(pid).orElse(null) : null;
+            case "ZALO" -> !pid.isEmpty() ? userRepository.findByZaloId(pid).orElse(null) : null;
+            default -> null;
+        };
+
+        if (user == null && !email.isEmpty()) {
+            user = userRepository.findByEmail(email).orElse(null);
+        }
+
+        if (user != null) {
+            boolean dirty = false;
+            if (!pid.isEmpty()) {
+                if ("GOOGLE".equals(prov) && !pid.equals(user.getGoogleId())) { user.setGoogleId(pid); dirty = true; }
+                else if ("FACEBOOK".equals(prov) && !pid.equals(user.getFacebookId())) { user.setFacebookId(pid); dirty = true; }
+                else if ("TIKTOK".equals(prov) && !pid.equals(user.getTiktokId())) { user.setTiktokId(pid); dirty = true; }
+                else if ("ZALO".equals(prov) && !pid.equals(user.getZaloId())) { user.setZaloId(pid); dirty = true; }
+            }
+            if (!email.isEmpty() && !Boolean.TRUE.equals(user.getEmailVerified())) {
+                user.setEmailVerified(true);
+                dirty = true;
+            }
+            if (dirty) {
+                user = userRepository.save(user);
+            }
+            return user;
+        }
+
+        // Người dùng lần đầu bấm "Tiếp tục dưới tên..." ngay trên trang thật Google / Facebook / TikTok / Zalo
+        String baseSlug = (prov.toLowerCase(Locale.ROOT) + "_" + (pid.length() > 10 ? pid.substring(pid.length() - 10) : pid))
+                .replaceAll("[^a-z0-9_]", "");
+        if (baseSlug.length() < 4) baseSlug = prov.toLowerCase(Locale.ROOT) + "_user";
+        String candidate = baseSlug;
+        int suffix = 1;
+        while (userRepository.existsByUsername(candidate)) {
+            candidate = baseSlug + (++suffix);
+        }
+        String finalEmail = !email.isEmpty() ? email : (candidate + "@" + prov.toLowerCase(Locale.ROOT) + ".oauth.flarehub.local");
+        String displayName = (profile.fullName() != null && !profile.fullName().isBlank())
+                ? profile.fullName().trim() : (providerLabel(prov) + " User");
+
+        User created = new User();
+        created.setUsername(candidate);
+        created.setPassword(passwordEncoder != null ? passwordEncoder.encode(UUID.randomUUID().toString()) : UUID.randomUUID().toString());
+        created.setEmail(finalEmail);
+        created.setFullName(displayName);
+        created.setRole("CUSTOMER");
+        created.setIsActive(true);
+        created.setEmailVerified(!email.isEmpty());
+        created.setRequireFirstLoginOtp(false);
+        if ("GOOGLE".equals(prov)) created.setGoogleId(pid);
+        else if ("FACEBOOK".equals(prov)) created.setFacebookId(pid);
+        else if ("TIKTOK".equals(prov)) created.setTiktokId(pid);
+        else if ("ZALO".equals(prov)) created.setZaloId(pid);
+        return userRepository.save(created);
+    }
+
+    private boolean canDeliverPlatformNativeOtp(String prov, User user) {
+        if (user == null || prov == null) return false;
+        return switch (prov.toUpperCase(Locale.ROOT)) {
+            case "GOOGLE", "EMAIL" -> otpDelivery().isEmailSmtpConfigured() && hasRealEmail(user);
+            case "WHATSAPP" -> otpDelivery().isWhatsAppOtpConfigured() && user.getPhone() != null && !user.getPhone().isBlank();
+            case "ZALO" -> otpDelivery().isZaloOtpConfigured() && user.getPhone() != null && !user.getPhone().isBlank();
+            case "FACEBOOK" -> {
+                var fb = otpDelivery().resolveFacebookMessengerConfig();
+                yield fb.isWebhookReady() || (fb.isGraphReady() && user.getFacebookPsid() != null && !user.getFacebookPsid().isBlank());
+            }
+            case "TIKTOK" -> !otpDelivery().resolveTikTokWebhookUrl().isBlank()
+                    || (otpDelivery().isSmsGatewayConfigured() && user.getPhone() != null && !user.getPhone().isBlank());
+            default -> false;
+        };
+    }
+
+    private String describePlatformNativeOtpDestination(String prov, User user) {
+        String p = prov != null ? prov.toUpperCase(Locale.ROOT) : "EMAIL";
+        return switch (p) {
+            case "GOOGLE" -> "📨 Mã OTP 6 số sẽ gửi trực tiếp về hộp thư Gmail của tài khoản Google (" + maskEmail(user.getEmail()) + ").";
+            case "EMAIL" -> "📧 Mã OTP 6 số sẽ gửi trực tiếp về đúng hộp thư " + extractMailProviderName(user.getEmail()) + " (" + maskEmail(user.getEmail()) + ").";
+            case "WHATSAPP" -> "💬 Mã OTP 6 số sẽ gửi trực tiếp vào ứng dụng WhatsApp của số " + maskPhone(user.getPhone()) + ".";
+            case "ZALO" -> "💙 Mã OTP 6 số sẽ gửi trực tiếp vào ứng dụng Zalo (Zalo OA ZNS) của số " + maskPhone(user.getPhone()) + ".";
+            case "FACEBOOK" -> "🔵 Mã OTP 6 số sẽ gửi trực tiếp vào hộp thư Facebook Messenger của tài khoản Facebook này.";
+            case "TIKTOK" -> "🎵 Mã OTP 6 số sẽ gửi qua kênh xác thực TikTok / SMS gắn SĐT đăng ký TikTok (" + (user.getPhone() != null && !user.getPhone().isBlank() ? maskPhone(user.getPhone()) : "@" + user.getUsername()) + ").";
+            default -> "🔐 Xác thực mã OTP bảo mật 6 chữ số.";
+        };
+    }
+
+    private String resolveWebmailUrl(String email) {
+        if (email == null || !email.contains("@")) return "";
+        String d = email.substring(email.indexOf('@') + 1).toLowerCase(Locale.ROOT);
+        if (d.contains("gmail") || d.contains("googlemail")) return "https://mail.google.com/";
+        if (d.contains("outlook") || d.contains("hotmail") || d.contains("live")) return "https://outlook.live.com/";
+        if (d.contains("yahoo")) return "https://mail.yahoo.com/";
+        if (d.contains("icloud") || d.contains("me.com")) return "https://www.icloud.com/mail";
+        return "";
     }
 
     private record LookupOutcome(boolean ok, boolean notFound, User user, String errorMessage) {
@@ -976,7 +1195,8 @@ public class AuthController {
         if ("EMAIL".equals(ch) && !Boolean.TRUE.equals(user.getEmailVerified())) {
             user.setEmailVerified(true);
             dirty = true;
-        } else if ("SMS".equals(ch) && !Boolean.TRUE.equals(user.getPhoneVerified())) {
+        } else if (("SMS".equals(ch) || "WHATSAPP".equals(ch) || "ZALO".equals(ch) || "TIKTOK_SMS".equals(ch))
+                && !Boolean.TRUE.equals(user.getPhoneVerified())) {
             user.setPhoneVerified(true);
             dirty = true;
         }
@@ -997,7 +1217,8 @@ public class AuthController {
     }
 
     private void storeOtpInSession(HttpSession session, String otp, String provider, String identifier,
-                                   String channel, String maskedTarget, String deliveryDesc, Integer userId) {
+                                   String channel, String maskedTarget, String deliveryDesc, Integer userId,
+                                   String appUrl, String appLabel) {
         session.setAttribute(SESSION_OTP_CODE, otp);
         session.setAttribute(SESSION_OTP_PROVIDER, provider);
         session.setAttribute(SESSION_OTP_IDENTIFIER, identifier);
@@ -1008,6 +1229,8 @@ public class AuthController {
         session.setAttribute(SESSION_OTP_EXPIRY, LocalDateTime.now().plusMinutes(5));
         session.setAttribute(SESSION_OTP_LAST_SENT, LocalDateTime.now());
         session.setAttribute(SESSION_OTP_ATTEMPTS, 0);
+        session.setAttribute(SESSION_OTP_APP_URL, appUrl != null ? appUrl : "");
+        session.setAttribute(SESSION_OTP_APP_LABEL, appLabel != null ? appLabel : "");
     }
 
     private void authenticateUserInSession(User user, HttpServletRequest request) {
@@ -1042,6 +1265,8 @@ public class AuthController {
         session.removeAttribute(SESSION_OTP_EXPIRY);
         session.removeAttribute(SESSION_OTP_LAST_SENT);
         session.removeAttribute(SESSION_OTP_ATTEMPTS);
+        session.removeAttribute(SESSION_OTP_APP_URL);
+        session.removeAttribute(SESSION_OTP_APP_LABEL);
     }
 
     private boolean hasRealEmail(User user) {

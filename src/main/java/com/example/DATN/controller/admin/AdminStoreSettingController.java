@@ -49,8 +49,14 @@ public class AdminStoreSettingController {
         model.addAttribute("setting", setting);
         model.addAttribute("emailOtpReady", realOtpDeliveryService != null && realOtpDeliveryService.isEmailSmtpConfigured());
         model.addAttribute("smsOtpReady", realOtpDeliveryService != null && realOtpDeliveryService.isSmsGatewayConfigured());
+        model.addAttribute("whatsappOtpReady", realOtpDeliveryService != null && realOtpDeliveryService.isWhatsAppOtpConfigured());
+        model.addAttribute("zaloOtpReady", realOtpDeliveryService != null && realOtpDeliveryService.isZaloOtpConfigured());
+        model.addAttribute("facebookMessengerReady", realOtpDeliveryService != null && realOtpDeliveryService.isFacebookMessengerConfigured());
+        model.addAttribute("tiktokOtpReady", realOtpDeliveryService != null && realOtpDeliveryService.isTikTokOtpConfigured());
         model.addAttribute("googleOAuthReady", realOtpDeliveryService != null && realOtpDeliveryService.isGoogleOAuthConfigured());
         model.addAttribute("facebookOAuthReady", realOtpDeliveryService != null && realOtpDeliveryService.isFacebookOAuthConfigured());
+        model.addAttribute("tiktokOAuthReady", realOtpDeliveryService != null && realOtpDeliveryService.isTikTokOAuthConfigured());
+        model.addAttribute("zaloOAuthReady", realOtpDeliveryService != null && realOtpDeliveryService.isZaloOAuthConfigured());
         return "admin/store-settings";
     }
 
@@ -127,7 +133,8 @@ public class AdminStoreSettingController {
     }
 
     /**
-     * Lưu cấu hình Cổng gửi mã OTP thật (Gmail SMTP / SMS / WhatsApp) & OAuth2 Google / Facebook.
+     * Lưu cấu hình Cổng gửi mã OTP thật theo từng nền tảng (Email/Gmail, WhatsApp Cloud API,
+     * Zalo ZNS, Facebook Messenger, TikTok, SMS) & OAuth2 chính thức (Google / Facebook / TikTok / Zalo).
      * Có hiệu lực ngay lập tức mà không cần khởi động lại máy chủ!
      */
     @PostMapping("/otp-gateway")
@@ -145,13 +152,25 @@ public class AdminStoreSettingController {
                                    @RequestParam(required = false, defaultValue = "") String googleClientSecret,
                                    @RequestParam(required = false, defaultValue = "") String facebookClientId,
                                    @RequestParam(required = false, defaultValue = "") String facebookClientSecret,
+                                   @RequestParam(required = false, defaultValue = "") String facebookPageAccessToken,
+                                   @RequestParam(required = false, defaultValue = "") String facebookOtpWebhookUrl,
+                                   @RequestParam(required = false, defaultValue = "") String whatsappPhoneNumberId,
+                                   @RequestParam(required = false, defaultValue = "") String whatsappAccessToken,
+                                   @RequestParam(required = false, defaultValue = "") String whatsappTemplateName,
+                                   @RequestParam(required = false, defaultValue = "") String zaloAppId,
+                                   @RequestParam(required = false, defaultValue = "") String zaloAppSecret,
+                                   @RequestParam(required = false, defaultValue = "") String zaloOaAccessToken,
+                                   @RequestParam(required = false, defaultValue = "") String zaloZnsTemplateId,
+                                   @RequestParam(required = false, defaultValue = "") String zaloWebhookUrl,
+                                   @RequestParam(required = false, defaultValue = "") String tiktokClientKey,
+                                   @RequestParam(required = false, defaultValue = "") String tiktokClientSecret,
+                                   @RequestParam(required = false, defaultValue = "") String tiktokOtpWebhookUrl,
                                    Principal principal,
                                    RedirectAttributes ra) {
         StoreSetting setting = storeSettingRepository.findTopByOrderByIdAsc().orElseGet(StoreSetting::new);
         setting.setSmtpHost(smtpHost != null && !smtpHost.isBlank() ? smtpHost.trim() : "smtp.gmail.com");
         setting.setSmtpPort((smtpPort != null && smtpPort > 0 && smtpPort <= 65535) ? smtpPort : 587);
         setting.setSmtpUsername(smtpUsername != null ? smtpUsername.trim() : "");
-        // Chỉ ghi đè mật khẩu SMTP nếu Admin có nhập mới (tránh xóa nhầm khi lưu phần khác)
         if (smtpPassword != null && !smtpPassword.trim().isEmpty()) {
             setting.setSmtpPassword(smtpPassword.replaceAll("\\s+", ""));
         }
@@ -169,19 +188,47 @@ public class AdminStoreSettingController {
         if (googleClientSecret != null && !googleClientSecret.trim().isEmpty()) {
             setting.setGoogleClientSecret(googleClientSecret.trim());
         }
+
         setting.setFacebookClientId(facebookClientId != null ? facebookClientId.trim() : "");
         if (facebookClientSecret != null && !facebookClientSecret.trim().isEmpty()) {
             setting.setFacebookClientSecret(facebookClientSecret.trim());
         }
+        if (facebookPageAccessToken != null && !facebookPageAccessToken.trim().isEmpty()) {
+            setting.setFacebookPageAccessToken(facebookPageAccessToken.trim());
+        }
+        setting.setFacebookOtpWebhookUrl(facebookOtpWebhookUrl != null ? facebookOtpWebhookUrl.trim() : "");
+
+        setting.setWhatsappPhoneNumberId(whatsappPhoneNumberId != null ? whatsappPhoneNumberId.trim() : "");
+        if (whatsappAccessToken != null && !whatsappAccessToken.trim().isEmpty()) {
+            setting.setWhatsappAccessToken(whatsappAccessToken.trim());
+        }
+        setting.setWhatsappTemplateName(whatsappTemplateName != null ? whatsappTemplateName.trim() : "");
+
+        setting.setZaloAppId(zaloAppId != null ? zaloAppId.trim() : "");
+        if (zaloAppSecret != null && !zaloAppSecret.trim().isEmpty()) {
+            setting.setZaloAppSecret(zaloAppSecret.trim());
+        }
+        if (zaloOaAccessToken != null && !zaloOaAccessToken.trim().isEmpty()) {
+            setting.setZaloOaAccessToken(zaloOaAccessToken.trim());
+        }
+        setting.setZaloZnsTemplateId(zaloZnsTemplateId != null ? zaloZnsTemplateId.trim() : "");
+        setting.setZaloWebhookUrl(zaloWebhookUrl != null ? zaloWebhookUrl.trim() : "");
+
+        setting.setTiktokClientKey(tiktokClientKey != null ? tiktokClientKey.trim() : "");
+        if (tiktokClientSecret != null && !tiktokClientSecret.trim().isEmpty()) {
+            setting.setTiktokClientSecret(tiktokClientSecret.trim());
+        }
+        setting.setTiktokOtpWebhookUrl(tiktokOtpWebhookUrl != null ? tiktokOtpWebhookUrl.trim() : "");
+
         setting.setUpdatedAt(LocalDateTime.now());
         storeSettingRepository.save(setting);
 
         String adminUser = (principal != null) ? principal.getName() : "admin";
         adminActionLogRepository.save(new AdminActionLog(
                 adminUser, null, "STORE_SYSTEM", "UPDATE_OTP_GATEWAY",
-                "Cập nhật cổng gửi OTP thật (SMTP: " + setting.getSmtpUsername() + ", SMS: " + setting.getSmsProvider() + ")"
+                "Cập nhật cổng gửi OTP & OAuth2 đa nền tảng (SMTP / WhatsApp / Zalo / Facebook / TikTok / SMS)"
         ));
-        ra.addFlashAttribute("successMessage", "✅ Đã lưu cấu hình Cổng gửi mã OTP thật (Email SMTP / SMS / OAuth2)! Bạn có thể bấm nút Gửi thử ngay bên dưới.");
+        ra.addFlashAttribute("successMessage", "✅ Đã lưu cấu hình Cổng OTP & OAuth2 đa nền tảng thành công! Có hiệu lực ngay lập tức.");
         return "redirect:/admin/store-settings#otpGatewaySection";
     }
 
@@ -237,7 +284,39 @@ public class AdminStoreSettingController {
         RealOtpDeliveryService.DeliveryResult out = realOtpDeliveryService.sendSmsOtp(testPhone, sampleCode, "Kiểm thử SMS");
         res.put("ok", out.delivered());
         res.put("message", out.delivered()
-                ? "✅ Đã gửi tin nhắn SMS/WhatsApp OTP thử nghiệm THÀNH CÔNG tới " + testPhone + "! Hãy kiểm tra điện thoại."
+                ? "✅ Đã gửi tin nhắn SMS OTP thử nghiệm THÀNH CÔNG tới " + testPhone + "! Hãy kiểm tra điện thoại."
+                : out.errorMessage());
+        return res;
+    }
+
+    /** Gửi thử OTP thật trực tiếp theo từng nền tảng: WHATSAPP | ZALO | FACEBOOK | TIKTOK. */
+    @PostMapping("/test-platform-otp")
+    @ResponseBody
+    public Map<String, Object> testPlatformOtp(@RequestParam String platform, @RequestParam String target) {
+        Map<String, Object> res = new LinkedHashMap<>();
+        if (realOtpDeliveryService == null) {
+            res.put("ok", false);
+            res.put("message", "Dịch vụ gửi OTP nền tảng chưa sẵn sàng.");
+            return res;
+        }
+        String prov = platform != null ? platform.trim().toUpperCase() : "";
+        String cleanTarget = target != null ? target.trim() : "";
+        if (cleanTarget.isEmpty()) {
+            res.put("ok", false);
+            res.put("message", "Vui lòng nhập SĐT / PSID / Tài khoản đích để gửi thử OTP.");
+            return res;
+        }
+        String sampleCode = String.format("%06d", RANDOM.nextInt(1_000_000));
+        RealOtpDeliveryService.DeliveryResult out = switch (prov) {
+            case "WHATSAPP" -> realOtpDeliveryService.sendWhatsAppOtp(cleanTarget, sampleCode);
+            case "ZALO" -> realOtpDeliveryService.sendZaloOtp(cleanTarget, sampleCode);
+            case "FACEBOOK" -> realOtpDeliveryService.sendFacebookMessengerOtp(cleanTarget, cleanTarget, sampleCode);
+            case "TIKTOK" -> realOtpDeliveryService.sendTikTokOtp(cleanTarget, cleanTarget, sampleCode);
+            default -> RealOtpDeliveryService.DeliveryResult.fail(prov, "Nền tảng kiểm thử không hợp lệ.");
+        };
+        res.put("ok", out.delivered());
+        res.put("message", out.delivered()
+                ? "✅ Đã gửi OTP thử nghiệm THÀNH CÔNG trực tiếp về nền tảng " + prov + " (" + cleanTarget + ")!"
                 : out.errorMessage());
         return res;
     }

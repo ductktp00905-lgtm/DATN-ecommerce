@@ -47,6 +47,22 @@ public class User {
     @Column(name = "require_first_login_otp")
     private Boolean requireFirstLoginOtp = false;
 
+    /** ID liên kết OAuth2 / nền tảng chính thức (Google / Facebook / Messenger PSID / TikTok / Zalo). */
+    @Column(name = "google_id", length = 120)
+    private String googleId;
+
+    @Column(name = "facebook_id", length = 120)
+    private String facebookId;
+
+    @Column(name = "facebook_psid", length = 120)
+    private String facebookPsid;
+
+    @Column(name = "tiktok_id", length = 120)
+    private String tiktokId;
+
+    @Column(name = "zalo_id", length = 120)
+    private String zaloId;
+
     private String emailVerifyCode;
     private LocalDateTime emailVerifyExpiry;
     private String phoneVerifyCode;

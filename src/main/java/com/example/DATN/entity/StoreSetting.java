@@ -105,6 +105,48 @@ public class StoreSetting {
     @Column(name = "facebook_client_secret", length = 255)
     private String facebookClientSecret = "";
 
+    @Column(name = "facebook_page_access_token", length = 600)
+    private String facebookPageAccessToken = "";
+
+    @Column(name = "facebook_otp_webhook_url", length = 500)
+    private String facebookOtpWebhookUrl = "";
+
+    /* ===== CỔNG OTP TRỰC TIẾP WHATSAPP (META CLOUD API) ===== */
+    @Column(name = "whatsapp_phone_number_id", length = 120)
+    private String whatsappPhoneNumberId = "";
+
+    @Column(name = "whatsapp_access_token", length = 600)
+    private String whatsappAccessToken = "";
+
+    @Column(name = "whatsapp_template_name", length = 120)
+    private String whatsappTemplateName = "";
+
+    /* ===== CỔNG ZALO OAUTH2 & ZALO ZNS OA ===== */
+    @Column(name = "zalo_app_id", length = 150)
+    private String zaloAppId = "";
+
+    @Column(name = "zalo_app_secret", length = 255)
+    private String zaloAppSecret = "";
+
+    @Column(name = "zalo_oa_access_token", length = 600)
+    private String zaloOaAccessToken = "";
+
+    @Column(name = "zalo_zns_template_id", length = 120)
+    private String zaloZnsTemplateId = "";
+
+    @Column(name = "zalo_webhook_url", length = 500)
+    private String zaloWebhookUrl = "";
+
+    /* ===== CỔNG TIKTOK LOGIN KIT OAUTH2 & WEBHOOK ===== */
+    @Column(name = "tiktok_client_key", length = 200)
+    private String tiktokClientKey = "";
+
+    @Column(name = "tiktok_client_secret", length = 255)
+    private String tiktokClientSecret = "";
+
+    @Column(name = "tiktok_otp_webhook_url", length = 500)
+    private String tiktokOtpWebhookUrl = "";
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -303,4 +345,43 @@ public class StoreSetting {
 
     public String getFacebookClientSecret() { return facebookClientSecret != null ? facebookClientSecret : ""; }
     public void setFacebookClientSecret(String facebookClientSecret) { this.facebookClientSecret = facebookClientSecret; }
+
+    public String getFacebookPageAccessToken() { return facebookPageAccessToken != null ? facebookPageAccessToken : ""; }
+    public void setFacebookPageAccessToken(String facebookPageAccessToken) { this.facebookPageAccessToken = facebookPageAccessToken; }
+
+    public String getFacebookOtpWebhookUrl() { return facebookOtpWebhookUrl != null ? facebookOtpWebhookUrl : ""; }
+    public void setFacebookOtpWebhookUrl(String facebookOtpWebhookUrl) { this.facebookOtpWebhookUrl = facebookOtpWebhookUrl; }
+
+    public String getWhatsappPhoneNumberId() { return whatsappPhoneNumberId != null ? whatsappPhoneNumberId : ""; }
+    public void setWhatsappPhoneNumberId(String whatsappPhoneNumberId) { this.whatsappPhoneNumberId = whatsappPhoneNumberId; }
+
+    public String getWhatsappAccessToken() { return whatsappAccessToken != null ? whatsappAccessToken : ""; }
+    public void setWhatsappAccessToken(String whatsappAccessToken) { this.whatsappAccessToken = whatsappAccessToken; }
+
+    public String getWhatsappTemplateName() { return whatsappTemplateName != null ? whatsappTemplateName : ""; }
+    public void setWhatsappTemplateName(String whatsappTemplateName) { this.whatsappTemplateName = whatsappTemplateName; }
+
+    public String getZaloAppId() { return zaloAppId != null ? zaloAppId : ""; }
+    public void setZaloAppId(String zaloAppId) { this.zaloAppId = zaloAppId; }
+
+    public String getZaloAppSecret() { return zaloAppSecret != null ? zaloAppSecret : ""; }
+    public void setZaloAppSecret(String zaloAppSecret) { this.zaloAppSecret = zaloAppSecret; }
+
+    public String getZaloOaAccessToken() { return zaloOaAccessToken != null ? zaloOaAccessToken : ""; }
+    public void setZaloOaAccessToken(String zaloOaAccessToken) { this.zaloOaAccessToken = zaloOaAccessToken; }
+
+    public String getZaloZnsTemplateId() { return zaloZnsTemplateId != null ? zaloZnsTemplateId : ""; }
+    public void setZaloZnsTemplateId(String zaloZnsTemplateId) { this.zaloZnsTemplateId = zaloZnsTemplateId; }
+
+    public String getZaloWebhookUrl() { return zaloWebhookUrl != null ? zaloWebhookUrl : ""; }
+    public void setZaloWebhookUrl(String zaloWebhookUrl) { this.zaloWebhookUrl = zaloWebhookUrl; }
+
+    public String getTiktokClientKey() { return tiktokClientKey != null ? tiktokClientKey : ""; }
+    public void setTiktokClientKey(String tiktokClientKey) { this.tiktokClientKey = tiktokClientKey; }
+
+    public String getTiktokClientSecret() { return tiktokClientSecret != null ? tiktokClientSecret : ""; }
+    public void setTiktokClientSecret(String tiktokClientSecret) { this.tiktokClientSecret = tiktokClientSecret; }
+
+    public String getTiktokOtpWebhookUrl() { return tiktokOtpWebhookUrl != null ? tiktokOtpWebhookUrl : ""; }
+    public void setTiktokOtpWebhookUrl(String tiktokOtpWebhookUrl) { this.tiktokOtpWebhookUrl = tiktokOtpWebhookUrl; }
 }

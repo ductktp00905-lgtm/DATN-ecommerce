@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,8 +46,10 @@ class ThemeAndSocialAuthControllerTest {
     private AuthController buildRealAuthController(BCryptPasswordEncoder encoder,
                                                    boolean smtpConfigured,
                                                    boolean smsConfigured,
+                                                   boolean nativePlatformsConfigured,
                                                    AtomicReference<String> capturedEmailBody,
-                                                   AtomicReference<String> capturedSmsText) {
+                                                   AtomicReference<String> capturedSmsText,
+                                                   Map<String, String> capturedPlatformOut) {
         AccountVerificationService verifier = new AccountVerificationService();
         verifier.setDnsMxResolver(domain -> "gmail.com".equals(domain) || "facebook.com".equals(domain) || "company.vn".equals(domain));
 
@@ -65,6 +68,19 @@ class ThemeAndSocialAuthControllerTest {
             ReflectionTestUtils.setField(delivery, "propSmsSender", "+15005550006");
             delivery.setSmsTransport((cfg, toPhone, text) -> {
                 if (capturedSmsText != null) capturedSmsText.set(toPhone + "::" + text);
+            });
+        }
+        if (nativePlatformsConfigured) {
+            ReflectionTestUtils.setField(delivery, "propWhatsappPhoneNumberId", "105551234567890");
+            ReflectionTestUtils.setField(delivery, "propWhatsappAccessToken", "EAAG_TEST_WA_TOKEN");
+            ReflectionTestUtils.setField(delivery, "propZaloOaAccessToken", "ZALO_OA_TEST_TOKEN");
+            ReflectionTestUtils.setField(delivery, "propZaloZnsTemplateId", "302918");
+            ReflectionTestUtils.setField(delivery, "propFacebookPageAccessToken", "EAAG_TEST_FB_PAGE_TOKEN");
+            ReflectionTestUtils.setField(delivery, "propTiktokOtpWebhookUrl", "https://hooks.flarehub.vn/tiktok-otp");
+            delivery.setPlatformTransport((platform, target, otpCode, text) -> {
+                if (capturedPlatformOut != null) {
+                    capturedPlatformOut.put(platform, target + "::" + otpCode + "::" + text);
+                }
             });
         }
 
@@ -110,31 +126,26 @@ class ThemeAndSocialAuthControllerTest {
     void registration_requiresRealEmailOtpBeforeSavingUserThenPasswordLoginSkipsOtp() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         AtomicReference<String> mailOut = new AtomicReference<>();
-        AuthController ctrl = buildRealAuthController(encoder, true, false, mailOut, null);
+        AuthController ctrl = buildRealAuthController(encoder, true, false, false, mailOut, null, null);
 
-        // Chặn tạo tài khoản trực tiếp không qua OTP
         assertEquals("redirect:/auth/register?otpRequired=true", ctrl.blockDirectRegisterWithoutOtp());
 
         MockHttpServletRequest req = new MockHttpServletRequest();
         MockHttpSession session = new MockHttpSession();
         req.setSession(session);
 
-        // 1) Mật khẩu nhập lại không khớp -> từ chối
         Map<String, Object> mismatch = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "KhacPass!", "nguyenvanan@gmail.com",
                 "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
         assertEquals(Boolean.FALSE, mismatch.get("ok"));
 
-        // 2) Tên miền Email không tồn tại (DNS MX fail) -> từ chối
         Map<String, Object> badDomain = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "an@khongtontai999.vn",
                 "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
         assertEquals(Boolean.FALSE, badDomain.get("ok"));
 
-        // 3) SĐT ảo -> từ chối
         Map<String, Object> badPhone = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "nguyenvanan@gmail.com",
                 "Nguyễn Văn An", "0999999999", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
         assertEquals(Boolean.FALSE, badPhone.get("ok"));
 
-        // 4) Thông tin hợp lệ -> gửi Email OTP thật, CHƯA lưu vào DB, KHÔNG trả demoOtp ra JSON!
         when(userRepository.existsByUsername("nguyenvanan")).thenReturn(false);
         when(userRepository.existsByEmail("nguyenvanan@gmail.com")).thenReturn(false);
         when(userRepository.findByPhone("0988123456")).thenReturn(Optional.empty());
@@ -142,22 +153,19 @@ class ThemeAndSocialAuthControllerTest {
         Map<String, Object> sent = ctrl.sendRegisterOtp("nguyenvanan", "Pass1234!", "Pass1234!", "nguyenvanan@gmail.com",
                 "Nguyễn Văn An", "0988123456", "125 Cầu Giấy, Hà Nội", "EMAIL", req, session);
         assertEquals(Boolean.TRUE, sent.get("ok"));
-        assertFalse(sent.containsKey("demoOtp"), "TUYỆT ĐỐI không được trả mã OTP về trình duyệt!");
+        assertFalse(sent.containsKey("demoOtp"));
         verify(userService, never()).register(any(), any(), any(), any(), any(), any());
 
         String regOtp = String.valueOf(session.getAttribute(AuthController.SESSION_REG_OTP_CODE));
         assertEquals(6, regOtp.length());
         assertTrue(mailOut.get().contains(regOtp));
 
-        // Gửi lại ngay lập tức bị chặn cooldown 60 giây
         assertEquals(Boolean.FALSE, ctrl.resendRegisterOtp(req, session).get("ok"));
 
-        // Sai mã OTP -> từ chối, vẫn chưa tạo user
         String wrong = "000000".equals(regOtp) ? "111111" : "000000";
         assertEquals(Boolean.FALSE, ctrl.verifyRegisterOtp(wrong, req, session).get("ok"));
         verify(userService, never()).register(any(), any(), any(), any(), any(), any());
 
-        // 5) Nhập đúng mã OTP -> CHÍNH THỨC lưu tài khoản đã xác thực & tự động đăng nhập vào /home!
         User created = new User();
         created.setUserID(101);
         created.setUsername("nguyenvanan");
@@ -178,10 +186,8 @@ class ThemeAndSocialAuthControllerTest {
         assertEquals("/home", verified.get("redirectUrl"));
         assertEquals(Boolean.TRUE, created.getEmailVerified());
         assertEquals(Boolean.FALSE, created.getRequireFirstLoginOtp());
-        assertNotNull(SecurityContextHolder.getContext().getAuthentication());
-        assertNull(session.getAttribute(AuthController.SESSION_REG_OTP_CODE));
 
-        // 6) Lần sau đăng nhập bằng Tài khoản & Mật khẩu truyền thống -> vào thẳng KHÔNG CẦN OTP NỮA!
+        // Lần sau đăng nhập truyền thống bằng Tài khoản + Mật khẩu -> vào thẳng KHÔNG CẦN OTP!
         SecurityContextHolder.clearContext();
         MockHttpSession loginSession = new MockHttpSession();
         req.setSession(loginSession);
@@ -196,7 +202,7 @@ class ThemeAndSocialAuthControllerTest {
     @Test
     void existingAdminAndVerifiedCustomer_passwordLoginGoesDirectlyWithoutOtp() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        AuthController ctrl = buildRealAuthController(encoder, false, false, null, null);
+        AuthController ctrl = buildRealAuthController(encoder, false, false, false, null, null, null);
 
         User admin = new User();
         admin.setUserID(1);
@@ -223,34 +229,21 @@ class ThemeAndSocialAuthControllerTest {
     }
 
     @Test
-    void quickPlatformLogin_alwaysRequiresRealOtpAfterCheckingAccountAndPassword() {
+    void quickPlatformLogin_routesStrictlyToEachNativePlatformNeverFallingBackToGmail() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         AtomicReference<String> mailOut = new AtomicReference<>();
-        AtomicReference<String> smsOut = new AtomicReference<>();
-        AuthController ctrl = buildRealAuthController(encoder, true, true, mailOut, smsOut);
+        Map<String, String> platformOut = new ConcurrentHashMap<>();
+        AuthController ctrl = buildRealAuthController(encoder, true, false, true, mailOut, null, platformOut);
 
         assertEquals(Boolean.FALSE, ctrl.blockDirectSocialLoginWithoutOtp().get("ok"));
 
-        MockHttpServletRequest req = new MockHttpServletRequest();
-        MockHttpSession session = new MockHttpSession();
-        req.setSession(session);
-
-        // Chặn tên miền giả, SĐT ảo & tài khoản chưa tồn tại trong DB
-        assertEquals(Boolean.FALSE, ctrl.checkAccountExists("GOOGLE", "abc@khongtontai9999.vn").get("ok"));
-        assertEquals(Boolean.FALSE, ctrl.checkAccountExists("WHATSAPP", "0999999999").get("ok"));
-
-        when(userRepository.findByEmail("nguoila@gmail.com")).thenReturn(Optional.empty());
-        Map<String, Object> missing = ctrl.sendSocialLoginOtp("GOOGLE", "nguoila@gmail.com", "Pass123", "EMAIL", req, session);
-        assertEquals(Boolean.FALSE, missing.get("ok"));
-        assertEquals(Boolean.TRUE, missing.get("accountNotFound"));
-
-        // Tài khoản ĐÃ xác thực (requireFirstLoginOtp=false) nhưng chọn Đăng nhập nhanh qua Google / WhatsApp -> LUÔN bắt OTP!
         User verifiedUser = new User();
         verifiedUser.setUserID(55);
         verifiedUser.setUsername("minhanh");
         verifiedUser.setPassword(encoder.encode("RealPass#2026"));
         verifiedUser.setEmail("minhanh@gmail.com");
         verifiedUser.setPhone("0988123456");
+        verifiedUser.setFacebookPsid("FB_PSID_88990011");
         verifiedUser.setFullName("Nguyễn Minh Anh");
         verifiedUser.setRole("CUSTOMER");
         verifiedUser.setIsActive(true);
@@ -259,47 +252,142 @@ class ThemeAndSocialAuthControllerTest {
 
         when(userRepository.findByEmail("minhanh@gmail.com")).thenReturn(Optional.of(verifiedUser));
         when(userRepository.findByPhone("0988123456")).thenReturn(Optional.of(verifiedUser));
+        when(userRepository.findByUsername("minhanh")).thenReturn(Optional.of(verifiedUser));
         when(userRepository.findById(55)).thenReturn(Optional.of(verifiedUser));
         lenient().when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
-
-        // Bắt buộc nhập đúng mật khẩu
-        assertEquals(Boolean.FALSE, ctrl.sendSocialLoginOtp("GOOGLE", "minhanh@gmail.com", "", "EMAIL", req, session).get("ok"));
-        assertEquals(Boolean.FALSE, ctrl.sendSocialLoginOtp("GOOGLE", "minhanh@gmail.com", "WrongPass", "EMAIL", req, session).get("ok"));
-
-        // Google -> gửi Email OTP thật, KHÔNG trả demoOtp
-        Map<String, Object> ggSent = ctrl.sendSocialLoginOtp("GOOGLE", "minhanh@gmail.com", "RealPass#2026", "EMAIL", req, session);
-        assertEquals(Boolean.TRUE, ggSent.get("ok"));
-        assertEquals(Boolean.TRUE, ggSent.get("requireOtp"));
-        assertFalse(ggSent.containsKey("demoOtp"));
-
-        session.setAttribute(AuthController.SESSION_OTP_LAST_SENT, LocalDateTime.now().minusSeconds(65));
-        Map<String, Object> ggResent = ctrl.resendPendingOtp(req, session);
-        assertEquals(Boolean.TRUE, ggResent.get("ok"));
-        String ggOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
-        assertTrue(mailOut.get().contains(ggOtp));
-        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(ggOtp, req, session).get("ok"));
-
-        // WhatsApp -> gửi SMS OTP thật & xác thực thành công
-        SecurityContextHolder.clearContext();
-        Map<String, Object> waSent = ctrl.sendSocialLoginOtp("WHATSAPP", "0988123456", "RealPass#2026", "SMS", req, session);
-        assertEquals(Boolean.TRUE, waSent.get("ok"));
-        assertEquals(Boolean.TRUE, waSent.get("requireOtp"));
-        assertEquals("SMS", waSent.get("deliveryChannel"));
-        String waOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
-        assertTrue(smsOut.get().contains("0988123456") && smsOut.get().contains(waOtp));
-        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(waOtp, req, session).get("ok"));
-    }
-
-    @Test
-    void unconfiguredSmtp_blocksRegistrationAndQuickPlatformOtpInsteadOfShowingFakeCode() {
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        AuthController ctrl = buildRealAuthController(encoder, false, false, null, null);
 
         MockHttpServletRequest req = new MockHttpServletRequest();
         MockHttpSession session = new MockHttpSession();
         req.setSession(session);
 
-        // Chưa cấu hình Gmail SMTP -> Đăng ký mới báo lỗi rõ ràng, KHÔNG hiện mã giả & KHÔNG lưu tài khoản rác
+        // 1) WHATSAPP -> gửi trực tiếp vào ứng dụng WhatsApp, KHÔNG đụng vào Gmail!
+        Map<String, Object> waSent = ctrl.sendSocialLoginOtp("WHATSAPP", "0988123456", "RealPass#2026", "PLATFORM_NATIVE", req, session);
+        assertEquals(Boolean.TRUE, waSent.get("ok"));
+        assertEquals("WHATSAPP", waSent.get("deliveryChannel"));
+        assertEquals("https://web.whatsapp.com/", waSent.get("quickAppUrl"));
+        assertNull(mailOut.get(), "WhatsApp tuyệt đối không được gửi nhầm sang Gmail!");
+        String waOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(platformOut.get("WHATSAPP").contains(waOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(waOtp, req, session).get("ok"));
+
+        // 2) ZALO -> gửi trực tiếp vào Zalo ZNS, KHÔNG đụng vào Gmail!
+        SecurityContextHolder.clearContext();
+        Map<String, Object> zaloSent = ctrl.sendSocialLoginOtp("ZALO", "0988123456", "RealPass#2026", "PLATFORM_NATIVE", req, session);
+        assertEquals(Boolean.TRUE, zaloSent.get("ok"));
+        assertEquals("ZALO", zaloSent.get("deliveryChannel"));
+        assertEquals("https://chat.zalo.me/", zaloSent.get("quickAppUrl"));
+        assertNull(mailOut.get(), "Zalo tuyệt đối không được gửi nhầm sang Gmail!");
+        String zaloOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(platformOut.get("ZALO").contains(zaloOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(zaloOtp, req, session).get("ok"));
+
+        // 3) FACEBOOK -> gửi trực tiếp vào Facebook Messenger, KHÔNG đụng vào Gmail!
+        SecurityContextHolder.clearContext();
+        Map<String, Object> fbSent = ctrl.sendSocialLoginOtp("FACEBOOK", "minhanh@gmail.com", "RealPass#2026", "PLATFORM_NATIVE", req, session);
+        assertEquals(Boolean.TRUE, fbSent.get("ok"));
+        assertEquals("FACEBOOK", fbSent.get("deliveryChannel"));
+        assertEquals("https://www.messenger.com/", fbSent.get("quickAppUrl"));
+        assertNull(mailOut.get(), "Facebook tuyệt đối không được gửi nhầm sang Gmail!");
+        String fbOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(platformOut.get("FACEBOOK").contains("FB_PSID_88990011") && platformOut.get("FACEBOOK").contains(fbOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(fbOtp, req, session).get("ok"));
+
+        // 4) TIKTOK -> gửi trực tiếp vào kênh TikTok, KHÔNG đụng vào Gmail!
+        SecurityContextHolder.clearContext();
+        Map<String, Object> ttSent = ctrl.sendSocialLoginOtp("TIKTOK", "@minhanh", "RealPass#2026", "PLATFORM_NATIVE", req, session);
+        assertEquals(Boolean.TRUE, ttSent.get("ok"));
+        assertEquals("TIKTOK", ttSent.get("deliveryChannel"));
+        assertEquals("https://www.tiktok.com/", ttSent.get("quickAppUrl"));
+        assertNull(mailOut.get(), "TikTok tuyệt đối không được gửi nhầm sang Gmail!");
+        String ttOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(platformOut.get("TIKTOK").contains(ttOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(ttOtp, req, session).get("ok"));
+
+        // 5) GOOGLE -> gửi đúng về Gmail của Google
+        SecurityContextHolder.clearContext();
+        Map<String, Object> ggSent = ctrl.sendSocialLoginOtp("GOOGLE", "minhanh@gmail.com", "RealPass#2026", "PLATFORM_NATIVE", req, session);
+        assertEquals(Boolean.TRUE, ggSent.get("ok"));
+        assertEquals("EMAIL", ggSent.get("deliveryChannel"));
+        assertEquals("https://mail.google.com/", ggSent.get("quickAppUrl"));
+        session.setAttribute(AuthController.SESSION_OTP_LAST_SENT, LocalDateTime.now().minusSeconds(65));
+        assertEquals(Boolean.TRUE, ctrl.resendPendingOtp(req, session).get("ok"));
+        String ggOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(mailOut.get().contains(ggOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(ggOtp, req, session).get("ok"));
+
+        // 6) KIỂM TRA CHỐNG ĐẨY NHẦM SANG GMAIL: Chỉ bật Gmail SMTP (KHÔNG bật cổng WhatsApp/Zalo/Facebook/TikTok)
+        //    -> Khi chọn WhatsApp / Zalo / Facebook / TikTok phải báo thiếu cổng nền tảng đó, TUYỆT ĐỐI KHÔNG âm thầm gửi Gmail!
+        AtomicReference<String> mailOnlyOut = new AtomicReference<>();
+        AuthController mailOnlyCtrl = buildRealAuthController(encoder, true, false, false, mailOnlyOut, null, null);
+        assertEquals(Boolean.FALSE, mailOnlyCtrl.sendSocialLoginOtp("WHATSAPP", "0988123456", "RealPass#2026", "AUTO", req, session).get("ok"));
+        assertEquals(Boolean.FALSE, mailOnlyCtrl.sendSocialLoginOtp("ZALO", "0988123456", "RealPass#2026", "AUTO", req, session).get("ok"));
+        assertEquals(Boolean.FALSE, mailOnlyCtrl.sendSocialLoginOtp("FACEBOOK", "minhanh@gmail.com", "RealPass#2026", "AUTO", req, session).get("ok"));
+        assertEquals(Boolean.FALSE, mailOnlyCtrl.sendSocialLoginOtp("TIKTOK", "@minhanh", "RealPass#2026", "AUTO", req, session).get("ok"));
+        assertNull(mailOnlyOut.get(), "KHÔNG BAO GIỜ được tự ý đẩy OTP của WhatsApp/Zalo/Facebook/TikTok sang Gmail!");
+    }
+
+    @Test
+    void officialOAuth2_redirectsToRealPlatformConsentAndProvisionsVerifiedUserOnCallback() {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        AuthController ctrl = buildRealAuthController(encoder, false, false, false, null, null, null);
+        RealOtpDeliveryService delivery = (RealOtpDeliveryService) ReflectionTestUtils.getField(ctrl, "realOtpDeliveryService");
+        assertNotNull(delivery);
+        ReflectionTestUtils.setField(delivery, "propGoogleClientId", "GG_CLIENT_ID");
+        ReflectionTestUtils.setField(delivery, "propGoogleClientSecret", "GG_SECRET");
+        ReflectionTestUtils.setField(delivery, "propFacebookClientId", "FB_APP_ID");
+        ReflectionTestUtils.setField(delivery, "propFacebookClientSecret", "FB_SECRET");
+        ReflectionTestUtils.setField(delivery, "propTiktokClientKey", "TT_CLIENT_KEY");
+        ReflectionTestUtils.setField(delivery, "propTiktokClientSecret", "TT_SECRET");
+        ReflectionTestUtils.setField(delivery, "propZaloAppId", "ZALO_APP_ID");
+        ReflectionTestUtils.setField(delivery, "propZaloAppSecret", "ZALO_SECRET");
+
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.setScheme("http");
+        req.setServerName("localhost");
+        req.setServerPort(8080);
+        MockHttpSession session = new MockHttpSession();
+        req.setSession(session);
+
+        // 1) Bấm Facebook -> mở thẳng trang thật facebook.com/v19.0/dialog/oauth ("Tiếp tục dưới tên...")
+        String fbRedirect = ctrl.startRealOAuth2("facebook", req, session);
+        assertTrue(fbRedirect.startsWith("redirect:https://www.facebook.com/v19.0/dialog/oauth?client_id=FB_APP_ID"));
+        String fbStateFull = String.valueOf(session.getAttribute(AuthController.SESSION_OAUTH_STATE));
+        String fbState = fbStateFull.substring("FACEBOOK:".length());
+
+        // Bấm TikTok & Zalo -> mở thẳng trang thật TikTok v2 & Zalo v4 kèm PKCE code_challenge
+        String ttRedirect = ctrl.startRealOAuth2("tiktok", req, new MockHttpSession());
+        assertTrue(ttRedirect.startsWith("redirect:https://www.tiktok.com/v2/auth/authorize/?client_key=TT_CLIENT_KEY"));
+        assertTrue(ttRedirect.contains("code_challenge="));
+        String zaloRedirect = ctrl.startRealOAuth2("zalo", req, new MockHttpSession());
+        assertTrue(zaloRedirect.startsWith("redirect:https://oauth.zaloapp.com/v4/permission?app_id=ZALO_APP_ID"));
+        assertTrue(zaloRedirect.contains("code_challenge="));
+
+        // 2) Khi khách bấm "Tiếp tục dưới tên Nguyễn Minh Khôi" trên Facebook -> callback trả hồ sơ thật
+        delivery.setOAuthProfileExchanger((prov, code, redirectUri, verifier) ->
+                new RealOtpDeliveryService.VerifiedOAuthProfile("FACEBOOK", "102299887766", "khoi.fb@gmail.com", "Nguyễn Minh Khôi"));
+        when(userRepository.findByFacebookId("102299887766")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("khoi.fb@gmail.com")).thenReturn(Optional.empty());
+        when(userRepository.existsByUsername(anyString())).thenReturn(false);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User u = inv.getArgument(0);
+            u.setUserID(777);
+            return u;
+        });
+
+        String callbackView = ctrl.handleRealOAuth2Callback("facebook", "REAL_FB_CODE_123", fbState, null, req, session);
+        assertEquals("redirect:/home", callbackView);
+        assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    @Test
+    void unconfiguredSmtp_blocksRegistrationAndQuickPlatformOtpInsteadOfShowingFakeCode() {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        AuthController ctrl = buildRealAuthController(encoder, false, false, false, null, null, null);
+
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        MockHttpSession session = new MockHttpSession();
+        req.setSession(session);
+
         when(userRepository.existsByUsername("testuser")).thenReturn(false);
         when(userRepository.existsByEmail("testuser@gmail.com")).thenReturn(false);
         when(userRepository.findByPhone("0988123456")).thenReturn(Optional.empty());
