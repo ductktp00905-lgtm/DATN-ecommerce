@@ -39,77 +39,77 @@
             },
             tet2027: {
                 ico: '🧧', label: 'Tết 2027', full: 'Tết Đinh Mùi 2027', effect: 'tet',
-                art: '/images/themes/tet2027.jpg', garland: 'tet-lanterns', canvasMode: 'fireworks-tet',
+                art: '/images/themes/tet2027.jpg', artLight: '/images/themes/tet2027-light.jpg', garland: 'tet-lanterns', canvasMode: 'fireworks-tet',
                 badge: '🧧 XUÂN ĐINH MÙI 2027 · PHÚ QUÝ AN KHANG',
                 headline: 'Tết Rực Rỡ Pháo Hoa — Đại Tiệc Lì Xì Điện Máy',
                 sub: 'Hoa mai vàng · Hoa đào thắm · Lồng đèn đoàn viên — Săn ưu đãi đầu xuân giảm sâu & giao siêu tốc 2H!'
             },
             valentine: {
                 ico: '💝', label: 'Valentine', full: 'Valentine 14/2', effect: 'hearts',
-                art: '/images/themes/valentine.jpg', garland: 'hearts-lights', canvasMode: 'floating-hearts',
+                art: '/images/themes/valentine.jpg', artLight: '/images/themes/valentine-light.jpg', garland: 'hearts-lights', canvasMode: 'floating-hearts',
                 badge: '💝 HAPPY VALENTINE 14/02 · MÙA YÊU THƯƠNG',
                 headline: 'Ngọt Ngào Quà Tặng Công Nghệ Cho Người Thương',
                 sub: 'Hoa hồng rực rỡ · Trái tim pha lê lấp lánh — Gửi trọn yêu thương cùng ưu đãi cặp đôi độc quyền FlareHub!'
             },
             women83: {
                 ico: '🌷', label: '8/3 · 20/10', full: 'Quốc tế Phụ nữ 8/3 & 20/10', effect: 'flowers',
-                art: '/images/themes/women83.jpg', garland: 'floral-lights', canvasMode: 'petals-pink',
+                art: '/images/themes/women83.jpg', artLight: '/images/themes/women83-light.jpg', garland: 'floral-lights', canvasMode: 'petals-pink',
                 badge: '🌷 TÔN VINH PHÁI ĐẸP · 08/03 & 20/10',
                 headline: 'Rạng Rỡ Sắc Hoa — Yêu Chiều Phái Đẹp Mọi Khoảnh Khắc',
                 sub: 'Tulip hồng phấn · Hoa anh đào lung linh — Trợ giá thiết bị nhà bếp thông minh & chăm sóc sắc đẹp chính hãng!'
             },
             april30: {
                 ico: '🇻🇳', label: '30/4 · 1/5', full: 'Đại lễ 30/4 & 1/5', effect: 'stars',
-                art: '/images/themes/april30.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
+                art: '/images/themes/april30.jpg', artLight: '/images/themes/april30-light.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
                 badge: '🇻🇳 MỪNG ĐẠI LỄ 30/04 & QUỐC TẾ LAO ĐỘNG 01/05',
                 headline: 'Rực Rỡ Sao Vàng — Bùng Nổ Siêu Hội Điện Máy',
                 sub: 'Pháo hoa hân hoan · Dải lụa vàng son — Nghỉ lễ thảnh thơi, nâng cấp Tivi & Điều hòa chính hãng giảm sốc!'
             },
             midautumn: {
                 ico: '🏮', label: 'Trung Thu', full: 'Tết Trung Thu (Rằm tháng 8)', effect: 'lanterns',
-                art: '/images/themes/midautumn.jpg', garland: 'midautumn-lanterns', canvasMode: 'sky-lanterns',
+                art: '/images/themes/midautumn.jpg', artLight: '/images/themes/midautumn-light.jpg', garland: 'midautumn-lanterns', canvasMode: 'sky-lanterns',
                 badge: '🏮 ĐÊM HỘI TRĂNG RẰM · TẾT ĐOÀN VIÊN',
                 headline: 'Ánh Trăng Rằm Lung Linh — Đèn Ông Sao Rộn Ràng',
                 sub: 'Đèn lồng Hội An · Đèn trời ước nguyện — Sắm Tivi, Loa & Gia dụng sum vầy trọn vẹn bên gia đình!'
             },
             national92: {
                 ico: '🎆', label: '2/9', full: 'Quốc Khánh 2/9', effect: 'fireworks',
-                art: '/images/themes/national92.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
+                art: '/images/themes/national92.jpg', artLight: '/images/themes/national92-light.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
                 badge: '🎆 MỪNG QUỐC KHÁNH VIỆT NAM 02/09',
                 headline: 'Tự Hào Việt Nam — Pháo Hoa Lung Linh Rợp Trời',
                 sub: 'Rực rỡ sắc đỏ sao vàng — Đại tiệc ưu đãi toàn sàn FlareHub · Hỗ trợ trả góp 0% duyệt nhanh!'
             },
             halloween: {
                 ico: '🎃', label: 'Halloween', full: 'Halloween 31/10', effect: 'halloween',
-                art: '/images/themes/halloween.jpg', garland: 'halloween-pumpkins', canvasMode: 'halloween-magic',
+                art: '/images/themes/halloween.jpg', artLight: '/images/themes/halloween-light.jpg', garland: 'halloween-pumpkins', canvasMode: 'halloween-magic',
                 badge: '🎃 ĐÊM HỘI HALLOWEEN 31/10 · TRICK OR TREAT',
                 headline: 'Lễ Hội Bí Ngô Phát Sáng — Săn Deal Ma Thuật Cực Sốc',
                 sub: 'Bí ngô lung linh · Trăng rằm huyền bí · Đom đóm phép thuật — Mở khóa loạt Voucher giảm sâu đêm hội!'
             },
             teacher2011: {
                 ico: '📚', label: '20/11', full: 'Ngày Nhà giáo Việt Nam 20/11', effect: 'flowers',
-                art: '/images/themes/teacher2011.jpg', garland: 'floral-lights', canvasMode: 'petals-gold',
+                art: '/images/themes/teacher2011.jpg', artLight: '/images/themes/teacher2011-light.jpg', garland: 'floral-lights', canvasMode: 'petals-gold',
                 badge: '📚 TRI ÂN NGÀY NHÀ GIÁO VIỆT NAM 20/11',
                 headline: 'Ngàn Hoa Hướng Dương — Gửi Trọn Lòng Tri Ân',
                 sub: 'Ánh đèn ấm áp · Sắc hoa rạng ngời — Quà tặng công nghệ & gia dụng tinh tế dành tặng thầy cô!'
             },
             blackfriday: {
                 ico: '⚡', label: 'Black Friday', full: 'Black Friday · Siêu Sale', effect: 'fireworks',
-                art: '/images/themes/blackfriday.jpg', garland: 'gold-sparks', canvasMode: 'bf-sparks',
+                art: '/images/themes/blackfriday.jpg', artLight: '/images/themes/blackfriday-light.jpg', garland: 'gold-sparks', canvasMode: 'bf-sparks',
                 badge: '⚡ BLACK FRIDAY MEGA SALE · GIẢM ĐỈNH NÓC',
                 headline: 'Cơn Lốc Sale Kim Cương — Tia Chớp Vàng Bùng Nổ',
                 sub: 'Hộp quà ánh kim · Pháo sáng rực rỡ — Chớp ngay cơ hội săn điện máy cao cấp giá tốt nhất năm!'
             },
             christmas: {
                 ico: '🎄', label: 'Giáng Sinh', full: 'Giáng Sinh Noel 24/12', effect: 'snow',
-                art: '/images/themes/christmas.jpg', garland: 'xmas-lights', canvasMode: 'snowfall',
+                art: '/images/themes/christmas.jpg', artLight: '/images/themes/christmas-light.jpg', garland: 'xmas-lights', canvasMode: 'snowfall',
                 badge: '🎄 MERRY CHRISTMAS 24/12 · GIÁNG SINH AN LÀNH',
                 headline: 'Mùa Đông Lung Linh Tuyết Trắng & Ánh Đèn Noel',
                 sub: 'Cây thông phủ tuyết · Dây đèn lấp lánh · Cực quang huyền ảo — Quà Giáng Sinh ấm áp giao hỏa tốc tận nhà!'
             },
             vangogh: {
                 ico: '🎨', label: 'Van Gogh', full: 'Van Gogh — Đêm Đầy Sao', effect: 'vangogh',
-                art: '/images/themes/vangogh.jpg', garland: 'vangogh-stars', canvasMode: 'vangogh-swirl',
+                art: '/images/themes/vangogh.jpg', artLight: '/images/themes/vangogh-light.jpg', garland: 'vangogh-stars', canvasMode: 'vangogh-swirl',
                 badge: '🎨 PHONG CÁCH NGHỆ THUẬT · THE STARRY NIGHT (1889)',
                 headline: 'Đêm Đầy Sao Huyền Ảo — Không Gian Mua Sắm Đậm Chất Nghệ Thuật',
                 sub: 'Nét cọ sơn dầu xanh coban · Vầng trăng khuyết vàng rực — Kết hợp tuyệt tác hội họa & công nghệ đỉnh cao!'
@@ -472,7 +472,7 @@
             if (old) old.remove();
         }
 
-        function renderFestivalShowcase(theme, opts) {
+        function renderFestivalShowcase(theme, opts, darkMode) {
             var old = document.getElementById('fhFestivalShowcase');
             if (old) old.remove();
             if (!theme || theme === 'default' || theme === 'custom') return;
@@ -489,8 +489,12 @@
             var collapsed = false;
             try { collapsed = sessionStorage.getItem(SHOWCASE_COLLAPSE_KEY) === theme; } catch (e) {}
 
-            var globalBanner = (opts && opts.banner && opts.banner.trim()) ? opts.banner.trim() : '';
+            // Chỉ dùng câu băng rôn Admin đặt khi chủ đề đang xem trùng với chủ đề cửa hàng (tránh lỗi hiện chữ Tết trên chủ đề Van Gogh!)
+            var globalCfg = getGlobalConfig();
+            var isMatchingGlobalTheme = (theme === globalCfg.theme);
+            var globalBanner = (isMatchingGlobalTheme && opts && opts.banner && opts.banner.trim()) ? opts.banner.trim() : '';
             var displayHeadline = globalBanner || meta.headline;
+            var artUrl = (!darkMode && meta.artLight) ? meta.artLight : meta.art;
             var garlandBlock = (meta.garland && meta.garland !== 'none')
                 ? '<div class="fh-showcase-garland" aria-hidden="true">' + buildGarlandHtml(meta.garland) + '</div>'
                 : '';
@@ -500,7 +504,7 @@
             box.className = 'fh-festival-showcase' + (collapsed ? ' is-collapsed' : '');
             box.setAttribute('data-fh-theme-art', theme);
             box.innerHTML =
-                '<div class="fh-fs-bg" style="background-image:url(\'' + meta.art + '\');"></div>' +
+                '<div class="fh-fs-bg" style="background-image:url(\'' + artUrl + '\');"></div>' +
                 '<div class="fh-fs-scrim"></div>' +
                 '<div class="fh-fs-shimmer"></div>' +
                 garlandBlock +
@@ -894,11 +898,11 @@
             tick();
         }
 
-        function renderAmbientEffect(theme, customEffect, opts) {
+        function renderAmbientEffect(theme, customEffect, opts, darkMode) {
             var old = document.getElementById('fhAmbientLayer');
             if (old) old.remove();
             renderHeaderGarland(theme);
-            renderFestivalShowcase(theme, opts);
+            renderFestivalShowcase(theme, opts, darkMode);
             startAmbientCanvas(resolveCanvasMode(theme, customEffect));
         }
 
@@ -1006,7 +1010,13 @@
 
             syncPickerControls(normTheme, normMode, !!(draftState && draftState.dirty));
             syncChartsTheme(dark);
-            renderAmbientEffect(normTheme, opts.customEffect, opts);
+            var hBanner = document.getElementById('fhHolidayBanner');
+            if (hBanner) {
+                var gCfg = getGlobalConfig();
+                var showGlobalRibbon = !!(opts.banner && opts.banner.trim() && normTheme === gCfg.theme);
+                hBanner.style.display = showGlobalRibbon ? 'block' : 'none';
+            }
+            renderAmbientEffect(normTheme, opts.customEffect, opts, dark);
             if (typeof window.fhRetranslatePage === 'function') {
                 window.fhRetranslatePage();
             }
