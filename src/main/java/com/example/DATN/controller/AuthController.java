@@ -644,16 +644,8 @@ public class AuthController {
             return "redirect:/auth/login?locked";
         }
 
-        // Nếu cổng OTP ĐÚNG NỀN TẢNG này (Gmail cho Google, Messenger cho Facebook, ZNS cho Zalo, Webhook/SMS cho TikTok)
-        // cũng đang bật & người dùng đủ điều kiện nhận -> gửi tiếp lớp OTP 6 số về đúng nền tảng đó;
-        // Ngược lại, bản thân Google / Facebook / TikTok / Zalo vừa xác thực trực tiếp trên trang thật ("Tiếp tục dưới tên...") -> đăng nhập thẳng vào /home!
-        if (canDeliverPlatformNativeOtp(prov, user)) {
-            Map<String, Object> otpRes = dispatchRealOtpForVerifiedUser(user, prov, "PLATFORM_NATIVE", request, session);
-            if (Boolean.TRUE.equals(otpRes.get("ok"))) {
-                return "redirect:/auth/login?oauthOtpPending=true";
-            }
-        }
-
+        // Bản thân Google / Facebook (OAuth2 chính thức) vừa xác thực trực tiếp chính chủ trên trang thật
+        // ("Chọn tài khoản Google..." / "Tiếp tục dưới tên...") -> đăng nhập thẳng vào /home chuẩn Shopee / Tiki!
         clearOtpSession(session);
         authenticateUserInSession(user, request);
         return "redirect:/home";

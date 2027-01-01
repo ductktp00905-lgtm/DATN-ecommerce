@@ -369,6 +369,22 @@ class ThemeAndSocialAuthControllerTest {
         String callbackView = ctrl.handleRealOAuth2Callback("facebook", "REAL_FB_CODE_123", fbState, null, req, session);
         assertEquals("redirect:/home", callbackView);
         assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+
+        // 3) Google OAuth2 callback -> vào thẳng /home chuẩn Shopee / Tiki (không đòi thêm bước OTP phụ!)
+        SecurityContextHolder.clearContext();
+        MockHttpSession ggSession = new MockHttpSession();
+        req.setSession(ggSession);
+        String ggRedirect = ctrl.startRealOAuth2("google", req, ggSession);
+        assertTrue(ggRedirect.startsWith("redirect:https://accounts.google.com/o/oauth2/v2/auth?client_id=GG_CLIENT_ID"));
+        String ggState = String.valueOf(ggSession.getAttribute(AuthController.SESSION_OAUTH_STATE)).substring("GOOGLE:".length());
+        delivery.setOAuthProfileExchanger((prov, code, redirectUri, verifier) ->
+                new RealOtpDeliveryService.VerifiedOAuthProfile("GOOGLE", "gg-sub-999", "khach.google@gmail.com", "Nguyễn Văn Google"));
+        when(userRepository.findByGoogleId("gg-sub-999")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("khach.google@gmail.com")).thenReturn(Optional.empty());
+
+        String ggCallback = ctrl.handleRealOAuth2Callback("google", "REAL_GG_CODE_456", ggState, null, req, ggSession);
+        assertEquals("redirect:/home", ggCallback);
+        assertNotNull(SecurityContextHolder.getContext().getAuthentication());
     }
 
     @Test

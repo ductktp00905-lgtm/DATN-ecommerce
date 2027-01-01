@@ -172,224 +172,129 @@
                 </section>
             </div>
 
-            <!-- CẤU HÌNH CỔNG GỬI MÃ OTP THẬT THEO TỪNG NỀN TẢNG & OAUTH2 1 CHẠM ("TIẾP TỤC DƯỚI TÊN...") -->
+            <!-- CẤU HÌNH ĐĂNG NHẬP OAUTH2 1 CHẠM CHUẨN SHOPEE / TIKI (GOOGLE & FACEBOOK) + EMAIL SMTP -->
             <section id="otpGatewaySection" class="panel" style="padding: 24px; margin-top: 24px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid #E5E7EB;padding-bottom:12px;margin-bottom:18px;">
                     <div>
-                        <h2 style="font-size:1.15rem;margin:0;">🔐 Cổng Đăng Nhập OAuth2 1 Chạm &amp; Gửi OTP Đúng Từng Nền Tảng</h2>
+                        <h2 style="font-size:1.15rem;margin:0;">🔐 Cổng Đăng Nhập OAuth2 1 Chạm (Google &amp; Facebook) chuẩn Shopee / Tiki</h2>
                         <div style="font-size:12.5px;color:#64748B;margin-top:3px;">
-                            Mỗi nền tảng gửi mã xác thực về đúng ứng dụng đó (KHÔNG đẩy sang Gmail) · Điền OAuth2 để mở thẳng trang Facebook / Google / TikTok / Zalo <strong>«Tiếp tục dưới tên...»</strong>!
+                            Khách bấm Google hoặc Facebook &rarr; chọn tài khoản / «Tiếp tục dưới tên...» &rarr; <strong>vào thẳng trang mua hàng</strong>! Bật Publish App trên Google để mọi Gmail toàn cầu đều vào được.
                         </div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <span th:text="${emailOtpReady} ? '✅ Email/Gmail' : '⚠ Email/Gmail'"
-                              th:style="${emailOtpReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#FEF3C7;color:#B45309;'"></span>
-                        <span th:text="${facebookOAuthReady or facebookMessengerReady} ? '✅ Facebook' : '⚪ Facebook'"
-                              th:style="${facebookOAuthReady or facebookMessengerReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
-                        <span th:text="${googleOAuthReady} ? '✅ Google 1 chạm' : '⚪ Google 1 chạm'"
-                              th:style="${googleOAuthReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
-                        <span th:text="${whatsappOtpReady} ? '✅ WhatsApp' : '⚪ WhatsApp'"
-                              th:style="${whatsappOtpReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
-                        <span th:text="${zaloOAuthReady or zaloOtpReady} ? '✅ Zalo' : '⚪ Zalo'"
-                              th:style="${zaloOAuthReady or zaloOtpReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
-                        <span th:text="${tiktokOAuthReady or tiktokOtpReady} ? '✅ TikTok' : '⚪ TikTok'"
-                              th:style="${tiktokOAuthReady or tiktokOtpReady} ? 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
+                        <span th:text="${googleOAuthReady} ? '✅ Google 1 chạm' : '⚠ Google 1 chạm'"
+                              th:style="${googleOAuthReady} ? 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#B45309;'"></span>
+                        <span th:text="${facebookOAuthReady} ? '✅ Facebook 1 chạm' : '⚠ Facebook 1 chạm'"
+                              th:style="${facebookOAuthReady} ? 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#B45309;'"></span>
+                        <span th:text="${emailOtpReady} ? '✅ Email SMTP' : '⚪ Email SMTP (tùy chọn)'"
+                              th:style="${emailOtpReady} ? 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#DCFCE7;color:#15803D;' : 'font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#F1F5F9;color:#475569;'"></span>
                     </div>
+                </div>
+
+                <!-- HƯỚNG DẪN LINK PUBLIC MỞ KHÓA PUBLISH APP TOÀN CẦU -->
+                <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:12px 14px;font-size:12px;color:#065F46;line-height:1.6;margin-bottom:16px;">
+                    <strong>🌍 Mở đăng nhập Google cho TẤT CẢ Gmail toàn cầu (không cần thêm Test users):</strong><br>
+                    • Trang chủ (Home page): <code>https://ductktp00905-lgtm.github.io/DATN-ecommerce/</code><br>
+                    • Chính sách quyền riêng tư (Privacy Policy): <code>https://ductktp00905-lgtm.github.io/DATN-ecommerce/privacy.html</code><br>
+                    • Điều khoản sử dụng (Terms of Service): <code>https://ductktp00905-lgtm.github.io/DATN-ecommerce/terms.html</code>
                 </div>
 
                 <form th:action="@{/admin/store-settings/otp-gateway}" method="post">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
-                        <!-- 1. EMAIL / GOOGLE (SMTP + GOOGLE OAUTH2) -->
+                        <!-- 1. GOOGLE OAUTH2 1 CHẠM + GMAIL SMTP -->
                         <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">📧 1. Google &amp; Email (Gmail SMTP + Google OAuth2 1 chạm)</h3>
+                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">🌐 1. Google OAuth2 1 chạm &amp; Email SMTP</h3>
                             <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#1E3A8A;line-height:1.5;margin-bottom:10px;">
-                                <strong>Gmail App Password:</strong> <code>myaccount.google.com/apppasswords</code> &rarr; lấy 16 ký tự dán xuống dưới.<br>
-                                <strong>Google OAuth2 Callback:</strong> <code>http://localhost:8080/auth/oauth2/callback/google</code>
+                                <strong>Google OAuth2 Callback URI:</strong><br>
+                                <code>http://localhost:8080/auth/oauth2/callback/google</code>
                             </div>
-                            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="text" name="smtpHost" th:value="${setting.smtpHost}" placeholder="smtp.gmail.com"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="number" name="smtpPort" th:value="${setting.smtpPort}" placeholder="587"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div style="margin-bottom:8px;">
-                                <input type="email" name="smtpUsername" th:value="${setting.smtpUsername}" placeholder="Gmail gửi mã OTP (VD: flarehub.cskh@gmail.com)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="password" name="smtpPassword" autocomplete="new-password"
-                                       th:placeholder="${setting.smtpPassword != null and !setting.smtpPassword.isEmpty()} ? 'App Password (Đã lưu)' : 'App Password 16 ký tự'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="text" name="smtpFromName" th:value="${setting.smtpFromName}" placeholder="Tên hiển thị: FlareHub Security"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
                                 <input type="text" name="googleClientId" th:value="${setting.googleClientId}" placeholder="Google OAuth2 Client ID"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                       style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
                                 <input type="password" name="googleClientSecret" autocomplete="new-password"
                                        th:placeholder="${setting.googleClientSecret != null and !setting.googleClientSecret.isEmpty()} ? 'Google Secret (Đã lưu)' : 'Google Client Secret'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                       style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                            </div>
+                            <div style="border-top:1px dashed #CBD5E1;padding-top:10px;margin-top:6px;">
+                                <div style="font-size:11.5px;font-weight:800;color:#475569;margin-bottom:6px;">📧 Gmail SMTP gửi thư hệ thống (tùy chọn)</div>
+                                <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;">
+                                    <input type="text" name="smtpHost" th:value="${setting.smtpHost}" placeholder="smtp.gmail.com"
+                                           style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                    <input type="number" name="smtpPort" th:value="${setting.smtpPort}" placeholder="587"
+                                           style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                </div>
+                                <div style="margin-bottom:8px;">
+                                    <input type="email" name="smtpUsername" th:value="${setting.smtpUsername}" placeholder="Gmail gửi thư (khớp App Password)"
+                                           style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                    <input type="password" name="smtpPassword" autocomplete="new-password"
+                                           th:placeholder="${setting.smtpPassword != null and !setting.smtpPassword.isEmpty()} ? 'App Password (Đã lưu)' : 'App Password 16 ký tự'"
+                                           style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                    <input type="text" name="smtpFromName" th:value="${setting.smtpFromName}" placeholder="FlareHub Security"
+                                           style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                </div>
                             </div>
                         </div>
 
-                        <!-- 2. FACEBOOK (OAUTH2 "TIẾP TỤC DƯỚI TÊN..." + MESSENGER SEND API) -->
+                        <!-- 2. FACEBOOK OAUTH2 1 CHẠM ("TIẾP TỤC DƯỚI TÊN...") -->
                         <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">🔵 2. Facebook (Mở trang «Tiếp tục dưới tên...» &amp; Messenger OTP)</h3>
+                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">🔵 2. Facebook OAuth2 1 chạm («Tiếp tục dưới tên...»)</h3>
                             <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#1E3A8A;line-height:1.5;margin-bottom:10px;">
-                                Tạo ứng dụng miễn phí tại <strong>developers.facebook.com</strong> &rarr; bật <em>Facebook Login</em>.<br>
-                                <strong>Redirect URI:</strong> <code>http://localhost:8080/auth/oauth2/callback/facebook</code>
+                                <strong>Facebook Valid OAuth Redirect URI:</strong><br>
+                                <code>http://localhost:8080/auth/oauth2/callback/facebook</code>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
                                 <input type="text" name="facebookClientId" th:value="${setting.facebookClientId}" placeholder="Facebook App ID"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                       style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
                                 <input type="password" name="facebookClientSecret" autocomplete="new-password"
                                        th:placeholder="${setting.facebookClientSecret != null and !setting.facebookClientSecret.isEmpty()} ? 'Facebook Secret (Đã lưu)' : 'Facebook App Secret'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                                       style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
                             </div>
-                            <div style="margin-bottom:8px;">
-                                <input type="password" name="facebookPageAccessToken" autocomplete="new-password"
-                                       th:placeholder="${setting.facebookPageAccessToken != null and !setting.facebookPageAccessToken.isEmpty()} ? 'Page Access Token Messenger (Đã lưu)' : 'Facebook Page Access Token (Gửi OTP vào Messenger)'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <input type="text" name="facebookOtpWebhookUrl" th:value="${setting.facebookOtpWebhookUrl}" placeholder="Facebook Messenger Webhook URL (tùy chọn)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                        </div>
-
-                        <!-- 3. WHATSAPP (META WHATSAPP CLOUD API — GỬI THẲNG VÀO APP WHATSAPP) -->
-                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">💬 3. WhatsApp (Meta WhatsApp Cloud API v19.0)</h3>
-                            <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#065F46;line-height:1.5;margin-bottom:10px;">
-                                Gửi mã OTP <strong>thẳng vào ứng dụng WhatsApp</strong> trên điện thoại khách (miễn phí 1.000 tin/tháng tại <strong>developers.facebook.com &rarr; WhatsApp</strong>).
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="text" name="whatsappPhoneNumberId" th:value="${setting.whatsappPhoneNumberId}" placeholder="WhatsApp Phone Number ID"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="text" name="whatsappTemplateName" th:value="${setting.whatsappTemplateName}" placeholder="Template Name (để trống gửi text)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <input type="password" name="whatsappAccessToken" autocomplete="new-password"
-                                       th:placeholder="${setting.whatsappAccessToken != null and !setting.whatsappAccessToken.isEmpty()} ? 'WhatsApp Access Token (Đã lưu)' : 'Meta WhatsApp Cloud API Access Token (EAAG...)'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                        </div>
-
-                        <!-- 4. ZALO (ZALO LOGIN OAUTH2 V4 + ZALO OA ZNS) -->
-                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">💙 4. Zalo (Zalo Login v4 1 chạm &amp; Zalo OA ZNS OTP)</h3>
-                            <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#1E3A8A;line-height:1.5;margin-bottom:10px;">
-                                Tạo ứng dụng tại <strong>developers.zalo.me</strong> &rarr; Callback URL:<br>
-                                <code>http://localhost:8080/auth/oauth2/callback/zalo</code>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="text" name="zaloAppId" th:value="${setting.zaloAppId}" placeholder="Zalo App ID (OAuth2 v4)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="password" name="zaloAppSecret" autocomplete="new-password"
-                                       th:placeholder="${setting.zaloAppSecret != null and !setting.zaloAppSecret.isEmpty()} ? 'Zalo Secret (Đã lưu)' : 'Zalo App Secret Key'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="password" name="zaloOaAccessToken" autocomplete="new-password"
-                                       th:placeholder="${setting.zaloOaAccessToken != null and !setting.zaloOaAccessToken.isEmpty()} ? 'Zalo OA Token (Đã lưu)' : 'Zalo OA Access Token (ZNS)'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="text" name="zaloZnsTemplateId" th:value="${setting.zaloZnsTemplateId}" placeholder="ZNS OTP Template ID"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <input type="text" name="zaloWebhookUrl" th:value="${setting.zaloWebhookUrl}" placeholder="Zalo ZNS Webhook URL (nếu dùng đối tác trung gian)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                        </div>
-
-                        <!-- 5. TIKTOK (TIKTOK LOGIN KIT OAUTH2 V2 + WEBHOOK) -->
-                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">🎵 5. TikTok (TikTok Login Kit v2 1 chạm &amp; Webhook)</h3>
-                            <div style="background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;padding:9px 11px;font-size:11.5px;color:#0F172A;line-height:1.5;margin-bottom:10px;">
-                                Tạo ứng dụng tại <strong>developers.tiktok.com</strong> &rarr; bật <em>Login Kit</em>.<br>
-                                <strong>Redirect URI:</strong> <code>http://localhost:8080/auth/oauth2/callback/tiktok</code>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="text" name="tiktokClientKey" th:value="${setting.tiktokClientKey}" placeholder="TikTok Client Key"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="password" name="tiktokClientSecret" autocomplete="new-password"
-                                       th:placeholder="${setting.tiktokClientSecret != null and !setting.tiktokClientSecret.isEmpty()} ? 'TikTok Secret (Đã lưu)' : 'TikTok Client Secret'"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <input type="text" name="tiktokOtpWebhookUrl" th:value="${setting.tiktokOtpWebhookUrl}" placeholder="TikTok OTP Webhook URL (tùy chọn — hoặc dùng SMS SĐT TikTok)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                        </div>
-
-                        <!-- 6. SMS TỔNG ĐÀI (TWILIO / ESMS / SPEEDSMS / WEBHOOK) -->
-                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;">
-                            <h3 style="margin:0 0 10px;font-size:14.5px;font-weight:900;">📱 6. Cổng gửi SMS Điện Thoại / Twilio WhatsApp</h3>
-                            <div style="margin-bottom:8px;">
-                                <select name="smsProvider" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                    <option value="NONE" th:selected="${setting.smsProvider == 'NONE'}">Chưa bật SMS Tổng đài</option>
-                                    <option value="TWILIO_SMS" th:selected="${setting.smsProvider == 'TWILIO_SMS'}">Twilio SMS Quốc tế &amp; Việt Nam</option>
-                                    <option value="TWILIO_WHATSAPP" th:selected="${setting.smsProvider == 'TWILIO_WHATSAPP'}">Twilio WhatsApp Business</option>
-                                    <option value="ESMS" th:selected="${setting.smsProvider == 'ESMS'}">eSMS.vn (Việt Nam)</option>
-                                    <option value="SPEEDSMS" th:selected="${setting.smsProvider == 'SPEEDSMS'}">SpeedSMS.vn (Việt Nam)</option>
-                                    <option value="WEBHOOK" th:selected="${setting.smsProvider == 'WEBHOOK'}">Custom HTTP SMS Webhook</option>
-                                </select>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                <input type="text" name="smsApiKey" th:value="${setting.smsApiKey}" placeholder="Account SID / API Key"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="password" name="smsApiSecret" autocomplete="new-password" placeholder="Auth Token / Secret Key"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                                <input type="text" name="smsSender" th:value="${setting.smsSender}" placeholder="Số gửi / Brandname"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                                <input type="text" name="smsWebhookUrl" th:value="${setting.smsWebhookUrl}" placeholder="Webhook URL (nếu chọn Webhook)"
-                                       style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                            <div style="font-size:12px;color:#475569;line-height:1.55;">
+                                • Bật quyền <code>email</code> + <code>public_profile</code> trong mục <em>Đăng nhập bằng Facebook</em>.<br>
+                                • Dán link <code>privacy.html</code> phía trên vào <em>Cài đặt ứng dụng &rarr; Thông tin cơ bản</em> để chuyển sang chế độ <strong>Đăng (Live)</strong> khi triển khai thực tế.
                             </div>
                         </div>
                     </div>
 
+                    <!-- Giữ sẵn giá trị cấu hình mở rộng (ẩn gọn để không làm rối giao diện) -->
+                    <details style="margin-top:14px;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:8px;padding:10px 14px;">
+                        <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;">⚙ Cổng mở rộng doanh nghiệp (SMS / WhatsApp / Zalo / TikTok — tùy chọn)</summary>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                            <input type="text" name="whatsappPhoneNumberId" th:value="${setting.whatsappPhoneNumberId}" placeholder="WhatsApp Phone Number ID" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <input type="password" name="whatsappAccessToken" autocomplete="new-password" placeholder="WhatsApp Access Token" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <input type="text" name="zaloAppId" th:value="${setting.zaloAppId}" placeholder="Zalo App ID" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <input type="password" name="zaloAppSecret" autocomplete="new-password" placeholder="Zalo App Secret" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <input type="text" name="tiktokClientKey" th:value="${setting.tiktokClientKey}" placeholder="TikTok Client Key" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <input type="password" name="tiktokClientSecret" autocomplete="new-password" placeholder="TikTok Client Secret" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                            <select name="smsProvider" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                                <option value="NONE" th:selected="${setting.smsProvider == 'NONE'}">SMS: Chưa bật</option>
+                                <option value="TWILIO_SMS" th:selected="${setting.smsProvider == 'TWILIO_SMS'}">Twilio SMS</option>
+                                <option value="TWILIO_WHATSAPP" th:selected="${setting.smsProvider == 'TWILIO_WHATSAPP'}">Twilio WhatsApp</option>
+                                <option value="ESMS" th:selected="${setting.smsProvider == 'ESMS'}">eSMS.vn</option>
+                                <option value="SPEEDSMS" th:selected="${setting.smsProvider == 'SPEEDSMS'}">SpeedSMS.vn</option>
+                                <option value="WEBHOOK" th:selected="${setting.smsProvider == 'WEBHOOK'}">SMS Webhook</option>
+                            </select>
+                            <input type="text" name="smsApiKey" th:value="${setting.smsApiKey}" placeholder="SMS Account SID / API Key" style="padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;">
+                        </div>
+                    </details>
+
                     <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                         <button type="submit" class="btn btn-primary" style="background:#D70018;padding:10px 22px;font-weight:800;font-size:13.5px;border:none;border-radius:8px;color:#fff;cursor:pointer;">
-                            💾 Lưu Cấu Hình 6 Nền Tảng OTP &amp; OAuth2
+                            💾 Lưu Cấu Hình Google &amp; Facebook 1 Chạm
                         </button>
                     </div>
                 </form>
 
-                <!-- GỬI THỬ OTP THẬT ĐÚNG TỪNG NỀN TẢNG -->
-                <div style="margin-top:18px;padding-top:16px;border-top:1px dashed #CBD5E1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-                    <div style="display:flex;gap:6px;align-items:center;">
-                        <input type="email" id="fhTestEmailInput" placeholder="Gmail/Email nhận thử..."
-                               style="flex:1;min-width:0;padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                        <button type="button" onclick="fhSendTestOtp('email')"
-                                style="padding:7px 11px;border-radius:6px;border:none;background:#2563EB;color:#fff;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-                            📩 Thử Email
-                        </button>
-                    </div>
-                    <div style="display:flex;gap:6px;align-items:center;">
-                        <input type="text" id="fhTestSmsInput" placeholder="SĐT nhận thử SMS..."
-                               style="flex:1;min-width:0;padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                        <button type="button" onclick="fhSendTestOtp('sms')"
-                                style="padding:7px 11px;border-radius:6px;border:none;background:#059669;color:#fff;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-                            📱 Thử SMS
-                        </button>
-                    </div>
-                    <div style="display:flex;gap:6px;align-items:center;">
-                        <select id="fhTestPlatformSelect" style="padding:7px 6px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:700;">
-                            <option value="WHATSAPP">WhatsApp</option>
-                            <option value="ZALO">Zalo ZNS</option>
-                            <option value="FACEBOOK">Facebook</option>
-                            <option value="TIKTOK">TikTok</option>
-                        </select>
-                        <input type="text" id="fhTestPlatformTarget" placeholder="SĐT / PSID..."
-                               style="flex:1;min-width:0;padding:7px 9px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
-                        <button type="button" onclick="fhSendTestPlatformOtp()"
-                                style="padding:7px 11px;border-radius:6px;border:none;background:#7C3AED;color:#fff;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-                            🚀 Thử Nền tảng
-                        </button>
-                    </div>
+                <!-- KIỂM THỬ EMAIL SMTP (NẾU ADMIN CÓ CẤU HÌNH) -->
+                <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #CBD5E1;display:flex;gap:8px;align-items:center;max-width:520px;">
+                    <input type="email" id="fhTestEmailInput" placeholder="Nhập Gmail để gửi thử thư SMTP (nếu có bật)..."
+                           style="flex:1;min-width:0;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+                    <button type="button" onclick="fhSendTestOtp('email')"
+                            style="padding:7px 14px;border-radius:6px;border:none;background:#2563EB;color:#fff;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
+                        📩 Gửi thử Email
+                    </button>
                 </div>
                 <div id="fhTestOtpResult" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;"></div>
             </section>
