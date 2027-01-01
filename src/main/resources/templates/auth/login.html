@@ -563,7 +563,7 @@
                         <button type="button" class="fh-switch-acc-btn" onclick="resetPlatformToStep1A()">Đổi tài khoản</button>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group" id="fhPlatformPassGroup">
                         <label id="fhPlatformPassLabel" for="fhPlatformPassword">Nhập mật khẩu tài khoản *</label>
                         <div class="fh-pass-wrap">
                             <input type="password" id="fhPlatformPassword" required autocomplete="current-password" placeholder="Nhập đúng mật khẩu để xác minh danh tính">
@@ -848,7 +848,9 @@
                 document.getElementById('fhPlatformProvider').value = prov;
                 document.getElementById('fhPlatformHead').style.background = cfg.bg;
                 document.getElementById('fhPlatformTitle').textContent = cfg.title;
-                document.getElementById('fhPlatformSub').textContent = 'Bước 1/2: Kiểm tra tài khoản tồn tại thật & xác thực mật khẩu';
+                document.getElementById('fhPlatformSub').textContent = prov === 'EMAIL'
+                        ? 'Bước 1/2: Kiểm tra Email tồn tại thật → Gửi mã OTP 6 số (không cần mật khẩu)'
+                        : 'Bước 1/2: Kiểm tra tài khoản tồn tại thật & xác thực';
                 document.getElementById('fhPlatformIdentLabel').textContent = cfg.label;
                 document.getElementById('fhPlatformPassLabel').textContent = cfg.passLabel;
 
@@ -912,21 +914,38 @@
                             document.getElementById('fhVerifiedName').textContent = name;
                             document.getElementById('fhVerifiedIdent').textContent = ident;
 
+                            var isEmailOtpMode = (prov === 'EMAIL');
+                            var passGroup = document.getElementById('fhPlatformPassGroup');
+                            var passInp = document.getElementById('fhPlatformPassword');
+                            if (passGroup) passGroup.style.display = isEmailOtpMode ? 'none' : 'block';
+                            if (passInp) {
+                                passInp.required = !isEmailOtpMode;
+                                if (isEmailOtpMode) passInp.value = '';
+                            }
+
                             var needOtp = d.requireOtp === true;
                             var firstBadge = document.getElementById('fhFirstOtpBadge');
                             if (firstBadge) {
-                                firstBadge.textContent = d.platformNativeDesc || '🔐 Mã OTP 6 chữ số sẽ được gửi trực tiếp về đúng nền tảng bạn chọn.';
+                                firstBadge.textContent = isEmailOtpMode
+                                        ? ((d.platformNativeDesc || '📧 Mã OTP 6 số sẽ gửi về hộp thư Email thật của bạn.') + ' Không cần nhập mật khẩu!')
+                                        : (d.platformNativeDesc || '🔐 Mã OTP 6 chữ số sẽ được gửi trực tiếp về đúng nền tảng bạn chọn.');
                                 firstBadge.style.display = needOtp ? 'block' : 'none';
                             }
 
                             var sendBtn = document.getElementById('fhPlatformSendOtpBtn');
                             if (sendBtn) {
-                                sendBtn.textContent = needOtp ? '🔐 Xác thực mật khẩu & Gửi mã OTP đúng nền tảng →' : '🔐 Đăng nhập ngay →';
+                                if (isEmailOtpMode) {
+                                    sendBtn.textContent = '📨 Gửi mã OTP 6 số về hộp thư Email →';
+                                } else {
+                                    sendBtn.textContent = needOtp ? '🔐 Xác thực mật khẩu & Gửi mã OTP đúng nền tảng →' : '🔐 Đăng nhập ngay →';
+                                }
                             }
 
                             document.getElementById('fhPlatformStep1A').style.display = 'none';
                             document.getElementById('fhPlatformStep1B').style.display = 'block';
-                            setTimeout(function () { document.getElementById('fhPlatformPassword').focus(); }, 60);
+                            if (!isEmailOtpMode) {
+                                setTimeout(function () { document.getElementById('fhPlatformPassword').focus(); }, 60);
+                            }
                         } else {
                             errBox.textContent = (d && d.message) ? d.message : 'Tài khoản không tồn tại trên hệ thống.';
                             errBox.style.display = 'block';
@@ -980,8 +999,8 @@
                             openUniversalOtpModal(d);
                         } else {
                             btn.disabled = false;
-                            btn.textContent = '🔐 Xác thực mật khẩu & Gửi mã OTP đúng nền tảng →';
-                            errBox.textContent = (d && d.message) ? d.message : 'Mật khẩu tài khoản FlareHub không chính xác hoặc gửi mã OTP thất bại.';
+                            btn.textContent = prov === 'EMAIL' ? '📨 Gửi mã OTP 6 số về hộp thư Email →' : '🔐 Xác thực mật khẩu & Gửi mã OTP đúng nền tảng →';
+                            errBox.textContent = (d && d.message) ? d.message : 'Xác thực hoặc gửi mã OTP thất bại.';
                             errBox.style.display = 'block';
                         }
                     })

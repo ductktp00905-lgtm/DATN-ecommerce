@@ -315,6 +315,17 @@ class ThemeAndSocialAuthControllerTest {
         assertTrue(mailOut.get().contains(ggOtp));
         assertEquals(Boolean.TRUE, ctrl.verifyUniversalLoginOtp(ggOtp, req, session).get("ok"));
 
+        // 5b) EMAIL OTP (không cần mật khẩu — chỉ cần Email thật đã đăng ký + mã OTP 6 số từ hộp thư)
+        SecurityContextHolder.clearContext();
+        mailOut.set(null);
+        Map<String, Object> emailOtpSent = ctrl.sendEmailLoginOtp("minhanh@gmail.com", null, req, session);
+        assertEquals(Boolean.TRUE, emailOtpSent.get("ok"));
+        assertEquals("EMAIL", emailOtpSent.get("deliveryChannel"));
+        assertFalse(emailOtpSent.containsKey("demoOtp"));
+        String emailOtp = String.valueOf(session.getAttribute(AuthController.SESSION_OTP_CODE));
+        assertTrue(mailOut.get().contains(emailOtp));
+        assertEquals(Boolean.TRUE, ctrl.verifyEmailLoginOtp("minhanh@gmail.com", emailOtp, req, session).get("ok"));
+
         // 6) KIỂM TRA CHỐNG ĐẨY NHẦM SANG GMAIL: Chỉ bật Gmail SMTP (KHÔNG bật cổng WhatsApp/Zalo/Facebook/TikTok)
         //    -> Khi chọn WhatsApp / Zalo / Facebook / TikTok phải báo thiếu cổng nền tảng đó, TUYỆT ĐỐI KHÔNG âm thầm gửi Gmail!
         AtomicReference<String> mailOnlyOut = new AtomicReference<>();

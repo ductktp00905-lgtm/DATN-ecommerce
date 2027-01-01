@@ -486,8 +486,9 @@ public class AuthController {
     }
 
     /**
-     * BƯỚC 1B (Đăng nhập bằng Email):
-     * Kiểm tra Email thật (DNS MX) -> Kiểm tra tài khoản tồn tại trong DB -> BẮT BUỘC xác thực Mật khẩu -> Gửi OTP THẬT về hộp thư Gmail/Email!
+     * BƯỚC 1B (Đăng nhập nhanh bằng Email OTP — chuẩn Shopee / Notion / ChatGPT):
+     * Kiểm tra Email thật (DNS MX) -> Kiểm tra tài khoản tồn tại thật trong DB ->
+     * Gửi thẳng mã OTP 6 chữ số THẬT về đúng hộp thư Email đó (KHÔNG bắt nhập mật khẩu — chỉ chính chủ mở được hộp thư mới có mã OTP!).
      */
     @PostMapping("/email-otp/send")
     @ResponseBody
@@ -495,7 +496,20 @@ public class AuthController {
                                                  @RequestParam(required = false) String password,
                                                  HttpServletRequest request,
                                                  HttpSession session) {
-        return authenticateAndDispatchRealOtp("EMAIL", email, password, "EMAIL", request, session);
+        Map<String, Object> res = new LinkedHashMap<>();
+        if (userRepository == null) {
+            res.put("ok", false);
+            res.put("message", "Hệ thống xác thực tạm thời bảo trì.");
+            return res;
+        }
+        LookupOutcome lookup = lookupExistingAccount("EMAIL", email);
+        if (!lookup.ok()) {
+            res.put("ok", false);
+            res.put("accountNotFound", lookup.notFound());
+            res.put("message", lookup.errorMessage());
+            return res;
+        }
+        return dispatchRealOtpForVerifiedUser(lookup.user(), "EMAIL", "EMAIL", request, session);
     }
 
     /**
