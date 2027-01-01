@@ -2,13 +2,31 @@
    FLAREHUB MULTI-THEME & DUAL-MODE (SÁNG / TỐI) MASTER STYLESHEET
    12 Chủ đề Ngày lễ & Nghệ thuật + 1 Chủ đề Tùy chỉnh Admin — TẤT CẢ đều hỗ trợ
    cả Chế độ Sáng (data-theme-mode="light") và Chế độ Tối (data-theme-mode="dark")
-   đạt độ tương phản cao chuẩn WCAG AA+/AAA, tuyệt đối không mờ chữ!
+   đạt độ tương phản cao chuẩn WCAG AA+/AAA, chuẩn 100% CSS3 (không lỗi IDE)!
    ========================================================================== */
 
-/* Giá trị mặc định cho chủ đề tùy chỉnh Admin */
+/* Giá trị mặc định cho biến chủ đề & chủ đề tùy chỉnh Admin */
 :root {
     --fh-custom-primary: #D70018;
     --fh-custom-accent: #F59E0B;
+    --fh-light-shadow: rgba(15, 23, 42, 0.08);
+    --fh-showcase-border: rgba(250, 204, 21, 0.65);
+    --fh-btn-grad: linear-gradient(135deg, #D70018 0%, #B91C1C 100%);
+    --fh-glass-card: rgba(20, 29, 47, 0.92);
+}
+
+/* Kiến trúc phân tầng z-index chuẩn: Hiệu ứng nền luôn nằm ĐẰNG SAU nội dung,
+   tuyệt đối không che chữ, ô nhập liệu hay hình sản phẩm! */
+main.main-content,
+footer.cps-footer,
+.shell,
+.auth-wrap {
+    position: relative;
+    z-index: 2;
+}
+header.cps-header-wrapper {
+    position: relative;
+    z-index: 1000;
 }
 
 /* ==========================================================================
@@ -23,6 +41,7 @@ html[data-theme="dark"] {
     --card: #141D2F;
     --card-hover: #1B273D;
     --card-subtle: #1B273D;
+    --fh-glass-card: rgba(20, 29, 47, 0.92);
     --sidebar: #101829;
     --border: #263449;
     --border-hover: #3B4E6B;
@@ -118,13 +137,17 @@ html[data-theme-mode="dark"] .fh-live-search-drop {
 }
 
 html[data-theme-mode="dark"] .cps-category-menu,
+html[data-theme-mode="dark"] .cps-sidebar-menu,
 html[data-theme-mode="dark"] .sidebar {
     background: var(--sidebar) !important;
     border-color: var(--border) !important;
     color: var(--text) !important;
 }
-html[data-theme-mode="dark"] .cps-cat-item { color: #F1F5F9 !important; }
+html[data-theme-mode="dark"] .cps-cat-item,
+html[data-theme-mode="dark"] .cps-menu-item { color: #F1F5F9 !important; }
 html[data-theme-mode="dark"] .cps-cat-item:hover,
+html[data-theme-mode="dark"] .cps-menu-item:hover,
+html[data-theme-mode="dark"] .cps-menu-item.active,
 html[data-theme-mode="dark"] .nav a:hover {
     background: var(--hover) !important;
     color: #FFFFFF !important;
@@ -138,7 +161,7 @@ html[data-theme-mode="dark"] .nav a.active {
 }
 html[data-theme-mode="dark"] .sidebar .label { color: #94A3B8 !important; }
 
-/* Card, Panel, Modal, Khung nội dung */
+/* Card, Panel, Modal, Khung nội dung (Không để sót bất kỳ mảng trắng gắt nào!) */
 html[data-theme-mode="dark"] .card,
 html[data-theme-mode="dark"] .panel,
 html[data-theme-mode="dark"] .stat,
@@ -147,6 +170,10 @@ html[data-theme-mode="dark"] .date-filter-bar,
 html[data-theme-mode="dark"] .auth-card,
 html[data-theme-mode="dark"] .cps-card,
 html[data-theme-mode="dark"] .cps-product-card,
+html[data-theme-mode="dark"] .cps-pdp-container,
+html[data-theme-mode="dark"] .cps-flash-sale,
+html[data-theme-mode="dark"] .cps-slider-tabs,
+html[data-theme-mode="dark"] .catalog-section-header,
 html[data-theme-mode="dark"] .product-card,
 html[data-theme-mode="dark"] .cps-sort-bar,
 html[data-theme-mode="dark"] .cps-filter-bar,
@@ -194,12 +221,15 @@ html[data-theme-mode="dark"] .fh-toast {
     color: var(--text) !important;
 }
 
+/* Các dải phụ & khối Checkout / Slider Tabs / Shipping bar ở chế độ Tối */
 html[data-theme-mode="dark"] .order-summary-box,
 html[data-theme-mode="dark"] .invoice-summary,
+html[data-theme-mode="dark"] .modal-header-shopee,
 html[data-theme-mode="dark"] .modal-footer-shopee,
 html[data-theme-mode="dark"] .voucher-manual-bar,
 html[data-theme-mode="dark"] .shopee-card-header,
 html[data-theme-mode="dark"] .shopee-card-footer,
+html[data-theme-mode="dark"] .shipping-message-grid,
 html[data-theme-mode="dark"] .confirm-info-box,
 html[data-theme-mode="dark"] .fh-pagination-wrap,
 html[data-theme-mode="dark"] .loy-day-tile,
@@ -208,6 +238,101 @@ html[data-theme-mode="dark"] .add-note-box {
     background: var(--card-subtle) !important;
     border-color: var(--border-hover) !important;
     color: var(--text) !important;
+}
+
+html[data-theme-mode="dark"] .message-box,
+html[data-theme-mode="dark"] .shipping-box,
+html[data-theme-mode="dark"] .shop-badge-row,
+html[data-theme-mode="dark"] .product-row-item,
+html[data-theme-mode="dark"] .cps-card-footer,
+html[data-theme-mode="dark"] .modal-body-shopee {
+    background: transparent !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+html[data-theme-mode="dark"] .cps-slider-tab {
+    background: var(--card) !important;
+    color: var(--text-muted) !important;
+    border-right: 1px solid var(--border);
+}
+html[data-theme-mode="dark"] .cps-slider-tab.active,
+html[data-theme-mode="dark"] .cps-slider-tab:hover {
+    background: var(--primary-light) !important;
+    color: #FEF08A !important;
+    border-bottom-color: var(--border-hover) !important;
+}
+
+/* Chíp biến thể, nút mở voucher, nhãn Freeship & phương thức thanh toán trên Checkout / Cart */
+html[data-theme-mode="dark"] .prod-meta-variant,
+html[data-theme-mode="dark"] .fh-cart-variant-pill {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(56, 189, 248, 0.42) !important;
+    color: #7DD3FC !important;
+}
+html[data-theme-mode="dark"] .voucher-avail-pill {
+    background: rgba(244, 63, 94, 0.20) !important;
+    border-color: rgba(251, 113, 133, 0.48) !important;
+    color: #FDA4AF !important;
+}
+html[data-theme-mode="dark"] .applied-voucher-chip {
+    background: rgba(16, 185, 129, 0.20) !important;
+    border-color: rgba(52, 211, 153, 0.50) !important;
+    color: #6EE7B7 !important;
+}
+html[data-theme-mode="dark"] .btn-open-voucher {
+    background: var(--primary-light) !important;
+    border-color: var(--border-hover) !important;
+    color: #FEF08A !important;
+}
+html[data-theme-mode="dark"] .btn-open-voucher:hover {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme-mode="dark"] .badge-shopee-default {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border-color: rgba(248, 113, 113, 0.55) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme-mode="dark"] .badge-shopee-label {
+    background: var(--hover) !important;
+    border-color: var(--border-hover) !important;
+    color: #E2E8F0 !important;
+}
+html[data-theme-mode="dark"] .payment-option-card:hover,
+html[data-theme-mode="dark"] .payment-option-card.selected,
+html[data-theme-mode="dark"] .modal-addr-item:hover,
+html[data-theme-mode="dark"] .modal-addr-item.selected {
+    background: var(--primary-light) !important;
+    border-color: var(--border-hover) !important;
+}
+html[data-theme-mode="dark"] .ship-method-title,
+html[data-theme-mode="dark"] .ship-method-fee {
+    color: #4ADE80 !important;
+}
+html[data-theme-mode="dark"] .btn-change-address {
+    color: #93C5FD !important;
+}
+html[data-theme-mode="dark"] .btn-change-address:hover {
+    background: rgba(59, 130, 246, 0.20) !important;
+}
+html[data-theme-mode="dark"] .catalog-badge-count,
+html[data-theme-mode="dark"] .btn-scroll-top-cat {
+    background: var(--card-subtle) !important;
+    border-color: var(--border-hover) !important;
+    color: #FEF08A !important;
+}
+html[data-theme-mode="dark"] .cps-flash-sale {
+    padding: 18px 20px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border) !important;
+}
+html[data-theme-mode="dark"] .catalog-section-header {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border) !important;
+    margin-bottom: 16px;
 }
 
 /* Footer nền tối */
@@ -264,6 +389,16 @@ html[data-theme-mode="dark"] .stat .num,
 html[data-theme-mode="dark"] .ti-kpi-val,
 html[data-theme-mode="dark"] .att-kpi-val,
 html[data-theme-mode="dark"] .cps-product-title,
+html[data-theme-mode="dark"] .cps-card-title,
+html[data-theme-mode="dark"] .cps-fs-title,
+html[data-theme-mode="dark"] .catalog-section-title,
+html[data-theme-mode="dark"] .checkout-title,
+html[data-theme-mode="dark"] .address-name-phone,
+html[data-theme-mode="dark"] .shop-name,
+html[data-theme-mode="dark"] .section-subheading,
+html[data-theme-mode="dark"] .prod-col-qty,
+html[data-theme-mode="dark"] .fh-cart-prod-title,
+html[data-theme-mode="dark"] .variant-group-title,
 html[data-theme-mode="dark"] .product-title,
 html[data-theme-mode="dark"] .shopee-item-name,
 html[data-theme-mode="dark"] .prod-meta-title,
@@ -278,6 +413,10 @@ html[data-theme-mode="dark"] .content .sub,
 html[data-theme-mode="dark"] .stat .name,
 html[data-theme-mode="dark"] .ti-kpi-lbl,
 html[data-theme-mode="dark"] .att-kpi-lbl,
+html[data-theme-mode="dark"] .address-text,
+html[data-theme-mode="dark"] .prod-col-price,
+html[data-theme-mode="dark"] .ship-method-sub,
+html[data-theme-mode="dark"] .summary-line,
 html[data-theme-mode="dark"] .pay-opt-desc,
 html[data-theme-mode="dark"] .shopee-v-sub,
 html[data-theme-mode="dark"] .shopee-v-meta,
@@ -287,11 +426,16 @@ html[data-theme-mode="dark"] label,
 html[data-theme-mode="dark"] p,
 html[data-theme-mode="dark"] small { color: var(--text-muted); }
 
+html[data-theme-mode="dark"] .summary-line.total-line span:first-child { color: var(--text-heading) !important; }
 html[data-theme-mode="dark"] .switch-link a,
 html[data-theme-mode="dark"] a.link-primary { color: #93C5FD !important; }
 html[data-theme-mode="dark"] .cps-product-price,
+html[data-theme-mode="dark"] .cps-card-price,
+html[data-theme-mode="dark"] .prod-col-subtotal,
+html[data-theme-mode="dark"] .final-price-text,
 html[data-theme-mode="dark"] .product-price { color: var(--cps-red) !important; }
 html[data-theme-mode="dark"] .cps-price-old,
+html[data-theme-mode="dark"] .cps-card-old-price,
 html[data-theme-mode="dark"] .price-old { color: #94A3B8 !important; }
 
 /* Bảng & Form nền tối */
@@ -464,8 +608,10 @@ html[data-theme-mode="dark"] .fh-chat-prod-title { color: #F8FAFC !important; }
 html[data-theme-mode="dark"] .fh-chat-prod-price { color: var(--cps-red) !important; }
 html[data-theme-mode="dark"] .fh-chat-prod-meta { color: #CBD5E1 !important; }
 
-/* Khung ảnh sản phẩm luôn trắng sạch */
+/* Khung ảnh sản phẩm luôn trắng sạch studio */
 html[data-theme-mode="dark"] .cps-product-img,
+html[data-theme-mode="dark"] .cps-card-img-wrap,
+html[data-theme-mode="dark"] .cps-pdp-gallery-main,
 html[data-theme-mode="dark"] .product-img-wrap,
 html[data-theme-mode="dark"] .gallery-main-stage,
 html[data-theme-mode="dark"] .gallery-thumb-item,
@@ -479,7 +625,7 @@ html[data-theme-mode="dark"] .fh-product-thumb {
     border-color: var(--border-hover) !important;
 }
 
-/* Ghi đè an toàn các inline style nền sáng khi ở chế độ Tối (chuẩn CSS3, tương thích mọi IDE & trình duyệt) */
+/* Ghi đè an toàn các inline style nền sáng khi ở chế độ Tối (chuẩn CSS3, 0 lỗi IDE) */
 html[data-theme-mode="dark"] *[style*="background: #fff"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img),
 html[data-theme-mode="dark"] *[style*="background: #FFF"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img),
 html[data-theme-mode="dark"] *[style*="background:#fff"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet):not(.wheel-disc):not(.cps-brand-badge):not(.tb-badge):not(.avatar):not(img),
@@ -521,6 +667,8 @@ html[data-theme-mode="dark"] *[style*="background: #eff6ff"]:not(.fh-paper-prese
 html[data-theme-mode="dark"] *[style*="background: #EFF6FF"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="background:#eff6ff"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="background:#EFF6FF"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
+html[data-theme-mode="dark"] *[style*="background: #f0f9ff"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
+html[data-theme-mode="dark"] *[style*="background: #F0F9FF"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="background: #dbeafe"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="background: #DBEAFE"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet) {
     background: rgba(37, 99, 235, 0.22) !important; border-color: rgba(96, 165, 250, 0.42) !important;
@@ -584,12 +732,15 @@ html[data-theme-mode="dark"] *[style*="; color: #1E293B"]:not(.fh-paper-preserve
 
 html[data-theme-mode="dark"] *[style^="color: #374151"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="; color: #374151"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
+html[data-theme-mode="dark"] *[style*=";color:#374151"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style^="color: #334155"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="; color: #334155"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
+html[data-theme-mode="dark"] *[style*=";color:#334155"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style^="color: #4b5563"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style^="color: #4B5563"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="; color: #4b5563"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="; color: #4B5563"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
+html[data-theme-mode="dark"] *[style*=";color:#475569"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style^="color: #475569"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet),
 html[data-theme-mode="dark"] *[style*="; color: #475569"]:not(.fh-paper-preserve):not(.inv-sheet):not(.receipt-sheet) { color: #E2E8F0 !important; }
 
@@ -681,34 +832,136 @@ html[data-theme-mode="dark"] .receipt-sheet * { color-scheme: light; }
 html[data-theme-mode="dark"] .receipt-sheet { background: #FFFFFF !important; color: #111827 !important; }
 
 /* ==========================================================================
-   B. 11 CHỦ ĐỀ NGÀY LỄ & NGHỆ THUẬT CÓ TRANH NỀN THẬT + CHỦ ĐỀ TÙY CHỈNH
-      (ĐẸP LUNG LINH CẢ CHẾ ĐỘ SÁNG LẪN CHẾ ĐỘ TỐI — 100% CHUẨN CSS3!)
+   B. 11 CHỦ ĐỀ NGÀY LỄ & NGHỆ THUẬT CHUẨN THƯƠNG MẠI ĐIỆN TỬ THỰC TẾ
+      - CHẾ ĐỘ SÁNG: Nền lụa ánh nắng lễ hội tươi sáng, sang trọng, thẻ nổi trắng
+        sắc nét, đồng bộ màu chủ đề từ Header -> Banner Tranh -> Flash Sale ->
+        Danh mục -> Thẻ sản phẩm -> Nút bấm -> Footer (KHÔNG đục mờ!).
+      - CHẾ ĐỘ TỐI: Nền tranh đêm lễ hội sâu lắng, thẻ kính mờ cao cấp, viền phát
+        sáng tinh tế, chữ trắng/vàng kim siêu rõ nét chuẩn WCAG AAA!
    ========================================================================== */
 
-/* Thẻ nội dung nổi kính mờ sắc nét trên nền tranh lễ hội rực rỡ (Chế độ Sáng) */
+/* ---- ĐỒNG BỘ GIAO DIỆN TOÀN TRANG CHO CHẾ ĐỘ SÁNG (CẢM GIÁC SHOPEE / ĐMX THẬT) ---- */
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-product-card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-sidebar-menu,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-pdp-container,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-sort-bar,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-filter-bar,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .shopee-address-box,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .shopee-products-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .shopee-payment-card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .panel,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .stat,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .kpi-card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .auth-card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1.5px solid var(--border);
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-    backdrop-filter: blur(8px);
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 22px var(--fh-light-shadow);
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-flash-sale {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 8px 26px var(--fh-light-shadow);
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-fs-title {
+    color: var(--primary) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .catalog-section-header {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px var(--fh-light-shadow);
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .catalog-badge-count {
+    background: var(--card-subtle) !important;
+    color: var(--primary) !important;
+    border: 1px solid var(--border) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .btn-scroll-top-cat {
+    border-color: var(--border) !important;
+    color: var(--primary) !important;
+    background: var(--sidebar) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-menu-item:hover,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-menu-item.active {
+    background: var(--card-subtle) !important;
+    color: var(--primary) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-slider-tab.active,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-slider-tab:hover {
+    background: var(--sidebar) !important;
+    color: var(--primary) !important;
+    border-bottom-color: var(--primary) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-badge-discount {
+    background: var(--fh-btn-grad) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .btn-shopee-checkout,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .fh-picker-save-btn,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .fh-page-btn.active {
+    background: var(--fh-btn-grad) !important;
+    border-color: var(--primary) !important;
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .sidebar {
-    background: rgba(255, 255, 255, 0.92) !important;
+    background: var(--sidebar) !important;
     border-right: 1.5px solid var(--border) !important;
-    backdrop-filter: blur(10px);
 }
-html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .cps-product-card:hover {
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer {
+    background: #FFFFFF !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer .cps-footer-props {
+    background: var(--sidebar) !important;
+    border-bottom: 1px solid var(--border) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer .cps-prop-card {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 3px 12px var(--fh-light-shadow) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer .cps-prop-icon {
+    background: var(--card-subtle) !important;
+    color: var(--primary) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-product-card:hover {
     border-color: var(--primary) !important;
-    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22), 0 0 0 2.5px var(--primary-light) !important;
+    box-shadow: 0 14px 32px var(--fh-light-shadow), 0 0 0 2px var(--primary-light) !important;
+}
+
+/* ---- THẺ KÍNH MỜ SANG TRỌNG TRÊN NỀN TRANH ĐÊM CHO CHẾ ĐỘ TỐI ---- */
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-product-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-sidebar-menu,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-flash-sale,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .catalog-section-header,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-pdp-container,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .shopee-address-box,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .shopee-products-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .shopee-payment-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .panel,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .stat,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .kpi-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .auth-card {
+    background: var(--fh-glass-card) !important;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-flash-sale {
+    border-top: 3px solid var(--border-hover) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .catalog-section-header {
+    border-left: 4px solid var(--border-hover) !important;
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"])[data-theme-mode="dark"] .cps-product-card:hover {
+    border-color: var(--border-hover) !important;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58), 0 0 0 2px var(--primary-light) !important;
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .cps-header,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .titlebar {
@@ -716,28 +969,32 @@ html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .titleba
     background-position: center !important;
 }
 
-/* ---- 1. TẾT NGUYÊN ĐÁN 2027 (ĐINH MÙI) — Pháo hoa, Hoa Mai, Hoa Đào, Lồng đèn đỏ ---- */
+/* ---- 1. TẾT NGUYÊN ĐÁN 2027 (ĐINH MÙI) — Đỏ Son Hoàng Gia & Mai Vàng Ánh Nắng ---- */
 html[data-theme="tet2027"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF5D9; --window: #FFF5D9; --card: #FFFFFF; --card-subtle: #FFEDC2;
-    --sidebar: #FFFBF0; --border: #F59E0B; --line: #F5B942; --primary: #B91C1C; --cps-red: #B91C1C;
-    --primary-light: rgba(245, 158, 11, 0.28);
+    --bg: #FFF9EE; --window: #FFF9EE; --card: #FFFFFF; --card-subtle: #FEF3C7;
+    --sidebar: #FFFDF7; --border: #F3D19C; --line: #F3D19C; --primary: #B91C1C; --cps-red: #B91C1C;
+    --primary-light: rgba(185, 28, 28, 0.14);
+    --fh-light-shadow: rgba(180, 83, 9, 0.11);
+    --fh-showcase-border: #F59E0B;
+    --fh-btn-grad: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
 }
 html[data-theme="tet2027"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF3D4 !important;
-    background-image: linear-gradient(180deg, rgba(255, 244, 214, 0.22) 0%, rgba(255, 244, 214, 0.42) 55%, rgba(255, 248, 228, 0.56) 100%),
-                      url('../images/themes/tet2027.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFF9EE !important;
+    background-image: radial-gradient(circle at 8% 12%, rgba(254, 215, 170, 0.65) 0%, transparent 42%),
+                      radial-gradient(circle at 92% 18%, rgba(254, 240, 138, 0.55) 0%, transparent 40%),
+                      linear-gradient(180deg, #FFF7E6 0%, #FFFBF2 50%, #FFFDF8 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="tet2027"][data-theme-mode="dark"] {
-    --bg: #16070A; --window: #16070A; --card: #240D12; --card-subtle: #31121A; --card-hover: #3F1722;
-    --sidebar: #1D0A0E; --border: #7C2D12; --border-hover: #FBBF24; --line: #7C2D12; --hover: #3C161F;
+    --bg: #150609; --window: #150609; --card: #240D12; --fh-glass-card: rgba(34, 12, 18, 0.90);
+    --card-subtle: #33131B; --card-hover: #421823; --sidebar: #1D0A0E;
+    --border: #7C2D12; --border-hover: #FBBF24; --line: #7C2D12; --hover: #3D1620;
     --field: #1A090D; --primary: #DC2626; --cps-red: #FBBF24; --text-heading: #FEFCE8;
+    --fh-showcase-border: #FBBF24;
 }
 html[data-theme="tet2027"][data-theme-mode="dark"] body {
-    background-color: #16070A !important;
-    background-image: linear-gradient(180deg, rgba(22, 7, 10, 0.44) 0%, rgba(22, 7, 10, 0.66) 55%, rgba(22, 7, 10, 0.80) 100%),
+    background-color: #150609 !important;
+    background-image: linear-gradient(180deg, rgba(21, 6, 9, 0.42) 0%, rgba(21, 6, 9, 0.68) 55%, rgba(21, 6, 9, 0.84) 100%),
                       url('../images/themes/tet2027.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -747,37 +1004,41 @@ html[data-theme="tet2027"] .cps-topbar { background: linear-gradient(90deg, #6B0
 html[data-theme="tet2027"] .cps-header,
 html[data-theme="tet2027"] .titlebar {
     background-color: #991B1B !important;
-    background-image: linear-gradient(135deg, rgba(153, 27, 27, 0.62) 0%, rgba(185, 28, 28, 0.54) 52%, rgba(127, 29, 29, 0.68) 100%),
+    background-image: linear-gradient(135deg, rgba(145, 20, 20, 0.66) 0%, rgba(185, 28, 28, 0.56) 52%, rgba(127, 29, 29, 0.72) 100%),
                       url('../images/themes/tet2027.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
-    box-shadow: 0 6px 24px rgba(185, 28, 28, 0.35) !important;
+    box-shadow: 0 6px 24px rgba(185, 28, 28, 0.28) !important;
 }
 html[data-theme="tet2027"] .cps-brand-name span,
 html[data-theme="tet2027"] .tb-name span { color: #FDE047 !important; }
-html[data-theme="tet2027"] footer.cps-footer { border-top: 3.5px solid #F59E0B !important; }
+html[data-theme="tet2027"] footer.cps-footer { border-top: 4px solid #D97706 !important; }
 
-/* ---- 2. VALENTINE 14/2 — Hoa hồng nhung, Trái tim pha lê, Ánh đèn hồng vàng ---- */
+/* ---- 2. VALENTINE 14/2 — Hồng Phấn Lụa Sang Trọng & Hoa Hồng Nhung ---- */
 html[data-theme="valentine"]:not([data-theme-mode="dark"]) {
-    --bg: #FFE4EE; --window: #FFE4EE; --card: #FFFFFF; --card-subtle: #FFD4E5;
-    --sidebar: #FFF4F8; --border: #F472B6; --line: #F472B6; --primary: #BE123C; --cps-red: #BE123C;
-    --primary-light: rgba(244, 114, 182, 0.28);
+    --bg: #FFF5F8; --window: #FFF5F8; --card: #FFFFFF; --card-subtle: #FCE7F3;
+    --sidebar: #FFF9FB; --border: #FBCFE8; --line: #FBCFE8; --primary: #BE123C; --cps-red: #BE123C;
+    --primary-light: rgba(219, 39, 119, 0.14);
+    --fh-light-shadow: rgba(190, 18, 60, 0.10);
+    --fh-showcase-border: #F472B6;
+    --fh-btn-grad: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
 }
 html[data-theme="valentine"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFE4EE !important;
-    background-image: linear-gradient(180deg, rgba(255, 228, 238, 0.20) 0%, rgba(255, 232, 241, 0.40) 55%, rgba(255, 240, 246, 0.54) 100%),
-                      url('../images/themes/valentine.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFF5F8 !important;
+    background-image: radial-gradient(circle at 10% 10%, rgba(251, 207, 232, 0.65) 0%, transparent 42%),
+                      radial-gradient(circle at 90% 18%, rgba(254, 205, 211, 0.58) 0%, transparent 40%),
+                      linear-gradient(180deg, #FFF1F5 0%, #FFF8FA 52%, #FFFDFE 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="valentine"][data-theme-mode="dark"] {
-    --bg: #170812; --window: #170812; --card: #26101E; --card-subtle: #331528; --card-hover: #421B34;
-    --sidebar: #1F0D18; --border: #831843; --border-hover: #F472B6; --line: #831843; --hover: #3D1930;
+    --bg: #170812; --window: #170812; --card: #26101E; --fh-glass-card: rgba(36, 15, 29, 0.90);
+    --card-subtle: #35162A; --card-hover: #451C36; --sidebar: #1F0D18;
+    --border: #831843; --border-hover: #F472B6; --line: #831843; --hover: #3D1930;
     --field: #1D0B16; --primary: #EC4899; --cps-red: #F9A8D4; --text-heading: #FFF1F5;
+    --fh-showcase-border: #F472B6;
 }
 html[data-theme="valentine"][data-theme-mode="dark"] body {
     background-color: #170812 !important;
-    background-image: linear-gradient(180deg, rgba(23, 8, 18, 0.44) 0%, rgba(23, 8, 18, 0.66) 55%, rgba(23, 8, 18, 0.80) 100%),
+    background-image: linear-gradient(180deg, rgba(23, 8, 18, 0.42) 0%, rgba(23, 8, 18, 0.68) 55%, rgba(23, 8, 18, 0.84) 100%),
                       url('../images/themes/valentine.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -787,34 +1048,38 @@ html[data-theme="valentine"] .cps-topbar { background: linear-gradient(90deg, #7
 html[data-theme="valentine"] .cps-header,
 html[data-theme="valentine"] .titlebar {
     background-color: #BE123C !important;
-    background-image: linear-gradient(135deg, rgba(159, 18, 57, 0.60) 0%, rgba(219, 39, 119, 0.54) 55%, rgba(131, 24, 67, 0.66) 100%),
+    background-image: linear-gradient(135deg, rgba(159, 18, 57, 0.64) 0%, rgba(219, 39, 119, 0.54) 55%, rgba(131, 24, 67, 0.70) 100%),
                       url('../images/themes/valentine.jpg') !important;
     border-bottom: 3px solid #F9A8D4 !important;
 }
-html[data-theme="valentine"] footer.cps-footer { border-top: 3.5px solid #EC4899 !important; }
+html[data-theme="valentine"] footer.cps-footer { border-top: 4px solid #EC4899 !important; }
 
-/* ---- 3. QUỐC TẾ PHỤ NỮ 8/3 & 20/10 — Hoa Tulip, Anh đào, Phong lan tím mộng mơ ---- */
+/* ---- 3. QUỐC TẾ PHỤ NỮ 8/3 & 20/10 — Hoa Anh Đào & Oải Hương Thanh Lịch ---- */
 html[data-theme="women83"]:not([data-theme-mode="dark"]) {
-    --bg: #F3E8FF; --window: #F3E8FF; --card: #FFFFFF; --card-subtle: #EAD7FF;
-    --sidebar: #FAF5FF; --border: #C084FC; --line: #C084FC; --primary: #9333EA; --cps-red: #A21CAF;
-    --primary-light: rgba(192, 132, 252, 0.28);
+    --bg: #FAF5FF; --window: #FAF5FF; --card: #FFFFFF; --card-subtle: #F3E8FF;
+    --sidebar: #FDFBFF; --border: #DDD6FE; --line: #DDD6FE; --primary: #7E22CE; --cps-red: #9333EA;
+    --primary-light: rgba(147, 51, 234, 0.14);
+    --fh-light-shadow: rgba(126, 34, 206, 0.10);
+    --fh-showcase-border: #C084FC;
+    --fh-btn-grad: linear-gradient(135deg, #9333EA 0%, #7E22CE 100%);
 }
 html[data-theme="women83"]:not([data-theme-mode="dark"]) body {
-    background-color: #F3E8FF !important;
-    background-image: linear-gradient(180deg, rgba(243, 232, 255, 0.18) 0%, rgba(246, 238, 255, 0.38) 55%, rgba(250, 245, 255, 0.52) 100%),
-                      url('../images/themes/women83.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FAF5FF !important;
+    background-image: radial-gradient(circle at 12% 12%, rgba(233, 213, 255, 0.68) 0%, transparent 42%),
+                      radial-gradient(circle at 88% 16%, rgba(251, 207, 232, 0.55) 0%, transparent 40%),
+                      linear-gradient(180deg, #F5EEFF 0%, #FAF7FF 52%, #FEFCFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="women83"][data-theme-mode="dark"] {
-    --bg: #13091F; --window: #13091F; --card: #201033; --card-subtle: #2C1647; --card-hover: #381C5A;
-    --sidebar: #1A0D2B; --border: #6B21A8; --border-hover: #E879F9; --line: #6B21A8; --hover: #341A54;
+    --bg: #13091F; --window: #13091F; --card: #201033; --fh-glass-card: rgba(31, 15, 50, 0.90);
+    --card-subtle: #2D1748; --card-hover: #3B1E5E; --sidebar: #1A0D2B;
+    --border: #6B21A8; --border-hover: #E879F9; --line: #6B21A8; --hover: #341A54;
     --field: #170B26; --primary: #A855F7; --cps-red: #F0ABFC; --text-heading: #FAF5FF;
+    --fh-showcase-border: #E879F9;
 }
 html[data-theme="women83"][data-theme-mode="dark"] body {
     background-color: #13091F !important;
-    background-image: linear-gradient(180deg, rgba(19, 9, 31, 0.44) 0%, rgba(19, 9, 31, 0.66) 55%, rgba(19, 9, 31, 0.80) 100%),
+    background-image: linear-gradient(180deg, rgba(19, 9, 31, 0.42) 0%, rgba(19, 9, 31, 0.68) 55%, rgba(19, 9, 31, 0.84) 100%),
                       url('../images/themes/women83.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -824,34 +1089,38 @@ html[data-theme="women83"] .cps-topbar { background: linear-gradient(90deg, #4C1
 html[data-theme="women83"] .cps-header,
 html[data-theme="women83"] .titlebar {
     background-color: #7E22CE !important;
-    background-image: linear-gradient(135deg, rgba(107, 33, 168, 0.62) 0%, rgba(162, 28, 175, 0.56) 55%, rgba(219, 39, 119, 0.62) 100%),
+    background-image: linear-gradient(135deg, rgba(107, 33, 168, 0.66) 0%, rgba(162, 28, 175, 0.56) 55%, rgba(219, 39, 119, 0.64) 100%),
                       url('../images/themes/women83.jpg') !important;
     border-bottom: 3px solid #F0ABFC !important;
 }
-html[data-theme="women83"] footer.cps-footer { border-top: 3.5px solid #A855F7 !important; }
+html[data-theme="women83"] footer.cps-footer { border-top: 4px solid #A855F7 !important; }
 
-/* ---- 4. GIẢI PHÓNG 30/4 & QUỐC TẾ LAO ĐỘNG 1/5 — Pháo hoa & Dải lụa vàng son ---- */
+/* ---- 4. GIẢI PHÓNG 30/4 & QUỐC TẾ LAO ĐỘNG 1/5 — Sắc Đỏ Sao Vàng Rực Rỡ ---- */
 html[data-theme="april30"]:not([data-theme-mode="dark"]) {
-    --bg: #FFEFE6; --window: #FFEFE6; --card: #FFFFFF; --card-subtle: #FEE2E2;
-    --sidebar: #FFF8F4; --border: #F87171; --line: #F87171; --primary: #DC2626; --cps-red: #DC2626;
-    --primary-light: rgba(250, 204, 21, 0.28);
+    --bg: #FFF8F5; --window: #FFF8F5; --card: #FFFFFF; --card-subtle: #FEE2E2;
+    --sidebar: #FFFCFA; --border: #FECACA; --line: #FECACA; --primary: #DC2626; --cps-red: #DC2626;
+    --primary-light: rgba(220, 38, 38, 0.14);
+    --fh-light-shadow: rgba(185, 28, 28, 0.10);
+    --fh-showcase-border: #FACC15;
+    --fh-btn-grad: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
 }
 html[data-theme="april30"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFEFE6 !important;
-    background-image: linear-gradient(180deg, rgba(255, 240, 230, 0.22) 0%, rgba(255, 242, 234, 0.42) 55%, rgba(255, 248, 243, 0.56) 100%),
-                      url('../images/themes/april30.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFF8F5 !important;
+    background-image: radial-gradient(circle at 10% 10%, rgba(254, 202, 202, 0.58) 0%, transparent 42%),
+                      radial-gradient(circle at 90% 15%, rgba(254, 240, 138, 0.55) 0%, transparent 40%),
+                      linear-gradient(180deg, #FFF3ED 0%, #FFF9F6 52%, #FFFDFC 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="april30"][data-theme-mode="dark"] {
-    --bg: #140B10; --window: #140B10; --card: #21121A; --card-subtle: #2E1824; --card-hover: #3D2030;
-    --sidebar: #1B0E15; --border: #991B1B; --border-hover: #FACC15; --line: #991B1B; --hover: #381C2B;
+    --bg: #140B10; --window: #140B10; --card: #21121A; --fh-glass-card: rgba(32, 17, 25, 0.90);
+    --card-subtle: #2E1824; --card-hover: #3D2030; --sidebar: #1B0E15;
+    --border: #991B1B; --border-hover: #FACC15; --line: #991B1B; --hover: #381C2B;
     --field: #180C12; --primary: #EF4444; --cps-red: #FDE047; --text-heading: #FEFCE8;
+    --fh-showcase-border: #FACC15;
 }
 html[data-theme="april30"][data-theme-mode="dark"] body {
     background-color: #140B10 !important;
-    background-image: linear-gradient(180deg, rgba(20, 11, 16, 0.44) 0%, rgba(20, 11, 16, 0.66) 55%, rgba(20, 11, 16, 0.80) 100%),
+    background-image: linear-gradient(180deg, rgba(20, 11, 16, 0.42) 0%, rgba(20, 11, 16, 0.68) 55%, rgba(20, 11, 16, 0.84) 100%),
                       url('../images/themes/april30.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -861,34 +1130,38 @@ html[data-theme="april30"] .cps-topbar { background: linear-gradient(90deg, #7F1
 html[data-theme="april30"] .cps-header,
 html[data-theme="april30"] .titlebar {
     background-color: #B91C1C !important;
-    background-image: linear-gradient(135deg, rgba(185, 28, 28, 0.62) 0%, rgba(220, 38, 38, 0.56) 55%, rgba(153, 27, 27, 0.68) 100%),
+    background-image: linear-gradient(135deg, rgba(185, 28, 28, 0.66) 0%, rgba(220, 38, 38, 0.56) 55%, rgba(153, 27, 27, 0.72) 100%),
                       url('../images/themes/april30.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
-html[data-theme="april30"] footer.cps-footer { border-top: 3.5px solid #EAB308 !important; }
+html[data-theme="april30"] footer.cps-footer { border-top: 4px solid #EAB308 !important; }
 
-/* ---- 5. TẾT TRUNG THU (RẰM THÁNG 8) — Trăng rằm vàng rực, Đèn ông sao & Lồng đèn Hội An ---- */
+/* ---- 5. TẾT TRUNG THU (RẰM THÁNG 8) — Ánh Trăng Mật Ong & Đèn Lồng Hội An ---- */
 html[data-theme="midautumn"]:not([data-theme-mode="dark"]) {
-    --bg: #FEF3C7; --window: #FEF3C7; --card: #FFFFFF; --card-subtle: #FDE68A;
-    --sidebar: #FFFBEB; --border: #F59E0B; --line: #F59E0B; --primary: #B45309; --cps-red: #B45309;
-    --primary-light: rgba(245, 158, 11, 0.28);
+    --bg: #FFFBEB; --window: #FFFBEB; --card: #FFFFFF; --card-subtle: #FEF3C7;
+    --sidebar: #FFFDF4; --border: #FDE68A; --line: #FDE68A; --primary: #B45309; --cps-red: #B45309;
+    --primary-light: rgba(217, 119, 6, 0.16);
+    --fh-light-shadow: rgba(180, 83, 9, 0.11);
+    --fh-showcase-border: #F59E0B;
+    --fh-btn-grad: linear-gradient(135deg, #D97706 0%, #B45309 100%);
 }
 html[data-theme="midautumn"]:not([data-theme-mode="dark"]) body {
-    background-color: #FEF3C7 !important;
-    background-image: linear-gradient(180deg, rgba(254, 243, 199, 0.20) 0%, rgba(254, 246, 214, 0.40) 55%, rgba(255, 251, 235, 0.54) 100%),
-                      url('../images/themes/midautumn.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFFBEB !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(253, 230, 138, 0.65) 0%, transparent 44%),
+                      radial-gradient(circle at 90% 18%, rgba(254, 215, 170, 0.55) 0%, transparent 40%),
+                      linear-gradient(180deg, #FEF8E2 0%, #FFFDF5 55%, #FFFFFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="midautumn"][data-theme-mode="dark"] {
-    --bg: #0D1026; --window: #0D1026; --card: #171B3E; --card-subtle: #212654; --card-hover: #2C336B;
-    --sidebar: #121633; --border: #4338CA; --border-hover: #FBBF24; --line: #4338CA; --hover: #262C5E;
+    --bg: #0C0F24; --window: #0C0F24; --card: #161A3B; --fh-glass-card: rgba(22, 26, 58, 0.90);
+    --card-subtle: #212654; --card-hover: #2C336B; --sidebar: #121633;
+    --border: #4338CA; --border-hover: #FBBF24; --line: #4338CA; --hover: #262C5E;
     --field: #101430; --primary: #D97706; --cps-red: #FCD34D; --text-heading: #FEFCE8;
+    --fh-showcase-border: #FBBF24;
 }
 html[data-theme="midautumn"][data-theme-mode="dark"] body {
-    background-color: #0D1026 !important;
-    background-image: linear-gradient(180deg, rgba(13, 16, 38, 0.40) 0%, rgba(13, 16, 38, 0.62) 55%, rgba(13, 16, 38, 0.78) 100%),
+    background-color: #0C0F24 !important;
+    background-image: linear-gradient(180deg, rgba(12, 15, 36, 0.38) 0%, rgba(12, 15, 36, 0.64) 55%, rgba(12, 15, 36, 0.82) 100%),
                       url('../images/themes/midautumn.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -898,34 +1171,38 @@ html[data-theme="midautumn"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="midautumn"] .cps-header,
 html[data-theme="midautumn"] .titlebar {
     background-color: #312E81 !important;
-    background-image: linear-gradient(135deg, rgba(30, 27, 75, 0.62) 0%, rgba(153, 27, 27, 0.54) 52%, rgba(180, 83, 9, 0.62) 100%),
+    background-image: linear-gradient(135deg, rgba(30, 27, 75, 0.66) 0%, rgba(153, 27, 27, 0.56) 52%, rgba(180, 83, 9, 0.66) 100%),
                       url('../images/themes/midautumn.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
 }
-html[data-theme="midautumn"] footer.cps-footer { border-top: 3.5px solid #F59E0B !important; }
+html[data-theme="midautumn"] footer.cps-footer { border-top: 4px solid #F59E0B !important; }
 
-/* ---- 6. QUỐC KHÁNH 2/9 — Pháo hoa rực rỡ bên mặt hồ lung linh ---- */
+/* ---- 6. QUỐC KHÁNH 2/9 — Đỏ Son Lịch Lãm & Pháo Hoa Ánh Kim ---- */
 html[data-theme="national92"]:not([data-theme-mode="dark"]) {
-    --bg: #FEEAE6; --window: #FEEAE6; --card: #FFFFFF; --card-subtle: #FEE2E2;
-    --sidebar: #FFF7F5; --border: #F87171; --line: #F87171; --primary: #991B1B; --cps-red: #B91C1C;
-    --primary-light: rgba(245, 158, 11, 0.28);
+    --bg: #FFF7F5; --window: #FFF7F5; --card: #FFFFFF; --card-subtle: #FEE2E2;
+    --sidebar: #FFFBF9; --border: #FECACA; --line: #FECACA; --primary: #991B1B; --cps-red: #B91C1C;
+    --primary-light: rgba(185, 28, 28, 0.14);
+    --fh-light-shadow: rgba(153, 27, 27, 0.10);
+    --fh-showcase-border: #F59E0B;
+    --fh-btn-grad: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
 }
 html[data-theme="national92"]:not([data-theme-mode="dark"]) body {
-    background-color: #FEEAE6 !important;
-    background-image: linear-gradient(180deg, rgba(254, 236, 232, 0.22) 0%, rgba(255, 242, 238, 0.42) 55%, rgba(255, 247, 245, 0.56) 100%),
-                      url('../images/themes/national92.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFF7F5 !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(254, 202, 202, 0.56) 0%, transparent 42%),
+                      radial-gradient(circle at 88% 16%, rgba(253, 230, 138, 0.52) 0%, transparent 40%),
+                      linear-gradient(180deg, #FEF1EE 0%, #FFF9F7 52%, #FFFFFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="national92"][data-theme-mode="dark"] {
-    --bg: #0B0E1D; --window: #0B0E1D; --card: #161B33; --card-subtle: #202747; --card-hover: #2A335C;
-    --sidebar: #111529; --border: #991B1B; --border-hover: #F59E0B; --line: #991B1B; --hover: #272E52;
+    --bg: #0B0E1D; --window: #0B0E1D; --card: #161B33; --fh-glass-card: rgba(21, 26, 49, 0.90);
+    --card-subtle: #202747; --card-hover: #2A335C; --sidebar: #111529;
+    --border: #991B1B; --border-hover: #F59E0B; --line: #991B1B; --hover: #272E52;
     --field: #101426; --primary: #DC2626; --cps-red: #FDE047; --text-heading: #FEFCE8;
+    --fh-showcase-border: #F59E0B;
 }
 html[data-theme="national92"][data-theme-mode="dark"] body {
     background-color: #0B0E1D !important;
-    background-image: linear-gradient(180deg, rgba(11, 14, 29, 0.40) 0%, rgba(11, 14, 29, 0.62) 55%, rgba(11, 14, 29, 0.78) 100%),
+    background-image: linear-gradient(180deg, rgba(11, 14, 29, 0.38) 0%, rgba(11, 14, 29, 0.64) 55%, rgba(11, 14, 29, 0.82) 100%),
                       url('../images/themes/national92.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -935,34 +1212,38 @@ html[data-theme="national92"] .cps-topbar { background: linear-gradient(90deg, #
 html[data-theme="national92"] .cps-header,
 html[data-theme="national92"] .titlebar {
     background-color: #991B1B !important;
-    background-image: linear-gradient(135deg, rgba(127, 29, 29, 0.62) 0%, rgba(185, 28, 28, 0.56) 56%, rgba(180, 83, 9, 0.64) 100%),
+    background-image: linear-gradient(135deg, rgba(127, 29, 29, 0.66) 0%, rgba(185, 28, 28, 0.56) 56%, rgba(180, 83, 9, 0.66) 100%),
                       url('../images/themes/national92.jpg') !important;
     border-bottom: 3px solid #F59E0B !important;
 }
-html[data-theme="national92"] footer.cps-footer { border-top: 3.5px solid #F59E0B !important; }
+html[data-theme="national92"] footer.cps-footer { border-top: 4px solid #F59E0B !important; }
 
-/* ---- 7. HALLOWEEN 31/10 — Bí ngô phát sáng, Lâu đài trăng tròn, Dơi & Đom đóm phép thuật ---- */
+/* ---- 7. HALLOWEEN 31/10 — Thu Cam Rực Rỡ (Sáng) & Đêm Bí Ngô Huyền Bí (Tối) ---- */
 html[data-theme="halloween"]:not([data-theme-mode="dark"]) {
-    --bg: #FFEDD5; --window: #FFEDD5; --card: #FFFFFF; --card-subtle: #FED7AA;
-    --sidebar: #FFF7ED; --border: #F97316; --line: #FB923C; --primary: #EA580C; --cps-red: #EA580C;
-    --primary-light: rgba(249, 115, 22, 0.28);
+    --bg: #FFF7ED; --window: #FFF7ED; --card: #FFFFFF; --card-subtle: #FFEDD5;
+    --sidebar: #FFFBF7; --border: #FED7AA; --line: #FED7AA; --primary: #C2410C; --cps-red: #EA580C;
+    --primary-light: rgba(234, 88, 12, 0.15);
+    --fh-light-shadow: rgba(194, 65, 12, 0.11);
+    --fh-showcase-border: #F97316;
+    --fh-btn-grad: linear-gradient(135deg, #EA580C 0%, #9A3412 100%);
 }
 html[data-theme="halloween"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFEDD5 !important;
-    background-image: linear-gradient(180deg, rgba(255, 237, 213, 0.18) 0%, rgba(255, 240, 224, 0.38) 55%, rgba(255, 247, 237, 0.52) 100%),
-                      url('../images/themes/halloween.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #FFF7ED !important;
+    background-image: radial-gradient(circle at 10% 10%, rgba(254, 215, 170, 0.68) 0%, transparent 44%),
+                      radial-gradient(circle at 90% 16%, rgba(233, 213, 255, 0.56) 0%, transparent 42%),
+                      linear-gradient(180deg, #FFF3E5 0%, #FFF9F2 52%, #FFFDFB 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="halloween"][data-theme-mode="dark"] {
-    --bg: #0D0817; --window: #0D0817; --card: #18102B; --card-subtle: #21153B; --card-hover: #2C1C4F;
-    --sidebar: #130B24; --border: #4C1D95; --border-hover: #F97316; --line: #4C1D95; --hover: #2A1B4A;
+    --bg: #0C0717; --window: #0C0717; --card: #170F2A; --fh-glass-card: rgba(23, 15, 42, 0.90);
+    --card-subtle: #23173F; --card-hover: #2E1F52; --sidebar: #120B21;
+    --border: #5B21B6; --border-hover: #F97316; --line: #5B21B6; --hover: #2A1B4A;
     --field: #120B21; --primary: #F97316; --cps-red: #FB923C; --text-heading: #FFF7ED;
+    --fh-showcase-border: #F97316;
 }
 html[data-theme="halloween"][data-theme-mode="dark"] body {
-    background-color: #0D0817 !important;
-    background-image: linear-gradient(180deg, rgba(13, 8, 23, 0.40) 0%, rgba(13, 8, 23, 0.62) 55%, rgba(13, 8, 23, 0.78) 100%),
+    background-color: #0C0717 !important;
+    background-image: linear-gradient(180deg, rgba(12, 7, 23, 0.38) 0%, rgba(12, 7, 23, 0.64) 55%, rgba(12, 7, 23, 0.82) 100%),
                       url('../images/themes/halloween.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -972,37 +1253,41 @@ html[data-theme="halloween"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="halloween"] .cps-header,
 html[data-theme="halloween"] .titlebar {
     background-color: #3B0764 !important;
-    background-image: linear-gradient(135deg, rgba(46, 16, 101, 0.62) 0%, rgba(88, 28, 135, 0.56) 48%, rgba(154, 52, 18, 0.64) 100%),
+    background-image: linear-gradient(135deg, rgba(46, 16, 101, 0.66) 0%, rgba(88, 28, 135, 0.56) 48%, rgba(154, 52, 18, 0.68) 100%),
                       url('../images/themes/halloween.jpg') !important;
     border-bottom: 3px solid #F97316 !important;
-    box-shadow: 0 6px 24px rgba(124, 45, 18, 0.35) !important;
+    box-shadow: 0 6px 24px rgba(124, 45, 18, 0.28) !important;
 }
 html[data-theme="halloween"] .cps-brand-name span,
 html[data-theme="halloween"] .tb-name span { color: #FDBA74 !important; }
-html[data-theme="halloween"] footer.cps-footer { border-top: 3.5px solid #F97316 !important; }
+html[data-theme="halloween"] footer.cps-footer { border-top: 4px solid #F97316 !important; }
 
-/* ---- 8. NGÀY NHÀ GIÁO VIỆT NAM 20/11 — Hoa Hướng Dương & Ánh đèn tri ân ---- */
+/* ---- 8. NGÀY NHÀ GIÁO VIỆT NAM 20/11 — Xanh Ngọc Tri Ân & Nắng Hướng Dương ---- */
 html[data-theme="teacher2011"]:not([data-theme-mode="dark"]) {
-    --bg: #DCFCE7; --window: #DCFCE7; --card: #FFFFFF; --card-subtle: #D1FAE5;
-    --sidebar: #F0FDF4; --border: #34D399; --line: #34D399; --primary: #047857; --cps-red: #047857;
-    --primary-light: rgba(16, 185, 129, 0.26);
+    --bg: #F2FDF7; --window: #F2FDF7; --card: #FFFFFF; --card-subtle: #D1FAE5;
+    --sidebar: #F7FEF9; --border: #A7F3D0; --line: #A7F3D0; --primary: #047857; --cps-red: #047857;
+    --primary-light: rgba(5, 150, 105, 0.14);
+    --fh-light-shadow: rgba(4, 120, 87, 0.10);
+    --fh-showcase-border: #10B981;
+    --fh-btn-grad: linear-gradient(135deg, #059669 0%, #047857 100%);
 }
 html[data-theme="teacher2011"]:not([data-theme-mode="dark"]) body {
-    background-color: #DCFCE7 !important;
-    background-image: linear-gradient(180deg, rgba(236, 253, 245, 0.20) 0%, rgba(236, 253, 245, 0.40) 55%, rgba(240, 253, 244, 0.54) 100%),
-                      url('../images/themes/teacher2011.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #F2FDF7 !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(167, 243, 208, 0.60) 0%, transparent 42%),
+                      radial-gradient(circle at 88% 16%, rgba(254, 240, 138, 0.55) 0%, transparent 40%),
+                      linear-gradient(180deg, #ECFDF5 0%, #F7FEF9 52%, #FFFFFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="teacher2011"][data-theme-mode="dark"] {
-    --bg: #071712; --window: #071712; --card: #0F2920; --card-subtle: #15382C; --card-hover: #1C4A3A;
-    --sidebar: #0B2019; --border: #1F5C47; --border-hover: #F59E0B; --line: #1F5C47; --hover: #184032;
+    --bg: #071712; --window: #071712; --card: #0F2920; --fh-glass-card: rgba(15, 41, 32, 0.90);
+    --card-subtle: #15382C; --card-hover: #1C4A3A; --sidebar: #0B2019;
+    --border: #1F5C47; --border-hover: #F59E0B; --line: #1F5C47; --hover: #184032;
     --field: #0A1D16; --primary: #10B981; --cps-red: #FCD34D; --text-heading: #ECFDF5;
+    --fh-showcase-border: #F59E0B;
 }
 html[data-theme="teacher2011"][data-theme-mode="dark"] body {
     background-color: #071712 !important;
-    background-image: linear-gradient(180deg, rgba(7, 23, 18, 0.44) 0%, rgba(7, 23, 18, 0.66) 55%, rgba(7, 23, 18, 0.80) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 23, 18, 0.42) 0%, rgba(7, 23, 18, 0.68) 55%, rgba(7, 23, 18, 0.84) 100%),
                       url('../images/themes/teacher2011.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1012,34 +1297,38 @@ html[data-theme="teacher2011"] .cps-topbar { background: linear-gradient(90deg, 
 html[data-theme="teacher2011"] .cps-header,
 html[data-theme="teacher2011"] .titlebar {
     background-color: #047857 !important;
-    background-image: linear-gradient(135deg, rgba(6, 95, 70, 0.62) 0%, rgba(4, 120, 87, 0.56) 56%, rgba(180, 83, 9, 0.62) 100%),
+    background-image: linear-gradient(135deg, rgba(6, 95, 70, 0.66) 0%, rgba(4, 120, 87, 0.56) 56%, rgba(180, 83, 9, 0.64) 100%),
                       url('../images/themes/teacher2011.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
 }
-html[data-theme="teacher2011"] footer.cps-footer { border-top: 3.5px solid #10B981 !important; }
+html[data-theme="teacher2011"] footer.cps-footer { border-top: 4px solid #10B981 !important; }
 
-/* ---- 9. BLACK FRIDAY / SIÊU SALE — Kim cương đen, Tia chớp đỏ neon & Vàng kim ---- */
+/* ---- 9. BLACK FRIDAY / SIÊU SALE — Bạch Kim Tối Giản (Sáng) & Kim Cương Đen (Tối) ---- */
 html[data-theme="blackfriday"]:not([data-theme-mode="dark"]) {
-    --bg: #E5E7EB; --window: #E5E7EB; --card: #FFFFFF; --card-subtle: #F3F4F6;
-    --sidebar: #F9FAFB; --border: #F87171; --line: #CBD5E1; --primary: #DC2626; --cps-red: #DC2626;
-    --primary-light: rgba(239, 68, 68, 0.26);
+    --bg: #F3F4F6; --window: #F3F4F6; --card: #FFFFFF; --card-subtle: #FEF2F2;
+    --sidebar: #F9FAFB; --border: #D1D5DB; --line: #D1D5DB; --primary: #DC2626; --cps-red: #DC2626;
+    --primary-light: rgba(220, 38, 38, 0.14);
+    --fh-light-shadow: rgba(17, 24, 39, 0.10);
+    --fh-showcase-border: #FACC15;
+    --fh-btn-grad: linear-gradient(135deg, #18181B 0%, #DC2626 100%);
 }
 html[data-theme="blackfriday"]:not([data-theme-mode="dark"]) body {
-    background-color: #E5E7EB !important;
-    background-image: linear-gradient(180deg, rgba(243, 244, 246, 0.22) 0%, rgba(243, 244, 246, 0.44) 55%, rgba(243, 244, 246, 0.58) 100%),
-                      url('../images/themes/blackfriday.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #F3F4F6 !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(254, 202, 202, 0.42) 0%, transparent 38%),
+                      radial-gradient(circle at 88% 14%, rgba(254, 240, 138, 0.42) 0%, transparent 38%),
+                      linear-gradient(180deg, #ECEEF2 0%, #F5F6F9 52%, #FAFAFC 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="blackfriday"][data-theme-mode="dark"] {
-    --bg: #09090B; --window: #09090B; --card: #141418; --card-subtle: #1D1D24; --card-hover: #272730;
-    --sidebar: #0F0F12; --border: #52525B; --border-hover: #FACC15; --line: #3F3F46; --hover: #24242D;
+    --bg: #08080A; --window: #08080A; --card: #141418; --fh-glass-card: rgba(19, 19, 25, 0.92);
+    --card-subtle: #1D1D24; --card-hover: #272730; --sidebar: #0F0F12;
+    --border: #52525B; --border-hover: #FACC15; --line: #3F3F46; --hover: #24242D;
     --field: #111115; --primary: #EF4444; --cps-red: #FACC15; --text-heading: #FFFFFF;
+    --fh-showcase-border: #FACC15;
 }
 html[data-theme="blackfriday"][data-theme-mode="dark"] body {
-    background-color: #09090B !important;
-    background-image: linear-gradient(180deg, rgba(9, 9, 11, 0.40) 0%, rgba(9, 9, 11, 0.62) 55%, rgba(9, 9, 11, 0.78) 100%),
+    background-color: #08080A !important;
+    background-image: linear-gradient(180deg, rgba(8, 8, 10, 0.38) 0%, rgba(8, 8, 10, 0.64) 55%, rgba(8, 8, 10, 0.82) 100%),
                       url('../images/themes/blackfriday.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1049,34 +1338,38 @@ html[data-theme="blackfriday"] .cps-topbar { background: linear-gradient(90deg, 
 html[data-theme="blackfriday"] .cps-header,
 html[data-theme="blackfriday"] .titlebar {
     background-color: #09090B !important;
-    background-image: linear-gradient(135deg, rgba(9, 9, 11, 0.66) 0%, rgba(24, 24, 27, 0.58) 50%, rgba(185, 28, 28, 0.64) 100%),
+    background-image: linear-gradient(135deg, rgba(9, 9, 11, 0.70) 0%, rgba(24, 24, 27, 0.60) 50%, rgba(185, 28, 28, 0.66) 100%),
                       url('../images/themes/blackfriday.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
-html[data-theme="blackfriday"] footer.cps-footer { border-top: 3.5px solid #EF4444 !important; }
+html[data-theme="blackfriday"] footer.cps-footer { border-top: 4px solid #EF4444 !important; }
 
-/* ---- 10. GIÁNG SINH NOEL 24/12 — Cành thông phủ tuyết, Châu đỏ vàng, Cực quang & Tuyết rơi ---- */
+/* ---- 10. GIÁNG SINH NOEL 24/12 — Ban Mai Tuyết Trắng (Sáng) & Đêm Thông Bắc Cực (Tối) ---- */
 html[data-theme="christmas"]:not([data-theme-mode="dark"]) {
-    --bg: #E0F2FE; --window: #E0F2FE; --card: #FFFFFF; --card-subtle: #DBEAFE;
-    --sidebar: #F0F9FF; --border: #38BDF8; --line: #60A5FA; --primary: #B91C1C; --cps-red: #B91C1C;
-    --primary-light: rgba(22, 163, 74, 0.24);
+    --bg: #F0F9FF; --window: #F0F9FF; --card: #FFFFFF; --card-subtle: #E0F2FE;
+    --sidebar: #F7FCFF; --border: #BAE6FD; --line: #BAE6FD; --primary: #B91C1C; --cps-red: #B91C1C;
+    --primary-light: rgba(22, 163, 74, 0.14);
+    --fh-light-shadow: rgba(14, 116, 144, 0.11);
+    --fh-showcase-border: #16A34A;
+    --fh-btn-grad: linear-gradient(135deg, #DC2626 0%, #15803D 100%);
 }
 html[data-theme="christmas"]:not([data-theme-mode="dark"]) body {
-    background-color: #E0F2FE !important;
-    background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.18) 0%, rgba(232, 246, 255, 0.38) 55%, rgba(240, 249, 255, 0.52) 100%),
-                      url('../images/themes/christmas.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #F0F9FF !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.70) 0%, transparent 44%),
+                      radial-gradient(circle at 88% 16%, rgba(187, 247, 208, 0.50) 0%, transparent 42%),
+                      linear-gradient(180deg, #E6F4FE 0%, #F4FAFF 52%, #FFFFFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="christmas"][data-theme-mode="dark"] {
-    --bg: #071612; --window: #071612; --card: #0F261F; --card-subtle: #16362C; --card-hover: #1E473A;
-    --sidebar: #0A1E18; --border: #1E5442; --border-hover: #FDE047; --line: #1E5442; --hover: #193D32;
+    --bg: #071612; --window: #071612; --card: #0F261F; --fh-glass-card: rgba(14, 38, 31, 0.90);
+    --card-subtle: #16362C; --card-hover: #1E473A; --sidebar: #0A1E18;
+    --border: #1E5442; --border-hover: #FDE047; --line: #1E5442; --hover: #193D32;
     --field: #0A1B16; --primary: #DC2626; --cps-red: #FCA5A5; --text-heading: #F8FAFC;
+    --fh-showcase-border: #FDE047;
 }
 html[data-theme="christmas"][data-theme-mode="dark"] body {
     background-color: #071612 !important;
-    background-image: linear-gradient(180deg, rgba(7, 22, 18, 0.40) 0%, rgba(7, 22, 18, 0.62) 55%, rgba(7, 22, 18, 0.78) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 22, 18, 0.38) 0%, rgba(7, 22, 18, 0.64) 55%, rgba(7, 22, 18, 0.82) 100%),
                       url('../images/themes/christmas.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1086,34 +1379,38 @@ html[data-theme="christmas"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="christmas"] .cps-header,
 html[data-theme="christmas"] .titlebar {
     background-color: #14532D !important;
-    background-image: linear-gradient(135deg, rgba(20, 83, 45, 0.62) 0%, rgba(21, 128, 61, 0.56) 46%, rgba(185, 28, 28, 0.64) 100%),
+    background-image: linear-gradient(135deg, rgba(20, 83, 45, 0.66) 0%, rgba(21, 128, 61, 0.56) 46%, rgba(185, 28, 28, 0.66) 100%),
                       url('../images/themes/christmas.jpg') !important;
     border-bottom: 3px solid #FDE047 !important;
 }
-html[data-theme="christmas"] footer.cps-footer { border-top: 3.5px solid #16A34A !important; }
+html[data-theme="christmas"] footer.cps-footer { border-top: 4px solid #16A34A !important; }
 
-/* ---- 11. NGHỆ THUẬT VAN GOGH — ĐÊM ĐẦY SAO (THE STARRY NIGHT 1889) ---- */
+/* ---- 11. NGHỆ THUẬT VAN GOGH — Phòng Tranh Địa Trung Hải (Sáng) & Đêm Đầy Sao (Tối) ---- */
 html[data-theme="vangogh"]:not([data-theme-mode="dark"]) {
-    --bg: #DBEAFE; --window: #DBEAFE; --card: #FFFFFF; --card-subtle: #DBEAFE;
-    --sidebar: #EFF6FF; --border: #3B82F6; --line: #60A5FA; --primary: #1D4ED8; --cps-red: #1E40AF;
-    --primary-light: rgba(250, 204, 21, 0.30);
+    --bg: #EFF6FF; --window: #EFF6FF; --card: #FFFFFF; --card-subtle: #DBEAFE;
+    --sidebar: #F7FAFF; --border: #BFDBFE; --line: #BFDBFE; --primary: #1D4ED8; --cps-red: #1E40AF;
+    --primary-light: rgba(37, 99, 235, 0.14);
+    --fh-light-shadow: rgba(29, 78, 216, 0.11);
+    --fh-showcase-border: #FACC15;
+    --fh-btn-grad: linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 100%);
 }
 html[data-theme="vangogh"]:not([data-theme-mode="dark"]) body {
-    background-color: #DBEAFE !important;
-    background-image: linear-gradient(180deg, rgba(219, 234, 254, 0.16) 0%, rgba(232, 242, 255, 0.36) 55%, rgba(239, 246, 255, 0.50) 100%),
-                      url('../images/themes/vangogh.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
+    background-color: #EFF6FF !important;
+    background-image: radial-gradient(circle at 12% 10%, rgba(191, 219, 254, 0.72) 0%, transparent 44%),
+                      radial-gradient(circle at 88% 16%, rgba(254, 240, 138, 0.58) 0%, transparent 42%),
+                      linear-gradient(180deg, #E8F1FF 0%, #F5F9FF 52%, #FFFFFF 100%) !important;
     background-attachment: fixed !important;
 }
 html[data-theme="vangogh"][data-theme-mode="dark"] {
-    --bg: #071329; --window: #071329; --card: #0F2042; --card-subtle: #152B56; --card-hover: #1C3970;
-    --sidebar: #0A1836; --border: #254785; --border-hover: #FACC15; --line: #254785; --hover: #1B376E;
+    --bg: #071329; --window: #071329; --card: #0F2042; --fh-glass-card: rgba(14, 31, 64, 0.90);
+    --card-subtle: #152B56; --card-hover: #1C3970; --sidebar: #0A1836;
+    --border: #254785; --border-hover: #FACC15; --line: #254785; --hover: #1B376E;
     --field: #0A1733; --primary: #D97706; --cps-red: #FDE047; --text-heading: #FEFCE8;
+    --fh-showcase-border: #FACC15;
 }
 html[data-theme="vangogh"][data-theme-mode="dark"] body {
     background-color: #071329 !important;
-    background-image: linear-gradient(180deg, rgba(7, 19, 41, 0.38) 0%, rgba(7, 19, 41, 0.60) 55%, rgba(7, 19, 41, 0.76) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 19, 41, 0.36) 0%, rgba(7, 19, 41, 0.62) 55%, rgba(7, 19, 41, 0.80) 100%),
                       url('../images/themes/vangogh.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1123,13 +1420,13 @@ html[data-theme="vangogh"] .cps-topbar { background: linear-gradient(90deg, #091
 html[data-theme="vangogh"] .cps-header,
 html[data-theme="vangogh"] .titlebar {
     background-color: #0F2758 !important;
-    background-image: linear-gradient(135deg, rgba(15, 39, 88, 0.58) 0%, rgba(29, 78, 216, 0.50) 52%, rgba(180, 83, 9, 0.60) 100%),
+    background-image: linear-gradient(135deg, rgba(15, 39, 88, 0.62) 0%, rgba(29, 78, 216, 0.52) 52%, rgba(180, 83, 9, 0.62) 100%),
                       url('../images/themes/vangogh.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
 html[data-theme="vangogh"] .cps-brand-name span,
 html[data-theme="vangogh"] .tb-name span { color: #FDE047 !important; }
-html[data-theme="vangogh"] footer.cps-footer { border-top: 3.5px solid #FACC15 !important; }
+html[data-theme="vangogh"] footer.cps-footer { border-top: 4px solid #FACC15 !important; }
 
 /* ---- 12. CHỦ ĐỀ TÙY CHỈNH RIÊNG CỦA ADMIN (CUSTOM COLORS) ---- */
 html[data-theme="custom"] .cps-topbar {
@@ -1142,11 +1439,11 @@ html[data-theme="custom"] .titlebar {
     border-bottom: 3px solid var(--fh-custom-accent) !important;
 }
 html[data-theme="custom"] footer.cps-footer {
-    border-top: 3.5px solid var(--fh-custom-primary) !important;
+    border-top: 4px solid var(--fh-custom-primary) !important;
 }
 
 /* ==========================================================================
-   C. DẢI BĂNG RÔN LỄ HỘI CAO CẤP, DÂY ĐÈN LỒNG / BÍ NGÔ & BANNER TRANH LỄ HỘI
+   C. DẢI BĂNG RÔN LỄ HỘI, BANNER TRANH LỄ HỘI & DÂY TRANG TRÍ GỌN BÊN TRONG BANNER
    ========================================================================== */
 .fh-holiday-banner {
     position: relative;
@@ -1241,7 +1538,7 @@ html[data-theme="vangogh"] .fh-holiday-banner { background: linear-gradient(90de
 html[data-theme="blackfriday"] .fh-holiday-banner { background: linear-gradient(90deg, #09090B 0%, #B91C1C 50%, #09090B 100%); border-bottom-color: #FACC15; }
 html[data-theme="custom"] .fh-holiday-banner { background: linear-gradient(90deg, var(--fh-custom-primary) 0%, var(--fh-custom-accent) 100%); color: #FFFFFF; }
 
-/* Dải thông báo xác nhận nhận hàng tinh tế, sang trọng (cả Sáng lẫn Tối) */
+/* Dải thông báo xác nhận nhận hàng tinh tế (cả Sáng lẫn Tối) */
 .fh-delivery-banner {
     background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 50%, #FFFBEB 100%);
     border-bottom: 1.5px solid #F59E0B;
@@ -1256,37 +1553,34 @@ html[data-theme-mode="dark"] .fh-delivery-banner {
 }
 html[data-theme-mode="dark"] .fh-delivery-banner strong { color: #FEF08A !important; }
 
-/* Dây đèn lồng / bí ngô / đèn nháy SVG đung đưa ngay dưới Header */
-header.cps-header-wrapper,
-header.titlebar {
-    position: relative;
-}
-.fh-header-garland {
+/* Dây đèn lồng / bí ngô / đèn nháy SVG đặt GỌN bên trong viền trên của Banner Tranh Lễ Hội
+   (Tuyệt đối không treo ra ngoài Header dính nên KHÔNG BAO GIỜ che chữ hay sản phẩm!) */
+.fh-showcase-garland {
     position: absolute;
     left: 0;
     right: 0;
-    top: 100%;
+    top: 0;
     height: 44px;
     pointer-events: none;
-    z-index: 80;
+    z-index: 3;
     overflow: hidden;
 }
 .fh-garland-cord {
     position: absolute;
-    top: -1px;
+    top: 0;
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, transparent 0%, rgba(250, 204, 21, 0.72) 15%, rgba(255, 255, 255, 0.85) 50%, rgba(250, 204, 21, 0.72) 85%, transparent 100%);
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+    background: linear-gradient(90deg, transparent 0%, rgba(250, 204, 21, 0.78) 15%, rgba(255, 255, 255, 0.88) 50%, rgba(250, 204, 21, 0.78) 85%, transparent 100%);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.58);
 }
 .fh-garland-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-around;
-    max-width: 1380px;
+    max-width: 1260px;
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 18px;
 }
 .fh-g-item {
     display: inline-flex;
@@ -1298,54 +1592,55 @@ header.titlebar {
     animation: fhGarlandTwinkle 2.6s ease-in-out infinite;
 }
 .fh-g-svg {
-    width: 30px;
-    height: 36px;
+    width: 28px;
+    height: 34px;
     display: block;
 }
 .fh-g-pumpkin { filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.85)); }
-.fh-g-bat { width: 32px; height: 22px; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85)); }
+.fh-g-bat { width: 30px; height: 20px; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85)); }
 .fh-g-tet-lantern,
 .fh-g-star-lantern,
-.fh-g-silk-lantern { width: 30px; height: 38px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.82)); }
-.fh-g-bulb { width: 22px; height: 30px; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85)); }
-.fh-g-heart { width: 26px; height: 26px; filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.85)); }
-.fh-g-vg { width: 28px; height: 28px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.88)); }
-.fh-g-blossom { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.72)); }
-.fh-g-star { width: 24px; height: 24px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.90)); }
+.fh-g-silk-lantern { width: 28px; height: 36px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.82)); }
+.fh-g-bulb { width: 20px; height: 28px; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85)); }
+.fh-g-heart { width: 24px; height: 24px; filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.85)); }
+.fh-g-vg { width: 26px; height: 26px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.88)); }
+.fh-g-blossom { width: 24px; height: 24px; filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.72)); }
+.fh-g-star { width: 22px; height: 22px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.90)); }
 
 @keyframes fhGarlandSway {
     0%, 100% { transform: rotate(-6deg); }
     50% { transform: rotate(6deg); }
 }
 @keyframes fhGarlandTwinkle {
-    0%, 100% { transform: scale(0.92) rotate(-4deg); opacity: 0.76; }
+    0%, 100% { transform: scale(0.92) rotate(-4deg); opacity: 0.78; }
     50% { transform: scale(1.12) rotate(4deg); opacity: 1; }
 }
 
-/* Khung Banner Tranh Lễ Hội toàn màn hình lung linh trên Trang Khách Hàng */
+/* Khung Banner Tranh Lễ Hội toàn màn hình sắc nét, có viền đèn trang trí gọn phía trên */
 .fh-festival-showcase {
     position: relative;
     border-radius: 18px;
     overflow: hidden;
-    min-height: 228px;
+    min-height: 252px;
     margin-bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid rgba(250, 204, 21, 0.55);
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28), 0 0 28px rgba(250, 204, 21, 0.16);
+    border: 2px solid var(--fh-showcase-border);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24), 0 0 26px rgba(250, 204, 21, 0.14);
     transition: min-height 260ms ease;
 }
 .fh-festival-showcase.is-collapsed {
     min-height: 64px;
 }
+.fh-festival-showcase.is-collapsed .fh-showcase-garland,
 .fh-festival-showcase.is-collapsed .fh-fs-sub,
 .fh-festival-showcase.is-collapsed .fh-fs-cta {
     display: none;
 }
 .fh-festival-showcase.is-collapsed .fh-fs-content {
     flex-direction: row;
-    padding: 10px 18px;
+    padding: 12px 18px;
     gap: 12px;
     max-width: 100%;
     width: 100%;
@@ -1368,7 +1663,7 @@ header.titlebar {
 }
 @keyframes fhKenBurns {
     0% { transform: scale(1.00); }
-    100% { transform: scale(1.08); }
+    100% { transform: scale(1.07); }
 }
 .fh-fs-scrim {
     position: absolute;
@@ -1376,7 +1671,7 @@ header.titlebar {
     right: 0;
     bottom: 0;
     left: 0;
-    background: radial-gradient(ellipse at center, rgba(10, 14, 28, 0.68) 0%, rgba(10, 14, 28, 0.34) 58%, rgba(10, 14, 28, 0.14) 100%);
+    background: radial-gradient(ellipse at center, rgba(10, 14, 28, 0.70) 0%, rgba(10, 14, 28, 0.36) 58%, rgba(10, 14, 28, 0.14) 100%);
 }
 .fh-fs-shimmer {
     position: absolute;
@@ -1396,8 +1691,8 @@ header.titlebar {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 22px 26px;
-    max-width: 720px;
+    padding: 52px 26px 24px;
+    max-width: 740px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1409,8 +1704,8 @@ header.titlebar {
     gap: 6px;
     padding: 5px 14px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(254, 240, 138, 0.65);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(254, 240, 138, 0.68);
     color: #FEF08A !important;
     font-size: 11px;
     font-weight: 900;
@@ -1425,7 +1720,7 @@ header.titlebar {
     font-weight: 900;
     color: #FFFFFF !important;
     line-height: 1.25;
-    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.72);
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.76);
 }
 .fh-fs-sub {
     margin: 0;
@@ -1433,7 +1728,7 @@ header.titlebar {
     font-weight: 600;
     color: #F1F5F9 !important;
     line-height: 1.5;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
 }
 .fh-fs-actions {
     display: flex;
@@ -1465,7 +1760,7 @@ header.titlebar {
     padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.48);
-    background: rgba(15, 23, 42, 0.56);
+    background: rgba(15, 23, 42, 0.60);
     color: #FFFFFF !important;
     font-size: 11.5px;
     font-weight: 700;
@@ -1473,16 +1768,17 @@ header.titlebar {
     backdrop-filter: blur(4px);
 }
 .fh-fs-toggle:hover {
-    background: rgba(15, 23, 42, 0.80);
+    background: rgba(15, 23, 42, 0.84);
 }
 @media (max-width: 680px) {
-    .fh-festival-showcase { min-height: 190px; }
+    .fh-festival-showcase { min-height: 210px; }
     .fh-fs-title { font-size: 1.18rem; }
-    .fh-g-svg { width: 22px; height: 28px; }
+    .fh-g-svg { width: 20px; height: 26px; }
+    .fh-fs-content { padding: 44px 16px 18px; }
 }
 
 /* ==========================================================================
-   D. CANVAS PHÁO HOA / ĐÈN TRỜI / TUYẾT RƠI & BỘ CHỌN CHỦ ĐỀ CÓ ẢNH XEM TRƯỚC
+   D. CANVAS PHÁO HOA / ĐÈN TRỜI / TUYẾT RƠI (NẰM SAU NỘI DUNG — Z-INDEX: 0!)
    ========================================================================== */
 .fh-ambient-canvas {
     position: fixed;
@@ -1491,7 +1787,7 @@ header.titlebar {
     bottom: 0;
     left: 0;
     pointer-events: none;
-    z-index: 9935;
+    z-index: 0 !important;
 }
 #fhAmbientLayer {
     position: fixed;
@@ -1500,35 +1796,8 @@ header.titlebar {
     bottom: 0;
     left: 0;
     pointer-events: none;
-    z-index: 9940;
+    z-index: 0 !important;
     overflow: hidden;
-}
-.fh-ambient-particle {
-    position: absolute;
-    top: -36px;
-    user-select: none;
-    pointer-events: none;
-    opacity: 0.72;
-    animation: fhAmbientFall linear infinite;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
-}
-.fh-ambient-star {
-    position: absolute;
-    user-select: none;
-    pointer-events: none;
-    color: #FDE047;
-    animation: fhStarTwinkle ease-in-out infinite;
-    text-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 0 22px rgba(56, 189, 248, 0.55);
-}
-@keyframes fhAmbientFall {
-    0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: 0.78; }
-    88% { opacity: 0.65; }
-    100% { transform: translate3d(42px, 105vh, 0) rotate(320deg); opacity: 0; }
-}
-@keyframes fhStarTwinkle {
-    0%, 100% { opacity: 0.25; transform: scale(0.82) rotate(0deg); }
-    50% { opacity: 0.95; transform: scale(1.22) rotate(24deg); }
 }
 
 .fh-picker-wrap {

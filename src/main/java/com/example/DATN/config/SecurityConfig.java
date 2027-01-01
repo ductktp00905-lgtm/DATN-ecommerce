@@ -54,13 +54,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/i18n/translate"))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.ALWAYS))
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .addFilterBefore(new ActiveUserFilter(userRepository), AuthorizationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/error", "/error/**").permitAll()
-                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/installation", "/installation/**", "/trade-in", "/trade-in/**", "/api/restock-alerts/**", "/api/live-sync/**", "/api/theme/**", "/loyalty", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
+                .requestMatchers("/", "/home", "/products/**", "/warranty", "/warranty/**", "/installation", "/installation/**", "/trade-in", "/trade-in/**", "/api/restock-alerts/**", "/api/live-sync/**", "/api/theme/**", "/api/i18n/**", "/loyalty", "/info/**", "/auth/**", "/support/**", "/api/customer/live-notifications", "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/reviews", "/reviews/live-signature").permitAll()
                 .requestMatchers(
                         "/admin/users/**",

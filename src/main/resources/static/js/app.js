@@ -465,20 +465,11 @@
             return '<div class="fh-garland-cord"></div><div class="fh-garland-row">' + items.join('') + '</div>';
         }
 
-        function renderHeaderGarland(theme) {
+        function renderHeaderGarland() {
+            // Gỡ bỏ dây trang trí gắn dưới thanh header dính để tuyệt đối không bao giờ che chữ khi cuộn trang.
+            // Dây đèn lồng / bí ngô / đèn nháy SVG được đặt gọn bên trong mép trên của khung tranh lễ hội (#fhFestivalShowcase).
             var old = document.getElementById('fhHeaderGarland');
             if (old) old.remove();
-            var meta = THEME_META[theme] || THEME_META.default;
-            if (!meta || !meta.garland || meta.garland === 'none') return;
-
-            var host = document.querySelector('header.cps-header-wrapper') || document.querySelector('header.titlebar');
-            if (!host) return;
-            var g = document.createElement('div');
-            g.id = 'fhHeaderGarland';
-            g.className = 'fh-header-garland';
-            g.setAttribute('aria-hidden', 'true');
-            g.innerHTML = buildGarlandHtml(meta.garland);
-            host.appendChild(g);
         }
 
         function renderFestivalShowcase(theme, opts) {
@@ -500,6 +491,9 @@
 
             var globalBanner = (opts && opts.banner && opts.banner.trim()) ? opts.banner.trim() : '';
             var displayHeadline = globalBanner || meta.headline;
+            var garlandBlock = (meta.garland && meta.garland !== 'none')
+                ? '<div class="fh-showcase-garland" aria-hidden="true">' + buildGarlandHtml(meta.garland) + '</div>'
+                : '';
 
             var box = document.createElement('section');
             box.id = 'fhFestivalShowcase';
@@ -509,6 +503,7 @@
                 '<div class="fh-fs-bg" style="background-image:url(\'' + meta.art + '\');"></div>' +
                 '<div class="fh-fs-scrim"></div>' +
                 '<div class="fh-fs-shimmer"></div>' +
+                garlandBlock +
                 '<div class="fh-fs-content">' +
                 '  <div class="fh-fs-badge">' + meta.badge + '</div>' +
                 '  <h2 class="fh-fs-title">' + displayHeadline.replace(/</g, '&lt;') + '</h2>' +
@@ -534,7 +529,11 @@
                         if (nowCollapsed) sessionStorage.setItem(SHOWCASE_COLLAPSE_KEY, theme);
                         else sessionStorage.removeItem(SHOWCASE_COLLAPSE_KEY);
                     } catch (e) {}
+                    if (typeof window.fhRetranslatePage === 'function') window.fhRetranslatePage();
                 });
+            }
+            if (typeof window.fhRetranslatePage === 'function') {
+                setTimeout(function () { window.fhRetranslatePage(); }, 30);
             }
         }
 
@@ -577,14 +576,27 @@
                 'bf-sparks':      ['#FACC15', '#EF4444', '#F97316', '#E879F9', '#FFFFFF']
             };
 
+            // Đặt các hạt hiệu ứng gọn ở hai viền trái/phải màn hình (sau lớp nội dung chính) để không bao giờ che sản phẩm hay chữ
+            function pickWingX() {
+                if (W >= 1320) {
+                    var wing = Math.max(70, Math.min(260, (W - 1220) / 2 + 12));
+                    return Math.random() < 0.5
+                        ? Math.random() * wing
+                        : (W - wing) + Math.random() * wing;
+                }
+                return Math.random() < 0.5
+                    ? Math.random() * (W * 0.14)
+                    : W * 0.86 + Math.random() * (W * 0.14);
+            }
+
             function spawnRocket() {
-                var side = Math.random() < 0.5 ? (0.04 + Math.random() * 0.22) : (0.74 + Math.random() * 0.22);
+                var side = Math.random() < 0.5 ? (0.03 + Math.random() * 0.11) : (0.86 + Math.random() * 0.11);
                 rockets.push({
                     x: W * side,
                     y: H + 12,
-                    vx: (Math.random() - 0.5) * 1.4,
-                    vy: -(7.2 + Math.random() * 3.8),
-                    targetY: H * (0.14 + Math.random() * 0.30),
+                    vx: (Math.random() - 0.5) * 0.9,
+                    vy: -(7.2 + Math.random() * 3.4),
+                    targetY: H * (0.14 + Math.random() * 0.28),
                     color: (fwPalettes[mode] || fwPalettes['fireworks-gold'])[Math.floor(Math.random() * 5)]
                 });
             }
@@ -608,15 +620,15 @@
                 }
             }
 
-            // Khởi tạo các hạt nổi / rơi theo từng chủ đề
-            var count = mode === 'snowfall' ? 46 : (mode === 'vangogh-swirl' ? 28 : (isFireworks ? 18 : 26));
+            // Khởi tạo các hạt nổi / rơi gọn gàng ở hai bên viền lễ hội (đằng sau nội dung chính)
+            var count = mode === 'snowfall' ? 38 : (mode === 'vangogh-swirl' ? 24 : (isFireworks ? 16 : 22));
             for (var i = 0; i < count; i++) {
                 items.push({
-                    x: Math.random() * W,
+                    x: pickWingX(),
                     y: Math.random() * H,
-                    r: 4 + Math.random() * 9,
-                    vx: (Math.random() - 0.5) * 0.8,
-                    vy: 0.45 + Math.random() * 1.15,
+                    r: 4 + Math.random() * 8,
+                    vx: (Math.random() - 0.5) * 0.65,
+                    vy: 0.45 + Math.random() * 1.05,
                     phase: Math.random() * Math.PI * 2,
                     rot: Math.random() * Math.PI * 2,
                     rotSpd: (Math.random() - 0.5) * 0.025,
@@ -779,7 +791,7 @@
                             tp.y += tp.vy * 0.75;
                             tp.x += Math.sin(tp.phase) * 0.6;
                             tp.rot += tp.rotSpd;
-                            if (tp.y > H + 15) { tp.y = -15; tp.x = Math.random() * W; }
+                            if (tp.y > H + 15) { tp.y = -15; tp.x = pickWingX(); }
                             drawPetal(tp.x, tp.y, tp.r * 0.9, tp.rot, tetCols[tp.hue % 3]);
                         }
                     }
@@ -789,7 +801,7 @@
                         ln.phase += 0.04;
                         ln.y -= ln.vy * 0.65;
                         ln.x += Math.sin(ln.phase * 0.6) * 0.45;
-                        if (ln.y < -30) { ln.y = H + 25; ln.x = Math.random() * W; }
+                        if (ln.y < -30) { ln.y = H + 25; ln.x = pickWingX(); }
                         if (li % 3 === 0) {
                             drawSkyLantern(ln.x, ln.y, ln.r + 3, ln.phase);
                         } else {
@@ -806,13 +818,13 @@
                             hm.y += hm.vy * 0.85;
                             hm.x += Math.sin(hm.phase) * 0.85;
                             hm.rot += hm.rotSpd;
-                            if (hm.y > H + 16) { hm.y = -16; hm.x = Math.random() * W; }
+                            if (hm.y > H + 16) { hm.y = -16; hm.x = pickWingX(); }
                             drawPetal(hm.x, hm.y, hm.r * 1.1, hm.rot, hi % 6 === 0 ? 'rgba(234,88,12,0.82)' : 'rgba(245,158,11,0.78)');
                         } else {
                             // Đom đóm phép thuật cam/tím
                             hm.y -= hm.vy * 0.35;
                             hm.x += Math.cos(hm.phase * 0.8) * 0.65;
-                            if (hm.y < -20) { hm.y = H + 20; hm.x = Math.random() * W; }
+                            if (hm.y < -20) { hm.y = H + 20; hm.x = pickWingX(); }
                             var orbCol = hCols[hm.hue % hCols.length];
                             ctx.globalAlpha = 0.45 + Math.sin(hm.phase) * 0.35;
                             ctx.fillStyle = orbCol;
@@ -832,7 +844,7 @@
                         sn.y += sn.vy * 0.85;
                         sn.x += Math.sin(sn.phase) * 0.55;
                         sn.rot += sn.rotSpd * 0.6;
-                        if (sn.y > H + 16) { sn.y = -16; sn.x = Math.random() * W; }
+                        if (sn.y > H + 16) { sn.y = -16; sn.x = pickWingX(); }
                         if (ni % 3 === 0) {
                             drawSnowflake(sn.x, sn.y, sn.r * 0.85, sn.rot);
                         } else {
@@ -852,7 +864,7 @@
                         ht.phase += 0.035;
                         ht.y -= ht.vy * 0.72;
                         ht.x += Math.sin(ht.phase) * 0.55;
-                        if (ht.y < -20) { ht.y = H + 20; ht.x = Math.random() * W; }
+                        if (ht.y < -20) { ht.y = H + 20; ht.x = pickWingX(); }
                         drawHeart(ht.x, ht.y, ht.r + 3, vCols[ht.hue % vCols.length]);
                     }
                 } else if (mode === 'petals-pink' || mode === 'petals-gold') {
@@ -865,7 +877,7 @@
                         pt.y += pt.vy * 0.75;
                         pt.x += Math.sin(pt.phase) * 0.75;
                         pt.rot += pt.rotSpd;
-                        if (pt.y > H + 16) { pt.y = -16; pt.x = Math.random() * W; }
+                        if (pt.y > H + 16) { pt.y = -16; pt.x = pickWingX(); }
                         drawPetal(pt.x, pt.y, pt.r * 0.95, pt.rot, pCols[pt.hue % pCols.length]);
                     }
                 } else if (mode === 'vangogh-swirl') {
@@ -911,6 +923,9 @@
             document.querySelectorAll('[data-fh-draft-note]').forEach(function (n) {
                 n.style.display = isDirty ? 'block' : 'none';
             });
+            if (typeof window.fhRetranslatePage === 'function') {
+                setTimeout(function () { window.fhRetranslatePage(); }, 20);
+            }
         }
 
         function syncChartsTheme(dark) {
