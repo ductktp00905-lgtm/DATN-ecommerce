@@ -25,6 +25,19 @@
             height: 1px;
             background: #E2E8F0;
         }
+        .auth-2fa-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
         .social-login-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -65,7 +78,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.62);
+            background: rgba(15, 23, 42, 0.65);
             z-index: 10040;
             align-items: center;
             justify-content: center;
@@ -73,7 +86,7 @@
         }
         .fh-auth-modal {
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
             background: #FFFFFF;
             border-radius: 16px;
             overflow: hidden;
@@ -109,9 +122,122 @@
             border-color: #2563EB;
             color: #1D4ED8;
         }
+        /* Thông báo đẩy mô phỏng gửi về điện thoại / thiết bị đang đăng nhập */
+        .fh-device-push-card {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #F8FAFC;
+            border: 1.5px solid #38BDF8;
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+        }
+        .fh-device-push-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #7DD3FC;
+            margin-bottom: 6px;
+        }
+        .fh-device-push-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+        }
+        .fh-otp-digits {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.24em;
+            color: #FEF08A;
+            font-family: 'Courier New', monospace;
+        }
+        .fh-otp-copy-btn {
+            background: #FACC15;
+            color: #111827 !important;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .fh-otp-input {
+            width: 100%;
+            letter-spacing: 0.35em;
+            font-weight: 900;
+            font-size: 22px;
+            text-align: center;
+            padding: 12px 14px;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+        .fh-channel-radio-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .fh-channel-radio {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 10px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
         @media (max-width: 460px) {
             .social-login-grid { grid-template-columns: repeat(2, 1fr); }
         }
+        /* Tương thích hoàn hảo Chế độ Tối & 12 Chủ đề lễ hội */
+        html[data-theme-mode="dark"] .auth-divider { color: #CBD5E1; }
+        html[data-theme-mode="dark"] .auth-divider::before,
+        html[data-theme-mode="dark"] .auth-divider::after { background: var(--border, #334155); }
+        html[data-theme-mode="dark"] .auth-2fa-badge {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6EE7B7;
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+        html[data-theme-mode="dark"] .social-login-btn {
+            background: var(--hover, #1E293B);
+            color: #F8FAFC;
+            border-color: var(--border-hover, #475569);
+        }
+        html[data-theme-mode="dark"] .social-login-btn:hover {
+            background: var(--field, #273549);
+            border-color: #94A3B8;
+        }
+        html[data-theme-mode="dark"] .fh-auth-modal {
+            background: var(--card, #111827);
+            color: #F8FAFC;
+            border-color: var(--border-hover, #334155);
+        }
+        html[data-theme-mode="dark"] .fh-quick-sample-btn {
+            background: var(--hover, #1E293B);
+            color: #E2E8F0;
+            border-color: #64748B;
+        }
+        html[data-theme-mode="dark"] .fh-quick-sample-btn:hover {
+            border-color: #60A5FA;
+            color: #93C5FD;
+        }
+        html[data-theme-mode="dark"] .fh-channel-radio {
+            background: var(--field, #0F172A);
+            border-color: var(--border-hover, #475569);
+            color: #F1F5F9;
+        }
+        html[data-theme-mode="dark"] .fh-otp-resend-hint { color: #CBD5E1 !important; }
+        html[data-theme-mode="dark"] #fhResendOtpBtn { color: #60A5FA !important; }
     </style>
 </head>
 <body>
@@ -119,7 +245,7 @@
 
     <main class="main-content">
         <div class="auth-page">
-            <div class="auth-card" style="max-width: 460px;">
+            <div class="auth-card" style="max-width: 470px;">
                 <div class="auth-header">
                     <a th:href="@{/products}" class="brand auth-brand" style="justify-content: center;">
                         <span class="brand-icon">
@@ -133,6 +259,7 @@
                     </a>
                     <h2>Đăng nhập tài khoản</h2>
                     <p>Chào mừng bạn trở lại với cửa hàng FlareHub</p>
+                    <div class="auth-2fa-badge">🔐 Bảo mật 2 lớp: Bắt buộc xác nhận mã OTP 6 số cho mọi phương thức</div>
                 </div>
 
                 <!-- Thông báo trạng thái qua URL param -->
@@ -145,9 +272,13 @@
                 <div th:if="${param.error}" class="alert alert-error" role="alert">
                     <span><svg class="fh-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Tên đăng nhập hoặc mật khẩu không chính xác.</span>
                 </div>
+                <div th:if="${param.otpRequired}" class="alert alert-error" role="alert">
+                    <span>🔐 Bắt buộc xác thực mã OTP 6 chữ số gửi về điện thoại hoặc thiết bị của bạn để đăng nhập.</span>
+                </div>
+                <div id="fhPasswordLoginError" class="alert alert-error" style="display:none;margin-bottom:12px;"></div>
 
-                <!-- Form đăng nhập truyền thống -->
-                <form th:action="@{/auth/login}" method="post">
+                <!-- Form đăng nhập truyền thống -> Bắt buộc qua bước OTP gửi về SĐT/Email đăng ký -->
+                <form id="fhPasswordLoginForm" th:action="@{/auth/login}" method="post" data-ajax-form="true" onsubmit="submitPasswordLoginForOtp(event)">
                     <div class="form-group">
                         <label for="username">Tên đăng nhập</label>
                         <input type="text"
@@ -155,7 +286,7 @@
                                name="username"
                                required
                                autocomplete="username"
-                               placeholder="Nhập tên đăng nhập của bạn">
+                               placeholder="Nhập tên đăng nhập, email hoặc SĐT">
                     </div>
 
                     <div class="form-group">
@@ -168,16 +299,15 @@
                                placeholder="Nhập mật khẩu">
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
-                        <span>Đăng nhập</span>
+                    <button type="submit" id="fhPasswordSubmitBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
+                        <span>🔐 Đăng nhập &amp; Nhận mã OTP</span>
                     </button>
                 </form>
 
-                <!-- ĐĂNG NHẬP NHANH ĐA NỀN TẢNG (Google, Facebook, Email OTP, TikTok, WhatsApp, Zalo) -->
-                <div class="auth-divider"><span>Hoặc đăng nhập nhanh bằng</span></div>
+                <!-- ĐĂNG NHẬP NHANH ĐA NỀN TẢNG (TẤT CẢ ĐỀU XÁC NHẬN OTP 6 SỐ) -->
+                <div class="auth-divider"><span>Hoặc đăng nhập nhanh bằng (Có xác thực OTP)</span></div>
 
                 <div class="social-login-grid">
-                    <!-- Google -->
                     <button type="button" class="social-login-btn" onclick="openSocialModal('GOOGLE')">
                         <span class="social-ico-circle" style="background:#FFFFFF;border:1px solid #E2E8F0;">
                             <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
@@ -185,7 +315,6 @@
                         <span>Google</span>
                     </button>
 
-                    <!-- Facebook -->
                     <button type="button" class="social-login-btn" onclick="openSocialModal('FACEBOOK')">
                         <span class="social-ico-circle" style="background:#1877F2;color:#FFFFFF;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z"/></svg>
@@ -193,7 +322,6 @@
                         <span>Facebook</span>
                     </button>
 
-                    <!-- Email OTP -->
                     <button type="button" class="social-login-btn" onclick="openEmailOtpModal()">
                         <span class="social-ico-circle" style="background:#0284C7;color:#FFFFFF;">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -201,7 +329,6 @@
                         <span>Email OTP</span>
                     </button>
 
-                    <!-- TikTok -->
                     <button type="button" class="social-login-btn" onclick="openSocialModal('TIKTOK')">
                         <span class="social-ico-circle" style="background:#0F172A;color:#FFFFFF;">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
@@ -209,7 +336,6 @@
                         <span>TikTok</span>
                     </button>
 
-                    <!-- WhatsApp -->
                     <button type="button" class="social-login-btn" onclick="openSocialModal('WHATSAPP')">
                         <span class="social-ico-circle" style="background:#25D366;color:#FFFFFF;">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 2C6.52 2 2.03 6.49 2.03 12c0 1.76.46 3.48 1.34 5L2 22l5.14-1.35A9.97 9.97 0 0 0 12.05 22c5.52 0 10.02-4.49 10.02-10S17.57 2 12.05 2z"/></svg>
@@ -217,7 +343,6 @@
                         <span>WhatsApp</span>
                     </button>
 
-                    <!-- Zalo -->
                     <button type="button" class="social-login-btn" onclick="openSocialModal('ZALO')">
                         <span class="social-ico-circle" style="background:#0068FF;color:#FFFFFF;font-weight:900;font-size:13px;font-family:sans-serif;">
                             Zalo
@@ -234,89 +359,146 @@
         </div>
     </main>
 
-    <!-- MODAL ĐĂNG NHẬP MẠNG XÃ HỘI (Google / Facebook / TikTok / WhatsApp / Zalo) -->
+    <!-- MODAL BƯỚC 1: NHẬP TÀI KHOẢN NỀN TẢNG (Google / Facebook / TikTok / WhatsApp / Zalo) -->
     <div id="fhSocialModal" class="fh-auth-modal-backdrop" onclick="if(event.target===this) closeSocialModal()">
         <div class="fh-auth-modal modal-content">
             <div id="fhSocialModalHead" class="fh-auth-modal-head" style="background:#1877F2;">
                 <div>
                     <div id="fhSocialModalTitle" style="font-size:15px;font-weight:900;">Tiếp tục với Google</div>
-                    <div id="fhSocialModalSub" style="font-size:11.5px;opacity:0.9;">Xác thực nhanh &amp; đồng bộ tài khoản FlareHub</div>
+                    <div style="font-size:11.5px;opacity:0.92;">Bước 1/2: Nhập tài khoản để gửi mã OTP xác nhận về thiết bị / điện thoại</div>
                 </div>
                 <button type="button" onclick="closeSocialModal()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
             </div>
             <div class="fh-auth-modal-body">
                 <div id="fhSocialError" class="alert alert-error" style="display:none;margin-bottom:12px;"></div>
-                <form id="fhSocialForm" onsubmit="submitSocialLogin(event)">
+                <form id="fhSocialForm" data-ajax-form="true" onsubmit="submitSocialForOtp(event)">
                     <input type="hidden" id="fhSocialProvider">
                     <div class="form-group">
                         <label id="fhSocialIdentLabel" for="fhSocialIdent">Địa chỉ Email</label>
                         <input type="text" id="fhSocialIdent" required placeholder="VD: nguyenvanan@gmail.com">
-                        <button type="button" id="fhSocialSampleBtn" class="fh-quick-sample-btn" onclick="fillSocialSample()">
-                            ⚡ Dùng nhanh tài khoản mẫu
+                        <button type="button" class="fh-quick-sample-btn" onclick="fillSocialSample()">
+                            ⚡ Điền nhanh tài khoản mẫu
                         </button>
                     </div>
                     <div class="form-group" style="margin-top:10px;">
                         <label for="fhSocialName">Tên hiển thị (tùy chọn)</label>
                         <input type="text" id="fhSocialName" placeholder="VD: Nguyễn Văn An">
                     </div>
+                    <div class="form-group" id="fhSocialOtpChannelWrap" style="margin-top:10px;">
+                        <label>Nơi nhận mã OTP xác thực *</label>
+                        <div class="fh-channel-radio-row">
+                            <label class="fh-channel-radio">
+                                <input type="radio" name="socialOtpChannel" value="DEVICE" checked onchange="toggleSocialOtpPhone(false)">
+                                <span>🔔 Thiết bị đã đăng nhập</span>
+                            </label>
+                            <label class="fh-channel-radio">
+                                <input type="radio" name="socialOtpChannel" value="PHONE" onchange="toggleSocialOtpPhone(true)">
+                                <span>📱 SMS Điện thoại</span>
+                            </label>
+                        </div>
+                        <input type="text" id="fhSocialOtpPhone" placeholder="Nhập SĐT nhận SMS OTP (VD: 0988123456)"
+                               style="display:none;margin-top:8px;">
+                    </div>
                     <button type="submit" id="fhSocialSubmitBtn" class="btn btn-primary btn-block" style="margin-top:14px;padding:11px;font-weight:900;">
-                        Tiếp tục đăng nhập
+                        📩 Gửi mã OTP xác nhận &rarr;
                     </button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- MODAL ĐĂNG NHẬP BẰNG EMAIL OTP 6 SỐ -->
+    <!-- MODAL BƯỚC 1: NHẬP EMAIL ĐỂ NHẬN MÃ OTP -->
     <div id="fhEmailOtpModal" class="fh-auth-modal-backdrop" onclick="if(event.target===this) closeEmailOtpModal()">
         <div class="fh-auth-modal modal-content">
             <div class="fh-auth-modal-head" style="background:linear-gradient(135deg,#0284C7 0%,#1D4ED8 100%);">
                 <div>
-                    <div style="font-size:15px;font-weight:900;">📧 Đăng nhập nhanh bằng Email OTP</div>
-                    <div style="font-size:11.5px;opacity:0.9;">Không cần nhớ mật khẩu — xác thực 6 chữ số bảo mật</div>
+                    <div style="font-size:15px;font-weight:900;">📧 Đăng nhập bằng Email OTP</div>
+                    <div style="font-size:11.5px;opacity:0.92;">Bước 1/2: Nhập Email để nhận mã xác thực 6 chữ số</div>
                 </div>
                 <button type="button" onclick="closeEmailOtpModal()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
             </div>
             <div class="fh-auth-modal-body">
-                <div id="fhOtpError" class="alert alert-error" style="display:none;margin-bottom:10px;"></div>
-                <div id="fhOtpSuccess" class="alert alert-success" style="display:none;margin-bottom:10px;"></div>
+                <div id="fhEmailStep1Error" class="alert alert-error" style="display:none;margin-bottom:10px;"></div>
+                <form data-ajax-form="true" onsubmit="submitEmailForOtp(event)">
+                    <div class="form-group">
+                        <label for="fhOtpEmail">Địa chỉ Email của bạn</label>
+                        <input type="email" id="fhOtpEmail" required placeholder="VD: thephong@gmail.com">
+                    </div>
+                    <button type="submit" id="fhSendEmailOtpBtn" class="btn btn-primary btn-block" style="margin-top:14px;padding:11px;font-weight:900;">
+                        📩 Gửi mã OTP về Email &rarr;
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 
-                <div class="form-group">
-                    <label for="fhOtpEmail">Địa chỉ Email của bạn</label>
-                    <div style="display:flex;gap:8px;">
-                        <input type="email" id="fhOtpEmail" required placeholder="VD: thephong@gmail.com" style="flex:1;">
-                        <button type="button" id="fhSendOtpBtn" class="btn btn-primary" onclick="sendEmailOtp()" style="white-space:nowrap;padding:8px 14px;font-size:12.5px;font-weight:800;">
-                            Gửi mã OTP
+    <!-- MODAL BƯỚC 2 (CHUNG CHO TẤT CẢ 7 PHƯƠNG THỨC): XÁC THỰC MÃ OTP 6 SỐ BẮT BUỘC -->
+    <div id="fhUniversalOtpModal" class="fh-auth-modal-backdrop">
+        <div class="fh-auth-modal modal-content">
+            <div class="fh-auth-modal-head" style="background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 60%,#D70018 100%);">
+                <div>
+                    <div style="font-size:15px;font-weight:900;">🔐 Xác nhận mã OTP bảo mật (Bước 2/2)</div>
+                    <div id="fhOtpModalSub" style="font-size:11.5px;opacity:0.92;">Bắt buộc nhập mã 6 số vừa gửi về thiết bị / điện thoại của bạn</div>
+                </div>
+                <button type="button" onclick="closeUniversalOtpModal()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
+            </div>
+            <div class="fh-auth-modal-body">
+                <!-- Khung thông báo thiết bị / điện thoại mô phỏng hiển thị mã OTP đã gửi -->
+                <div class="fh-device-push-card" id="fhDevicePushPreview">
+                    <div class="fh-device-push-top">
+                        <span id="fhDevicePushSender">📱 SMS Điện thoại</span>
+                        <span>Vừa xong · Hiệu lực <strong id="fhOtpCountdown">05:00</strong></span>
+                    </div>
+                    <div style="font-size:12.5px;line-height:1.5;color:#E2E8F0;">
+                        <strong>[FlareHub Security]</strong> Mã OTP xác nhận đăng nhập gửi tới <strong id="fhDevicePushTarget" style="color:#FFFFFF;">***</strong>:
+                    </div>
+                    <div class="fh-device-push-code">
+                        <span id="fhDevicePushCode" class="fh-otp-digits">------</span>
+                        <button type="button" class="fh-otp-copy-btn" onclick="copySimulatedOtp()">📋 Sao chép mã</button>
+                    </div>
+                </div>
+
+                <div id="fhUniversalOtpError" class="alert alert-error" style="display:none;margin-bottom:10px;"></div>
+
+                <form data-ajax-form="true" onsubmit="submitUniversalOtpVerify(event)">
+                    <div class="form-group">
+                        <label for="fhUniversalOtpInput">Nhập mã OTP 6 chữ số để hoàn tất đăng nhập *</label>
+                        <input type="text" id="fhUniversalOtpInput" class="fh-otp-input"
+                               maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required
+                               autocomplete="one-time-code" placeholder="● ● ● ● ● ●">
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;">
+                        <span class="fh-otp-resend-hint" style="color:#64748B;">Chưa nhận được mã trên thiết bị?</span>
+                        <button type="button" id="fhResendOtpBtn" onclick="resendUniversalOtp()"
+                                style="background:none;border:none;color:#2563EB;font-weight:800;cursor:pointer;text-decoration:underline;padding:0;">
+                            🔄 Gửi lại mã OTP
                         </button>
                     </div>
-                </div>
 
-                <div id="fhOtpStep2" style="display:none;margin-top:12px;">
-                    <div class="form-group">
-                        <label for="fhOtpCode">Nhập mã OTP 6 chữ số</label>
-                        <input type="text" id="fhOtpCode" maxlength="6" placeholder="Nhập 6 số (VD: 482910)"
-                               style="letter-spacing:0.25em;font-weight:900;font-size:16px;text-align:center;">
-                    </div>
-                    <button type="button" id="fhVerifyOtpBtn" class="btn btn-primary btn-block" onclick="verifyEmailOtp()" style="margin-top:10px;padding:11px;font-weight:900;">
-                        ✓ Xác nhận &amp; Đăng nhập ngay
+                    <button type="submit" id="fhUniversalVerifyBtn" class="btn btn-primary btn-block" style="margin-top:14px;padding:12px;font-size:14px;font-weight:900;">
+                        ✓ Xác nhận OTP &amp; Đăng nhập ngay
                     </button>
-                </div>
+                </form>
             </div>
         </div>
     </div>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js(v='2026g')}"></script>
+    <script th:src="@{/js/app.js(v='2026h')}"></script>
     <script>
         (function () {
             var PROVIDERS = {
-                GOOGLE:   { title: 'Tiếp tục với Google',   bg: 'linear-gradient(135deg,#EA4335 0%,#4285F4 100%)', label: 'Email tài khoản Google', ph: 'VD: nguyenvanan@gmail.com', sample: 'khach.google@gmail.com', sampleName: 'Nguyễn Minh Khôi (Google)' },
-                FACEBOOK: { title: 'Tiếp tục với Facebook', bg: 'linear-gradient(135deg,#1877F2 0%,#0E53B5 100%)', label: 'Email hoặc tài khoản Facebook', ph: 'VD: minh.anh@facebook.com', sample: 'khach.facebook@gmail.com', sampleName: 'Trần Thảo Vy (Facebook)' },
-                TIKTOK:   { title: 'Tiếp tục với TikTok',   bg: 'linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#E11D48 100%)', label: 'TikTok ID (@username) hoặc Email', ph: 'VD: @flarehub_reviewer', sample: '@flarehub_tech', sampleName: 'Lê Hoàng Nam (TikTok)' },
-                WHATSAPP: { title: 'Tiếp tục với WhatsApp', bg: 'linear-gradient(135deg,#128C7E 0%,#25D366 100%)', label: 'Số điện thoại WhatsApp', ph: 'VD: 0988123456', sample: '0988123456', sampleName: 'Phạm Gia Huy (WhatsApp)' },
-                ZALO:     { title: 'Tiếp tục với Zalo',     bg: 'linear-gradient(135deg,#0068FF 0%,#004BB5 100%)', label: 'Số điện thoại Zalo', ph: 'VD: 0912345678', sample: '0912345678', sampleName: 'Đỗ Khánh Linh (Zalo)' }
+                GOOGLE:   { title: 'Tiếp tục với Google',   bg: 'linear-gradient(135deg,#EA4335 0%,#4285F4 100%)', label: 'Email tài khoản Google', ph: 'VD: nguyenvanan@gmail.com', sample: 'khach.google@gmail.com', sampleName: 'Nguyễn Minh Khôi (Google)', askChannel: true },
+                FACEBOOK: { title: 'Tiếp tục với Facebook', bg: 'linear-gradient(135deg,#1877F2 0%,#0E53B5 100%)', label: 'Email hoặc tài khoản Facebook', ph: 'VD: minh.anh@facebook.com', sample: 'khach.facebook@gmail.com', sampleName: 'Trần Thảo Vy (Facebook)', askChannel: true },
+                TIKTOK:   { title: 'Tiếp tục với TikTok',   bg: 'linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#E11D48 100%)', label: 'TikTok ID (@username) hoặc Email', ph: 'VD: @flarehub_reviewer', sample: '@flarehub_tech', sampleName: 'Lê Hoàng Nam (TikTok)', askChannel: true },
+                WHATSAPP: { title: 'Tiếp tục với WhatsApp', bg: 'linear-gradient(135deg,#128C7E 0%,#25D366 100%)', label: 'Số điện thoại WhatsApp', ph: 'VD: 0988123456', sample: '0988123456', sampleName: 'Phạm Gia Huy (WhatsApp)', askChannel: false },
+                ZALO:     { title: 'Tiếp tục với Zalo',     bg: 'linear-gradient(135deg,#0068FF 0%,#004BB5 100%)', label: 'Số điện thoại Zalo', ph: 'VD: 0912345678', sample: '0912345678', sampleName: 'Đỗ Khánh Linh (Zalo)', askChannel: false }
             };
             var activeProvider = 'GOOGLE';
+            var currentDemoOtp = '';
+            var countdownTimer = null;
+            var countdownSec = 300;
 
             function csrfHeaders() {
                 var h = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' };
@@ -325,6 +507,96 @@
                 return h;
             }
 
+            function startCountdown(sec) {
+                clearInterval(countdownTimer);
+                countdownSec = Number(sec || 300);
+                var el = document.getElementById('fhOtpCountdown');
+                function draw() {
+                    if (!el) return;
+                    var m = Math.floor(countdownSec / 60);
+                    var s = countdownSec % 60;
+                    el.textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+                }
+                draw();
+                countdownTimer = setInterval(function () {
+                    if (countdownSec > 0) {
+                        countdownSec--;
+                        draw();
+                    } else {
+                        clearInterval(countdownTimer);
+                    }
+                }, 1000);
+            }
+
+            function openUniversalOtpModal(data) {
+                closeSocialModal();
+                closeEmailOtpModal();
+                currentDemoOtp = String(data.demoOtp || '');
+                document.getElementById('fhDevicePushSender').textContent = data.senderTitle || '📱 Thiết bị xác thực';
+                document.getElementById('fhDevicePushTarget').textContent = data.maskedTarget || '***';
+                document.getElementById('fhDevicePushCode').textContent = currentDemoOtp;
+                document.getElementById('fhOtpModalSub').textContent = data.message || 'Nhập mã 6 số để hoàn tất đăng nhập';
+                document.getElementById('fhUniversalOtpError').style.display = 'none';
+                var inp = document.getElementById('fhUniversalOtpInput');
+                inp.value = '';
+                var btn = document.getElementById('fhUniversalVerifyBtn');
+                btn.disabled = false;
+                btn.textContent = '✓ Xác nhận OTP & Đăng nhập ngay';
+                document.getElementById('fhUniversalOtpModal').style.display = 'flex';
+                startCountdown(data.expiresInSeconds || 300);
+                setTimeout(function () { inp.focus(); }, 70);
+            }
+
+            window.closeUniversalOtpModal = function () {
+                clearInterval(countdownTimer);
+                document.getElementById('fhUniversalOtpModal').style.display = 'none';
+            };
+
+            window.copySimulatedOtp = function () {
+                if (!currentDemoOtp) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(currentDemoOtp).catch(function () {});
+                }
+                if (window.fhToast) {
+                    window.fhToast('Đã sao chép mã OTP ' + currentDemoOtp + ' — hãy dán vào ô xác nhận bên dưới.', 'info', { duration: 2200 });
+                }
+                document.getElementById('fhUniversalOtpInput').focus();
+            };
+
+            // 1) ĐĂNG NHẬP TRUYỀN THỐNG (Username + Password -> Bắt buộc OTP)
+            window.submitPasswordLoginForOtp = function (ev) {
+                ev.preventDefault();
+                var errBox = document.getElementById('fhPasswordLoginError');
+                var btn = document.getElementById('fhPasswordSubmitBtn');
+                errBox.style.display = 'none';
+                btn.disabled = true;
+                btn.innerHTML = '<span>Đang kiểm tra &amp; gửi OTP...</span>';
+
+                var params = new URLSearchParams();
+                params.append('username', document.getElementById('username').value.trim());
+                params.append('password', document.getElementById('password').value);
+
+                fetch('/auth/password-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<span>🔐 Đăng nhập &amp; Nhận mã OTP</span>';
+                        if (d && d.ok) {
+                            openUniversalOtpModal(d);
+                        } else {
+                            errBox.textContent = (d && d.message) ? d.message : 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+                            errBox.style.display = 'block';
+                        }
+                    })
+                    .catch(function () {
+                        btn.disabled = false;
+                        btn.innerHTML = '<span>🔐 Đăng nhập &amp; Nhận mã OTP</span>';
+                        errBox.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
+                        errBox.style.display = 'block';
+                    });
+            };
+
+            // 2) ĐĂNG NHẬP MẠNG XÃ HỘI (Google / Facebook / TikTok / WhatsApp / Zalo -> Bắt buộc OTP)
             window.openSocialModal = function (prov) {
                 var cfg = PROVIDERS[prov] || PROVIDERS.GOOGLE;
                 activeProvider = prov;
@@ -337,101 +609,137 @@
                 inp.value = '';
                 document.getElementById('fhSocialName').value = '';
                 document.getElementById('fhSocialError').style.display = 'none';
+                document.getElementById('fhSocialOtpChannelWrap').style.display = cfg.askChannel ? 'block' : 'none';
+                var phoneInp = document.getElementById('fhSocialOtpPhone');
+                phoneInp.style.display = 'none';
+                phoneInp.value = '';
+                var devRadio = document.querySelector('input[name="socialOtpChannel"][value="DEVICE"]');
+                if (devRadio) devRadio.checked = true;
+                var btn = document.getElementById('fhSocialSubmitBtn');
+                btn.disabled = false;
+                btn.textContent = '📩 Gửi mã OTP xác nhận →';
                 document.getElementById('fhSocialModal').style.display = 'flex';
                 setTimeout(function () { inp.focus(); }, 60);
             };
             window.closeSocialModal = function () {
                 document.getElementById('fhSocialModal').style.display = 'none';
             };
+            window.toggleSocialOtpPhone = function (show) {
+                var el = document.getElementById('fhSocialOtpPhone');
+                if (el) el.style.display = show ? 'block' : 'none';
+            };
             window.fillSocialSample = function () {
                 var cfg = PROVIDERS[activeProvider] || PROVIDERS.GOOGLE;
                 document.getElementById('fhSocialIdent').value = cfg.sample;
                 document.getElementById('fhSocialName').value = cfg.sampleName;
             };
-            window.submitSocialLogin = function (ev) {
+            window.submitSocialForOtp = function (ev) {
                 ev.preventDefault();
                 var errBox = document.getElementById('fhSocialError');
                 var btn = document.getElementById('fhSocialSubmitBtn');
                 errBox.style.display = 'none';
                 btn.disabled = true;
-                btn.textContent = 'Đang xác thực...';
+                btn.textContent = 'Đang gửi mã OTP...';
 
+                var checkedCh = document.querySelector('input[name="socialOtpChannel"]:checked');
                 var params = new URLSearchParams();
                 params.append('provider', document.getElementById('fhSocialProvider').value);
                 params.append('identifier', document.getElementById('fhSocialIdent').value.trim());
                 params.append('displayName', document.getElementById('fhSocialName').value.trim());
+                params.append('otpChannel', checkedCh ? checkedCh.value : 'DEVICE');
+                params.append('otpPhone', document.getElementById('fhSocialOtpPhone').value.trim());
 
-                fetch('/auth/social-login', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
+                fetch('/auth/social-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
-                        if (d && d.ok) {
-                            window.location.href = d.redirectUrl || '/home';
-                        } else {
-                            errBox.textContent = (d && d.message) ? d.message : 'Đăng nhập thất bại.';
-                            errBox.style.display = 'block';
-                            btn.disabled = false;
-                            btn.textContent = 'Tiếp tục đăng nhập';
-                        }
-                    })
-                    .catch(function () {
-                        errBox.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
-                        errBox.style.display = 'block';
                         btn.disabled = false;
-                        btn.textContent = 'Tiếp tục đăng nhập';
-                    });
-            };
-
-            window.openEmailOtpModal = function () {
-                document.getElementById('fhOtpError').style.display = 'none';
-                document.getElementById('fhOtpSuccess').style.display = 'none';
-                document.getElementById('fhOtpStep2').style.display = 'none';
-                document.getElementById('fhOtpCode').value = '';
-                document.getElementById('fhEmailOtpModal').style.display = 'flex';
-                setTimeout(function () { document.getElementById('fhOtpEmail').focus(); }, 60);
-            };
-            window.closeEmailOtpModal = function () {
-                document.getElementById('fhEmailOtpModal').style.display = 'none';
-            };
-            window.sendEmailOtp = function () {
-                var email = document.getElementById('fhOtpEmail').value.trim();
-                var errBox = document.getElementById('fhOtpError');
-                var okBox = document.getElementById('fhOtpSuccess');
-                errBox.style.display = 'none';
-                okBox.style.display = 'none';
-
-                var params = new URLSearchParams();
-                params.append('email', email);
-                fetch('/auth/email-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
-                    .then(function (r) { return r.json(); })
-                    .then(function (d) {
+                        btn.textContent = '📩 Gửi mã OTP xác nhận →';
                         if (d && d.ok) {
-                            okBox.innerHTML = '✓ ' + d.message + '<br><strong>Mã OTP của bạn: <code style="font-size:15px;padding:2px 8px;">' + d.demoOtp + '</code></strong>';
-                            okBox.style.display = 'block';
-                            document.getElementById('fhOtpStep2').style.display = 'block';
-                            document.getElementById('fhOtpCode').value = d.demoOtp;
-                            document.getElementById('fhOtpCode').focus();
+                            openUniversalOtpModal(d);
                         } else {
                             errBox.textContent = (d && d.message) ? d.message : 'Không gửi được mã OTP.';
                             errBox.style.display = 'block';
                         }
                     })
                     .catch(function () {
+                        btn.disabled = false;
+                        btn.textContent = '📩 Gửi mã OTP xác nhận →';
+                        errBox.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
+                        errBox.style.display = 'block';
+                    });
+            };
+
+            // 3) ĐĂNG NHẬP EMAIL OTP
+            window.openEmailOtpModal = function () {
+                document.getElementById('fhEmailStep1Error').style.display = 'none';
+                document.getElementById('fhEmailOtpModal').style.display = 'flex';
+                setTimeout(function () { document.getElementById('fhOtpEmail').focus(); }, 60);
+            };
+            window.closeEmailOtpModal = function () {
+                document.getElementById('fhEmailOtpModal').style.display = 'none';
+            };
+            window.submitEmailForOtp = function (ev) {
+                ev.preventDefault();
+                var errBox = document.getElementById('fhEmailStep1Error');
+                var btn = document.getElementById('fhSendEmailOtpBtn');
+                errBox.style.display = 'none';
+                btn.disabled = true;
+                btn.textContent = 'Đang gửi mã OTP...';
+
+                var params = new URLSearchParams();
+                params.append('email', document.getElementById('fhOtpEmail').value.trim());
+                fetch('/auth/email-otp/send', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        btn.disabled = false;
+                        btn.textContent = '📩 Gửi mã OTP về Email →';
+                        if (d && d.ok) {
+                            openUniversalOtpModal(d);
+                        } else {
+                            errBox.textContent = (d && d.message) ? d.message : 'Không gửi được mã OTP.';
+                            errBox.style.display = 'block';
+                        }
+                    })
+                    .catch(function () {
+                        btn.disabled = false;
+                        btn.textContent = '📩 Gửi mã OTP về Email →';
                         errBox.textContent = 'Lỗi kết nối máy chủ.';
                         errBox.style.display = 'block';
                     });
             };
-            window.verifyEmailOtp = function () {
-                var errBox = document.getElementById('fhOtpError');
-                var btn = document.getElementById('fhVerifyOtpBtn');
+
+            // 4) XÁC THỰC & GỬI LẠI MÃ OTP CHUNG CHO MỌI PHƯƠNG THỨC
+            window.resendUniversalOtp = function () {
+                var errBox = document.getElementById('fhUniversalOtpError');
+                errBox.style.display = 'none';
+                fetch('/auth/otp/resend', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (d && d.ok) {
+                            currentDemoOtp = String(d.demoOtp || '');
+                            document.getElementById('fhDevicePushCode').textContent = currentDemoOtp;
+                            startCountdown(d.expiresInSeconds || 300);
+                            if (window.fhToast) window.fhToast(d.message, 'success', { duration: 2500 });
+                        } else {
+                            errBox.textContent = (d && d.message) ? d.message : 'Không gửi lại được mã.';
+                            errBox.style.display = 'block';
+                        }
+                    })
+                    .catch(function () {});
+            };
+
+            window.submitUniversalOtpVerify = function (ev) {
+                ev.preventDefault();
+                var errBox = document.getElementById('fhUniversalOtpError');
+                var btn = document.getElementById('fhUniversalVerifyBtn');
                 errBox.style.display = 'none';
                 btn.disabled = true;
-                btn.textContent = 'Đang xác nhận...';
+                btn.textContent = 'Đang xác thực OTP...';
 
                 var params = new URLSearchParams();
-                params.append('email', document.getElementById('fhOtpEmail').value.trim());
-                params.append('otp', document.getElementById('fhOtpCode').value.trim());
+                params.append('otp', document.getElementById('fhUniversalOtpInput').value.trim());
 
-                fetch('/auth/email-otp/verify', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
+                fetch('/auth/otp/verify', { method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', body: params })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         if (d && d.ok) {
@@ -440,14 +748,14 @@
                             errBox.textContent = (d && d.message) ? d.message : 'Mã OTP không chính xác.';
                             errBox.style.display = 'block';
                             btn.disabled = false;
-                            btn.textContent = '✓ Xác nhận & Đăng nhập ngay';
+                            btn.textContent = '✓ Xác nhận OTP & Đăng nhập ngay';
                         }
                     })
                     .catch(function () {
-                        errBox.textContent = 'Lỗi kết nối máy chủ.';
+                        errBox.textContent = 'Lỗi kết nối máy chủ, vui lòng thử lại.';
                         errBox.style.display = 'block';
                         btn.disabled = false;
-                        btn.textContent = '✓ Xác nhận & Đăng nhập ngay';
+                        btn.textContent = '✓ Xác nhận OTP & Đăng nhập ngay';
                     });
             };
         })();

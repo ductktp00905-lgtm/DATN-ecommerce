@@ -99,6 +99,8 @@ public class SecurityConfig {
             )
             .formLogin(form -> form
                 .loginPage("/auth/login")
+                // Chặn tuyệt đối đăng nhập mật khẩu trực tiếp qua POST /auth/login bỏ qua OTP
+                .loginProcessingUrl("/auth/_disabled_direct_password_login")
                 .defaultSuccessUrl("/home", true)
                 .failureHandler((req, res, ex) -> res.sendRedirect(req.getContextPath()
                         + (ex instanceof LockedException ? "/auth/login?locked" : "/auth/login?error")))

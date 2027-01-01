@@ -176,6 +176,10 @@
         'Reset dữ liệu': ['Reset Data', '重置数据', 'Réinitialiser', 'データ初期化'],
         'Hoặc đăng nhập nhanh bằng': ['Or sign in quickly with', '或使用以下方式快速登录', 'Ou connexion rapide avec', 'またはクイックログイン'],
         'Đăng nhập tài khoản': ['Sign In to Account', '账户登录', 'Connexion au compte', 'アカウントにログイン'],
+        'Xác nhận đăng xuất': ['Confirm Sign Out', '确认退出登录', 'Confirmer la déconnexion', 'ログアウトの確認'],
+        'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản FlareHub hiện tại không?': ['Are you sure you want to sign out of your current FlareHub account?', '您确定要退出当前的 FlareHub 账户吗？', 'Voulez-vous vraiment vous déconnecter de votre compte FlareHub ?', '現在の FlareHub アカウントからログアウトしますか？'],
+        'Ở lại': ['Stay Signed In', '取消', 'Rester connecté', 'キャンセル'],
+        'Đăng xuất ngay': ['Sign Out Now', '确认退出', 'Se déconnecter', 'ログアウト'],
 
         // --- Trang Chấm công ---
         'Chấm công nhân viên': ['Staff Attendance & Timekeeping', '员工考勤打卡', 'Pointage du personnel', 'スタッフ勤怠管理'],

@@ -2386,4 +2386,76 @@
             }
         });
     })();
+
+    // ======================================================================
+    // 10. HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT TOÀN HỆ THỐNG (KHÁCH HÀNG & ADMIN/STAFF)
+    //     Chặn mọi form /auth/logout và hỏi xác nhận rõ ràng: "Đăng xuất" hoặc "Ở lại".
+    // ======================================================================
+    (function initLogoutConfirmationModal() {
+        var pendingLogoutForm = null;
+
+        function ensureModal() {
+            var existing = document.getElementById('fhLogoutConfirmModal');
+            if (existing) return existing;
+
+            var wrap = document.createElement('div');
+            wrap.id = 'fhLogoutConfirmModal';
+            wrap.className = 'fh-logout-backdrop';
+            wrap.setAttribute('role', 'dialog');
+            wrap.setAttribute('aria-modal', 'true');
+            wrap.setAttribute('aria-labelledby', 'fhLogoutModalTitle');
+            wrap.innerHTML =
+                '<div class="fh-logout-card">' +
+                '  <div class="fh-logout-icon">🚪</div>' +
+                '  <h3 id="fhLogoutModalTitle" class="fh-logout-title">Xác nhận đăng xuất</h3>' +
+                '  <p class="fh-logout-desc">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản FlareHub hiện tại không?</p>' +
+                '  <div class="fh-logout-actions">' +
+                '    <button type="button" id="fhLogoutCancelBtn" class="fh-logout-btn-cancel">Ở lại</button>' +
+                '    <button type="button" id="fhLogoutConfirmBtn" class="fh-logout-btn-ok">Đăng xuất ngay</button>' +
+                '  </div>' +
+                '</div>';
+            document.body.appendChild(wrap);
+
+            wrap.addEventListener('click', function (ev) {
+                if (ev.target === wrap) closeModal();
+            });
+            document.getElementById('fhLogoutCancelBtn').addEventListener('click', closeModal);
+            document.getElementById('fhLogoutConfirmBtn').addEventListener('click', function () {
+                var f = pendingLogoutForm;
+                closeModal();
+                if (f) {
+                    f.setAttribute('data-fh-logout-confirmed', '1');
+                    HTMLFormElement.prototype.submit.call(f);
+                }
+            });
+            document.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape' && wrap.style.display === 'flex') {
+                    closeModal();
+                }
+            });
+            return wrap;
+        }
+
+        function closeModal() {
+            pendingLogoutForm = null;
+            var m = document.getElementById('fhLogoutConfirmModal');
+            if (m) m.style.display = 'none';
+        }
+
+        document.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!form || form.tagName !== 'FORM') return;
+            var action = form.getAttribute('action') || '';
+            if (action.indexOf('/auth/logout') === -1) return;
+            if (form.getAttribute('data-fh-logout-confirmed') === '1') return;
+
+            ev.preventDefault();
+            ev.stopPropagation();
+            pendingLogoutForm = form;
+            var modal = ensureModal();
+            modal.style.display = 'flex';
+            var cancelBtn = document.getElementById('fhLogoutCancelBtn');
+            if (cancelBtn) setTimeout(function () { cancelBtn.focus(); }, 40);
+        }, true);
+    })();
 })();
