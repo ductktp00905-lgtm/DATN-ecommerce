@@ -474,21 +474,56 @@ public class OrderController {
         try {
             BigDecimal total = cart.getTotalAmount();
             BigDecimal shippingFee = ShippingFeeHelper.calculateShippingFee(total);
+            boolean autoDetect = "AUTO".equalsIgnoreCase(scope);
+            boolean checkBoth = "BOTH".equalsIgnoreCase(scope);
             boolean checkingFreeShip = Voucher.SCOPE_FREESHIP.equalsIgnoreCase(scope);
 
-            String primaryOrderCode = (orderCode != null && !orderCode.isBlank())
-                    ? orderCode.trim()
-                    : (!checkingFreeShip && code != null ? code.trim() : "");
-            String primaryFreeShipCode = (freeShipCode != null && !freeShipCode.isBlank())
-                    ? freeShipCode.trim()
-                    : (checkingFreeShip && code != null ? code.trim() : "");
+            String primaryOrderCode = (orderCode != null && !orderCode.isBlank()) ? orderCode.trim() : "";
+            String primaryFreeShipCode = (freeShipCode != null && !freeShipCode.isBlank()) ? freeShipCode.trim() : "";
+            String detectedScope = checkingFreeShip ? Voucher.SCOPE_FREESHIP : Voucher.SCOPE_ORDER;
+
+            if (autoDetect) {
+                String typed = code != null ? code.trim() : "";
+                if (typed.isEmpty()) {
+                    throw new IllegalStateException("Vui lòng nhập mã Voucher hoặc mã Free Ship");
+                }
+                Voucher found = voucherRepository != null
+                        ? voucherRepository.findByCodeIgnoreCase(typed).orElse(null)
+                        : null;
+                if (found != null && found.isFreeShip()) {
+                    checkingFreeShip = true;
+                    detectedScope = Voucher.SCOPE_FREESHIP;
+                    primaryFreeShipCode = typed;
+                } else {
+                    checkingFreeShip = false;
+                    detectedScope = Voucher.SCOPE_ORDER;
+                    primaryOrderCode = typed;
+                }
+            } else if (!checkBoth) {
+                if (primaryOrderCode.isEmpty() && !checkingFreeShip && code != null && !code.isBlank()) {
+                    primaryOrderCode = code.trim();
+                }
+                if (primaryFreeShipCode.isEmpty() && checkingFreeShip && code != null && !code.isBlank()) {
+                    primaryFreeShipCode = code.trim();
+                }
+            }
 
             BigDecimal orderDiscount = BigDecimal.ZERO;
             Voucher appliedOrderVoucher = null;
             BigDecimal shippingDiscount = BigDecimal.ZERO;
             Voucher appliedFreeShipVoucher = null;
 
-            if (checkingFreeShip) {
+            if (checkBoth) {
+                if (!primaryFreeShipCode.isEmpty()) {
+                    appliedFreeShipVoucher = voucherService.validateForScope(primaryFreeShipCode, total, Voucher.SCOPE_FREESHIP);
+                    shippingDiscount = voucherService.calculateShippingDiscount(appliedFreeShipVoucher, shippingFee);
+                }
+                if (!primaryOrderCode.isEmpty()) {
+                    appliedOrderVoucher = voucherService.validateForScope(primaryOrderCode, total, Voucher.SCOPE_ORDER);
+                    orderDiscount = voucherService.calculateDiscount(appliedOrderVoucher, total);
+                }
+                detectedScope = "BOTH";
+            } else if (checkingFreeShip) {
                 if (primaryFreeShipCode.isEmpty()) {
                     throw new IllegalStateException("Vui lòng nhập mã miễn phí vận chuyển");
                 }
@@ -533,13 +568,30 @@ public class OrderController {
             BigDecimal finalShippingFee = shippingFee.subtract(shippingDiscount).max(BigDecimal.ZERO);
             BigDecimal finalTotal = afterVoucher.subtract(vipDiscount).max(BigDecimal.ZERO).add(finalShippingFee);
 
-            result.put("valid", true);
-            result.put("scope", checkingFreeShip ? Voucher.SCOPE_FREESHIP : Voucher.SCOPE_ORDER);
-            result.put("message", checkingFreeShip
-                    ? ("Áp dụng mã Free Ship " + appliedFreeShipVoucher.getCode() + " thành công")
-                    : (appliedOrderVoucher != null
+            String okMsg;
+            if (checkBoth) {
+                if (appliedFreeShipVoucher != null && appliedOrderVoucher != null) {
+                    okMsg = "Áp dụng đồng thời Free Ship " + appliedFreeShipVoucher.getCode() + " & Voucher " + appliedOrderVoucher.getCode() + " thành công";
+                } else if (appliedFreeShipVoucher != null) {
+                    okMsg = "Áp dụng mã Free Ship " + appliedFreeShipVoucher.getCode() + " thành công";
+                } else if (appliedOrderVoucher != null) {
+                    okMsg = "Áp dụng mã " + appliedOrderVoucher.getCode() + " thành công";
+                } else {
+                    okMsg = "Đã bỏ chọn ưu đãi";
+                }
+            } else if (checkingFreeShip) {
+                okMsg = "Áp dụng mã Free Ship " + appliedFreeShipVoucher.getCode() + " thành công";
+            } else {
+                okMsg = appliedOrderVoucher != null
                         ? ("Áp dụng mã " + appliedOrderVoucher.getCode() + " thành công")
-                        : "Đã cập nhật ưu đãi"));
+                        : "Đã cập nhật ưu đãi";
+            }
+
+            result.put("valid", true);
+            result.put("scope", detectedScope);
+            result.put("orderCode", appliedOrderVoucher != null ? appliedOrderVoucher.getCode() : "");
+            result.put("freeShipCode", appliedFreeShipVoucher != null ? appliedFreeShipVoucher.getCode() : "");
+            result.put("message", okMsg);
             result.put("discount", orderDiscount);
             result.put("vipDiscount", vipDiscount);
             result.put("shippingFee", shippingFee);

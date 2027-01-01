@@ -625,13 +625,14 @@
             }
 
             function drawSnowflake(x, y, r, rot) {
+                var darkNow = isDarkActive();
                 ctx.save();
                 ctx.translate(x, y);
                 ctx.rotate(rot);
-                ctx.strokeStyle = 'rgba(255,255,255,0.88)';
-                ctx.lineWidth = 1.3;
-                ctx.shadowColor = '#BAE6FD';
-                ctx.shadowBlur = 8;
+                ctx.strokeStyle = darkNow ? 'rgba(255,255,255,0.92)' : 'rgba(14,116,144,0.78)';
+                ctx.lineWidth = darkNow ? 1.4 : 1.7;
+                ctx.shadowColor = darkNow ? '#BAE6FD' : '#FFFFFF';
+                ctx.shadowBlur = darkNow ? 8 : 6;
                 for (var a = 0; a < 6; a++) {
                     ctx.rotate(Math.PI / 3);
                     ctx.beginPath();
@@ -991,6 +992,9 @@
             syncPickerControls(normTheme, normMode, !!(draftState && draftState.dirty));
             syncChartsTheme(dark);
             renderAmbientEffect(normTheme, opts.customEffect, opts);
+            if (typeof window.fhRetranslatePage === 'function') {
+                window.fhRetranslatePage();
+            }
 
             if (dark) {
                 ensureObserver();
@@ -1136,9 +1140,11 @@
                         window.__FH_GLOBAL_THEME__ = data;
                         // Cập nhật băng rôn ngày lễ trên cửa hàng
                         var bannerEl = document.getElementById('fhHolidayBanner');
+                        var bannerTextEl = document.getElementById('fhHolidayBannerText');
                         if (bannerEl) {
                             if (data.banner && data.banner.trim()) {
-                                bannerEl.textContent = data.banner;
+                                if (bannerTextEl) bannerTextEl.textContent = data.banner;
+                                else bannerEl.textContent = data.banner;
                                 bannerEl.style.display = 'block';
                             } else {
                                 bannerEl.style.display = 'none';

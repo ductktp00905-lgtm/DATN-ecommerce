@@ -212,7 +212,8 @@ class ShippingFreeShipAndAttendanceTest {
         assertEquals(1, sum.totalDays());
         assertEquals(1, sum.completedDays());
 
-        // Kiểm tra phân quyền Controller: STAFF không được sửa công / xuất CSV toàn đội
+        // Kiểm tra phân quyền Controller:
+        // 1) STAFF không được sửa công / xuất CSV toàn đội
         AdminAttendanceController ctrl = new AdminAttendanceController();
         ReflectionTestUtils.setField(ctrl, "attendanceService", attSvc);
         ReflectionTestUtils.setField(ctrl, "userRepository", userRepository);
@@ -225,5 +226,16 @@ class ShippingFreeShipAndAttendanceTest {
 
         ResponseEntity<byte[]> csvResp = ctrl.exportCsv("2027-01", null, staffAuth);
         assertEquals(403, csvResp.getStatusCode().value());
+
+        // 2) ADMIN (Chủ cửa hàng) KHÔNG được chấm công vào ca / ra về — chỉ xem & quản lý bảng công
+        var adminAuth = new UsernamePasswordAuthenticationToken(
+                "admin", "N/A", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+        RedirectAttributesModelMap raAdminIn = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/attendance", ctrl.checkIn("HANH_CHINH", "", null, adminAuth, raAdminIn));
+        assertTrue(raAdminIn.getFlashAttributes().containsKey("errorMessage"));
+
+        RedirectAttributesModelMap raAdminOut = new RedirectAttributesModelMap();
+        assertEquals("redirect:/admin/attendance", ctrl.checkOut("", adminAuth, raAdminOut));
+        assertTrue(raAdminOut.getFlashAttributes().containsKey("errorMessage"));
     }
 }

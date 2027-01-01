@@ -58,8 +58,8 @@ public class AdminAttendanceController {
         boolean admin = isAdmin(authentication);
         YearMonth ym = parseMonth(month);
 
-        StaffAttendance todayRecord = attendanceService.getTodayRecord(currentUser.getUserID()).orElse(null);
-        List<StaffAttendance> myRecords = attendanceService.getUserMonthlyRecords(currentUser.getUserID(), ym);
+        StaffAttendance todayRecord = admin ? null : attendanceService.getTodayRecord(currentUser.getUserID()).orElse(null);
+        List<StaffAttendance> myRecords = admin ? List.of() : attendanceService.getUserMonthlyRecords(currentUser.getUserID(), ym);
         StaffAttendanceService.MonthlySummary mySummary = attendanceService.computeSummary(myRecords);
 
         model.addAttribute("currentUser", currentUser);
@@ -71,7 +71,7 @@ public class AdminAttendanceController {
         model.addAttribute("mySummary", mySummary);
 
         if (admin) {
-            List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("ADMIN", "STAFF"));
+            List<User> staffList = userRepository.findByRoleInAndIsActiveTrueOrderByUserIDAsc(List.of("STAFF"));
             List<StaffAttendance> teamRecords = attendanceService.getTeamMonthlyRecords(ym, staffId);
             List<StaffAttendance> todayTeam = attendanceService.getTodayTeamRecords();
             long workingTodayCount = todayTeam.stream().filter(r -> !r.isCheckedOut()).count();
@@ -93,8 +93,18 @@ public class AdminAttendanceController {
                           HttpServletRequest request,
                           Authentication authentication,
                           RedirectAttributes ra) {
+        if (isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage",
+                    "Tài khoản Quản trị viên (Chủ cửa hàng) chỉ theo dõi, hiệu chỉnh & xuất bảng chấm công — không thực hiện chấm công ca làm việc.");
+            return "redirect:/admin/attendance";
+        }
         try {
             User currentUser = requireCurrentUser(authentication);
+            if ("ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+                ra.addFlashAttribute("errorMessage",
+                        "Tài khoản Quản trị viên (Chủ cửa hàng) chỉ theo dõi, hiệu chỉnh & xuất bảng chấm công — không thực hiện chấm công ca làm việc.");
+                return "redirect:/admin/attendance";
+            }
             String ip = request != null ? request.getRemoteAddr() : "";
             StaffAttendance saved = attendanceService.checkIn(currentUser, shiftName, note, ip);
             String tStr = saved.getCheckInTime() != null
@@ -112,8 +122,18 @@ public class AdminAttendanceController {
     public String checkOut(@RequestParam(required = false) String note,
                            Authentication authentication,
                            RedirectAttributes ra) {
+        if (isAdmin(authentication)) {
+            ra.addFlashAttribute("errorMessage",
+                    "Tài khoản Quản trị viên (Chủ cửa hàng) chỉ theo dõi, hiệu chỉnh & xuất bảng chấm công — không thực hiện chấm công ca làm việc.");
+            return "redirect:/admin/attendance";
+        }
         try {
             User currentUser = requireCurrentUser(authentication);
+            if ("ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+                ra.addFlashAttribute("errorMessage",
+                        "Tài khoản Quản trị viên (Chủ cửa hàng) chỉ theo dõi, hiệu chỉnh & xuất bảng chấm công — không thực hiện chấm công ca làm việc.");
+                return "redirect:/admin/attendance";
+            }
             StaffAttendance saved = attendanceService.checkOut(currentUser, note);
             String tStr = saved.getCheckOutTime() != null
                     ? saved.getCheckOutTime().format(DateTimeFormatter.ofPattern("HH:mm:ss"))

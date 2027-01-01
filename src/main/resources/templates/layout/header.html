@@ -32,13 +32,21 @@
             }
         })();
     </script>
-    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026j')}">
-    <script defer th:src="@{/js/i18n.js(v='2026j')}"></script>
+    <link rel="stylesheet" th:href="@{/css/dark-mode.css(v='2026k')}">
+    <script defer th:src="@{/js/i18n.js(v='2026k')}"></script>
 
-    <!-- Dải thông điệp chào mừng ngày lễ (nếu Admin có cài đặt) -->
+    <!-- Dải băng rôn lễ hội cao cấp lung linh (nếu Admin có cài đặt) -->
     <div id="fhHolidayBanner" class="fh-holiday-banner"
-         th:style="${globalSiteThemeBanner != null and !globalSiteThemeBanner.isEmpty()} ? 'display:block;' : 'display:none;'"
-         th:text="${globalSiteThemeBanner}"></div>
+         th:style="${globalSiteThemeBanner != null and !globalSiteThemeBanner.isEmpty()} ? 'display:block;' : 'display:none;'">
+        <div class="fh-holiday-banner-inner">
+            <span class="fh-hb-pill">✨ SỰ KIỆN LỄ HỘI</span>
+            <span class="fh-hb-star">✦</span>
+            <span id="fhHolidayBannerText" class="fh-hb-text" th:text="${globalSiteThemeBanner}"></span>
+            <span class="fh-hb-star">✦</span>
+        </div>
+        <button type="button" class="fh-hb-close" aria-label="Ẩn băng rôn"
+                onclick="var b=document.getElementById('fhHolidayBanner'); if(b) b.style.display='none';">&times;</button>
+    </div>
 
     <!-- CSRF token toàn cục cho mọi yêu cầu AJAX POST (Combo, Vòng quay may mắn, Báo hàng về...) -->
     <input type="hidden" id="fhGlobalCsrfToken" th:if="${_csrf != null}"
@@ -89,7 +97,7 @@
                 <span>Hotline: <strong th:text="${storeSetting != null and storeSetting.phone != null and !storeSetting.phone.isEmpty() ? storeSetting.phone : '1800.2097'}">1800.2097</strong> (Miễn phí)</span>
                 <span style="opacity: 0.6;">|</span>
                 <!-- Bộ chọn 12 Chủ đề Ngày lễ & Sáng/Tối (có nút Lưu) -->
-                <div class="fh-picker-wrap" data-fh-no-i18n="1">
+                <div class="fh-picker-wrap">
                     <button type="button"
                             class="fh-picker-btn"
                             data-fh-theme-toggle="full"
@@ -488,8 +496,8 @@
     <div id="fhDeliveryConfirmBannerSlot">
     <div th:if="${pendingDeliveryConfirmCount != null and pendingDeliveryConfirmCount > 0}"
          id="fhDeliveryConfirmBanner"
-         th:attr="data-banner-key=${pendingDeliveryConfirmCount + '-' + (pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty() ? pendingDeliveryOrders[0].orderID : 0)}"
-         style="background: linear-gradient(90deg, #FEF3C7 0%, #FFFBEB 60%, #FEF3C7 100%); border-bottom: 1px solid #FCD34D; color: #78350F; font-size: 13px;">
+         class="fh-delivery-banner"
+         th:attr="data-banner-key=${pendingDeliveryConfirmCount + '-' + (pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty() ? pendingDeliveryOrders[0].orderID : 0)}">
         <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 9px; padding-bottom: 9px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;">
                 <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #F59E0B; color: #FFFFFF; flex-shrink: 0;">
@@ -499,8 +507,8 @@
                     </svg>
                 </span>
                 <span th:if="${pendingDeliveryConfirmCount == 1 and pendingDeliveryOrders != null and !pendingDeliveryOrders.isEmpty()}">
-                    <strong>Thông báo giao hàng:</strong> Đơn hàng
-                    <strong th:text="'#' + ${pendingDeliveryOrders[0].orderID}">#3121</strong>
+                    <strong>Thông báo giao hàng:</strong>
+                    <strong th:text="'Đơn hàng #' + ${pendingDeliveryOrders[0].orderID}">Đơn hàng #3121</strong>
                     đã được giao hoàn thành! Vui lòng xác nhận bạn <strong>đã nhận</strong> hay <strong>chưa nhận được hàng</strong> và đánh giá sản phẩm.
                 </span>
                 <span th:if="${pendingDeliveryConfirmCount > 1}">

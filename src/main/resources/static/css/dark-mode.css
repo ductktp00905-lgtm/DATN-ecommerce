@@ -685,22 +685,30 @@ html[data-theme-mode="dark"] .receipt-sheet { background: #FFFFFF !important; co
       (ĐẸP LUNG LINH CẢ CHẾ ĐỘ SÁNG LẪN CHẾ ĐỘ TỐI — 100% CHUẨN CSS3!)
    ========================================================================== */
 
-/* Thẻ nội dung nổi kính mờ sắc nét trên nền tranh lễ hội (Chế độ Sáng) */
+/* Thẻ nội dung nổi kính mờ sắc nét trên nền tranh lễ hội rực rỡ (Chế độ Sáng) */
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-product-card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-sidebar-menu,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-card,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-sort-bar,
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .cps-filter-bar,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .panel,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .stat,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .kpi-card,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .auth-card {
     background: rgba(255, 255, 255, 0.94);
-    border-color: var(--border);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(8px);
+}
+html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) .sidebar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-right: 1.5px solid var(--border) !important;
+    backdrop-filter: blur(10px);
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .cps-product-card:hover {
     border-color: var(--primary) !important;
-    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16), 0 0 0 2px var(--primary-light) !important;
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22), 0 0 0 2.5px var(--primary-light) !important;
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .cps-header,
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .titlebar {
@@ -710,13 +718,13 @@ html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]) .titleba
 
 /* ---- 1. TẾT NGUYÊN ĐÁN 2027 (ĐINH MÙI) — Pháo hoa, Hoa Mai, Hoa Đào, Lồng đèn đỏ ---- */
 html[data-theme="tet2027"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF9EB; --window: #FFF9EB; --card: #FFFFFF; --card-subtle: #FFF3D1;
-    --sidebar: #FFFDF7; --border: #F5C36D; --line: #F5C36D; --primary: #B91C1C; --cps-red: #B91C1C;
-    --primary-light: rgba(245, 158, 11, 0.24);
+    --bg: #FFF5D9; --window: #FFF5D9; --card: #FFFFFF; --card-subtle: #FFEDC2;
+    --sidebar: #FFFBF0; --border: #F59E0B; --line: #F5B942; --primary: #B91C1C; --cps-red: #B91C1C;
+    --primary-light: rgba(245, 158, 11, 0.28);
 }
 html[data-theme="tet2027"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF7E2 !important;
-    background-image: linear-gradient(180deg, rgba(255, 249, 235, 0.72) 0%, rgba(255, 245, 220, 0.84) 55%, rgba(255, 249, 235, 0.90) 100%),
+    background-color: #FFF3D4 !important;
+    background-image: linear-gradient(180deg, rgba(255, 244, 214, 0.22) 0%, rgba(255, 244, 214, 0.42) 55%, rgba(255, 248, 228, 0.56) 100%),
                       url('../images/themes/tet2027.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -729,7 +737,7 @@ html[data-theme="tet2027"][data-theme-mode="dark"] {
 }
 html[data-theme="tet2027"][data-theme-mode="dark"] body {
     background-color: #16070A !important;
-    background-image: linear-gradient(180deg, rgba(22, 7, 10, 0.58) 0%, rgba(22, 7, 10, 0.76) 55%, rgba(22, 7, 10, 0.86) 100%),
+    background-image: linear-gradient(180deg, rgba(22, 7, 10, 0.44) 0%, rgba(22, 7, 10, 0.66) 55%, rgba(22, 7, 10, 0.80) 100%),
                       url('../images/themes/tet2027.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -739,7 +747,7 @@ html[data-theme="tet2027"] .cps-topbar { background: linear-gradient(90deg, #6B0
 html[data-theme="tet2027"] .cps-header,
 html[data-theme="tet2027"] .titlebar {
     background-color: #991B1B !important;
-    background-image: linear-gradient(135deg, rgba(153, 27, 27, 0.82) 0%, rgba(185, 28, 28, 0.78) 52%, rgba(127, 29, 29, 0.86) 100%),
+    background-image: linear-gradient(135deg, rgba(153, 27, 27, 0.62) 0%, rgba(185, 28, 28, 0.54) 52%, rgba(127, 29, 29, 0.68) 100%),
                       url('../images/themes/tet2027.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
     box-shadow: 0 6px 24px rgba(185, 28, 28, 0.35) !important;
@@ -750,13 +758,13 @@ html[data-theme="tet2027"] footer.cps-footer { border-top: 3.5px solid #F59E0B !
 
 /* ---- 2. VALENTINE 14/2 — Hoa hồng nhung, Trái tim pha lê, Ánh đèn hồng vàng ---- */
 html[data-theme="valentine"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF1F5; --window: #FFF1F5; --card: #FFFFFF; --card-subtle: #FFE4EE;
-    --sidebar: #FFF7FA; --border: #F9A8D4; --line: #F9A8D4; --primary: #BE123C; --cps-red: #BE123C;
-    --primary-light: rgba(244, 114, 182, 0.24);
+    --bg: #FFE4EE; --window: #FFE4EE; --card: #FFFFFF; --card-subtle: #FFD4E5;
+    --sidebar: #FFF4F8; --border: #F472B6; --line: #F472B6; --primary: #BE123C; --cps-red: #BE123C;
+    --primary-light: rgba(244, 114, 182, 0.28);
 }
 html[data-theme="valentine"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF1F5 !important;
-    background-image: linear-gradient(180deg, rgba(255, 241, 245, 0.70) 0%, rgba(255, 236, 244, 0.83) 55%, rgba(255, 241, 245, 0.90) 100%),
+    background-color: #FFE4EE !important;
+    background-image: linear-gradient(180deg, rgba(255, 228, 238, 0.20) 0%, rgba(255, 232, 241, 0.40) 55%, rgba(255, 240, 246, 0.54) 100%),
                       url('../images/themes/valentine.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -769,7 +777,7 @@ html[data-theme="valentine"][data-theme-mode="dark"] {
 }
 html[data-theme="valentine"][data-theme-mode="dark"] body {
     background-color: #170812 !important;
-    background-image: linear-gradient(180deg, rgba(23, 8, 18, 0.56) 0%, rgba(23, 8, 18, 0.74) 55%, rgba(23, 8, 18, 0.85) 100%),
+    background-image: linear-gradient(180deg, rgba(23, 8, 18, 0.44) 0%, rgba(23, 8, 18, 0.66) 55%, rgba(23, 8, 18, 0.80) 100%),
                       url('../images/themes/valentine.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -779,7 +787,7 @@ html[data-theme="valentine"] .cps-topbar { background: linear-gradient(90deg, #7
 html[data-theme="valentine"] .cps-header,
 html[data-theme="valentine"] .titlebar {
     background-color: #BE123C !important;
-    background-image: linear-gradient(135deg, rgba(159, 18, 57, 0.82) 0%, rgba(219, 39, 119, 0.76) 55%, rgba(131, 24, 67, 0.86) 100%),
+    background-image: linear-gradient(135deg, rgba(159, 18, 57, 0.60) 0%, rgba(219, 39, 119, 0.54) 55%, rgba(131, 24, 67, 0.66) 100%),
                       url('../images/themes/valentine.jpg') !important;
     border-bottom: 3px solid #F9A8D4 !important;
 }
@@ -787,13 +795,13 @@ html[data-theme="valentine"] footer.cps-footer { border-top: 3.5px solid #EC4899
 
 /* ---- 3. QUỐC TẾ PHỤ NỮ 8/3 & 20/10 — Hoa Tulip, Anh đào, Phong lan tím mộng mơ ---- */
 html[data-theme="women83"]:not([data-theme-mode="dark"]) {
-    --bg: #FAF5FF; --window: #FAF5FF; --card: #FFFFFF; --card-subtle: #F3E8FF;
-    --sidebar: #FCF9FF; --border: #D8B4FE; --line: #D8B4FE; --primary: #9333EA; --cps-red: #A21CAF;
-    --primary-light: rgba(192, 132, 252, 0.24);
+    --bg: #F3E8FF; --window: #F3E8FF; --card: #FFFFFF; --card-subtle: #EAD7FF;
+    --sidebar: #FAF5FF; --border: #C084FC; --line: #C084FC; --primary: #9333EA; --cps-red: #A21CAF;
+    --primary-light: rgba(192, 132, 252, 0.28);
 }
 html[data-theme="women83"]:not([data-theme-mode="dark"]) body {
-    background-color: #FAF5FF !important;
-    background-image: linear-gradient(180deg, rgba(250, 245, 255, 0.68) 0%, rgba(248, 240, 255, 0.82) 55%, rgba(250, 245, 255, 0.90) 100%),
+    background-color: #F3E8FF !important;
+    background-image: linear-gradient(180deg, rgba(243, 232, 255, 0.18) 0%, rgba(246, 238, 255, 0.38) 55%, rgba(250, 245, 255, 0.52) 100%),
                       url('../images/themes/women83.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -806,7 +814,7 @@ html[data-theme="women83"][data-theme-mode="dark"] {
 }
 html[data-theme="women83"][data-theme-mode="dark"] body {
     background-color: #13091F !important;
-    background-image: linear-gradient(180deg, rgba(19, 9, 31, 0.56) 0%, rgba(19, 9, 31, 0.74) 55%, rgba(19, 9, 31, 0.85) 100%),
+    background-image: linear-gradient(180deg, rgba(19, 9, 31, 0.44) 0%, rgba(19, 9, 31, 0.66) 55%, rgba(19, 9, 31, 0.80) 100%),
                       url('../images/themes/women83.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -816,7 +824,7 @@ html[data-theme="women83"] .cps-topbar { background: linear-gradient(90deg, #4C1
 html[data-theme="women83"] .cps-header,
 html[data-theme="women83"] .titlebar {
     background-color: #7E22CE !important;
-    background-image: linear-gradient(135deg, rgba(107, 33, 168, 0.82) 0%, rgba(162, 28, 175, 0.76) 55%, rgba(219, 39, 119, 0.82) 100%),
+    background-image: linear-gradient(135deg, rgba(107, 33, 168, 0.62) 0%, rgba(162, 28, 175, 0.56) 55%, rgba(219, 39, 119, 0.62) 100%),
                       url('../images/themes/women83.jpg') !important;
     border-bottom: 3px solid #F0ABFC !important;
 }
@@ -824,13 +832,13 @@ html[data-theme="women83"] footer.cps-footer { border-top: 3.5px solid #A855F7 !
 
 /* ---- 4. GIẢI PHÓNG 30/4 & QUỐC TẾ LAO ĐỘNG 1/5 — Pháo hoa & Dải lụa vàng son ---- */
 html[data-theme="april30"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF8F3; --window: #FFF8F3; --card: #FFFFFF; --card-subtle: #FEF2F2;
-    --sidebar: #FFFBF8; --border: #FCA5A5; --line: #FCA5A5; --primary: #DC2626; --cps-red: #DC2626;
-    --primary-light: rgba(250, 204, 21, 0.24);
+    --bg: #FFEFE6; --window: #FFEFE6; --card: #FFFFFF; --card-subtle: #FEE2E2;
+    --sidebar: #FFF8F4; --border: #F87171; --line: #F87171; --primary: #DC2626; --cps-red: #DC2626;
+    --primary-light: rgba(250, 204, 21, 0.28);
 }
 html[data-theme="april30"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF8F3 !important;
-    background-image: linear-gradient(180deg, rgba(255, 248, 243, 0.72) 0%, rgba(255, 244, 236, 0.84) 55%, rgba(255, 248, 243, 0.90) 100%),
+    background-color: #FFEFE6 !important;
+    background-image: linear-gradient(180deg, rgba(255, 240, 230, 0.22) 0%, rgba(255, 242, 234, 0.42) 55%, rgba(255, 248, 243, 0.56) 100%),
                       url('../images/themes/april30.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -843,7 +851,7 @@ html[data-theme="april30"][data-theme-mode="dark"] {
 }
 html[data-theme="april30"][data-theme-mode="dark"] body {
     background-color: #140B10 !important;
-    background-image: linear-gradient(180deg, rgba(20, 11, 16, 0.56) 0%, rgba(20, 11, 16, 0.75) 55%, rgba(20, 11, 16, 0.86) 100%),
+    background-image: linear-gradient(180deg, rgba(20, 11, 16, 0.44) 0%, rgba(20, 11, 16, 0.66) 55%, rgba(20, 11, 16, 0.80) 100%),
                       url('../images/themes/april30.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -853,7 +861,7 @@ html[data-theme="april30"] .cps-topbar { background: linear-gradient(90deg, #7F1
 html[data-theme="april30"] .cps-header,
 html[data-theme="april30"] .titlebar {
     background-color: #B91C1C !important;
-    background-image: linear-gradient(135deg, rgba(185, 28, 28, 0.82) 0%, rgba(220, 38, 38, 0.74) 55%, rgba(153, 27, 27, 0.86) 100%),
+    background-image: linear-gradient(135deg, rgba(185, 28, 28, 0.62) 0%, rgba(220, 38, 38, 0.56) 55%, rgba(153, 27, 27, 0.68) 100%),
                       url('../images/themes/april30.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
@@ -861,13 +869,13 @@ html[data-theme="april30"] footer.cps-footer { border-top: 3.5px solid #EAB308 !
 
 /* ---- 5. TẾT TRUNG THU (RẰM THÁNG 8) — Trăng rằm vàng rực, Đèn ông sao & Lồng đèn Hội An ---- */
 html[data-theme="midautumn"]:not([data-theme-mode="dark"]) {
-    --bg: #FFFBEB; --window: #FFFBEB; --card: #FFFFFF; --card-subtle: #FEF3C7;
-    --sidebar: #FFFDF4; --border: #FCD34D; --line: #FCD34D; --primary: #B45309; --cps-red: #B45309;
-    --primary-light: rgba(245, 158, 11, 0.25);
+    --bg: #FEF3C7; --window: #FEF3C7; --card: #FFFFFF; --card-subtle: #FDE68A;
+    --sidebar: #FFFBEB; --border: #F59E0B; --line: #F59E0B; --primary: #B45309; --cps-red: #B45309;
+    --primary-light: rgba(245, 158, 11, 0.28);
 }
 html[data-theme="midautumn"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFFBEB !important;
-    background-image: linear-gradient(180deg, rgba(255, 251, 235, 0.70) 0%, rgba(254, 246, 214, 0.83) 55%, rgba(255, 251, 235, 0.90) 100%),
+    background-color: #FEF3C7 !important;
+    background-image: linear-gradient(180deg, rgba(254, 243, 199, 0.20) 0%, rgba(254, 246, 214, 0.40) 55%, rgba(255, 251, 235, 0.54) 100%),
                       url('../images/themes/midautumn.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -880,7 +888,7 @@ html[data-theme="midautumn"][data-theme-mode="dark"] {
 }
 html[data-theme="midautumn"][data-theme-mode="dark"] body {
     background-color: #0D1026 !important;
-    background-image: linear-gradient(180deg, rgba(13, 16, 38, 0.50) 0%, rgba(13, 16, 38, 0.70) 55%, rgba(13, 16, 38, 0.84) 100%),
+    background-image: linear-gradient(180deg, rgba(13, 16, 38, 0.40) 0%, rgba(13, 16, 38, 0.62) 55%, rgba(13, 16, 38, 0.78) 100%),
                       url('../images/themes/midautumn.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -890,7 +898,7 @@ html[data-theme="midautumn"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="midautumn"] .cps-header,
 html[data-theme="midautumn"] .titlebar {
     background-color: #312E81 !important;
-    background-image: linear-gradient(135deg, rgba(30, 27, 75, 0.82) 0%, rgba(153, 27, 27, 0.74) 52%, rgba(180, 83, 9, 0.82) 100%),
+    background-image: linear-gradient(135deg, rgba(30, 27, 75, 0.62) 0%, rgba(153, 27, 27, 0.54) 52%, rgba(180, 83, 9, 0.62) 100%),
                       url('../images/themes/midautumn.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
 }
@@ -898,13 +906,13 @@ html[data-theme="midautumn"] footer.cps-footer { border-top: 3.5px solid #F59E0B
 
 /* ---- 6. QUỐC KHÁNH 2/9 — Pháo hoa rực rỡ bên mặt hồ lung linh ---- */
 html[data-theme="national92"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF7F5; --window: #FFF7F5; --card: #FFFFFF; --card-subtle: #FEE2E2;
-    --sidebar: #FFFBF9; --border: #FCA5A5; --line: #FCA5A5; --primary: #991B1B; --cps-red: #B91C1C;
-    --primary-light: rgba(245, 158, 11, 0.24);
+    --bg: #FEEAE6; --window: #FEEAE6; --card: #FFFFFF; --card-subtle: #FEE2E2;
+    --sidebar: #FFF7F5; --border: #F87171; --line: #F87171; --primary: #991B1B; --cps-red: #B91C1C;
+    --primary-light: rgba(245, 158, 11, 0.28);
 }
 html[data-theme="national92"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF7F5 !important;
-    background-image: linear-gradient(180deg, rgba(255, 247, 245, 0.72) 0%, rgba(255, 242, 238, 0.84) 55%, rgba(255, 247, 245, 0.90) 100%),
+    background-color: #FEEAE6 !important;
+    background-image: linear-gradient(180deg, rgba(254, 236, 232, 0.22) 0%, rgba(255, 242, 238, 0.42) 55%, rgba(255, 247, 245, 0.56) 100%),
                       url('../images/themes/national92.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -917,7 +925,7 @@ html[data-theme="national92"][data-theme-mode="dark"] {
 }
 html[data-theme="national92"][data-theme-mode="dark"] body {
     background-color: #0B0E1D !important;
-    background-image: linear-gradient(180deg, rgba(11, 14, 29, 0.52) 0%, rgba(11, 14, 29, 0.72) 55%, rgba(11, 14, 29, 0.85) 100%),
+    background-image: linear-gradient(180deg, rgba(11, 14, 29, 0.40) 0%, rgba(11, 14, 29, 0.62) 55%, rgba(11, 14, 29, 0.78) 100%),
                       url('../images/themes/national92.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -927,7 +935,7 @@ html[data-theme="national92"] .cps-topbar { background: linear-gradient(90deg, #
 html[data-theme="national92"] .cps-header,
 html[data-theme="national92"] .titlebar {
     background-color: #991B1B !important;
-    background-image: linear-gradient(135deg, rgba(127, 29, 29, 0.82) 0%, rgba(185, 28, 28, 0.76) 56%, rgba(180, 83, 9, 0.82) 100%),
+    background-image: linear-gradient(135deg, rgba(127, 29, 29, 0.62) 0%, rgba(185, 28, 28, 0.56) 56%, rgba(180, 83, 9, 0.64) 100%),
                       url('../images/themes/national92.jpg') !important;
     border-bottom: 3px solid #F59E0B !important;
 }
@@ -935,13 +943,13 @@ html[data-theme="national92"] footer.cps-footer { border-top: 3.5px solid #F59E0
 
 /* ---- 7. HALLOWEEN 31/10 — Bí ngô phát sáng, Lâu đài trăng tròn, Dơi & Đom đóm phép thuật ---- */
 html[data-theme="halloween"]:not([data-theme-mode="dark"]) {
-    --bg: #FFF7ED; --window: #FFF7ED; --card: #FFFFFF; --card-subtle: #FFEDD5;
-    --sidebar: #FFFBF5; --border: #FDBA74; --line: #FDBA74; --primary: #EA580C; --cps-red: #EA580C;
-    --primary-light: rgba(249, 115, 22, 0.24);
+    --bg: #FFEDD5; --window: #FFEDD5; --card: #FFFFFF; --card-subtle: #FED7AA;
+    --sidebar: #FFF7ED; --border: #F97316; --line: #FB923C; --primary: #EA580C; --cps-red: #EA580C;
+    --primary-light: rgba(249, 115, 22, 0.28);
 }
 html[data-theme="halloween"]:not([data-theme-mode="dark"]) body {
-    background-color: #FFF7ED !important;
-    background-image: linear-gradient(180deg, rgba(255, 247, 237, 0.68) 0%, rgba(255, 240, 224, 0.82) 55%, rgba(255, 247, 237, 0.90) 100%),
+    background-color: #FFEDD5 !important;
+    background-image: linear-gradient(180deg, rgba(255, 237, 213, 0.18) 0%, rgba(255, 240, 224, 0.38) 55%, rgba(255, 247, 237, 0.52) 100%),
                       url('../images/themes/halloween.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -954,7 +962,7 @@ html[data-theme="halloween"][data-theme-mode="dark"] {
 }
 html[data-theme="halloween"][data-theme-mode="dark"] body {
     background-color: #0D0817 !important;
-    background-image: linear-gradient(180deg, rgba(13, 8, 23, 0.50) 0%, rgba(13, 8, 23, 0.70) 55%, rgba(13, 8, 23, 0.84) 100%),
+    background-image: linear-gradient(180deg, rgba(13, 8, 23, 0.40) 0%, rgba(13, 8, 23, 0.62) 55%, rgba(13, 8, 23, 0.78) 100%),
                       url('../images/themes/halloween.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -964,7 +972,7 @@ html[data-theme="halloween"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="halloween"] .cps-header,
 html[data-theme="halloween"] .titlebar {
     background-color: #3B0764 !important;
-    background-image: linear-gradient(135deg, rgba(46, 16, 101, 0.80) 0%, rgba(88, 28, 135, 0.74) 48%, rgba(154, 52, 18, 0.82) 100%),
+    background-image: linear-gradient(135deg, rgba(46, 16, 101, 0.62) 0%, rgba(88, 28, 135, 0.56) 48%, rgba(154, 52, 18, 0.64) 100%),
                       url('../images/themes/halloween.jpg') !important;
     border-bottom: 3px solid #F97316 !important;
     box-shadow: 0 6px 24px rgba(124, 45, 18, 0.35) !important;
@@ -975,13 +983,13 @@ html[data-theme="halloween"] footer.cps-footer { border-top: 3.5px solid #F97316
 
 /* ---- 8. NGÀY NHÀ GIÁO VIỆT NAM 20/11 — Hoa Hướng Dương & Ánh đèn tri ân ---- */
 html[data-theme="teacher2011"]:not([data-theme-mode="dark"]) {
-    --bg: #F0FDF4; --window: #F0FDF4; --card: #FFFFFF; --card-subtle: #DCFCE7;
-    --sidebar: #F7FEF9; --border: #6EE7B7; --line: #6EE7B7; --primary: #047857; --cps-red: #047857;
-    --primary-light: rgba(16, 185, 129, 0.22);
+    --bg: #DCFCE7; --window: #DCFCE7; --card: #FFFFFF; --card-subtle: #D1FAE5;
+    --sidebar: #F0FDF4; --border: #34D399; --line: #34D399; --primary: #047857; --cps-red: #047857;
+    --primary-light: rgba(16, 185, 129, 0.26);
 }
 html[data-theme="teacher2011"]:not([data-theme-mode="dark"]) body {
-    background-color: #F0FDF4 !important;
-    background-image: linear-gradient(180deg, rgba(240, 253, 244, 0.70) 0%, rgba(236, 253, 245, 0.84) 55%, rgba(240, 253, 244, 0.90) 100%),
+    background-color: #DCFCE7 !important;
+    background-image: linear-gradient(180deg, rgba(236, 253, 245, 0.20) 0%, rgba(236, 253, 245, 0.40) 55%, rgba(240, 253, 244, 0.54) 100%),
                       url('../images/themes/teacher2011.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -994,7 +1002,7 @@ html[data-theme="teacher2011"][data-theme-mode="dark"] {
 }
 html[data-theme="teacher2011"][data-theme-mode="dark"] body {
     background-color: #071712 !important;
-    background-image: linear-gradient(180deg, rgba(7, 23, 18, 0.56) 0%, rgba(7, 23, 18, 0.74) 55%, rgba(7, 23, 18, 0.86) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 23, 18, 0.44) 0%, rgba(7, 23, 18, 0.66) 55%, rgba(7, 23, 18, 0.80) 100%),
                       url('../images/themes/teacher2011.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1004,7 +1012,7 @@ html[data-theme="teacher2011"] .cps-topbar { background: linear-gradient(90deg, 
 html[data-theme="teacher2011"] .cps-header,
 html[data-theme="teacher2011"] .titlebar {
     background-color: #047857 !important;
-    background-image: linear-gradient(135deg, rgba(6, 95, 70, 0.82) 0%, rgba(4, 120, 87, 0.76) 56%, rgba(180, 83, 9, 0.80) 100%),
+    background-image: linear-gradient(135deg, rgba(6, 95, 70, 0.62) 0%, rgba(4, 120, 87, 0.56) 56%, rgba(180, 83, 9, 0.62) 100%),
                       url('../images/themes/teacher2011.jpg') !important;
     border-bottom: 3px solid #FBBF24 !important;
 }
@@ -1012,13 +1020,13 @@ html[data-theme="teacher2011"] footer.cps-footer { border-top: 3.5px solid #10B9
 
 /* ---- 9. BLACK FRIDAY / SIÊU SALE — Kim cương đen, Tia chớp đỏ neon & Vàng kim ---- */
 html[data-theme="blackfriday"]:not([data-theme-mode="dark"]) {
-    --bg: #F3F4F6; --window: #F3F4F6; --card: #FFFFFF; --card-subtle: #E5E7EB;
-    --sidebar: #F9FAFB; --border: #D1D5DB; --line: #D1D5DB; --primary: #DC2626; --cps-red: #DC2626;
-    --primary-light: rgba(239, 68, 68, 0.22);
+    --bg: #E5E7EB; --window: #E5E7EB; --card: #FFFFFF; --card-subtle: #F3F4F6;
+    --sidebar: #F9FAFB; --border: #F87171; --line: #CBD5E1; --primary: #DC2626; --cps-red: #DC2626;
+    --primary-light: rgba(239, 68, 68, 0.26);
 }
 html[data-theme="blackfriday"]:not([data-theme-mode="dark"]) body {
-    background-color: #F3F4F6 !important;
-    background-image: linear-gradient(180deg, rgba(243, 244, 246, 0.74) 0%, rgba(243, 244, 246, 0.86) 55%, rgba(243, 244, 246, 0.92) 100%),
+    background-color: #E5E7EB !important;
+    background-image: linear-gradient(180deg, rgba(243, 244, 246, 0.22) 0%, rgba(243, 244, 246, 0.44) 55%, rgba(243, 244, 246, 0.58) 100%),
                       url('../images/themes/blackfriday.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1031,7 +1039,7 @@ html[data-theme="blackfriday"][data-theme-mode="dark"] {
 }
 html[data-theme="blackfriday"][data-theme-mode="dark"] body {
     background-color: #09090B !important;
-    background-image: linear-gradient(180deg, rgba(9, 9, 11, 0.52) 0%, rgba(9, 9, 11, 0.72) 55%, rgba(9, 9, 11, 0.85) 100%),
+    background-image: linear-gradient(180deg, rgba(9, 9, 11, 0.40) 0%, rgba(9, 9, 11, 0.62) 55%, rgba(9, 9, 11, 0.78) 100%),
                       url('../images/themes/blackfriday.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1041,7 +1049,7 @@ html[data-theme="blackfriday"] .cps-topbar { background: linear-gradient(90deg, 
 html[data-theme="blackfriday"] .cps-header,
 html[data-theme="blackfriday"] .titlebar {
     background-color: #09090B !important;
-    background-image: linear-gradient(135deg, rgba(9, 9, 11, 0.84) 0%, rgba(24, 24, 27, 0.78) 50%, rgba(185, 28, 28, 0.84) 100%),
+    background-image: linear-gradient(135deg, rgba(9, 9, 11, 0.66) 0%, rgba(24, 24, 27, 0.58) 50%, rgba(185, 28, 28, 0.64) 100%),
                       url('../images/themes/blackfriday.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
@@ -1049,13 +1057,13 @@ html[data-theme="blackfriday"] footer.cps-footer { border-top: 3.5px solid #EF44
 
 /* ---- 10. GIÁNG SINH NOEL 24/12 — Cành thông phủ tuyết, Châu đỏ vàng, Cực quang & Tuyết rơi ---- */
 html[data-theme="christmas"]:not([data-theme-mode="dark"]) {
-    --bg: #F0F9FF; --window: #F0F9FF; --card: #FFFFFF; --card-subtle: #E0F2FE;
-    --sidebar: #F8FCFF; --border: #93C5FD; --line: #93C5FD; --primary: #B91C1C; --cps-red: #B91C1C;
-    --primary-light: rgba(22, 163, 74, 0.20);
+    --bg: #E0F2FE; --window: #E0F2FE; --card: #FFFFFF; --card-subtle: #DBEAFE;
+    --sidebar: #F0F9FF; --border: #38BDF8; --line: #60A5FA; --primary: #B91C1C; --cps-red: #B91C1C;
+    --primary-light: rgba(22, 163, 74, 0.24);
 }
 html[data-theme="christmas"]:not([data-theme-mode="dark"]) body {
-    background-color: #F0F9FF !important;
-    background-image: linear-gradient(180deg, rgba(240, 249, 255, 0.68) 0%, rgba(232, 246, 255, 0.82) 55%, rgba(240, 249, 255, 0.90) 100%),
+    background-color: #E0F2FE !important;
+    background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.18) 0%, rgba(232, 246, 255, 0.38) 55%, rgba(240, 249, 255, 0.52) 100%),
                       url('../images/themes/christmas.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1068,7 +1076,7 @@ html[data-theme="christmas"][data-theme-mode="dark"] {
 }
 html[data-theme="christmas"][data-theme-mode="dark"] body {
     background-color: #071612 !important;
-    background-image: linear-gradient(180deg, rgba(7, 22, 18, 0.50) 0%, rgba(7, 22, 18, 0.70) 55%, rgba(7, 22, 18, 0.84) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 22, 18, 0.40) 0%, rgba(7, 22, 18, 0.62) 55%, rgba(7, 22, 18, 0.78) 100%),
                       url('../images/themes/christmas.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1078,7 +1086,7 @@ html[data-theme="christmas"] .cps-topbar { background: linear-gradient(90deg, #1
 html[data-theme="christmas"] .cps-header,
 html[data-theme="christmas"] .titlebar {
     background-color: #14532D !important;
-    background-image: linear-gradient(135deg, rgba(20, 83, 45, 0.82) 0%, rgba(21, 128, 61, 0.76) 46%, rgba(185, 28, 28, 0.82) 100%),
+    background-image: linear-gradient(135deg, rgba(20, 83, 45, 0.62) 0%, rgba(21, 128, 61, 0.56) 46%, rgba(185, 28, 28, 0.64) 100%),
                       url('../images/themes/christmas.jpg') !important;
     border-bottom: 3px solid #FDE047 !important;
 }
@@ -1086,13 +1094,13 @@ html[data-theme="christmas"] footer.cps-footer { border-top: 3.5px solid #16A34A
 
 /* ---- 11. NGHỆ THUẬT VAN GOGH — ĐÊM ĐẦY SAO (THE STARRY NIGHT 1889) ---- */
 html[data-theme="vangogh"]:not([data-theme-mode="dark"]) {
-    --bg: #EFF6FF; --window: #EFF6FF; --card: #FFFFFF; --card-subtle: #DBEAFE;
-    --sidebar: #F5F9FF; --border: #60A5FA; --line: #60A5FA; --primary: #1D4ED8; --cps-red: #1E40AF;
-    --primary-light: rgba(250, 204, 21, 0.26);
+    --bg: #DBEAFE; --window: #DBEAFE; --card: #FFFFFF; --card-subtle: #DBEAFE;
+    --sidebar: #EFF6FF; --border: #3B82F6; --line: #60A5FA; --primary: #1D4ED8; --cps-red: #1E40AF;
+    --primary-light: rgba(250, 204, 21, 0.30);
 }
 html[data-theme="vangogh"]:not([data-theme-mode="dark"]) body {
-    background-color: #EFF6FF !important;
-    background-image: linear-gradient(180deg, rgba(239, 246, 255, 0.66) 0%, rgba(232, 242, 255, 0.80) 55%, rgba(239, 246, 255, 0.88) 100%),
+    background-color: #DBEAFE !important;
+    background-image: linear-gradient(180deg, rgba(219, 234, 254, 0.16) 0%, rgba(232, 242, 255, 0.36) 55%, rgba(239, 246, 255, 0.50) 100%),
                       url('../images/themes/vangogh.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1105,7 +1113,7 @@ html[data-theme="vangogh"][data-theme-mode="dark"] {
 }
 html[data-theme="vangogh"][data-theme-mode="dark"] body {
     background-color: #071329 !important;
-    background-image: linear-gradient(180deg, rgba(7, 19, 41, 0.48) 0%, rgba(7, 19, 41, 0.68) 55%, rgba(7, 19, 41, 0.82) 100%),
+    background-image: linear-gradient(180deg, rgba(7, 19, 41, 0.38) 0%, rgba(7, 19, 41, 0.60) 55%, rgba(7, 19, 41, 0.76) 100%),
                       url('../images/themes/vangogh.jpg') !important;
     background-size: cover !important;
     background-position: center top !important;
@@ -1115,7 +1123,7 @@ html[data-theme="vangogh"] .cps-topbar { background: linear-gradient(90deg, #091
 html[data-theme="vangogh"] .cps-header,
 html[data-theme="vangogh"] .titlebar {
     background-color: #0F2758 !important;
-    background-image: linear-gradient(135deg, rgba(15, 39, 88, 0.78) 0%, rgba(29, 78, 216, 0.70) 52%, rgba(180, 83, 9, 0.78) 100%),
+    background-image: linear-gradient(135deg, rgba(15, 39, 88, 0.58) 0%, rgba(29, 78, 216, 0.50) 52%, rgba(180, 83, 9, 0.60) 100%),
                       url('../images/themes/vangogh.jpg') !important;
     border-bottom: 3px solid #FACC15 !important;
 }
@@ -1138,27 +1146,115 @@ html[data-theme="custom"] footer.cps-footer {
 }
 
 /* ==========================================================================
-   C. DẢI BĂNG RÔN, DÂY ĐÈN LỒNG / BÍ NGÔ TREO HEADER & BANNER TRANH LỄ HỘI LUNG LINH
+   C. DẢI BĂNG RÔN LỄ HỘI CAO CẤP, DÂY ĐÈN LỒNG / BÍ NGÔ & BANNER TRANH LỄ HỘI
    ========================================================================== */
 .fh-holiday-banner {
-    background: linear-gradient(90deg, #991B1B 0%, #B45309 50%, #991B1B 100%);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 28%, #D97706 52%, #B91C1C 76%, #7F1D1D 100%);
     color: #FEFCE8;
-    text-align: center;
-    padding: 7px 16px;
-    font-size: 12.5px;
+    padding: 9px 44px 9px 18px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.01em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-    line-height: 1.4;
+    letter-spacing: 0.015em;
+    border-bottom: 2px solid rgba(254, 240, 138, 0.72);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.24);
+    line-height: 1.45;
 }
-html[data-theme="valentine"] .fh-holiday-banner { background: linear-gradient(90deg, #9D174D 0%, #DB2777 50%, #9D174D 100%); }
-html[data-theme="women83"] .fh-holiday-banner { background: linear-gradient(90deg, #6B21A8 0%, #A21CAF 50%, #6B21A8 100%); }
-html[data-theme="halloween"] .fh-holiday-banner { background: linear-gradient(90deg, #3B0764 0%, #C2410C 50%, #3B0764 100%); }
-html[data-theme="christmas"] .fh-holiday-banner { background: linear-gradient(90deg, #14532D 0%, #B91C1C 50%, #14532D 100%); }
-html[data-theme="teacher2011"] .fh-holiday-banner { background: linear-gradient(90deg, #065F46 0%, #B45309 50%, #065F46 100%); }
-html[data-theme="vangogh"] .fh-holiday-banner { background: linear-gradient(90deg, #0F2758 0%, #1D4ED8 50%, #B45309 100%); color: #FEF08A; }
-html[data-theme="blackfriday"] .fh-holiday-banner { background: linear-gradient(90deg, #09090B 0%, #B91C1C 50%, #09090B 100%); color: #FDE047; }
+.fh-holiday-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -50%;
+    width: 45%;
+    background: linear-gradient(110deg, transparent 15%, rgba(255, 255, 255, 0.26) 50%, transparent 85%);
+    animation: fhBannerSheen 4.8s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes fhBannerSheen {
+    0% { left: -50%; }
+    55%, 100% { left: 135%; }
+}
+.fh-holiday-banner-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+.fh-hb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(254, 240, 138, 0.96);
+    color: #111827 !important;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+}
+.fh-hb-star {
+    color: #FEF08A;
+    font-size: 12px;
+    text-shadow: 0 0 8px rgba(254, 240, 138, 0.85);
+}
+.fh-hb-text {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
+}
+.fh-hb-close {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.28);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.fh-hb-close:hover { background: rgba(0, 0, 0, 0.52); }
+html[data-theme="valentine"] .fh-holiday-banner { background: linear-gradient(90deg, #831843 0%, #DB2777 50%, #831843 100%); border-bottom-color: #FBCFE8; }
+html[data-theme="women83"] .fh-holiday-banner { background: linear-gradient(90deg, #581C87 0%, #A21CAF 50%, #581C87 100%); border-bottom-color: #F0ABFC; }
+html[data-theme="halloween"] .fh-holiday-banner { background: linear-gradient(90deg, #2E1065 0%, #7E22CE 32%, #EA580C 68%, #2E1065 100%); border-bottom-color: #FDBA74; }
+html[data-theme="christmas"] .fh-holiday-banner { background: linear-gradient(90deg, #14532D 0%, #15803D 30%, #B91C1C 70%, #14532D 100%); border-bottom-color: #FEF08A; }
+html[data-theme="teacher2011"] .fh-holiday-banner { background: linear-gradient(90deg, #064E3B 0%, #047857 35%, #B45309 68%, #064E3B 100%); border-bottom-color: #FDE68A; }
+html[data-theme="vangogh"] .fh-holiday-banner { background: linear-gradient(90deg, #091736 0%, #1D4ED8 45%, #B45309 78%, #091736 100%); border-bottom-color: #FACC15; }
+html[data-theme="blackfriday"] .fh-holiday-banner { background: linear-gradient(90deg, #09090B 0%, #B91C1C 50%, #09090B 100%); border-bottom-color: #FACC15; }
 html[data-theme="custom"] .fh-holiday-banner { background: linear-gradient(90deg, var(--fh-custom-primary) 0%, var(--fh-custom-accent) 100%); color: #FFFFFF; }
+
+/* Dải thông báo xác nhận nhận hàng tinh tế, sang trọng (cả Sáng lẫn Tối) */
+.fh-delivery-banner {
+    background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 50%, #FFFBEB 100%);
+    border-bottom: 1.5px solid #F59E0B;
+    color: #78350F;
+    font-size: 13px;
+    box-shadow: 0 3px 12px rgba(245, 158, 11, 0.14);
+}
+html[data-theme-mode="dark"] .fh-delivery-banner {
+    background: linear-gradient(90deg, rgba(120, 53, 15, 0.45) 0%, rgba(180, 83, 9, 0.36) 50%, rgba(120, 53, 15, 0.45) 100%) !important;
+    border-bottom-color: rgba(251, 191, 36, 0.55) !important;
+    color: #FEF3C7 !important;
+}
+html[data-theme-mode="dark"] .fh-delivery-banner strong { color: #FEF08A !important; }
 
 /* Dây đèn lồng / bí ngô / đèn nháy SVG đung đưa ngay dưới Header */
 header.cps-header-wrapper,
