@@ -385,8 +385,8 @@
                         </span>
                     </a>
                     <h2>Đăng nhập tài khoản</h2>
-                    <p>Tài khoản đã xác thực đăng nhập thẳng bằng mật khẩu · Tài khoản mới tạo xác thực OTP lần đầu qua Email / SMS thật</p>
-                    <div class="auth-2fa-badge">🔐 Xác thực thông minh chuẩn thực tế · Tự động bảo vệ tài khoản mới</div>
+                    <p>Tài khoản đã đăng ký đăng nhập thẳng bằng mật khẩu · Đăng nhập nhanh qua nền tảng &amp; Đăng ký mới xác thực OTP 6 số thật</p>
+                    <div class="auth-2fa-badge">🔐 Đăng nhập tài khoản vào thẳng · Nền tảng &amp; Đăng ký mới bảo vệ OTP thật</div>
                 </div>
 
                 <!-- Thông báo trạng thái qua URL param -->
@@ -432,27 +432,13 @@
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-top:8px;" th:if="${emailOtpConfigured and smsOtpConfigured}">
-                        <label>Nhận mã xác thực OTP 6 chữ số qua:</label>
-                        <div class="fh-channel-radio-row">
-                            <label class="fh-channel-radio">
-                                <input type="radio" name="mainOtpChannel" value="EMAIL" checked>
-                                <span>📧 Hộp thư Email<small>Tự động gửi về Gmail/Mail</small></span>
-                            </label>
-                            <label class="fh-channel-radio">
-                                <input type="radio" name="mainOtpChannel" value="SMS">
-                                <span>📱 Tin nhắn SMS<small>Tự động gửi về điện thoại</small></span>
-                            </label>
-                        </div>
-                    </div>
-
                     <button type="submit" id="fhPasswordSubmitBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
                         <span>🔐 Đăng nhập</span>
                     </button>
                 </form>
 
-                <!-- ĐĂNG NHẬP ĐA NỀN TẢNG (KIỂM TRA TÀI KHOẢN TỒN TẠI + MẬT KHẨU + OTP THẬT) -->
-                <div class="auth-divider"><span>Hoặc đăng nhập bằng nền tảng đã liên kết</span></div>
+                <!-- ĐĂNG NHẬP NHANH ĐA NỀN TẢNG (LUÔN XÁC THỰC TÀI KHOẢN + MẬT KHẨU + OTP THẬT) -->
+                <div class="auth-divider"><span>Hoặc đăng nhập nhanh bằng nền tảng (Có xác thực OTP)</span></div>
 
                 <div class="social-login-grid">
                     <button type="button" class="social-login-btn" onclick="openPlatformModal('GOOGLE')">
@@ -565,7 +551,7 @@
                     </div>
 
                     <div id="fhFirstOtpBadge" style="display:none;margin-top:10px;padding:9px 11px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12px;font-weight:700;line-height:1.45;">
-                        🔐 Tài khoản mới tạo: Sau khi nhập đúng mật khẩu, hệ thống sẽ tự động gửi mã OTP 6 chữ số về Email / SĐT của bạn để xác minh lần đầu.
+                        🔐 Xác thực bảo mật nền tảng: Sau khi khớp mật khẩu, hệ thống sẽ tự động gửi mã OTP 6 chữ số về Email / SĐT thật của bạn.
                     </div>
 
                     <div class="form-group" id="fhPlatformChannelBox" style="margin-top:12px;display:none;">

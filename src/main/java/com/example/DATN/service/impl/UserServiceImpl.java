@@ -86,7 +86,7 @@ public class UserServiceImpl implements UserService {
         user.setIsActive(true);
         user.setEmailVerified(false);
         user.setPhoneVerified(false);
-        user.setRequireFirstLoginOtp(true);
+        user.setRequireFirstLoginOtp(false);
 
         User saved = userRepository.save(user);
 
