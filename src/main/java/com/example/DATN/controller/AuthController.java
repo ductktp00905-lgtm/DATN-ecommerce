@@ -699,11 +699,11 @@ public class AuthController {
         }
         User user = lookup.user();
 
-        // 2) BẮT BUỘC nhập Mật khẩu cho mọi phương thức
+        // 2) BẮT BUỘC nhập Mật khẩu tài khoản FlareHub để xác minh chính chủ
         if (rawPassword == null || rawPassword.isEmpty()) {
             res.put("ok", false);
             res.put("passwordRequired", true);
-            res.put("message", "Vui lòng nhập mật khẩu của tài khoản " + providerLabel(provider) + " để tiếp tục xác thực.");
+            res.put("message", "Vui lòng nhập mật khẩu tài khoản FlareHub của bạn để tiếp tục xác thực.");
             return res;
         }
 
@@ -721,9 +721,9 @@ public class AuthController {
             int remaining = verifier().recordFailedPasswordAttempt(rateKey);
             res.put("ok", false);
             if (remaining <= 0) {
-                res.put("message", "Mật khẩu không chính xác! Tài khoản tạm khóa đăng nhập 5 phút để bảo vệ an toàn.");
+                res.put("message", "Mật khẩu tài khoản FlareHub không chính xác! Tài khoản tạm khóa đăng nhập 5 phút để bảo vệ an toàn.");
             } else {
-                res.put("message", "Mật khẩu tài khoản " + providerLabel(provider) + " không chính xác (còn " + remaining + " lần thử).");
+                res.put("message", "Mật khẩu tài khoản FlareHub không chính xác (lưu ý: nhập mật khẩu đăng ký trên FlareHub, không phải mật khẩu của " + providerLabel(provider) + " — còn " + remaining + " lần thử).");
             }
             return res;
         }

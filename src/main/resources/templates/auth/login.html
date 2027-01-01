@@ -653,12 +653,12 @@
             var PENDING_OAUTH_APP_LABEL = /*[[${pendingOtpAppLabel != null ? pendingOtpAppLabel : ''}]]*/ '';
 
             var PROVIDERS = {
-                GOOGLE:   { title: 'Đăng nhập bằng Google',   bg: 'linear-gradient(135deg,#EA4335 0%,#4285F4 100%)', label: 'Địa chỉ Email Google (@gmail.com) *', ph: 'VD: nguyenvanan@gmail.com', passLabel: 'Mật khẩu tài khoản liên kết Google *', oauthUrl: GOOGLE_OAUTH_READY ? '/auth/oauth2/authorize/google' : '', oauthCta: '🌐 Mở trang Google — Chọn tài khoản để tiếp tục →' },
-                FACEBOOK: { title: 'Đăng nhập bằng Facebook', bg: 'linear-gradient(135deg,#1877F2 0%,#0E53B5 100%)', label: 'Email đăng nhập Facebook *', ph: 'VD: minh.anh@gmail.com', passLabel: 'Mật khẩu tài khoản liên kết Facebook *', oauthUrl: FACEBOOK_OAUTH_READY ? '/auth/oauth2/authorize/facebook' : '', oauthCta: '🔵 Mở trang Facebook — Tiếp tục dưới tên của bạn →' },
-                EMAIL:    { title: 'Đăng nhập bằng Email',    bg: 'linear-gradient(135deg,#0284C7 0%,#1D4ED8 100%)', label: 'Địa chỉ Email thật đã đăng ký *', ph: 'VD: thephong@gmail.com', passLabel: 'Mật khẩu tài khoản Email *', oauthUrl: '', oauthCta: '' },
-                TIKTOK:   { title: 'Đăng nhập bằng TikTok',   bg: 'linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#E11D48 100%)', label: 'Email, SĐT hoặc TikTok ID đã đăng ký *', ph: 'VD: 0988123456 hoặc @username', passLabel: 'Mật khẩu tài khoản liên kết TikTok *', oauthUrl: TIKTOK_OAUTH_READY ? '/auth/oauth2/authorize/tiktok' : '', oauthCta: '🎵 Mở trang TikTok — Ủy quyền đăng nhập ngay →' },
-                WHATSAPP: { title: 'Đăng nhập bằng WhatsApp', bg: 'linear-gradient(135deg,#128C7E 0%,#25D366 100%)', label: 'Số điện thoại WhatsApp thật *', ph: 'VD: 0988123456 hoặc +84988123456', passLabel: 'Mật khẩu tài khoản liên kết WhatsApp *', oauthUrl: '', oauthCta: '' },
-                ZALO:     { title: 'Đăng nhập bằng Zalo',     bg: 'linear-gradient(135deg,#0068FF 0%,#004BB5 100%)', label: 'Số điện thoại Zalo thật *', ph: 'VD: 0912345678', passLabel: 'Mật khẩu tài khoản liên kết Zalo *', oauthUrl: ZALO_OAUTH_READY ? '/auth/oauth2/authorize/zalo' : '', oauthCta: '💙 Mở trang Zalo — Tiếp tục bằng tài khoản Zalo →' }
+                GOOGLE:   { title: 'Đăng nhập bằng Google',   bg: 'linear-gradient(135deg,#EA4335 0%,#4285F4 100%)', label: 'Địa chỉ Email Google (@gmail.com) *', ph: 'VD: nguyenvanan@gmail.com', passLabel: 'Mật khẩu tài khoản FlareHub (của Email này) *', oauthUrl: GOOGLE_OAUTH_READY ? '/auth/oauth2/authorize/google' : '', oauthCta: '🌐 Mở trang Google — Chọn tài khoản để tiếp tục →' },
+                FACEBOOK: { title: 'Đăng nhập bằng Facebook', bg: 'linear-gradient(135deg,#1877F2 0%,#0E53B5 100%)', label: 'Email đăng nhập Facebook *', ph: 'VD: minh.anh@gmail.com', passLabel: 'Mật khẩu tài khoản FlareHub (của Email này) *', oauthUrl: FACEBOOK_OAUTH_READY ? '/auth/oauth2/authorize/facebook' : '', oauthCta: '🔵 Mở trang Facebook — Tiếp tục dưới tên của bạn →' },
+                EMAIL:    { title: 'Đăng nhập bằng Email',    bg: 'linear-gradient(135deg,#0284C7 0%,#1D4ED8 100%)', label: 'Địa chỉ Email thật đã đăng ký *', ph: 'VD: thephong@gmail.com', passLabel: 'Mật khẩu tài khoản FlareHub *', oauthUrl: '', oauthCta: '' },
+                TIKTOK:   { title: 'Đăng nhập bằng TikTok',   bg: 'linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#E11D48 100%)', label: 'Email, SĐT hoặc TikTok ID đã đăng ký *', ph: 'VD: 0988123456 hoặc @username', passLabel: 'Mật khẩu tài khoản FlareHub *', oauthUrl: TIKTOK_OAUTH_READY ? '/auth/oauth2/authorize/tiktok' : '', oauthCta: '🎵 Mở trang TikTok — Ủy quyền đăng nhập ngay →' },
+                WHATSAPP: { title: 'Đăng nhập bằng WhatsApp', bg: 'linear-gradient(135deg,#128C7E 0%,#25D366 100%)', label: 'Số điện thoại WhatsApp thật *', ph: 'VD: 0988123456 hoặc +84988123456', passLabel: 'Mật khẩu tài khoản FlareHub *', oauthUrl: '', oauthCta: '' },
+                ZALO:     { title: 'Đăng nhập bằng Zalo',     bg: 'linear-gradient(135deg,#0068FF 0%,#004BB5 100%)', label: 'Số điện thoại Zalo thật *', ph: 'VD: 0912345678', passLabel: 'Mật khẩu tài khoản FlareHub *', oauthUrl: ZALO_OAUTH_READY ? '/auth/oauth2/authorize/zalo' : '', oauthCta: '💙 Mở trang Zalo — Tiếp tục bằng tài khoản Zalo →' }
             };
 
             // Nếu Admin đã kết nối OAuth2 cho nền tảng (Facebook / Google / TikTok / Zalo) ->
@@ -980,8 +980,8 @@
                             openUniversalOtpModal(d);
                         } else {
                             btn.disabled = false;
-                            btn.textContent = '🔐 Đăng nhập ngay →';
-                            errBox.textContent = (d && d.message) ? d.message : 'Mật khẩu không chính xác hoặc gửi mã OTP thất bại.';
+                            btn.textContent = '🔐 Xác thực mật khẩu & Gửi mã OTP đúng nền tảng →';
+                            errBox.textContent = (d && d.message) ? d.message : 'Mật khẩu tài khoản FlareHub không chính xác hoặc gửi mã OTP thất bại.';
                             errBox.style.display = 'block';
                         }
                     })
