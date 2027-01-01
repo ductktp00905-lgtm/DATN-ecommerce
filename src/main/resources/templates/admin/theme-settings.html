@@ -51,29 +51,63 @@
         .theme-preset-card {
             position: relative;
             border: 2px solid var(--line, #E2E8F0);
-            border-radius: 14px;
-            padding: 15px 16px;
+            border-radius: 16px;
+            padding: 12px 13px 15px;
             background: var(--card, #FFFFFF);
             cursor: pointer;
-            transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
+            overflow: hidden;
         }
         .theme-preset-card:hover {
-            transform: translateY(-2px);
-            border-color: #94A3B8;
+            transform: translateY(-4px);
+            border-color: #F59E0B;
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
         }
         .theme-preset-card.selected {
             border-color: #D70018 !important;
-            box-shadow: 0 8px 22px rgba(215, 0, 24, 0.18) !important;
+            box-shadow: 0 12px 28px rgba(215, 0, 24, 0.26) !important;
+        }
+        .ts-art-thumb {
+            position: relative;
+            height: 128px;
+            border-radius: 11px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+        }
+        .ts-art-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 320ms ease;
+        }
+        .theme-preset-card:hover .ts-art-thumb img {
+            transform: scale(1.07);
+        }
+        .ts-art-badge-float {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 10.5px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #FEF08A;
+            border: 1px solid rgba(254, 240, 138, 0.55);
+            backdrop-filter: blur(4px);
         }
         .ts-swatch-bar {
-            height: 26px;
-            border-radius: 8px;
+            height: 8px;
+            border-radius: 999px;
             display: flex;
             overflow: hidden;
-            border: 1px solid rgba(15, 23, 42, 0.14);
+            border: 1px solid rgba(15, 23, 42, 0.10);
         }
         .ts-season-pill {
             font-size: 10.5px;
@@ -184,13 +218,25 @@
                              th:classappend="${setting.siteTheme == p.key} ? 'selected' : ''"
                              th:attr="data-preset-key=${p.key}, data-preset-name=${p.name}, data-suggested-banner=${p.suggestedBanner}"
                              onclick="pickAdminTheme(this)">
+                            <div class="ts-art-thumb"
+                                 th:style="'background:linear-gradient(135deg,' + ${p.swatchA} + ' 0%,' + ${p.swatchB} + ' 100%);'">
+                                <img th:if="${p.key != 'default'}"
+                                     th:src="@{'/images/themes/' + ${p.key} + '.jpg'}"
+                                     th:alt="${p.name}"
+                                     loading="lazy">
+                                <div th:if="${p.key == 'default'}"
+                                     style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFFFFF;background:linear-gradient(135deg,#0F172A 0%,#B91C1C 62%,#D70018 100%);">
+                                    <span style="font-size:30px;">🔥</span>
+                                    <span style="font-size:12px;font-weight:900;letter-spacing:0.06em;margin-top:4px;">FLAREHUB CLASSIC</span>
+                                </div>
+                                <span class="ts-art-badge-float" th:text="${p.seasonBadge}">Lễ</span>
+                            </div>
                             <div class="ts-swatch-bar">
                                 <div style="flex:1;" th:style="'flex:1;background:' + ${p.swatchA}"></div>
                                 <div style="flex:1;" th:style="'flex:1;background:' + ${p.swatchB}"></div>
                             </div>
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                 <strong style="font-size:13.5px;" th:text="${p.icon} + ' ' + ${p.name}">Chủ đề</strong>
-                                <span class="ts-season-pill" th:text="${p.seasonBadge}">Lễ</span>
                             </div>
                             <div style="font-size:12px;color:var(--muted);line-height:1.45;" th:text="${p.description}">Mô tả</div>
                         </div>
@@ -202,16 +248,20 @@
                              data-preset-name="Tùy chỉnh màu riêng"
                              data-suggested-banner=""
                              onclick="pickAdminTheme(this)">
+                            <div class="ts-art-thumb" style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFFFFF;background:linear-gradient(135deg,#1E3A8A 0%,#7C3AED 50%,#DB2777 100%);">
+                                <span style="font-size:30px;">🎛️</span>
+                                <span style="font-size:12px;font-weight:900;letter-spacing:0.05em;margin-top:4px;">CUSTOM STUDIO</span>
+                                <span class="ts-art-badge-float">Custom</span>
+                            </div>
                             <div class="ts-swatch-bar">
                                 <div id="tsCustomSwatchA" style="flex:1;" th:style="'flex:1;background:' + ${setting.customPrimaryColor}"></div>
                                 <div id="tsCustomSwatchB" style="flex:1;" th:style="'flex:1;background:' + ${setting.customAccentColor}"></div>
                             </div>
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                 <strong style="font-size:13.5px;">🎛️ Tự phối màu chủ đề riêng</strong>
-                                <span class="ts-season-pill" style="background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;">Custom</span>
                             </div>
                             <div style="font-size:12px;color:var(--muted);line-height:1.45;">
-                                Admin tự chọn màu chủ đạo, màu điểm nhấn &amp; hiệu ứng hạt cho sự kiện hoặc ngày lễ riêng của shop!
+                                Admin tự chọn màu chủ đạo, màu điểm nhấn &amp; hiệu ứng pháo hoa / tuyết / đèn lồng cho sự kiện riêng của shop!
                             </div>
                         </div>
                     </div>

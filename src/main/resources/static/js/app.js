@@ -32,20 +32,99 @@
         var lastGlobalVersion = null;
 
         var THEME_META = {
-            default:     { ico: '🏠', label: 'Mặc định',    full: 'Mặc định FlareHub',               effect: 'none' },
-            tet2027:     { ico: '🧧', label: 'Tết 2027',    full: 'Tết Đinh Mùi 2027',               effect: 'tet' },
-            valentine:   { ico: '💝', label: 'Valentine',   full: 'Valentine 14/2',                  effect: 'hearts' },
-            women83:     { ico: '🌷', label: '8/3 · 20/10', full: 'Quốc tế Phụ nữ 8/3 & 20/10',      effect: 'flowers' },
-            april30:     { ico: '🇻🇳', label: '30/4 · 1/5', full: 'Đại lễ 30/4 & 1/5',               effect: 'stars' },
-            midautumn:   { ico: '🏮', label: 'Trung Thu',   full: 'Tết Trung Thu (Rằm tháng 8)',     effect: 'lanterns' },
-            national92:  { ico: '🎆', label: '2/9',         full: 'Quốc Khánh 2/9',                  effect: 'fireworks' },
-            halloween:   { ico: '🎃', label: 'Halloween',   full: 'Halloween 31/10',                 effect: 'halloween' },
-            teacher2011: { ico: '📚', label: '20/11',       full: 'Ngày Nhà giáo Việt Nam 20/11',    effect: 'flowers' },
-            blackfriday: { ico: '⚡', label: 'Black Friday',full: 'Black Friday · Siêu Sale',        effect: 'fireworks' },
-            christmas:   { ico: '🎄', label: 'Giáng Sinh',  full: 'Giáng Sinh Noel 24/12',           effect: 'snow' },
-            vangogh:     { ico: '🎨', label: 'Van Gogh',    full: 'Van Gogh — Đêm Đầy Sao',          effect: 'vangogh' },
-            custom:      { ico: '🎛️', label: 'Tùy chỉnh',   full: 'Chủ đề Tùy chỉnh Admin',          effect: 'none' }
+            default: {
+                ico: '🏠', label: 'Mặc định', full: 'Mặc định FlareHub', effect: 'none',
+                art: '', garland: 'none', canvasMode: 'none',
+                badge: '', headline: '', sub: ''
+            },
+            tet2027: {
+                ico: '🧧', label: 'Tết 2027', full: 'Tết Đinh Mùi 2027', effect: 'tet',
+                art: '/images/themes/tet2027.jpg', garland: 'tet-lanterns', canvasMode: 'fireworks-tet',
+                badge: '🧧 XUÂN ĐINH MÙI 2027 · PHÚ QUÝ AN KHANG',
+                headline: 'Tết Rực Rỡ Pháo Hoa — Đại Tiệc Lì Xì Điện Máy',
+                sub: 'Hoa mai vàng · Hoa đào thắm · Lồng đèn đoàn viên — Săn ưu đãi đầu xuân giảm sâu & giao siêu tốc 2H!'
+            },
+            valentine: {
+                ico: '💝', label: 'Valentine', full: 'Valentine 14/2', effect: 'hearts',
+                art: '/images/themes/valentine.jpg', garland: 'hearts-lights', canvasMode: 'floating-hearts',
+                badge: '💝 HAPPY VALENTINE 14/02 · MÙA YÊU THƯƠNG',
+                headline: 'Ngọt Ngào Quà Tặng Công Nghệ Cho Người Thương',
+                sub: 'Hoa hồng rực rỡ · Trái tim pha lê lấp lánh — Gửi trọn yêu thương cùng ưu đãi cặp đôi độc quyền FlareHub!'
+            },
+            women83: {
+                ico: '🌷', label: '8/3 · 20/10', full: 'Quốc tế Phụ nữ 8/3 & 20/10', effect: 'flowers',
+                art: '/images/themes/women83.jpg', garland: 'floral-lights', canvasMode: 'petals-pink',
+                badge: '🌷 TÔN VINH PHÁI ĐẸP · 08/03 & 20/10',
+                headline: 'Rạng Rỡ Sắc Hoa — Yêu Chiều Phái Đẹp Mọi Khoảnh Khắc',
+                sub: 'Tulip hồng phấn · Hoa anh đào lung linh — Trợ giá thiết bị nhà bếp thông minh & chăm sóc sắc đẹp chính hãng!'
+            },
+            april30: {
+                ico: '🇻🇳', label: '30/4 · 1/5', full: 'Đại lễ 30/4 & 1/5', effect: 'stars',
+                art: '/images/themes/april30.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
+                badge: '🇻🇳 MỪNG ĐẠI LỄ 30/04 & QUỐC TẾ LAO ĐỘNG 01/05',
+                headline: 'Rực Rỡ Sao Vàng — Bùng Nổ Siêu Hội Điện Máy',
+                sub: 'Pháo hoa hân hoan · Dải lụa vàng son — Nghỉ lễ thảnh thơi, nâng cấp Tivi & Điều hòa chính hãng giảm sốc!'
+            },
+            midautumn: {
+                ico: '🏮', label: 'Trung Thu', full: 'Tết Trung Thu (Rằm tháng 8)', effect: 'lanterns',
+                art: '/images/themes/midautumn.jpg', garland: 'midautumn-lanterns', canvasMode: 'sky-lanterns',
+                badge: '🏮 ĐÊM HỘI TRĂNG RẰM · TẾT ĐOÀN VIÊN',
+                headline: 'Ánh Trăng Rằm Lung Linh — Đèn Ông Sao Rộn Ràng',
+                sub: 'Đèn lồng Hội An · Đèn trời ước nguyện — Sắm Tivi, Loa & Gia dụng sum vầy trọn vẹn bên gia đình!'
+            },
+            national92: {
+                ico: '🎆', label: '2/9', full: 'Quốc Khánh 2/9', effect: 'fireworks',
+                art: '/images/themes/national92.jpg', garland: 'star-lights', canvasMode: 'fireworks-gold',
+                badge: '🎆 MỪNG QUỐC KHÁNH VIỆT NAM 02/09',
+                headline: 'Tự Hào Việt Nam — Pháo Hoa Lung Linh Rợp Trời',
+                sub: 'Rực rỡ sắc đỏ sao vàng — Đại tiệc ưu đãi toàn sàn FlareHub · Hỗ trợ trả góp 0% duyệt nhanh!'
+            },
+            halloween: {
+                ico: '🎃', label: 'Halloween', full: 'Halloween 31/10', effect: 'halloween',
+                art: '/images/themes/halloween.jpg', garland: 'halloween-pumpkins', canvasMode: 'halloween-magic',
+                badge: '🎃 ĐÊM HỘI HALLOWEEN 31/10 · TRICK OR TREAT',
+                headline: 'Lễ Hội Bí Ngô Phát Sáng — Săn Deal Ma Thuật Cực Sốc',
+                sub: 'Bí ngô lung linh · Trăng rằm huyền bí · Đom đóm phép thuật — Mở khóa loạt Voucher giảm sâu đêm hội!'
+            },
+            teacher2011: {
+                ico: '📚', label: '20/11', full: 'Ngày Nhà giáo Việt Nam 20/11', effect: 'flowers',
+                art: '/images/themes/teacher2011.jpg', garland: 'floral-lights', canvasMode: 'petals-gold',
+                badge: '📚 TRI ÂN NGÀY NHÀ GIÁO VIỆT NAM 20/11',
+                headline: 'Ngàn Hoa Hướng Dương — Gửi Trọn Lòng Tri Ân',
+                sub: 'Ánh đèn ấm áp · Sắc hoa rạng ngời — Quà tặng công nghệ & gia dụng tinh tế dành tặng thầy cô!'
+            },
+            blackfriday: {
+                ico: '⚡', label: 'Black Friday', full: 'Black Friday · Siêu Sale', effect: 'fireworks',
+                art: '/images/themes/blackfriday.jpg', garland: 'gold-sparks', canvasMode: 'bf-sparks',
+                badge: '⚡ BLACK FRIDAY MEGA SALE · GIẢM ĐỈNH NÓC',
+                headline: 'Cơn Lốc Sale Kim Cương — Tia Chớp Vàng Bùng Nổ',
+                sub: 'Hộp quà ánh kim · Pháo sáng rực rỡ — Chớp ngay cơ hội săn điện máy cao cấp giá tốt nhất năm!'
+            },
+            christmas: {
+                ico: '🎄', label: 'Giáng Sinh', full: 'Giáng Sinh Noel 24/12', effect: 'snow',
+                art: '/images/themes/christmas.jpg', garland: 'xmas-lights', canvasMode: 'snowfall',
+                badge: '🎄 MERRY CHRISTMAS 24/12 · GIÁNG SINH AN LÀNH',
+                headline: 'Mùa Đông Lung Linh Tuyết Trắng & Ánh Đèn Noel',
+                sub: 'Cây thông phủ tuyết · Dây đèn lấp lánh · Cực quang huyền ảo — Quà Giáng Sinh ấm áp giao hỏa tốc tận nhà!'
+            },
+            vangogh: {
+                ico: '🎨', label: 'Van Gogh', full: 'Van Gogh — Đêm Đầy Sao', effect: 'vangogh',
+                art: '/images/themes/vangogh.jpg', garland: 'vangogh-stars', canvasMode: 'vangogh-swirl',
+                badge: '🎨 PHONG CÁCH NGHỆ THUẬT · THE STARRY NIGHT (1889)',
+                headline: 'Đêm Đầy Sao Huyền Ảo — Không Gian Mua Sắm Đậm Chất Nghệ Thuật',
+                sub: 'Nét cọ sơn dầu xanh coban · Vầng trăng khuyết vàng rực — Kết hợp tuyệt tác hội họa & công nghệ đỉnh cao!'
+            },
+            custom: {
+                ico: '🎛️', label: 'Tùy chỉnh', full: 'Chủ đề Tùy chỉnh Admin', effect: 'none',
+                art: '', garland: 'gold-sparks', canvasMode: 'none',
+                badge: '🎛️ CHỦ ĐỀ ĐẶC BIỆT FLAREHUB',
+                headline: 'Không Gian Lễ Hội Tùy Chỉnh Độc Quyền',
+                sub: 'Trải nghiệm giao diện sự kiện đặc biệt do cửa hàng FlareHub thiết kế riêng!'
+            }
         };
+        var activeCanvasRaf = null;
+        var activeCanvasResize = null;
+        var SHOWCASE_COLLAPSE_KEY = 'fh_showcase_collapsed_theme';
 
         var SKIP_TAGS = {
             SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, CIRCLE: 1,
@@ -298,55 +377,516 @@
             }
         };
 
-        function renderAmbientEffect(theme, customEffect) {
-            var old = document.getElementById('fhAmbientLayer');
-            if (old) old.remove();
-            if (!document.body) return;
-            var meta = THEME_META[theme] || THEME_META.default;
-            var eff = theme === 'custom' ? (customEffect || 'none') : (meta.effect || 'none');
-            if (!eff || eff === 'none') return;
+        function stopAmbientCanvas() {
+            if (activeCanvasRaf) {
+                cancelAnimationFrame(activeCanvasRaf);
+                activeCanvasRaf = null;
+            }
+            if (activeCanvasResize) {
+                window.removeEventListener('resize', activeCanvasResize);
+                activeCanvasResize = null;
+            }
+            var oldCanvas = document.getElementById('fhAmbientCanvas');
+            if (oldCanvas) oldCanvas.remove();
+        }
 
-            var layer = document.createElement('div');
-            layer.id = 'fhAmbientLayer';
-            layer.setAttribute('aria-hidden', 'true');
-
-            if (eff === 'vangogh' || eff === 'stars') {
-                var starGlyphs = eff === 'vangogh' ? ['✦', '★', '✧', '✦', '✺'] : ['⭐', '✦', '✨', '★'];
-                for (var s = 0; s < 14; s++) {
-                    var st = document.createElement('span');
-                    st.className = 'fh-ambient-star';
-                    st.textContent = starGlyphs[s % starGlyphs.length];
-                    st.style.left = ((s * 6.8 + (s % 3) * 2.1) % 96) + 'vw';
-                    st.style.top = ((s * 12.1) % 86) + 'vh';
-                    st.style.fontSize = (11 + (s % 4) * 4) + 'px';
-                    st.style.animationDuration = (2.8 + (s % 4) * 1.1) + 's';
-                    st.style.animationDelay = ((s % 5) * 0.6) + 's';
-                    layer.appendChild(st);
-                }
-            } else {
-                var map = {
-                    tet:       ['🌼', '🌸', '🌼', '🧧', '✨'],
-                    hearts:    ['💕', '💖', '🌸', '💗', '✨'],
-                    flowers:   ['🌷', '🌸', '💐', '🌼', '✨'],
-                    lanterns:  ['🏮', '🌕', '✨', '🏮'],
-                    fireworks: ['✨', '🎆', '⭐', '🔥'],
-                    halloween: ['🎃', '✨', '🦇', '🍂'],
-                    snow:      ['❄️', '❅', '✨', '🎄', '❄️']
+        function resolveCanvasMode(theme, customEffect) {
+            if (theme === 'custom') {
+                var effMap = {
+                    tet: 'fireworks-tet',
+                    hearts: 'floating-hearts',
+                    flowers: 'petals-pink',
+                    stars: 'fireworks-gold',
+                    lanterns: 'sky-lanterns',
+                    fireworks: 'fireworks-gold',
+                    halloween: 'halloween-magic',
+                    snow: 'snowfall',
+                    vangogh: 'vangogh-swirl'
                 };
-                var symbols = map[eff] || ['✨'];
-                var count = eff === 'snow' ? 14 : 11;
-                for (var i = 0; i < count; i++) {
-                    var p = document.createElement('span');
-                    p.className = 'fh-ambient-particle';
-                    p.textContent = symbols[i % symbols.length];
-                    p.style.left = ((i * 8.6 + 2) % 96) + 'vw';
-                    p.style.fontSize = (13 + (i % 3) * 4) + 'px';
-                    p.style.animationDuration = (11 + (i % 5) * 3) + 's';
-                    p.style.animationDelay = (-(i * 1.9)) + 's';
-                    layer.appendChild(p);
+                return effMap[customEffect] || 'none';
+            }
+            var meta = THEME_META[theme] || THEME_META.default;
+            return meta.canvasMode || 'none';
+        }
+
+        function buildGarlandHtml(garlandType) {
+            if (!garlandType || garlandType === 'none') return '';
+            var items = [];
+            var count = 12;
+            for (var i = 0; i < count; i++) {
+                var delay = ((i * 0.27) % 2.4).toFixed(2) + 's';
+                var drop = (i % 2 === 0 ? 4 : 11) + 'px';
+                if (garlandType === 'halloween-pumpkins') {
+                    var isPump = (i % 2 === 0);
+                    var hSvg = isPump
+                        ? '<svg class="fh-g-svg fh-g-pumpkin" viewBox="0 0 40 40"><path d="M20 4 C20 1 24 1 25 4" stroke="#4ADE80" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="23" rx="15" ry="12" fill="#F97316" stroke="#C2410C" stroke-width="1.5"/><ellipse cx="20" cy="23" rx="8" ry="12" fill="#FB923C" opacity="0.55"/><polygon points="13,18 17,21 12,22" fill="#FEF08A"/><polygon points="27,18 23,21 28,22" fill="#FEF08A"/><path d="M12 26 Q20 33 28 26 L25 29 L22 27 L20 30 L18 27 L15 29 Z" fill="#FEF08A"/></svg>'
+                        : '<svg class="fh-g-svg fh-g-bat" viewBox="0 0 40 28"><path d="M20 16 C15 8 7 6 2 12 C6 13 8 16 7 20 C11 17 15 18 17 22 L20 19 L23 22 C25 18 29 17 33 20 C32 16 34 13 38 12 C33 6 25 8 20 16 Z" fill="#A855F7" stroke="#FDE047" stroke-width="1"/><circle cx="17.5" cy="14" r="1.3" fill="#FEF08A"/><circle cx="22.5" cy="14" r="1.3" fill="#FEF08A"/></svg>';
+                    items.push('<span class="fh-g-item" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + hSvg + '</span>');
+                } else if (garlandType === 'midautumn-lanterns') {
+                    var isStar = (i % 2 === 1);
+                    var pal = ['#EF4444', '#F59E0B', '#EC4899', '#14B8A6', '#8B5CF6'];
+                    var col = pal[i % pal.length];
+                    var mSvg = isStar
+                        ? '<svg class="fh-g-svg fh-g-star-lantern" viewBox="0 0 40 46"><line x1="20" y1="0" x2="20" y2="7" stroke="#FDE047" stroke-width="1.8"/><polygon points="20,6 24,16 35,16 26,23 29,34 20,27 11,34 14,23 5,16 16,16" fill="#FACC15" stroke="#DC2626" stroke-width="1.6"/><circle cx="20" cy="21" r="4" fill="#FFFBEB"/><line x1="20" y1="33" x2="20" y2="44" stroke="#F59E0B" stroke-width="2"/></svg>'
+                        : '<svg class="fh-g-svg fh-g-silk-lantern" viewBox="0 0 36 46"><line x1="18" y1="0" x2="18" y2="6" stroke="#FDE047" stroke-width="1.6"/><rect x="13" y="6" width="10" height="3" rx="1" fill="#FBBF24"/><ellipse cx="18" cy="20" rx="12" ry="11" fill="' + col + '" stroke="#FDE047" stroke-width="1.3"/><ellipse cx="18" cy="20" rx="5.5" ry="11" fill="rgba(255,255,255,0.22)"/><rect x="13" y="31" width="10" height="3" rx="1" fill="#FBBF24"/><line x1="18" y1="34" x2="18" y2="44" stroke="#FDE047" stroke-width="2"/></svg>';
+                    items.push('<span class="fh-g-item" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + mSvg + '</span>');
+                } else if (garlandType === 'tet-lanterns') {
+                    var isFlower = (i % 3 === 1);
+                    var tSvg = isFlower
+                        ? '<svg class="fh-g-svg fh-g-blossom" viewBox="0 0 36 36"><circle cx="18" cy="10" r="6" fill="#FDE047"/><circle cx="26" cy="16" r="6" fill="#FACC15"/><circle cx="23" cy="25" r="6" fill="#FDE047"/><circle cx="13" cy="25" r="6" fill="#FACC15"/><circle cx="10" cy="16" r="6" fill="#FDE047"/><circle cx="18" cy="18" r="3.6" fill="#DC2626"/></svg>'
+                        : '<svg class="fh-g-svg fh-g-tet-lantern" viewBox="0 0 38 48"><line x1="19" y1="0" x2="19" y2="6" stroke="#FDE047" stroke-width="1.8"/><rect x="13" y="6" width="12" height="3.5" rx="1.2" fill="#FBBF24"/><ellipse cx="19" cy="21" rx="13" ry="12" fill="#DC2626" stroke="#FDE047" stroke-width="1.5"/><ellipse cx="19" cy="21" rx="6" ry="12" fill="none" stroke="#FACC15" stroke-width="1.2"/><circle cx="19" cy="21" r="3.5" fill="#FEF08A" opacity="0.85"/><rect x="13" y="33" width="12" height="3.5" rx="1.2" fill="#FBBF24"/><line x1="16" y1="36.5" x2="15" y2="46" stroke="#F59E0B" stroke-width="1.6"/><line x1="19" y1="36.5" x2="19" y2="47" stroke="#FDE047" stroke-width="1.8"/><line x1="22" y1="36.5" x2="23" y2="46" stroke="#F59E0B" stroke-width="1.6"/></svg>';
+                    items.push('<span class="fh-g-item" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + tSvg + '</span>');
+                } else if (garlandType === 'xmas-lights') {
+                    var xColors = ['#EF4444', '#FACC15', '#22C55E', '#38BDF8'];
+                    var xc = xColors[i % xColors.length];
+                    var xSvg = '<svg class="fh-g-svg fh-g-bulb" viewBox="0 0 28 38"><line x1="14" y1="0" x2="14" y2="8" stroke="#86EFAC" stroke-width="1.8"/><rect x="10" y="7" width="8" height="5" rx="1.5" fill="#E2E8F0"/><circle cx="14" cy="22" r="10" fill="' + xc + '" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/><circle cx="11" cy="18" r="3" fill="rgba(255,255,255,0.75)"/></svg>';
+                    items.push('<span class="fh-g-item fh-g-twinkle" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + xSvg + '</span>');
+                } else if (garlandType === 'hearts-lights') {
+                    var hCol = i % 2 === 0 ? '#FB7185' : '#F472B6';
+                    var vSvg = '<svg class="fh-g-svg fh-g-heart" viewBox="0 0 34 34"><path d="M17 29 C17 29 4 21 4 12 C4 7.5 7.5 4.5 11.5 4.5 C14.2 4.5 16.2 6 17 8 C17.8 6 19.8 4.5 22.5 4.5 C26.5 4.5 30 7.5 30 12 C30 21 17 29 17 29 Z" fill="' + hCol + '" stroke="#FFF1F2" stroke-width="1.3"/><circle cx="11.5" cy="10.5" r="2.2" fill="rgba(255,255,255,0.7)"/></svg>';
+                    items.push('<span class="fh-g-item fh-g-twinkle" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + vSvg + '</span>');
+                } else if (garlandType === 'vangogh-stars') {
+                    var isMoon = (i % 4 === 1);
+                    var vgSvg = isMoon
+                        ? '<svg class="fh-g-svg fh-g-vg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="rgba(250,204,21,0.22)"/><path d="M21 7 A10 10 0 1 0 27 25 A8 8 0 1 1 21 7 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.2"/></svg>'
+                        : '<svg class="fh-g-svg fh-g-vg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="18" cy="18" r="8" fill="rgba(250,204,21,0.35)"/><circle cx="18" cy="18" r="4.5" fill="#FEF08A"/></svg>';
+                    items.push('<span class="fh-g-item fh-g-twinkle" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + vgSvg + '</span>');
+                } else if (garlandType === 'floral-lights') {
+                    var fCols = ['#F472B6', '#C084FC', '#FBBF24', '#FB7185'];
+                    var fc = fCols[i % fCols.length];
+                    var fSvg = '<svg class="fh-g-svg fh-g-blossom" viewBox="0 0 32 32"><circle cx="16" cy="8" r="5" fill="' + fc + '"/><circle cx="23" cy="14" r="5" fill="' + fc + '"/><circle cx="20" cy="22" r="5" fill="' + fc + '"/><circle cx="12" cy="22" r="5" fill="' + fc + '"/><circle cx="9" cy="14" r="5" fill="' + fc + '"/><circle cx="16" cy="16" r="3.2" fill="#FEF08A"/></svg>';
+                    items.push('<span class="fh-g-item fh-g-twinkle" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + fSvg + '</span>');
+                } else {
+                    var sCol = i % 2 === 0 ? '#FACC15' : '#FEF08A';
+                    var sSvg = '<svg class="fh-g-svg fh-g-star" viewBox="0 0 32 32"><polygon points="16,2 19.5,11.5 29.5,12 21.5,18 24.5,28 16,22 7.5,28 10.5,18 2.5,12 12.5,11.5" fill="' + sCol + '" stroke="#B45309" stroke-width="1"/></svg>';
+                    items.push('<span class="fh-g-item fh-g-twinkle" style="margin-top:' + drop + ';animation-delay:' + delay + ';">' + sSvg + '</span>');
                 }
             }
-            document.body.appendChild(layer);
+            return '<div class="fh-garland-cord"></div><div class="fh-garland-row">' + items.join('') + '</div>';
+        }
+
+        function renderHeaderGarland(theme) {
+            var old = document.getElementById('fhHeaderGarland');
+            if (old) old.remove();
+            var meta = THEME_META[theme] || THEME_META.default;
+            if (!meta || !meta.garland || meta.garland === 'none') return;
+
+            var host = document.querySelector('header.cps-header-wrapper') || document.querySelector('header.titlebar');
+            if (!host) return;
+            var g = document.createElement('div');
+            g.id = 'fhHeaderGarland';
+            g.className = 'fh-header-garland';
+            g.setAttribute('aria-hidden', 'true');
+            g.innerHTML = buildGarlandHtml(meta.garland);
+            host.appendChild(g);
+        }
+
+        function renderFestivalShowcase(theme, opts) {
+            var old = document.getElementById('fhFestivalShowcase');
+            if (old) old.remove();
+            if (!theme || theme === 'default' || theme === 'custom') return;
+            var meta = THEME_META[theme];
+            if (!meta || !meta.art) return;
+
+            var path = window.location.pathname || '';
+            if (path.indexOf('/auth/') === 0 || path.indexOf('/orders/checkout') === 0 || path.indexOf('/admin/') === 0) return;
+
+            var main = document.querySelector('main.main-content');
+            if (!main) return;
+            var container = main.querySelector('.container') || main;
+
+            var collapsed = false;
+            try { collapsed = sessionStorage.getItem(SHOWCASE_COLLAPSE_KEY) === theme; } catch (e) {}
+
+            var globalBanner = (opts && opts.banner && opts.banner.trim()) ? opts.banner.trim() : '';
+            var displayHeadline = globalBanner || meta.headline;
+
+            var box = document.createElement('section');
+            box.id = 'fhFestivalShowcase';
+            box.className = 'fh-festival-showcase' + (collapsed ? ' is-collapsed' : '');
+            box.setAttribute('data-fh-theme-art', theme);
+            box.innerHTML =
+                '<div class="fh-fs-bg" style="background-image:url(\'' + meta.art + '\');"></div>' +
+                '<div class="fh-fs-scrim"></div>' +
+                '<div class="fh-fs-shimmer"></div>' +
+                '<div class="fh-fs-content">' +
+                '  <div class="fh-fs-badge">' + meta.badge + '</div>' +
+                '  <h2 class="fh-fs-title">' + displayHeadline.replace(/</g, '&lt;') + '</h2>' +
+                '  <p class="fh-fs-sub">' + meta.sub + '</p>' +
+                '  <div class="fh-fs-actions">' +
+                '    <a href="/products#productCatalog" class="fh-fs-cta">✨ Khám phá ưu đãi lễ hội &rarr;</a>' +
+                '    <button type="button" class="fh-fs-toggle" id="fhFsToggleBtn">' + (collapsed ? '👁 Mở ảnh lễ hội' : '▴ Thu gọn') + '</button>' +
+                '  </div>' +
+                '</div>';
+
+            if (container.firstChild) {
+                container.insertBefore(box, container.firstChild);
+            } else {
+                container.appendChild(box);
+            }
+
+            var tbtn = box.querySelector('#fhFsToggleBtn');
+            if (tbtn) {
+                tbtn.addEventListener('click', function () {
+                    var nowCollapsed = box.classList.toggle('is-collapsed');
+                    tbtn.textContent = nowCollapsed ? '👁 Mở ảnh lễ hội' : '▴ Thu gọn';
+                    try {
+                        if (nowCollapsed) sessionStorage.setItem(SHOWCASE_COLLAPSE_KEY, theme);
+                        else sessionStorage.removeItem(SHOWCASE_COLLAPSE_KEY);
+                    } catch (e) {}
+                });
+            }
+        }
+
+        function startAmbientCanvas(mode) {
+            stopAmbientCanvas();
+            if (!mode || mode === 'none' || !document.body) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            var canvas = document.createElement('canvas');
+            canvas.id = 'fhAmbientCanvas';
+            canvas.className = 'fh-ambient-canvas';
+            canvas.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(canvas);
+
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            function resize() {
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+                canvas.style.width = W + 'px';
+                canvas.style.height = H + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            activeCanvasResize = resize;
+            window.addEventListener('resize', resize);
+
+            var isFireworks = (mode === 'fireworks-tet' || mode === 'fireworks-gold' || mode === 'bf-sparks');
+            var rockets = [];
+            var sparks = [];
+            var items = [];
+
+            var fwPalettes = {
+                'fireworks-tet':  ['#FACC15', '#EF4444', '#FB7185', '#FDE047', '#F97316', '#FFFFFF'],
+                'fireworks-gold': ['#FACC15', '#EF4444', '#F59E0B', '#FEF08A', '#38BDF8', '#FFFFFF'],
+                'bf-sparks':      ['#FACC15', '#EF4444', '#F97316', '#E879F9', '#FFFFFF']
+            };
+
+            function spawnRocket() {
+                var side = Math.random() < 0.5 ? (0.04 + Math.random() * 0.22) : (0.74 + Math.random() * 0.22);
+                rockets.push({
+                    x: W * side,
+                    y: H + 12,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: -(7.2 + Math.random() * 3.8),
+                    targetY: H * (0.14 + Math.random() * 0.30),
+                    color: (fwPalettes[mode] || fwPalettes['fireworks-gold'])[Math.floor(Math.random() * 5)]
+                });
+            }
+
+            function explode(x, y) {
+                var pal = fwPalettes[mode] || fwPalettes['fireworks-gold'];
+                var count = 28 + Math.floor(Math.random() * 14);
+                var baseCol = pal[Math.floor(Math.random() * pal.length)];
+                for (var i = 0; i < count; i++) {
+                    var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                    var speed = 1.6 + Math.random() * 3.6;
+                    sparks.push({
+                        x: x, y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.014 + Math.random() * 0.012,
+                        size: 1.8 + Math.random() * 2.2,
+                        color: Math.random() < 0.55 ? baseCol : pal[Math.floor(Math.random() * pal.length)]
+                    });
+                }
+            }
+
+            // Khởi tạo các hạt nổi / rơi theo từng chủ đề
+            var count = mode === 'snowfall' ? 46 : (mode === 'vangogh-swirl' ? 28 : (isFireworks ? 18 : 26));
+            for (var i = 0; i < count; i++) {
+                items.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    r: 4 + Math.random() * 9,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: 0.45 + Math.random() * 1.15,
+                    phase: Math.random() * Math.PI * 2,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpd: (Math.random() - 0.5) * 0.025,
+                    hue: i % 5
+                });
+            }
+
+            function drawSnowflake(x, y, r, rot) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+                ctx.lineWidth = 1.3;
+                ctx.shadowColor = '#BAE6FD';
+                ctx.shadowBlur = 8;
+                for (var a = 0; a < 6; a++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, -r);
+                    ctx.moveTo(0, -r * 0.55);
+                    ctx.lineTo(r * 0.28, -r * 0.78);
+                    ctx.moveTo(0, -r * 0.55);
+                    ctx.lineTo(-r * 0.28, -r * 0.78);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawHeart(x, y, s, col) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(s / 14, s / 14);
+                ctx.beginPath();
+                ctx.moveTo(0, 5);
+                ctx.bezierCurveTo(-12, -5, -14, -15, 0, -7);
+                ctx.bezierCurveTo(14, -15, 12, -5, 0, 5);
+                ctx.fillStyle = col;
+                ctx.shadowColor = '#F472B6';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawSkyLantern(x, y, s, phase) {
+                var glow = 0.72 + Math.sin(phase) * 0.2;
+                ctx.save();
+                ctx.translate(x, y);
+                var grad = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 2.2);
+                grad.addColorStop(0, 'rgba(254,240,138,' + (0.65 * glow) + ')');
+                grad.addColorStop(0.5, 'rgba(249,115,22,' + (0.28 * glow) + ')');
+                grad.addColorStop(1, 'rgba(249,115,22,0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, s * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(234,88,12,0.88)';
+                ctx.beginPath();
+                ctx.moveTo(-s * 0.65, -s * 0.85);
+                ctx.quadraticCurveTo(0, -s * 1.18, s * 0.65, -s * 0.85);
+                ctx.lineTo(s * 0.45, s * 0.75);
+                ctx.lineTo(-s * 0.45, s * 0.75);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#FEF08A';
+                ctx.beginPath();
+                ctx.arc(0, s * 0.45, s * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawPetal(x, y, s, rot, col) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rot);
+                ctx.fillStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, s * 0.75, s * 0.4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawStarHalo(x, y, s, phase) {
+                var pulse = 0.65 + Math.sin(phase) * 0.35;
+                ctx.save();
+                ctx.translate(x, y);
+                var g = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 2.4 * pulse);
+                g.addColorStop(0, 'rgba(254,240,138,0.92)');
+                g.addColorStop(0.45, 'rgba(250,204,21,0.34)');
+                g.addColorStop(0.75, 'rgba(56,189,248,0.16)');
+                g.addColorStop(1, 'rgba(56,189,248,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, s * 2.4 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FEF9C3';
+                ctx.beginPath();
+                ctx.arc(0, 0, Math.max(1.5, s * 0.34), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            var frame = 0;
+            function tick() {
+                activeCanvasRaf = requestAnimationFrame(tick);
+                if (document.hidden) return;
+                frame++;
+                ctx.clearRect(0, 0, W, H);
+
+                if (isFireworks) {
+                    if (frame % 75 === 10 && rockets.length < 3) spawnRocket();
+                    for (var ri = rockets.length - 1; ri >= 0; ri--) {
+                        var rk = rockets[ri];
+                        rk.x += rk.vx;
+                        rk.y += rk.vy;
+                        rk.vy += 0.08;
+                        ctx.fillStyle = rk.color;
+                        ctx.shadowColor = rk.color;
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.arc(rk.x, rk.y, 2.6, 0, Math.PI * 2);
+                        ctx.fill();
+                        if (rk.y <= rk.targetY || rk.vy >= 0) {
+                            explode(rk.x, rk.y);
+                            rockets.splice(ri, 1);
+                        }
+                    }
+                    for (var si = sparks.length - 1; si >= 0; si--) {
+                        var sp = sparks[si];
+                        sp.x += sp.vx;
+                        sp.y += sp.vy;
+                        sp.vx *= 0.985;
+                        sp.vy = sp.vy * 0.985 + 0.045;
+                        sp.alpha -= sp.decay;
+                        if (sp.alpha <= 0) {
+                            sparks.splice(si, 1);
+                            continue;
+                        }
+                        ctx.globalAlpha = Math.max(0, sp.alpha);
+                        ctx.fillStyle = sp.color;
+                        ctx.shadowColor = sp.color;
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    ctx.shadowBlur = 0;
+
+                    if (mode === 'fireworks-tet') {
+                        var tetCols = ['rgba(250,204,21,0.82)', 'rgba(244,114,182,0.78)', 'rgba(254,240,138,0.82)'];
+                        for (var ti = 0; ti < items.length; ti++) {
+                            var tp = items[ti];
+                            tp.phase += 0.03;
+                            tp.y += tp.vy * 0.75;
+                            tp.x += Math.sin(tp.phase) * 0.6;
+                            tp.rot += tp.rotSpd;
+                            if (tp.y > H + 15) { tp.y = -15; tp.x = Math.random() * W; }
+                            drawPetal(tp.x, tp.y, tp.r * 0.9, tp.rot, tetCols[tp.hue % 3]);
+                        }
+                    }
+                } else if (mode === 'sky-lanterns') {
+                    for (var li = 0; li < items.length; li++) {
+                        var ln = items[li];
+                        ln.phase += 0.04;
+                        ln.y -= ln.vy * 0.65;
+                        ln.x += Math.sin(ln.phase * 0.6) * 0.45;
+                        if (ln.y < -30) { ln.y = H + 25; ln.x = Math.random() * W; }
+                        if (li % 3 === 0) {
+                            drawSkyLantern(ln.x, ln.y, ln.r + 3, ln.phase);
+                        } else {
+                            drawStarHalo(ln.x, ln.y, ln.r * 0.45, ln.phase);
+                        }
+                    }
+                } else if (mode === 'halloween-magic') {
+                    var hCols = ['#F97316', '#A855F7', '#FACC15', '#FB923C'];
+                    for (var hi = 0; hi < items.length; hi++) {
+                        var hm = items[hi];
+                        hm.phase += 0.035;
+                        if (hi % 3 === 0) {
+                            // Lá phong thu rơi
+                            hm.y += hm.vy * 0.85;
+                            hm.x += Math.sin(hm.phase) * 0.85;
+                            hm.rot += hm.rotSpd;
+                            if (hm.y > H + 16) { hm.y = -16; hm.x = Math.random() * W; }
+                            drawPetal(hm.x, hm.y, hm.r * 1.1, hm.rot, hi % 6 === 0 ? 'rgba(234,88,12,0.82)' : 'rgba(245,158,11,0.78)');
+                        } else {
+                            // Đom đóm phép thuật cam/tím
+                            hm.y -= hm.vy * 0.35;
+                            hm.x += Math.cos(hm.phase * 0.8) * 0.65;
+                            if (hm.y < -20) { hm.y = H + 20; hm.x = Math.random() * W; }
+                            var orbCol = hCols[hm.hue % hCols.length];
+                            ctx.globalAlpha = 0.45 + Math.sin(hm.phase) * 0.35;
+                            ctx.fillStyle = orbCol;
+                            ctx.shadowColor = orbCol;
+                            ctx.shadowBlur = 14;
+                            ctx.beginPath();
+                            ctx.arc(hm.x, hm.y, Math.max(2.2, hm.r * 0.38), 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.globalAlpha = 1;
+                            ctx.shadowBlur = 0;
+                        }
+                    }
+                } else if (mode === 'snowfall') {
+                    for (var ni = 0; ni < items.length; ni++) {
+                        var sn = items[ni];
+                        sn.phase += 0.025;
+                        sn.y += sn.vy * 0.85;
+                        sn.x += Math.sin(sn.phase) * 0.55;
+                        sn.rot += sn.rotSpd * 0.6;
+                        if (sn.y > H + 16) { sn.y = -16; sn.x = Math.random() * W; }
+                        if (ni % 3 === 0) {
+                            drawSnowflake(sn.x, sn.y, sn.r * 0.85, sn.rot);
+                        } else {
+                            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                            ctx.shadowColor = '#E0F2FE';
+                            ctx.shadowBlur = 6;
+                            ctx.beginPath();
+                            ctx.arc(sn.x, sn.y, Math.max(1.8, sn.r * 0.34), 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.shadowBlur = 0;
+                        }
+                    }
+                } else if (mode === 'floating-hearts') {
+                    var vCols = ['rgba(244,63,94,0.65)', 'rgba(244,114,182,0.72)', 'rgba(251,113,133,0.68)', 'rgba(253,164,175,0.75)'];
+                    for (var vi = 0; vi < items.length; vi++) {
+                        var ht = items[vi];
+                        ht.phase += 0.035;
+                        ht.y -= ht.vy * 0.72;
+                        ht.x += Math.sin(ht.phase) * 0.55;
+                        if (ht.y < -20) { ht.y = H + 20; ht.x = Math.random() * W; }
+                        drawHeart(ht.x, ht.y, ht.r + 3, vCols[ht.hue % vCols.length]);
+                    }
+                } else if (mode === 'petals-pink' || mode === 'petals-gold') {
+                    var pCols = mode === 'petals-gold'
+                        ? ['rgba(250,204,21,0.82)', 'rgba(251,146,60,0.75)', 'rgba(244,114,182,0.70)', 'rgba(52,211,153,0.65)']
+                        : ['rgba(244,114,182,0.78)', 'rgba(192,132,252,0.74)', 'rgba(251,207,232,0.85)', 'rgba(253,224,71,0.72)'];
+                    for (var pi = 0; pi < items.length; pi++) {
+                        var pt = items[pi];
+                        pt.phase += 0.03;
+                        pt.y += pt.vy * 0.75;
+                        pt.x += Math.sin(pt.phase) * 0.75;
+                        pt.rot += pt.rotSpd;
+                        if (pt.y > H + 16) { pt.y = -16; pt.x = Math.random() * W; }
+                        drawPetal(pt.x, pt.y, pt.r * 0.95, pt.rot, pCols[pt.hue % pCols.length]);
+                    }
+                } else if (mode === 'vangogh-swirl') {
+                    for (var gi = 0; gi < items.length; gi++) {
+                        var vg = items[gi];
+                        vg.phase += 0.03;
+                        vg.x += Math.cos(vg.phase * 0.5) * 0.35;
+                        vg.y += Math.sin(vg.phase * 0.5) * 0.25;
+                        drawStarHalo(vg.x, vg.y, vg.r * 0.85, vg.phase);
+                    }
+                }
+            }
+            if (isFireworks) spawnRocket();
+            tick();
+        }
+
+        function renderAmbientEffect(theme, customEffect, opts) {
+            var old = document.getElementById('fhAmbientLayer');
+            if (old) old.remove();
+            renderHeaderGarland(theme);
+            renderFestivalShowcase(theme, opts);
+            startAmbientCanvas(resolveCanvasMode(theme, customEffect));
         }
 
         function syncPickerControls(theme, mode, isDirty) {
@@ -450,7 +990,7 @@
 
             syncPickerControls(normTheme, normMode, !!(draftState && draftState.dirty));
             syncChartsTheme(dark);
-            renderAmbientEffect(normTheme, opts.customEffect);
+            renderAmbientEffect(normTheme, opts.customEffect, opts);
 
             if (dark) {
                 ensureObserver();
