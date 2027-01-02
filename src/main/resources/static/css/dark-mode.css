@@ -918,8 +918,7 @@ html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([dat
     border-right: 1.5px solid var(--border) !important;
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer {
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.96) !important;
 }
 html[data-theme]:not([data-theme="default"]):not([data-theme="custom"]):not([data-theme-mode="dark"]) footer.cps-footer .cps-footer-props {
     background: var(--sidebar) !important;
@@ -2119,4 +2118,75 @@ html[data-theme-mode="dark"] .fh-logout-btn-cancel {
     background: var(--hover) !important;
     color: #F1F5F9 !important;
     border-color: var(--border-hover) !important;
+}
+/* Đảm bảo cửa sổ chat & nút nổi luôn nằm TRÊN thanh Header, không bao giờ bị che */
+.fh-chat-fab {
+    z-index: 10040 !important;
+}
+.fh-chat-box {
+    z-index: 10045 !important;
+}
+/* Thanh topbar 1 dòng gọn gàng, không gãy dòng chồng chéo trên laptop 1280-1366px */
+.cps-topbar {
+    position: relative;
+    z-index: 1050;
+}
+.cps-topbar .container {
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+.cps-topbar-left,
+.cps-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.cps-tb-item,
+.cps-tb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.cps-tb-link {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 700;
+}
+.cps-tb-sep {
+    opacity: 0.45;
+    flex-shrink: 0;
+}
+.cps-tb-admin-pill {
+    background: #FDE047;
+    color: #111827 !important;
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 11px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+html[data-theme-mode="dark"] .cps-tb-admin-pill {
+    background: #FDE047 !important;
+    color: #111827 !important;
+}
+@media (max-width: 1420px) {
+    .cps-tb-hide-lg { display: none !important; }
+}
+@media (max-width: 1220px) {
+    .cps-tb-hide-md { display: none !important; }
+    .cps-topbar-left { display: none !important; }
+    .cps-topbar .container { justify-content: flex-end; }
+}
+@media (max-width: 767px) {
+    .cps-topbar .container { flex-wrap: wrap; justify-content: center; }
+    .cps-topbar-right { flex-wrap: wrap; justify-content: center; gap: 6px; }
 }

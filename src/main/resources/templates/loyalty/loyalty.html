@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tích điểm Thành viên F-Member VIP — FlareHub</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v='2026c')}">
-    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026d')}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='2026n')}">
+    <link rel="stylesheet" th:href="@{/css/cellphones.css(v='2026n')}">
     <style>
         .loy-card-hero {
             background: linear-gradient(135deg, #111827 0%, #991B1B 52%, #D70018 100%);
@@ -86,18 +86,18 @@
         }
         .loy-engage-grid {
             display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 18px;
+            grid-template-columns: 1.02fr 1.12fr;
+            gap: 20px;
             margin-bottom: 24px;
             align-items: stretch;
         }
-        @media (max-width: 900px) { .loy-engage-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 920px) { .loy-engage-grid { grid-template-columns: 1fr; } }
         .loy-panel {
             background: #FFFFFF;
             border: 1.5px solid #E5E7EB;
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 20px 22px;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
         }
         .loy-days-grid {
             display: grid;
@@ -122,86 +122,282 @@
             border-color: #D70018;
             box-shadow: 0 4px 12px rgba(215, 0, 24, 0.14);
         }
+
+        /* ==========================================================================
+           VÒNG QUAY MAY MẮN CAO CẤP (LUXURY GOLD-RUBY STAGE + LED CHASING BULBS)
+           ========================================================================== */
+        .loy-wheel-panel {
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            background: radial-gradient(circle at 50% 34%, #FFFBEB 0%, #FFF7ED 42%, #FFFFFF 100%);
+            border: 1.5px solid #FCD34D;
+            box-shadow: 0 14px 36px rgba(217, 119, 6, 0.14);
+        }
+        html[data-theme-mode="dark"] .loy-wheel-panel {
+            background: radial-gradient(circle at 50% 34%, rgba(180, 83, 9, 0.28) 0%, rgba(153, 27, 27, 0.18) 44%, var(--card) 100%) !important;
+            border-color: rgba(251, 191, 36, 0.55) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52) !important;
+        }
+        .wheel-stage {
+            position: relative;
+            width: 316px;
+            height: 334px;
+            margin: 8px auto 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        @media (max-width: 440px) {
+            .wheel-stage { width: 274px; height: 292px; }
+        }
+        .wheel-aura {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            width: 286px;
+            height: 286px;
+            margin-left: -143px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.42) 0%, rgba(239, 68, 68, 0.22) 55%, rgba(239, 68, 68, 0) 74%);
+            filter: blur(12px);
+            pointer-events: none;
+            animation: wheelAuraPulse 2.8s ease-in-out infinite;
+        }
+        @keyframes wheelAuraPulse {
+            0%, 100% { opacity: 0.72; transform: scale(0.97); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
         .wheel-wrap {
             position: relative;
-            width: 240px;
-            height: 240px;
-            margin: 10px auto 14px;
+            width: 300px;
+            height: 300px;
+            z-index: 3;
+        }
+        @media (max-width: 440px) {
+            .wheel-wrap { width: 262px; height: 262px; }
+        }
+        .wheel-bezel-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            filter: drop-shadow(0 14px 26px rgba(124, 45, 18, 0.34));
+        }
+        @keyframes bulbBlinkA {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.35; }
+        }
+        @keyframes bulbBlinkB {
+            0%, 49% { opacity: 0.35; }
+            50%, 100% { opacity: 1; }
+        }
+        .wheel-bulb-a { animation: bulbBlinkA 0.9s linear infinite; }
+        .wheel-bulb-b { animation: bulbBlinkB 0.9s linear infinite; }
+        .wheel-stage.is-spinning .wheel-bulb-a { animation-duration: 0.22s; }
+        .wheel-stage.is-spinning .wheel-bulb-b { animation-duration: 0.22s; }
+
+        .wheel-disc {
+            position: absolute;
+            top: 6.5%;
+            left: 6.5%;
+            width: 87%;
+            height: 87%;
+            border-radius: 50%;
+            overflow: hidden;
+            z-index: 3;
+            will-change: transform;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.32);
+        }
+        .wheel-disc svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
         .wheel-pointer {
             position: absolute;
-            top: -10px;
+            top: -11px;
             left: 50%;
-            transform: translateX(-50%);
-            width: 0; height: 0;
-            border-left: 11px solid transparent;
-            border-right: 11px solid transparent;
-            border-top: 22px solid #111827;
-            z-index: 5;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            width: 44px;
+            height: 50px;
+            margin-left: -22px;
+            z-index: 9;
+            transform-origin: 50% 10px;
+            transition: transform 80ms ease-out;
+            filter: drop-shadow(0 5px 10px rgba(127, 29, 29, 0.48));
+            pointer-events: none;
         }
-        .wheel-disc {
-            width: 100%;
-            height: 100%;
+        .wheel-pointer.tick {
+            transform: rotate(-16deg);
+        }
+        .wheel-center-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 78px;
+            height: 78px;
+            margin-top: -39px;
+            margin-left: -39px;
             border-radius: 50%;
-            border: 6px solid #111827;
-            box-shadow: 0 10px 26px rgba(215, 0, 24, 0.22);
-            overflow: hidden;
-            will-change: transform;
+            background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(245, 158, 11, 0) 70%);
+            z-index: 7;
+            pointer-events: none;
+            animation: hubHalo 1.9s ease-in-out infinite;
+        }
+        @keyframes hubHalo {
+            0%, 100% { transform: scale(0.94); opacity: 0.7; }
+            50% { transform: scale(1.14); opacity: 1; }
         }
         .wheel-center {
             position: absolute;
-            inset: 0;
-            margin: auto;
-            width: 58px; height: 58px;
+            top: 50%;
+            left: 50%;
+            width: 68px;
+            height: 68px;
+            margin-top: -34px;
+            margin-left: -34px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
-            color: #FDE047;
-            border: 3px solid #FDE047;
+            background: radial-gradient(circle at 32% 28%, #FFFBEB 0%, #FDE047 26%, #EA580C 72%, #991B1B 100%);
+            color: #FFFFFF;
+            border: 3.5px solid #FEF9C3;
             font-weight: 900;
-            font-size: 12px;
-            letter-spacing: 0.4px;
-            display: flex; align-items: center; justify-content: center;
-            z-index: 6;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-shadow: 0 2px 4px rgba(127, 29, 29, 0.72);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.05;
+            z-index: 8;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 18px rgba(153, 27, 27, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.65);
             padding: 0;
+            transition: transform 140ms ease, filter 140ms ease;
         }
         .wheel-center:hover:not(:disabled) {
-            background: #D70018;
-            color: #FFFFFF;
-            border-color: #FEF08A;
+            transform: scale(1.07);
+            filter: brightness(1.08);
         }
         .wheel-center:not(:disabled):active {
-            transform: scale(0.93) !important;
+            transform: scale(0.93);
         }
         .wheel-center:disabled {
-            opacity: 0.6;
+            opacity: 0.62;
             cursor: not-allowed;
+        }
+        .wheel-stand {
+            position: relative;
+            margin-top: -16px;
+            width: 156px;
+            height: 44px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .wheel-confetti-layer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 12;
+        }
+        .wheel-confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            border-radius: 2px;
+            opacity: 0;
+            animation: fhConfettiBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fhConfettiBurst {
+            0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.8); }
+            75%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.05); }
         }
         .wheel-spin-cta {
             width: 100%;
-            max-width: 280px;
+            max-width: 310px;
             margin: 4px auto 0;
-            padding: 11px 18px;
-            border: none;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #EF4444 0%, #D70018 100%);
+            padding: 12px 20px;
+            border: 1.5px solid #FDE047;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #EF4444 0%, #D70018 52%, #991B1B 100%);
             color: #FFFFFF;
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 900;
+            letter-spacing: 0.02em;
             cursor: pointer;
-            box-shadow: 0 6px 16px rgba(215, 0, 24, 0.28);
+            box-shadow: 0 10px 22px rgba(215, 0, 24, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 7px;
+            transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+        }
+        .wheel-spin-cta:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 14px 26px rgba(215, 0, 24, 0.42);
         }
         .wheel-spin-cta:disabled {
             background: #E5E7EB;
+            border-color: #D1D5DB;
             color: #6B7280;
             box-shadow: none;
             cursor: not-allowed;
+        }
+        .wheel-prize-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .wheel-prize-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #FDE68A;
+            color: #78350F;
+        }
+        .wheel-prize-pill.jackpot {
+            background: linear-gradient(135deg, #111827 0%, #1E293B 100%);
+            border-color: #FACC15;
+            color: #FDE047;
+        }
+        html[data-theme-mode="dark"] .wheel-prize-pill {
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(251, 191, 36, 0.42);
+            color: #FEF08A;
+        }
+        html[data-theme-mode="dark"] .wheel-prize-pill.jackpot {
+            background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+            color: #111827;
+            border-color: #FEF08A;
+        }
+        .wheel-result-card {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #ECFDF5;
+            border: 1.5px solid #34D399;
+            font-size: 13px;
+            font-weight: 700;
+            color: #065F46;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.16);
         }
     </style>
 </head>
@@ -302,55 +498,220 @@
                     </form>
                 </div>
 
-                <!-- Vòng quay may mắn -->
-                <div class="loy-panel" style="text-align:center;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                        <h2 style="font-size:1.1rem;font-weight:900;color:#111827;margin:0;">🎡 Vòng quay may mắn</h2>
-                        <span id="fhSpinCostBadge" style="background:#ECFDF5;color:#065F46;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;"
-                              th:text="${member == null} ? 'Miễn phí 1 lượt/ngày' : (${member.freeSpinAvailableToday} ? '🎁 Miễn phí 1 lượt hôm nay' : 'Quay thêm: ' + ${extraSpinCost} + ' điểm/lượt')">
-                            Miễn phí 1 lượt/ngày
+                <!-- VÒNG QUAY MAY MẮN HOÀNG GIA (REDESIGNED LUXURY EDITION) -->
+                <div class="loy-panel loy-wheel-panel">
+                    <div id="fhWheelConfetti" class="wheel-confetti-layer"></div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;position:relative;z-index:4;">
+                        <h2 style="font-size:1.15rem;font-weight:900;color:#111827;margin:0;display:inline-flex;align-items:center;gap:6px;">
+                            <span>🎡 Vòng quay may mắn</span>
+                            <span style="font-size:10px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;padding:2px 7px;border-radius:999px;font-weight:900;">100% TRÚNG</span>
+                        </h2>
+                        <span id="fhSpinCostBadge" style="background:#ECFDF5;color:#065F46;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid #A7F3D0;"
+                              th:text="${member == null} ? '🎁 Miễn phí 1 lượt/ngày' : (${member.freeSpinAvailableToday} ? '🎁 Miễn phí 1 lượt hôm nay' : 'Quay thêm: ' + ${extraSpinCost} + ' điểm/lượt')">
+                            🎁 Miễn phí 1 lượt/ngày
                         </span>
                     </div>
 
-                    <div class="wheel-wrap">
-                        <div class="wheel-pointer"></div>
-                        <div class="wheel-disc" id="fhLuckyWheel">
-                            <svg viewBox="0 0 240 240" width="240" height="240">
-                                <!-- 6 ô đều nhau 60 độ, bắt đầu từ đỉnh (-90 độ) -->
-                                <g transform="translate(120,120)">
-                                    <!-- Ô 0: +10đ -->
-                                    <path d="M0,0 L0,-120 A120,120 0 0,1 103.92,-60 Z" fill="#D70018"/>
-                                    <text x="42" y="-66" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(30 42 -66)">+10 điểm</text>
-                                    <!-- Ô 1: Voucher 30K -->
-                                    <path d="M0,0 L103.92,-60 A120,120 0 0,1 103.92,60 Z" fill="#FDE047"/>
-                                    <text x="78" y="4" fill="#111827" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(90 78 4)">Voucher 30K</text>
-                                    <!-- Ô 2: +30đ -->
-                                    <path d="M0,0 L103.92,60 A120,120 0 0,1 0,120 Z" fill="#EA580C"/>
-                                    <text x="42" y="72" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(150 42 72)">+30 điểm</text>
-                                    <!-- Ô 3: Voucher 100K -->
-                                    <path d="M0,0 L0,120 A120,120 0 0,1 -103.92,60 Z" fill="#111827"/>
-                                    <text x="-42" y="72" fill="#FDE047" font-size="11" font-weight="900" text-anchor="middle" transform="rotate(-150 -42 72)">Voucher 100K</text>
-                                    <!-- Ô 4: +50đ -->
-                                    <path d="M0,0 L-103.92,60 A120,120 0 0,1 -103.92,-60 Z" fill="#059669"/>
-                                    <text x="-78" y="4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(-90 -78 4)">+50 điểm</text>
-                                    <!-- Ô 5: +5đ an ủi -->
-                                    <path d="M0,0 L-103.92,-60 A120,120 0 0,1 0,-120 Z" fill="#FFF1F2"/>
-                                    <text x="-42" y="-66" fill="#991B1B" font-size="11" font-weight="800" text-anchor="middle" transform="rotate(-30 -42 -66)">An ủi +5đ</text>
+                    <div class="wheel-stage" id="fhWheelStage">
+                        <div class="wheel-aura"></div>
+
+                        <div class="wheel-wrap">
+                            <!-- Kim chỉ 3D Hoàng Gia ở đỉnh 12 giờ (nảy nhịp tick khi quay!) -->
+                            <div class="wheel-pointer" id="fhWheelPointer">
+                                <svg viewBox="0 0 44 50" width="44" height="50">
+                                    <defs>
+                                        <linearGradient id="fhPtrGold" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#FFFBEB"/>
+                                            <stop offset="45%" stop-color="#FACC15"/>
+                                            <stop offset="100%" stop-color="#B45309"/>
+                                        </linearGradient>
+                                        <linearGradient id="fhPtrRuby" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#F87171"/>
+                                            <stop offset="55%" stop-color="#DC2626"/>
+                                            <stop offset="100%" stop-color="#7F1D1D"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M22,48 L6,18 A16,16 0 1,1 38,18 Z" fill="url(#fhPtrGold)" stroke="#78350F" stroke-width="1.5"/>
+                                    <path d="M22,41 L11,19 A11,11 0 1,1 33,19 Z" fill="url(#fhPtrRuby)"/>
+                                    <circle cx="22" cy="17" r="5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                </svg>
+                            </div>
+
+                            <!-- Đĩa 6 ô quà quay mượt (giữ nguyên chuẩn 60°/ô theo prizeIndex 0..5) -->
+                            <div class="wheel-disc" id="fhLuckyWheel">
+                                <svg viewBox="0 0 280 280" width="280" height="280">
+                                    <defs>
+                                        <radialGradient id="fhW0" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#F87171"/>
+                                            <stop offset="58%" stop-color="#DC2626"/>
+                                            <stop offset="100%" stop-color="#991B1B"/>
+                                        </radialGradient>
+                                        <radialGradient id="fhW1" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#FEF9C3"/>
+                                            <stop offset="60%" stop-color="#FACC15"/>
+                                            <stop offset="100%" stop-color="#D97706"/>
+                                        </radialGradient>
+                                        <radialGradient id="fhW2" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#FDBA74"/>
+                                            <stop offset="58%" stop-color="#EA580C"/>
+                                            <stop offset="100%" stop-color="#9A3412"/>
+                                        </radialGradient>
+                                        <radialGradient id="fhW3" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#334155"/>
+                                            <stop offset="55%" stop-color="#0F172A"/>
+                                            <stop offset="100%" stop-color="#020617"/>
+                                        </radialGradient>
+                                        <radialGradient id="fhW4" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#34D399"/>
+                                            <stop offset="58%" stop-color="#059669"/>
+                                            <stop offset="100%" stop-color="#064E3B"/>
+                                        </radialGradient>
+                                        <radialGradient id="fhW5" cx="50%" cy="50%" r="72%">
+                                            <stop offset="0%" stop-color="#FFFFFF"/>
+                                            <stop offset="65%" stop-color="#FFE4E6"/>
+                                            <stop offset="100%" stop-color="#FDA4AF"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <g transform="translate(140,140)">
+                                        <!-- Ô 0 (0°-60°): +10 điểm -->
+                                        <path d="M0,0 L0,-140 A140,140 0 0,1 121.24,-70 Z" fill="url(#fhW0)" stroke="#FEF08A" stroke-width="1.6"/>
+                                        <g transform="rotate(30)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">🪙</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">+10</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#FEF08A" font-size="10.5" font-weight="800">ĐIỂM</text>
+                                        </g>
+
+                                        <!-- Ô 1 (60°-120°): Voucher 30K -->
+                                        <path d="M0,0 L121.24,-70 A140,140 0 0,1 121.24,70 Z" fill="url(#fhW1)" stroke="#FEF08A" stroke-width="1.6"/>
+                                        <g transform="rotate(90)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">🎟️</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#7C2D12" font-size="16" font-weight="900">30K</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#9A3412" font-size="10" font-weight="900">VOUCHER</text>
+                                        </g>
+
+                                        <!-- Ô 2 (120°-180°): +30 điểm -->
+                                        <path d="M0,0 L121.24,70 A140,140 0 0,1 0,140 Z" fill="url(#fhW2)" stroke="#FEF08A" stroke-width="1.6"/>
+                                        <g transform="rotate(150)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">🔥</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">+30</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#FEF08A" font-size="10.5" font-weight="800">ĐIỂM</text>
+                                        </g>
+
+                                        <!-- Ô 3 (180°-240°): Voucher 100K VIP -->
+                                        <path d="M0,0 L0,140 A140,140 0 0,1 -121.24,70 Z" fill="url(#fhW3)" stroke="#FACC15" stroke-width="2"/>
+                                        <g transform="rotate(210)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">💎</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#FDE047" font-size="15.5" font-weight="900">100K</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="900">VIP VOUCHER</text>
+                                        </g>
+
+                                        <!-- Ô 4 (240°-300°): +50 điểm -->
+                                        <path d="M0,0 L-121.24,70 A140,140 0 0,1 -121.24,-70 Z" fill="url(#fhW4)" stroke="#FEF08A" stroke-width="1.6"/>
+                                        <g transform="rotate(270)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">👑</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">+50</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#D1FAE5" font-size="10.5" font-weight="800">ĐIỂM VIP</text>
+                                        </g>
+
+                                        <!-- Ô 5 (300°-360°): An ủi +5đ -->
+                                        <path d="M0,0 L-121.24,-70 A140,140 0 0,1 0,-140 Z" fill="url(#fhW5)" stroke="#FEF08A" stroke-width="1.6"/>
+                                        <g transform="rotate(330)">
+                                            <text x="0" y="-106" text-anchor="middle" font-size="18">🍀</text>
+                                            <text x="0" y="-85" text-anchor="middle" fill="#9F1239" font-size="15.5" font-weight="900">+5đ</text>
+                                            <text x="0" y="-70" text-anchor="middle" fill="#BE123C" font-size="10" font-weight="800">AN ỦI</text>
+                                        </g>
+
+                                        <!-- 6 chốt vàng kim loại trên vành chia ô -->
+                                        <circle cx="0" cy="-134" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                        <circle cx="116.05" cy="-67" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                        <circle cx="116.05" cy="67" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                        <circle cx="0" cy="134" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                        <circle cx="-116.05" cy="67" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                        <circle cx="-116.05" cy="-67" r="4.5" fill="#FEF08A" stroke="#92400E" stroke-width="1.2"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Viền Vàng Hoàng Kim + 18 Đèn LED nhấp nháy đuổi nhau cố định bên ngoài -->
+                            <svg class="wheel-bezel-svg" viewBox="0 0 340 340" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="fhRimGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFFBEB"/>
+                                        <stop offset="22%" stop-color="#FACC15"/>
+                                        <stop offset="50%" stop-color="#B45309"/>
+                                        <stop offset="78%" stop-color="#FDE047"/>
+                                        <stop offset="100%" stop-color="#78350F"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="170" cy="170" r="158" fill="none" stroke="url(#fhRimGold)" stroke-width="18"/>
+                                <circle cx="170" cy="170" r="167" fill="none" stroke="#92400E" stroke-width="2"/>
+                                <circle cx="170" cy="170" r="149" fill="none" stroke="#7F1D1D" stroke-width="3"/>
+                                <!-- 18 bóng đèn LED chạy xung quanh viền vàng (mỗi 20 độ) -->
+                                <g transform="translate(170,170)">
+                                    <circle class="wheel-bulb-a" cx="0" cy="-158" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="54.04" cy="-148.47" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="101.56" cy="-121.04" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="136.83" cy="-79" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="155.60" cy="-27.44" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="155.60" cy="27.44" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="136.83" cy="79" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="101.56" cy="121.04" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="54.04" cy="148.47" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="0" cy="158" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="-54.04" cy="148.47" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="-101.56" cy="121.04" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="-136.83" cy="79" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="-155.60" cy="27.44" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="-155.60" cy="-27.44" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="-136.83" cy="-79" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-a" cx="-101.56" cy="-121.04" r="4.5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+                                    <circle class="wheel-bulb-b" cx="-54.04" cy="-148.47" r="4.5" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
                                 </g>
                             </svg>
+
+                            <div class="wheel-center-ring"></div>
+                            <button type="button" class="wheel-center" id="fhSpinBtn" th:disabled="${member == null}" onclick="triggerLuckySpin()">
+                                <span>QUAY</span>
+                            </button>
                         </div>
-                        <button type="button" class="wheel-center" id="fhSpinBtn" th:disabled="${member == null}" onclick="triggerLuckySpin()">QUAY</button>
+
+                        <!-- Chân đế kim loại 3D sang trọng nâng vòng quay -->
+                        <svg class="wheel-stand" viewBox="0 0 180 48" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="fhStandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#92400E"/>
+                                    <stop offset="28%" stop-color="#FACC15"/>
+                                    <stop offset="50%" stop-color="#FEF08A"/>
+                                    <stop offset="72%" stop-color="#D97706"/>
+                                    <stop offset="100%" stop-color="#78350F"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M52,0 L128,0 L150,36 L30,36 Z" fill="url(#fhStandGrad)" stroke="#78350F" stroke-width="1.6"/>
+                            <rect x="16" y="34" width="148" height="11" rx="5.5" fill="#7F1D1D" stroke="#FACC15" stroke-width="1.6"/>
+                        </svg>
                     </div>
 
                     <button type="button" class="wheel-spin-cta" id="fhSpinActionBtn"
                             th:disabled="${member == null}"
                             onclick="triggerLuckySpin()"
-                            th:text="${member == null} ? 'Đăng nhập để quay may mắn' : (${member.freeSpinAvailableToday} ? '🎡 QUAY NGAY (MIỄN PHÍ)' : '🎡 QUAY THÊM (' + ${extraSpinCost} + ' ĐIỂM)')">
-                        🎡 QUAY NGAY
+                            th:text="${member == null} ? 'Đăng nhập để quay may mắn' : (${member.freeSpinAvailableToday} ? '✨ QUAY NGAY (MIỄN PHÍ)' : '🎡 QUAY THÊM (' + ${extraSpinCost} + ' ĐIỂM)')">
+                        ✨ QUAY NGAY
                     </button>
 
-                    <div id="fhSpinResultBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;font-size:12.5px;font-weight:700;color:#92400E;"></div>
-                    <p th:if="${member == null}" style="font-size:12px;color:#6B7280;margin:6px 0 0;">Đăng nhập để nhận 1 lượt quay trúng Voucher thật miễn phí mỗi ngày!</p>
+                    <div id="fhSpinResultBox" class="wheel-result-card"></div>
+
+                    <!-- Dải cơ cấu 6 phần thưởng rõ nét -->
+                    <div class="wheel-prize-pills">
+                        <span class="wheel-prize-pill jackpot">💎 Voucher 100K</span>
+                        <span class="wheel-prize-pill">🎟️ Voucher 30K</span>
+                        <span class="wheel-prize-pill">👑 +50 điểm</span>
+                        <span class="wheel-prize-pill">🔥 +30 điểm</span>
+                        <span class="wheel-prize-pill">🪙 +10 điểm</span>
+                        <span class="wheel-prize-pill">🍀 +5 điểm</span>
+                    </div>
+
+                    <p th:if="${member == null}" style="font-size:12px;color:#6B7280;margin:8px 0 0;">Đăng nhập để nhận 1 lượt quay trúng Voucher thật miễn phí mỗi ngày!</p>
                 </div>
             </section>
 
@@ -437,7 +798,7 @@
     </main>
 
     <div th:replace="~{layout/footer :: footer}"></div>
-    <script th:src="@{/js/app.js(v='2026m')}"></script>
+    <script th:src="@{/js/app.js(v='2026n')}"></script>
     <script>
         (function () {
             var currentDeg = 0;
@@ -446,19 +807,53 @@
             function setSpinButtonsState(isBusy, labelAfter) {
                 var btn = document.getElementById('fhSpinBtn');
                 var cta = document.getElementById('fhSpinActionBtn');
+                var stage = document.getElementById('fhWheelStage');
+                if (stage) {
+                    if (isBusy) stage.classList.add('is-spinning');
+                    else stage.classList.remove('is-spinning');
+                }
                 if (btn) {
                     btn.disabled = isBusy;
-                    btn.textContent = isBusy ? '...' : 'QUAY';
+                    btn.innerHTML = isBusy ? '<span>...</span>' : '<span>QUAY</span>';
                 }
                 if (cta) {
                     cta.disabled = isBusy;
-                    cta.textContent = isBusy ? '🎡 Đang quay vòng may mắn...' : (labelAfter || '🎡 QUAY THÊM (30 ĐIỂM)');
+                    cta.textContent = isBusy ? '✨ Đang quay vòng may mắn...' : (labelAfter || '🎡 QUAY THÊM (30 ĐIỂM)');
                 }
+            }
+
+            function launchConfettiBurst() {
+                var layer = document.getElementById('fhWheelConfetti');
+                if (!layer) return;
+                layer.innerHTML = '';
+                var colors = ['#FACC15', '#EF4444', '#10B981', '#3B82F6', '#F472B6', '#FB923C', '#FFFFFF'];
+                for (var i = 0; i < 34; i++) {
+                    var el = document.createElement('span');
+                    el.className = 'wheel-confetti-piece';
+                    var angle = (Math.PI * 2 * i) / 34 + (Math.random() * 0.25);
+                    var dist = 90 + Math.random() * 145;
+                    var dx = Math.round(Math.cos(angle) * dist) + 'px';
+                    var dy = Math.round(Math.sin(angle) * dist - 20) + 'px';
+                    var rot = Math.round((Math.random() * 540) - 270) + 'deg';
+                    el.style.left = '50%';
+                    el.style.top = '42%';
+                    el.style.background = colors[i % colors.length];
+                    el.style.setProperty('--dx', dx);
+                    el.style.setProperty('--dy', dy);
+                    el.style.setProperty('--rot', rot);
+                    el.style.animationDelay = (Math.random() * 0.14).toFixed(2) + 's';
+                    layer.appendChild(el);
+                }
+                setTimeout(function () { if (layer) layer.innerHTML = ''; }, 1650);
             }
 
             function animateWheelTo(wheel, startDeg, endDeg, durationMs, onDone) {
                 var startTime = null;
                 var delta = endDeg - startDeg;
+                var pointer = document.getElementById('fhWheelPointer');
+                var lastSegment = Math.floor(startDeg / 60);
+                var tickTimer = null;
+
                 function step(ts) {
                     if (startTime === null) startTime = ts;
                     var elapsed = ts - startTime;
@@ -467,10 +862,23 @@
                     var eased = 1 - Math.pow(1 - t, 4);
                     var deg = startDeg + delta * eased;
                     wheel.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
+
+                    // Hiệu ứng kim chỉ nảy nhẹ mỗi khi chốt vàng đi qua đỉnh 12 giờ
+                    var seg = Math.floor(deg / 60);
+                    if (seg !== lastSegment && pointer) {
+                        lastSegment = seg;
+                        pointer.classList.add('tick');
+                        clearTimeout(tickTimer);
+                        tickTimer = setTimeout(function () {
+                            if (pointer) pointer.classList.remove('tick');
+                        }, 65);
+                    }
+
                     if (t < 1) {
                         window.requestAnimationFrame(step);
                     } else {
                         wheel.style.transform = 'rotate(' + endDeg + 'deg)';
+                        if (pointer) pointer.classList.remove('tick');
                         if (typeof onDone === 'function') onDone();
                     }
                 }
@@ -519,7 +927,7 @@
                 .then(function (data) {
                     if (!data || !data.success) {
                         spinning = false;
-                        setSpinButtonsState(false, '🎡 QUAY NGAY');
+                        setSpinButtonsState(false, '✨ QUAY NGAY');
                         if (box) {
                             box.style.display = 'block';
                             box.style.background = '#FEF2F2';
@@ -530,34 +938,36 @@
                         return;
                     }
                     // Mỗi ô rộng 60 độ, tâm ô i nằm ở góc (i * 60 + 30).
-                    // Để đưa tâm ô i về đỉnh (0 độ): xoay (360 - (i * 60 + 30)) + lệch ngẫu nhiên nhẹ ±12° cho tự nhiên
-                    var jitter = Math.round((Math.random() * 24) - 12);
+                    // Để đưa tâm ô i về đỉnh (0 độ): xoay (360 - (i * 60 + 30)) + lệch ngẫu nhiên nhẹ ±10° cho tự nhiên
+                    var jitter = Math.round((Math.random() * 20) - 10);
                     var targetOffset = (360 - ((Number(data.prizeIndex || 0) * 60) + 30) + jitter + 360) % 360;
                     var startDeg = currentDeg;
                     var baseTurns = Math.ceil(startDeg / 360) * 360 + (360 * 6);
                     var endDeg = baseTurns + targetOffset;
                     currentDeg = endDeg;
 
-                    animateWheelTo(wheel, startDeg, endDeg, 4000, function () {
+                    animateWheelTo(wheel, startDeg, endDeg, 4200, function () {
                         spinning = false;
                         setSpinButtonsState(false, '🎡 QUAY THÊM (30 ĐIỂM)');
+                        launchConfettiBurst();
                         var badge = document.getElementById('fhSpinCostBadge');
                         if (badge) {
                             badge.textContent = 'Quay thêm: 30 điểm/lượt';
                             badge.style.background = '#FEF3C7';
                             badge.style.color = '#92400E';
+                            badge.style.borderColor = '#FCD34D';
                         }
                         if (box) {
                             box.style.display = 'block';
                             box.style.background = '#ECFDF5';
                             box.style.borderColor = '#34D399';
                             box.style.color = '#065F46';
-                            box.innerHTML = data.message + ' · Số dư mới: <strong>' + data.newBalance + ' điểm</strong>';
+                            box.innerHTML = '🎉 ' + data.message + ' · Số dư mới: <strong>' + data.newBalance + ' điểm</strong>';
                             if (data.voucherCode) {
                                 var cp = document.createElement('button');
                                 cp.type = 'button';
                                 cp.textContent = '📋 Copy ' + data.voucherCode;
-                                cp.style.cssText = 'margin-left:8px;background:#D70018;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;';
+                                cp.style.cssText = 'margin-left:8px;background:#D70018;color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;';
                                 cp.onclick = function () {
                                     navigator.clipboard && navigator.clipboard.writeText(data.voucherCode);
                                     cp.textContent = '✓ Đã copy!';
@@ -566,9 +976,8 @@
                             }
                         }
                         if (window.fhToast) {
-                            window.fhToast(data.message, 'success', { title: '🎡 Kết quả Vòng quay may mắn' });
+                            window.fhToast(data.message, 'success', { title: '🎡 Chúc mừng trúng thưởng!' });
                         }
-                        // Cập nhật nhanh số điểm trên hero và thanh header nếu có
                         var bigPts = document.querySelector('.loy-points-big span');
                         if (bigPts && data.newBalance !== undefined) {
                             bigPts.textContent = data.newBalance;

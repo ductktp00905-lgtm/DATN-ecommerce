@@ -57,14 +57,82 @@ body {
     color: #FFFFFF;
     font-size: 11.5px;
     font-weight: 500;
-    padding: 4px 0;
-    line-height: 1.4;
+    padding: 5px 0;
+    line-height: 1.35;
+    position: relative;
+    z-index: 1050;
 }
 
 .cps-topbar .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.cps-topbar-left,
+.cps-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.cps-tb-item,
+.cps-tb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cps-tb-link {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.cps-tb-link:hover {
+    opacity: 0.9;
+}
+
+.cps-tb-sep {
+    opacity: 0.45;
+    flex-shrink: 0;
+}
+
+.cps-tb-admin-pill {
+    background: #FDE047;
+    color: #111827 !important;
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 11px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 1420px) {
+    .cps-tb-hide-lg { display: none !important; }
+}
+
+@media (max-width: 1220px) {
+    .cps-tb-hide-md { display: none !important; }
+    .cps-topbar-left { display: none !important; }
+    .cps-topbar .container { justify-content: flex-end; }
+}
+
+@media (max-width: 767px) {
+    .cps-topbar .container { flex-wrap: wrap; justify-content: center; }
+    .cps-topbar-right { flex-wrap: wrap; justify-content: center; gap: 6px; }
 }
 
 /* ==========================================================================
@@ -509,7 +577,10 @@ body {
 
 .cps-slider-overlay {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
     display: flex;
     flex-direction: column;
@@ -1020,8 +1091,7 @@ body {
     }
 }
 
-.cps-topbar .container { flex-wrap: wrap; gap: 4px 16px; }
-@media (max-width: 767px) { .cps-topbar .container > div:first-child span:nth-child(n+2) { display: none; } }
+/* Topbar responsive được quản lý sạch bằng .cps-tb-hide-lg / .cps-tb-hide-md ở phần đầu file */
 
 /* Badge Chờ xác nhận & Pagination cho storefront */
 .badge-confirm { background: #FEF3C7; color: #92400E; }
@@ -1082,7 +1152,10 @@ body {
    ========================================================================== */
 .cps-popup-backdrop {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     background: rgba(15, 23, 42, 0.75);
     backdrop-filter: blur(5px);
     z-index: 99999;
@@ -1591,7 +1664,10 @@ body {
 /* Lightbox Zoom Modal */
 .fh-lightbox {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 10050;
     background: rgba(2, 6, 23, 0.86);
     backdrop-filter: blur(6px);
