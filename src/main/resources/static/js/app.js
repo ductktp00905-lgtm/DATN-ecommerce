@@ -180,6 +180,7 @@
                     theme: ov.theme,
                     mode: ov.mode,
                     isPersonal: true,
+                    banner: g.banner,
                     customPrimary: g.customPrimary,
                     customAccent: g.customAccent,
                     customEffect: g.customEffect
@@ -189,6 +190,7 @@
                 theme: g.theme,
                 mode: g.mode,
                 isPersonal: false,
+                banner: g.banner,
                 customPrimary: g.customPrimary,
                 customAccent: g.customAccent,
                 customEffect: g.customEffect
@@ -1013,7 +1015,12 @@
             var hBanner = document.getElementById('fhHolidayBanner');
             if (hBanner) {
                 var gCfg = getGlobalConfig();
-                var showGlobalRibbon = !!(opts.banner && opts.banner.trim() && normTheme === gCfg.theme);
+                var activeBanner = (opts && typeof opts.banner === 'string' && opts.banner.trim()) ? opts.banner.trim() : (gCfg.banner || '').trim();
+                var hBannerTxt = document.getElementById('fhHolidayBannerText');
+                var showGlobalRibbon = !!(activeBanner && normTheme === gCfg.theme);
+                if (showGlobalRibbon && hBannerTxt) {
+                    hBannerTxt.textContent = activeBanner;
+                }
                 hBanner.style.display = showGlobalRibbon ? 'block' : 'none';
             }
             renderAmbientEffect(normTheme, opts.customEffect, opts, dark);
